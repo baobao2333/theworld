@@ -3,98 +3,263 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#060819">
+<meta name="theme-color" content="#050714">
 <meta name="description" content="艾朵中心页。七万日，别处的艾朵，以及一只从来没有醒过的白兔。">
 <title>艾朵中心页</title>
 %%CSS%%
-<noscript><style>html.at-home{scroll-snap-type:none!important}.tools,.spectrum,.sky,.rail,.leaf,.searchbar,.filter,.down{display:none!important}main>section,.catalog #matches>a{display:block!important}.stop{opacity:1!important;pointer-events:auto!important;height:30vh!important}.intro,.stop .text{position:static!important;transform:none!important;display:block;margin:5vh auto}.article,.catalog{background:var(--paper);scroll-margin-top:70px}#matches a{padding:1em}#matches>* *{display:block}#toc{display:flex!important;position:static;height:auto!important}</style></noscript>
+<noscript><style>.tools,.sky-controls,.down,.morph-tabs,.spoiler-veil,.offset-bar{display:none!important}main>section,.offset-pane{display:block!important}.spoiler-plate .plate-btn{filter:none!important;pointer-events:auto!important}.envelope-body{display:block!important;max-height:none!important;opacity:1!important}</style></noscript>
 </head>
-<body class="dark">
-<header class="bar">
+<body class="dark" data-font="serif">
+<canvas id="cosmosBg" aria-hidden="true"></canvas>
+<div class="film-grain" aria-hidden="true"></div>
+
+<header class="bar" id="topbar">
   <a class="word" href="#hub" aria-label="艾朵中心页">
-    <svg aria-hidden="true" viewBox="0 0 48 40" fill="none" stroke="currentColor" stroke-width="1.35">
-    <path d="M24 32C20 19 12 1 7 6S16 26 24 29C32 26 46 11 41 6S28 19 24 32ZM24 29C16 24 3 26 4 34C6 39 17 36 24 29ZM24 29C32 24 45 26 44 34C42 39 31 36 24 29Z"/>
-    <path d="M24 2Q24 11 30 12Q24 13 24 22Q24 13 18 12Q24 11 24 2Z" fill="currentColor" stroke="none"/></svg>
-    AIDO
+    <svg aria-hidden="true" viewBox="0 0 48 40" fill="none" stroke="currentColor" stroke-width="1.15">
+      <path d="M24 32C20 19 12 1 7 6S16 26 24 29C32 26 46 11 41 6S28 19 24 32ZM24 29C16 24 3 26 4 34C6 39 17 36 24 29ZM24 29C32 24 45 26 44 34C42 39 31 36 24 29Z"/>
+      <path d="M24 2Q24 11 30 12Q24 13 24 22Q24 13 18 12Q24 11 24 2Z" fill="currentColor" stroke="none"/>
+    </svg>
+    <span>EETO</span>
   </a>
+  <nav class="bar-nav" aria-label="导航">
+    <a href="#core">卷宗</a>
+    <a href="#one">七万日</a>
+    <a href="#else">别处</a>
+    <a href="#catalog" class="nav-catalog">总目</a>
+  </nav>
   <div class="tools">
+    <button type="button" id="motion" title="暂停动画" aria-label="暂停动画" aria-pressed="false"><i></i><i></i></button>
     <button class="spectrum" id="song" aria-label="开启星光音效" aria-pressed="false" title="星光音效">
-      <i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+      <i></i><i></i><i></i><i></i><i></i>
     </button>
-    <button id="set" aria-controls="prefs" aria-expanded="false" title="阅读设置" aria-label="阅读设置">Aa</button>
+    <button id="drawerBtn" aria-controls="drawer" aria-expanded="false" title="目录" aria-label="打开目录">目录</button>
+    <button id="set" aria-controls="prefs" aria-expanded="false" title="阅读设置" aria-label="阅读设置">字境</button>
     <button id="menu" aria-controls="toc" aria-expanded="false" aria-label="打开菜单"><i></i><i></i></button>
   </div>
-  <div id="prefs" hidden><div id="sizes" class="opt"><button data-size="16">小</button><button data-size="18">标准</button><button data-size="21">大</button></div><div id="themes" class="opt"><button data-theme="light">日间</button><button data-theme="dark">夜间</button></div></div>
+  <div id="prefs" hidden>
+    <span class="prefs-label">书体</span>
+    <div id="fonts" class="opt"><button type="button" data-font="serif">宋体</button><button type="button" data-font="kai">文楷</button></div>
+    <span class="prefs-label">字号</span>
+    <div id="sizes" class="opt"><button type="button" data-size="16">小</button><button type="button" data-size="18">标准</button><button type="button" data-size="21">大</button></div>
+    <span class="prefs-label">纸境</span>
+    <div id="themes" class="opt"><button type="button" data-theme="light">素纸</button><button type="button" data-theme="dark">夜幕</button></div>
+  </div>
   <div id="progress"></div>
 </header>
 
-<nav id="toc" hidden aria-label="主导航">
+<nav id="toc" hidden aria-label="全站导航">
   <a href="#hub">艾朵中心页</a>
-  <a href="#catalog">作品检索</a>
-  <a href="#guide">创作指南</a>
-  <div><a href="#canon">宁线校勘</a><a href="#editor">编者附记</a><a href="https://github.com/baobao2333/theworld">GitHub ↗</a></div>
+  <a href="#catalog">总目与检索</a>
+  <a href="#timeline">七万日并排年表</a>
+  <a href="#guide">写一个艾朵</a>
+  <div class="toc-sub">
+    <a href="#core">核心卷宗</a>
+    <a href="#glossary">术语与编纂规范</a>
+    <a href="#one">第一季 · 窗外的人</a>
+    <a href="#hubScrubber">日蚀与一万四百万日</a>
+    <a href="#two">第二季 · 从里面开门</a>
+    <a href="#else">别处的艾朵</a>
+    <a href="#canon">宁线校勘与画稿</a>
+    <a href="#editor">编者附记</a>
+    <a href="https://github.com/baobao2333/theworld">GitHub ↗</a>
+  </div>
 </nav>
+
+<aside id="drawer" hidden aria-label="目录">
+  <div class="drawer-backdrop" data-close-drawer></div>
+  <div class="drawer-panel" role="dialog" aria-modal="true" aria-label="目录">
+    <div class="drawer-head">
+      <span>全书卷目 <small id="drawerStat"></small></span>
+      <button type="button" class="drawer-close" data-close-drawer aria-label="关闭目录">×</button>
+    </div>
+    <div class="drawer-body">%%DRAWER%%</div>
+  </div>
+</aside>
 
 <main>
 <section id="hub" class="current">
-  <div class="sky" aria-hidden="true">
-    <div id="aether"></div><canvas id="stars"></canvas>
-  </div>
-  <nav class="rail" aria-label="场景切换">
-    <a href="#hub" aria-label="艾朵" class="lit"></a>
-    <a href="#one" aria-label="七万日第一季"></a>
-    <a href="#two" aria-label="七万日第二季"></a>
-    <a href="#else" aria-label="别处的艾朵"></a>
+  <!-- Whisper-thin Right-Edge Spacetime Rail (pure hairlines & coordinates, zero circles!) -->
+  <nav class="ephemeris-rail" id="ephemerisRail" aria-label="时空坐标">
+    <a href="#hero" data-sec="hero" class="is-on"><span>序</span></a>
+    <a href="#core" data-sec="core"><span>六卷</span></a>
+    <a href="#one" data-sec="one"><span>2022</span></a>
+    <a href="#hubScrubber" data-sec="hubScrubber"><span>2089</span></a>
+    <a href="#two" data-sec="two"><span>40353</span></a>
+    <a href="#else" data-sec="else"><span>别处</span></a>
   </nav>
-  <div class="stop first">
-    <div class="text intro">
-      <h1><a id="start" href="#window" aria-label="从第一篇开始阅读">艾朵中心页</a></h1>
+
+  <!-- 境一：星海静观（绝对中轴，零说明书） -->
+  <div class="hero" id="hero">
+    <div class="hero-sky" aria-hidden="true">
+      <div id="aether"></div>
+      <canvas id="stars"></canvas>
     </div>
+    <div class="hero-overlay">
+      <h1>艾朵中心页</h1>
+      <a class="hero-enter" id="start" href="#window">从第一扇窗开始</a>
+    </div>
+    <div class="live-ephemeris" id="liveEphemeris" aria-label="真实相识日数"></div>
+    <a class="down" href="#preface" aria-label="向下浏览"><span class="down-thread" aria-hidden="true"></span></a>
   </div>
-  <div class="stop" id="one"><div class="text">
-    <small>七万日　 /　 第一季</small>
-    <h2><a href="#window">窗外的人</a></h2>
-    <a class="enter" href="#window">推开窗 <span></span></a>
-  </div></div>
-  <div class="stop" id="two"><div class="text">
-    <small>七万日　 /　 第二季</small>
-    <h2><a href="#letters">从里面开门</a></h2>
-    <a class="enter" href="#letters">拆开信 <span></span></a>
-  </div></div>
-  <div class="stop last" id="else"><div class="text">
-    <h2><a href="#bell">别处的艾朵</a></h2>
-    <a class="enter" href="#bell">换个世界 <span></span></a>
-  </div></div>
-  <a href="#one" class="down" aria-label="下一幕" title="下一幕">
-    <svg viewBox="0 0 52 64" aria-hidden="true" stroke="currentColor" stroke-width="1" fill="none">
-      <path d="M26 3V45M18 37l8 8 8-8"/>
-      <path d="M2 26Q26 57 50 26" stroke-opacity=".38"/>
-      <path d="M26 47 Q26 54 31 54 Q26 54 26 61 Q26 54 21 54 Q26 54 26 47" fill="currentColor" stroke="none"/>
-    </svg>
-  </a>
-  <button id="motion" title="暂停动画" aria-label="暂停动画" aria-pressed="false"><i></i><i></i></button>
+
+  <!-- 连续不间断的「一卷星河长梦」 -->
+  <div class="star-river" id="preface">
+    <!-- 境二：星散成辞（大胆偏轴留白，除艾朵题辞外一字不留） -->
+    <div class="river-frontispiece" data-reveal>
+      <div class="rf-moon" aria-hidden="true">
+        <img src="%%IMG_CRESCENT%%" alt="" loading="lazy">
+      </div>
+      <div class="rf-quote">
+        <blockquote>“要是碰见两个不一样的我，不用费劲替我们对口供。<br>先跟你喜欢的那一个走。<span class="tight-q">”</span></blockquote>
+        <span class="rf-sign"><span class="em-rule" aria-hidden="true"></span>艾朵</span>
+      </div>
+    </div>
+
+    <!-- 境三：天球六星（左出血巨幅星盘 + 右下三行悬浮星图铭文，废除详情卡片） -->
+    <div class="river-core" id="core" data-reveal>
+      %%ASTROLABE%%
+    </div>
+
+    <!-- 境四：七万日长河 · 上篇《窗外的人》（左侧柔雾长窗随屏漫游 + 右侧散点星座图谱） -->
+    <div class="river-season river-s1 season" id="one" data-reveal>
+      <div class="rs-backdrop rs-left">
+        <div class="rs-sticky-art">
+          <img class="rs-img is-visible" data-scene="0" src="%%IMG_SEASON1%%" alt="虚拟长廊窗外的星空" loading="lazy">
+          <img class="rs-img" data-scene="1" src="%%IMG_TAILOR%%" alt="沈阳夜航改衣铺" loading="lazy">
+          <img class="rs-img" data-scene="2" src="%%IMG_RAIN%%" alt="沈阳雨夜站台" loading="lazy">
+        </div>
+      </div>
+      <div class="rs-sky">
+        <header class="rs-title">
+          <span class="ui-tag">2022 — 2089</span>
+          <h2>窗外的人</h2>
+        </header>
+        <div class="constellation-field" data-constellation="one">
+          <svg class="constellation-web" aria-hidden="true"></svg>
+          <div class="constellation-stars">%%ONE_MAIN%%</div>
+          <div class="constellation-sats">%%ONE_SHELF%%</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 境五-上：2089 日蚀深渊与两百封微尘信（无缝衔接第一季与第二季的时空断层） -->
+    <div class="river-eclipse" id="hubScrubber" data-reveal>
+      %%SCRUBBER%%
+    </div>
+
+    <!-- 境五-下：白缝劈开双岸 → 七万日长河 · 下篇《从里面开门》（全出血白缝视界 + 镜像星座星链） -->
+    <div class="river-season river-s2 season" id="two" data-reveal>
+      <div class="white-seam-vista" data-parallax>
+        <img class="wsv-img" src="%%IMG_SEASON2%%" alt="大归乡重叠海岸：海港与倒置冰港" loading="lazy">
+        <div class="wsv-seam" aria-hidden="true"></div>
+        <div class="wsv-title">
+          <span class="ui-tag">2097 — 40353</span>
+          <h2>从里面开门</h2>
+        </div>
+      </div>
+      <div class="rs-sky rs-sky-s2">
+        <div class="constellation-field constellation-mirrored" data-constellation="two">
+          <svg class="constellation-web" aria-hidden="true"></svg>
+          <div class="constellation-sats">%%TWO_SHELF%%</div>
+          <div class="constellation-stars">%%TWO_MAIN%%%%PDF_FEATURE%%</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 境六：别处的四道光缝（错落参差暗房门廊，彻底废除圆角手风琴） -->
+    <div class="river-else" id="else" data-reveal>
+      <header class="re-head">
+        <h2>别处的艾朵</h2>
+        <span class="ui-tag">时间之外</span>
+      </header>
+      <div class="slit-gallery">%%ELSE%%</div>
+    </div>
+
+    <!-- 终幕：天台夜空（满幅出血）与极静书籍版权索引 -->
+    <figure class="rooftop-finale" data-reveal>
+      <div class="rooftop-frame">
+        <img src="%%IMG_AIDO%%" alt="艾朵坐在夜色城市的天台边缘，手边放着魔杖，抬头望向夜空" loading="lazy">
+        <div class="rooftop-veil" aria-hidden="true"></div>
+        <figcaption class="rooftop-caption">
+          <p class="rooftop-line">天台的风吹过夜色。</p>
+          <nav class="colophon-inline" aria-label="索引与附录">
+            <a href="#catalog">总目 · <span id="hubReadMeter">%%TOTAL%% 卷</span></a>
+            <a href="#glossary">百休谟与编纂规范</a>
+            <a href="#timeline">并排年表</a>
+            <a href="#canon">校勘与画稿</a>
+            <a href="#guide">写一个艾朵</a>
+            <a href="#editor">编者附记</a>
+          </nav>
+        </figcaption>
+      </div>
+    </figure>
+  </div>
 </section>
 
-<section class="catalog" id="catalog">
-  <h1 class="sr">作品检索</h1>
-  <div class="searchbar">
-    <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="10" cy="10" r="7.2"/><path d="M15 15L22 22"/></svg>
-    <input type="search" id="query" autocomplete="off" aria-label="检索标题、正文与公元年份" placeholder="检索作品">
-    <select id="filter" aria-label="选择作品分类"><option value="all">全部</option><option value="seq">七万日正篇</option><option value="ref">相关文档</option><option value="alt">独立故事</option><option value="new">未读</option></select>
+<!-- Full Catalog & Live Highlight Search (#catalog) -->
+<section class="article catalog-page" id="catalog">
+  <nav class="trail"><a href="#hub">艾朵中心页</a>　/　总目</nav>
+  <h1>总目与检索</h1>
+  <div class="cat-toolbar">
+    <div class="cat-search">
+      <input id="query" type="search" placeholder="检索卷名、正文、人物或年份" autocomplete="off">
+      <button type="button" id="clearQuery" hidden aria-label="清空检索">×</button>
+    </div>
+    <button type="button" class="quiet-action" id="randomWork">随机翻开一卷</button>
   </div>
-  <div id="shelf">
-    <div id="matches" aria-live="polite">%%SEARCH%%</div>
-    <p id="emptyList" hidden>这一页还是空的。</p>
+  <div class="cat-filters">
+    <div class="filter-pills" id="filterPills" role="group" aria-label="按分类筛选">
+      <button type="button" data-f="all" aria-pressed="true">全部</button>
+      <button type="button" data-f="core" aria-pressed="false">核心卷宗</button>
+      <button type="button" data-f="seq" aria-pressed="false">七万日正篇</button>
+      <button type="button" data-f="ref" aria-pressed="false">旁证</button>
+      <button type="button" data-f="alt" aria-pressed="false">别处的艾朵</button>
+      <button type="button" data-f="new" aria-pressed="false">未读</button>
+    </div>
+    <div class="cat-stats">
+      <span id="readProgress">已读 0 / %%TOTAL%%</span>
+      <span id="count">%%TOTAL%% 卷</span>
+    </div>
   </div>
-  <div class="leaf">
-    <button id="before" aria-label="上一篇">←</button>
-    <span id="count" aria-live="polite"></span>
-    <button id="after" aria-label="下一篇">→</button>
-  </div>
+  <div id="matches">%%SEARCH%%</div>
+  <p id="emptyList" hidden>无匹配条目。</p>
 </section>
+
+<!-- Parallel Four-Track Timeline (#timeline) -->
+<section class="article timeline-page" id="timeline">
+  <nav class="trail"><a href="#hub">艾朵中心页</a>　/　并排年表</nav>
+  <h1>七万日 · 并排年表</h1>
+  <p class="lead">公元 1998 至 40353。空白并非遗漏，是四座时钟彼此错开的证明。</p>
+  <div class="tl-controls">
+    <div class="tl-eras" aria-label="快速跳转纪元">%%TL_NAV%%</div>
+    <button type="button" id="tlKeyOnly" aria-pressed="false">仅看关键节点</button>
+  </div>
+  <div class="tl-legend" aria-hidden="true">
+    <span class="leg leg-A">艾朵</span>
+    <span class="leg leg-B">人类包包</span>
+    <span class="leg leg-N">人工智能包包 ／ 宁</span>
+    <span class="leg leg-W">世界</span>
+  </div>
+  <div class="tl-body">%%TIMELINE%%</div>
+</section>
+
 %%ARTICLES%%
 %%ABOUT%%
 </main>
+
+<!-- High-Resolution Artwork Lightbox -->
+<div id="lightbox" hidden role="dialog" aria-modal="true" aria-label="画稿原图">
+  <div class="lb-backdrop" data-close-lb></div>
+  <button type="button" class="lb-close" data-close-lb aria-label="关闭大图">×</button>
+  <figure class="lb-stage">
+    <img id="lbImg" alt="">
+    <figcaption id="lbCap"></figcaption>
+  </figure>
+</div>
+
 <script type="application/json" id="stardata">%%SEEDS%%</script>
+<script type="application/json" id="searchdata">%%SEARCHDATA%%</script>
+%%OFFLINEASSETS%%
 %%JS%%
-</body></html>
+</body>
+</html>

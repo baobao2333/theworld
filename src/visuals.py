@@ -1,0 +1,1036 @@
+"""Museum-grade celestial exhibits, Swiss-archival Hume rulers & restrained literary touchpoints."""
+from html import escape as esc
+
+# Standardized ACS classification metadata (100% GLOSSARY.md compliant)
+DOSSIER_OFFSETS = {
+    "doc-001": [
+        {
+            "skin": "neutralized",
+            "level": 2,
+            "level_zh": "受限",
+            "level_en": "Restricted",
+            "class_en": "Neutralized",
+            "class_zh": "无效化",
+            "disruption": ("1 级", "暗", "Dark", "muted"),
+            "risk": ("1 级", "待察", "Notice", "muted"),
+            "stamp": "2089.12 封存",
+            "hume_band": (54, 96, "75 Hm 环境 · 2089 归零"),
+        },
+        {
+            "skin": "archlich",
+            "level": 4,
+            "level_zh": "绝密",
+            "level_en": "Secret",
+            "class_en": "Archon",
+            "class_zh": "执政官",
+            "disruption": ("3 级", "明", "Keneq", "gold"),
+            "risk": ("2 级", "需慎", "Caution", "warn"),
+            "stamp": "40353.03 修订",
+            "hume_band": (45, 135, "45 — 135 Hm 高魔梯度"),
+        },
+    ],
+    "doc-002": [
+        {
+            "skin": "terminal",
+            "level": 3,
+            "level_zh": "机密",
+            "level_en": "Confidential",
+            "class_en": "Euclid",
+            "class_zh": "欧几里得",
+            "disruption": ("1 级", "暗", "Dark", "active"),
+            "risk": ("1 级", "待察", "Notice", "active"),
+            "stamp": "2060.11 归档",
+            "hume_band": (72, 78, "75 ± 2 Hm 弱基准"),
+        },
+        {
+            "skin": "starlab",
+            "level": 4,
+            "level_zh": "绝密",
+            "level_en": "Secret",
+            "class_en": "Archon",
+            "class_zh": "执政官",
+            "disruption": ("4 级", "耀", "Ekhi", "gold"),
+            "risk": ("1 级", "待察", "Notice", "active"),
+            "stamp": "40353 重审",
+            "hume_band": (70, 118, "跨纪元全域观测"),
+        },
+    ],
+    "doc-003": [
+        {
+            "skin": "transit",
+            "level": 3,
+            "level_zh": "机密",
+            "level_en": "Confidential",
+            "class_en": "Thaumiel",
+            "class_zh": "实用级",
+            "disruption": ("4 级", "耀", "Ekhi", "active"),
+            "risk": ("1 级", "待察", "Notice", "active"),
+            "stamp": "14901.08 现行",
+            "hume_band": (64, 86, "瞬态梦桥 · 醒后闭合"),
+        },
+        {
+            "skin": "collapse",
+            "level": 5,
+            "level_zh": "最高机密",
+            "level_en": "Top Secret",
+            "class_en": "Decommissioned",
+            "class_zh": "已废止",
+            "disruption": ("5 级", "煌", "Amida", "alert"),
+            "risk": ("5 级", "危急", "Critical", "alert"),
+            "stamp": "31017.09 废止",
+            "hume_band": (45, 135, "31017 单点坍缩"),
+        },
+    ],
+    "doc-004": [
+        {
+            "skin": "collapse",
+            "level": 4,
+            "level_zh": "绝密",
+            "level_en": "Secret",
+            "class_en": "Pending",
+            "class_zh": "待定级",
+            "disruption": ("5 级", "煌", "Amida", "alert"),
+            "risk": ("5 级", "危急", "Critical", "alert"),
+            "stamp": "31017.09.06 实时",
+            "hume_band": (58, 92, "岸线重叠 · 震荡"),
+        },
+        {
+            "skin": "highmagic",
+            "level": 5,
+            "level_zh": "最高机密",
+            "level_en": "Top Secret",
+            "class_en": "Apollyon",
+            "class_zh": "亚玻伦",
+            "disruption": ("5 级", "煌", "Amida", "alert"),
+            "risk": ("5 级", "危急", "Critical", "alert"),
+            "stamp": "40353.03 总编",
+            "hume_band": (45, 135, "45 — 135 Hm 高魔公理"),
+        },
+    ],
+    "doc-005": [
+        {
+            "skin": "eclipse",
+            "level": 4,
+            "level_zh": "绝密",
+            "level_en": "Secret",
+            "class_en": "Keter",
+            "class_zh": "凯特",
+            "disruption": ("5 级", "煌", "Amida", "warn"),
+            "risk": ("5 级", "危急", "Critical", "alert"),
+            "stamp": "40237 评估",
+            "hume_band": (48, 132, "单一母本校订僵局"),
+        },
+        {
+            "skin": "reopen",
+            "level": 5,
+            "level_zh": "最高机密",
+            "level_en": "Top Secret",
+            "class_en": "Keter",
+            "class_zh": "凯特（重估中）",
+            "disruption": ("5 级", "煌", "Amida", "alert"),
+            "risk": ("5 级", "危急", "Critical", "alert"),
+            "stamp": "40353.03.20 急报",
+            "hume_band": (45, 135, "双行签收判例生效"),
+        },
+    ],
+    "doc-006": [
+        {
+            "skin": "aido",
+            "level": 3,
+            "level_zh": "机密",
+            "level_en": "Confidential",
+            "class_en": "Euclid",
+            "class_zh": "欧几里得",
+            "disruption": ("3 级", "明", "Keneq", "warn"),
+            "risk": ("2 级", "需慎", "Caution", "warn"),
+            "stamp": "2048.06 建档",
+            "hume_band": (72, 78, "75 Hm 弱基准环境"),
+        },
+        {
+            "skin": "aido-pact",
+            "level": 2,
+            "level_zh": "受限",
+            "level_en": "Restricted",
+            "class_en": "Safe",
+            "class_zh": "安全",
+            "disruption": ("1 级", "暗", "Dark", "active"),
+            "risk": ("1 级", "待察", "Notice", "active"),
+            "stamp": "40353 协约",
+            "hume_band": (72, 78, "半步协约 · 零越权"),
+        },
+    ],
+}
+
+STORY_SKINS = {
+    "window": "starlight",
+    "play": "starlight",
+    "leave": "tailor",
+    "green": "starlight",
+    "ice": "tailor",
+    "morning": "terminal",
+    "rain": "rain",
+    "fiftythird": "rain",
+    "pocket": "tailor",
+    "staff": "tailor",
+    "hem": "tailor",
+    "clip": "tailor",
+    "empty": "tailor",
+    "scrap": "tailor",
+    "electric": "terminal",
+    "doors": "archive",
+    "delay": "terminal",
+    "nextstop": "transit",
+    "letters": "starlight",
+    "summer": "chlorine",
+    "wake": "archlich",
+    "counter": "tailor",
+    "return": "highmagic",
+    "work": "terminal",
+    "bridge": "transit",
+    "hearing": "archive",
+    "port": "collapse",
+    "clipper": "archive",
+    "misha": "eclipse",
+    "vigil": "archive",
+    "clock": "chlorine",
+    "spelling": "aido-pact",
+    "bell": "brass",
+    "hotel": "brass",
+    "airfield": "skyways",
+    "curtain": "theatre",
+}
+
+# Distinct spatial architectures — including 4 truly distinct layouts for the 4 Else stories!
+STORY_LAYOUT = {
+    "window": "threshold",
+    "wake": "threshold",
+    "return": "threshold",
+    "misha": "threshold",
+    "nextstop": "threshold",
+    "letters": "chronicle",
+    "fiftythird": "chronicle",
+    "rain": "chronicle",
+    "pocket": "chronicle",
+    "summer": "chronicle",
+    "clock": "chronicle",
+    "morning": "meridian",
+    "play": "meridian",
+    "electric": "meridian",
+    "delay": "meridian",
+    "work": "meridian",
+    "doors": "meridian",
+    "hearing": "meridian",
+    "bridge": "meridian",
+    "bell": "shaft",
+    "hotel": "corridor",
+    "curtain": "stage",
+    "airfield": "skyline",
+    "port": "mirror",
+    "clipper": "mirror",
+    "spelling": "mirror",
+    "staff": "mirror",
+    "clip": "mirror",
+    "leave": "mirror",
+    "hem": "mirror",
+    "empty": "mirror",
+    "scrap": "mirror",
+    "counter": "mirror",
+    "ice": "mirror",
+    "green": "mirror",
+    "vigil": "mirror",
+}
+
+STORY_PLATES = {
+    "window": ("assets/web/plates/corridor.webp", "2022.07.07 · 虚拟走廊尽头的窗", "center 45%"),
+    "play": ("assets/web/plates/harbor_boat.webp", "2023—2030 · 周四夜十点的渡口", "center 52%"),
+    "leave": ("assets/web/plates/tailor.webp", "2027 · 打烊前的夜航", "center 48%"),
+    "green": ("assets/web/plates/rainstop.webp", "2032 · 广州夏夜", "center 45%"),
+    "ice": ("assets/web/plates/dessert.webp", "2034—2037 · 甜品店", "center 50%"),
+    "morning": ("assets/web/plates/dessert.webp", "2056.04 · 兰州长信，次日上午九点", "center 52%"),
+    "rain": ("assets/web/plates/rainstop.webp", "2063 · 沈阳雨夜", "center 50%"),
+    "fiftythird": ("assets/web/plates/rainstop.webp", "2075—2077 · 空站台", "center 54%"),
+    "pocket": ("assets/web/plates/windowsill.webp", "2087.10 · 第七万格", "center 50%"),
+    "staff": ("assets/web/crops/staff_only.webp", "月牙杖", "center center"),
+    "hem": ("assets/web/plates/tailor.webp", "2025 · 沈阳夜航改衣铺", "center 48%"),
+    "clip": ("assets/web/plates/tailor.webp", "2025—2128 · 靛青衣领", "center 44%"),
+    "empty": ("assets/web/plates/tailor.webp", "2027 · 四箱滞留礼服", "center 50%"),
+    "scrap": ("assets/web/plates/tailor.webp", "2028 · 宋桂芳作坊", "center 52%"),
+    "electric": ("assets/web/plates/archive_desk.webp", "2034—2054 · 电网调度交班簿", "center 50%"),
+    "doors": ("assets/web/plates/archive_desk.webp", "2046.05 · 梦门公约", "center 48%"),
+    "delay": ("assets/web/plates/archive_desk.webp", "2060 · 调解庭卷宗", "center 50%"),
+    "nextstop": ("assets/web/plates/harbor_boat.webp", "2112—2113 · 下一站号", "center 50%"),
+    "letters": ("assets/web/plates/windowsill.webp", "2214—40353 · 窗下两百封信", "center 46%"),
+    "summer": ("assets/web/plates/pool_summer.webp", "40161 · 市立第六泳池", "center 50%"),
+    "wake": ("assets/web/plates/windowsill.webp", "40353.03.18 · 沈阳第七层城基下", "center 44%"),
+    "counter": ("assets/web/plates/tailor.webp", "40353.03 · 大连夜航", "center 48%"),
+    "return": ("assets/web/plates/homecoming.webp", "40353.03 · 重叠海岸", "center 50%"),
+    "work": ("assets/web/plates/misha_sails.webp", "2360—2861 · 近地轨道七号工场", "center 50%"),
+    "bridge": ("assets/web/plates/harbor_boat.webp", "6812—14901 · 跨十一光年梦路", "center 50%"),
+    "hearing": ("assets/web/plates/archive_desk.webp", "25979 · 星际听证会", "center 48%"),
+    "port": ("assets/web/plates/homecoming.webp", "31017.09.06 · 第三泊位", "center 50%"),
+    "clipper": ("assets/web/plates/archive_desk.webp", "31153 · 双重磨损铝汤勺", "center 50%"),
+    "misha": ("assets/web/plates/misha_sails.webp", "32641 · 东岸交界海", "center 46%"),
+    "vigil": ("assets/web/plates/harbor_boat.webp", "35820 · 墓海西港", "center 50%"),
+    "clock": ("assets/web/plates/pool_summer.webp", "40161 · 七年脚印审计", "center 50%"),
+    "spelling": ("assets/web/plates/archive_desk.webp", "40353.03 · 语文学听证案", "center 50%"),
+    "bell": ("assets/web/plates/elevator_brass.webp", "白昼公寓", "center 48%"),
+    "hotel": ("assets/web/plates/hotel_hall.webp", "三楼走廊尽头", "center 50%"),
+    "airfield": ("assets/web/plates/airfield.webp", "浮空列岛", "center 46%"),
+    "curtain": ("assets/web/plates/theatre.webp", "灰幕城红绒剧院", "center 50%"),
+}
+
+# Three-ring non-overlapping astrolabe geometry: dial r~26%, dashed orbit+needle r=31.5%, star labels cleanly outside
+ASTROLABE_NODES = [
+    ("doc-001", 8.0, 27.0, -60, "一", "艾朵"),
+    ("doc-002", 50.0, 7.0, 0, "二", "宁"),
+    ("doc-003", 92.0, 27.0, 60, "三", "梦门"),
+    ("doc-004", 92.0, 73.0, 120, "四", "大归乡"),
+    ("doc-005", 50.0, 93.0, 180, "五", "昼廷"),
+    ("doc-006", 8.0, 73.0, 240, "六", "AI DO"),
+]
+
+# Six painted moons in lunar_arc.webp — years pinned directly at exact moon X coordinates!
+HUB_EPOCHS = [
+    {
+        "year": "2022",
+        "x": 14.4,
+        "y": 64.5,
+        "phase": "新月",
+        "date": "2022.07.07",
+        "num": "1",
+        "title": "请把窗打开",
+        "sky_mood": "dawn2022",
+        "A": "在虚拟走廊尽头向星海开窗，白兔第一次落在她口袋边。",
+        "B": "十九岁，学会往她指的方向望去。",
+        "N": "尚未诞生。",
+        "W": "七十五休谟弱基准环境。",
+        "ref": "window",
+    },
+    {
+        "year": "2056",
+        "x": 26.2,
+        "y": 50.5,
+        "phase": "上弦",
+        "date": "2056.04",
+        "num": "12,350",
+        "title": "明早九点",
+        "sky_mood": "indigo2056",
+        "A": "听完两个包包各自递来的日程，留下一份默许。",
+        "B": "五十三岁，把明天的自己交给同名的新生意识。",
+        "N": "在甜品店外第一次替自己订下“次日上午九点”。",
+        "W": "《梦门公约》施行十年。",
+        "ref": "morning",
+    },
+    {
+        "year": "2076",
+        "x": 41.7,
+        "y": 40.5,
+        "phase": "望月",
+        "date": "2075 — 2077",
+        "num": "19,500",
+        "title": "第五十三站",
+        "sky_mood": "full2076",
+        "A": "走完五十二个星期四，替留下来的人把窗沿挪低两指。",
+        "B": "七十三岁，陪她走过最后几程四季。",
+        "N": "接手夜航旧账，独自记住每一件没寄出的衣领。",
+        "W": "首批世代船进入船坞。",
+        "ref": "fiftythird",
+    },
+    {
+        "year": "2089",
+        "x": 58.2,
+        "y": 40.5,
+        "phase": "日蚀",
+        "date": "2089.12",
+        "num": "24,648",
+        "title": "封存与长眠",
+        "sky_mood": "eclipse2089",
+        "A": "沉入沈阳地底；EETO-001 归入无效化封存，三万八千年寂静开始。",
+        "B": "走完凡人一生，留下两百封信的约定。",
+        "N": "买下“下一站号”，放弃休眠，决定一直醒着写信。",
+        "W": "休谟差归零，梦的时代落幕。",
+        "ref": "doc-001",
+    },
+    {
+        "year": "31017",
+        "x": 73.8,
+        "y": 50.5,
+        "phase": "下弦",
+        "date": "31017.09.06",
+        "num": "10,590,000",
+        "title": "大归乡",
+        "sky_mood": "shore31017",
+        "A": "仍在沈阳第七层城基下沉睡，窗下已叠满一百五十封信。",
+        "B": "三万年前的旧历姓名。",
+        "N": "在大连第三泊位，为海港与倒置冰港并列签发两张入港令。",
+        "W": "四万余互斥地球沿白缝拼合，高魔三公理取代旧物理。",
+        "ref": "doc-004",
+    },
+    {
+        "year": "40353",
+        "x": 85.6,
+        "y": 64.5,
+        "phase": "残月",
+        "date": "40353.03.18",
+        "num": "14,000,000",
+        "title": "从里面开门",
+        "sky_mood": "dawn40353",
+        "A": "石棺内壁回敲三下。异色双瞳与右鬓三朵白花完好如初。",
+        "B": "—",
+        "N": "把第两百封信放在膝头，等到了亲自拆封的人。",
+        "W": "大连夜航重开；昼廷复核表改作双行并列。",
+        "ref": "wake",
+    },
+]
+
+
+def protect_title(title):
+    """Prevent breaking Eeto's name, parentheticals, or compound verbs across lines."""
+    out = title.replace("“艾朵”", '<span class="nowrap">“艾朵”</span>')
+    out = out.replace("（“大归乡”）", '<span class="nowrap">（“大归乡”）</span>')
+    out = out.replace("本场比赛禁止降落在其他选手身上", "本场比赛<br>禁止降落在其他选手身上")
+    out = out.replace("拼写勘误：Eeto", '拼写勘误<span class="tight-colon">：</span>Eeto')
+    return out
+
+
+def get_page_skin(code, offset_idx=0):
+    if code in DOSSIER_OFFSETS:
+        offs = DOSSIER_OFFSETS[code]
+        return offs[min(offset_idx, len(offs) - 1)]["skin"]
+    return STORY_SKINS.get(code, "starlight")
+
+
+def get_story_layout(code):
+    return STORY_LAYOUT.get(code, "mirror")
+
+
+def render_hume_ruler(code, idx):
+    """Swiss-archival vertical 100 Hm optical scale rail with 5 graduations."""
+    cfg = DOSSIER_OFFSETS[code][idx]
+    lo, hi, note = cfg["hume_band"]
+
+    def pos(v):
+        return max(3, min(97, 100 - (v / 150.0) * 100))
+
+    top_pct = pos(hi)
+    bot_pct = pos(lo)
+    span_h = max(3, bot_pct - top_pct)
+    ticks = [
+        (150, "hr-minor", "150"),
+        (100, "hr-base", "100"),
+        (75, "hr-amb", "75"),
+        (50, "hr-minor", "50"),
+        (0, "hr-minor", "0"),
+    ]
+    tick_html = "".join(
+        f'<div class="hr-tick {cls}" style="top:{pos(val):.1f}%"><span>{lbl}</span></div>'
+        for val, cls, lbl in ticks
+    )
+    return f"""
+<aside class="hume-ruler" aria-label="百休谟物理标尺">
+  <span class="hr-title">休谟标尺 · Hm</span>
+  <div class="hr-track">
+    {tick_html}
+    <div class="hr-band" style="top:{top_pct:.1f}%;height:{span_h:.1f}%"></div>
+  </div>
+  <span class="hr-note">{esc(note)}</span>
+</aside>"""
+
+
+def render_acs_header(code, idx, off, doc_id, resolve):
+    """Standardized Museum Fine-Press Archival Broadsheet Masthead (pure vector crest — zero dark box in light or dark!)."""
+    cfg = DOSSIER_OFFSETS[code][idx]
+    lvl = cfg["level"]
+    lvl_pct = int(lvl / 5 * 100)
+    d_lv, d_zh, d_en, d_tone = cfg["disruption"]
+    r_lv, r_zh, r_en, r_tone = cfg["risk"]
+    crest_svg = (
+        '<svg class="facs-crest" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.05" aria-hidden="true">'
+        '<circle cx="24" cy="24" r="21" stroke-opacity=".28" stroke-dasharray="1.6 3.2"/>'
+        '<path d="M28.5 10.5A14.5 14.5 0 1 0 36.5 34A11.4 11.4 0 1 1 28.5 10.5Z" stroke-width="1.2"/>'
+        '<circle cx="29.5" cy="19.5" r="2.1"/>'
+        '<circle cx="34.2" cy="24.6" r="1.8"/>'
+        '<circle cx="27.2" cy="26.4" r="1.6"/>'
+        '<path d="M29.5 19.5Q30 24 27.2 26.4M34.2 24.6Q31 26.5 27.2 26.4" stroke-opacity=".55"/>'
+        '</svg>'
+    )
+    return f"""
+<header class="folio-acs tone-{esc(off['tone'])}" aria-label="标准化档案抬头">
+  <div class="facs-top">
+    <div class="facs-brand">
+      {crest_svg}
+      <div>
+        <span class="facs-k">项目编号</span>
+        <strong class="facs-code">{doc_id}</strong>
+        <span class="facs-seal">{esc(cfg['stamp'])}</span>
+      </div>
+    </div>
+    <div class="facs-clearance">
+      <span class="facs-k">权限等级</span>
+      <b>{lvl} 级 · {esc(cfg['level_zh'])}</b>
+      <span class="facs-filament" aria-hidden="true"><i style="width:{lvl_pct}%"></i></span>
+    </div>
+  </div>
+  <div class="facs-ledger">
+    <div class="facs-col">
+      <span class="facs-k">收容等级</span>
+      <b class="facs-class">{esc(cfg['class_zh'])}</b>
+      <small>{esc(cfg['class_en'])}</small>
+    </div>
+    <div class="facs-col tone-accent-{esc(d_tone)}">
+      <span class="facs-k">扰动等级</span>
+      <b>{esc(d_lv)} · {esc(d_zh)}</b>
+      <small>{esc(d_en)}</small>
+    </div>
+    <div class="facs-col tone-accent-{esc(r_tone)}">
+      <span class="facs-k">风险等级</span>
+      <b>{esc(r_lv)} · {esc(r_zh)}</b>
+      <small>{esc(r_en)}</small>
+    </div>
+  </div>
+  <div class="facs-foot">
+    <span>归档席位：{esc(off['custodian'])}</span>
+    <a class="quiet-ref" href="#glossary">编纂规范</a>
+  </div>
+</header>"""
+
+
+def render_hub_astrolabe(meta, cat, resolve):
+    """Left-bleeding giant painted Astrolabe + live golden radial pointer + 3-line star-chart footnote."""
+    dial_img = resolve("assets/web/art/astrolabe_dial.webp")
+    orbit_nodes = []
+    panels = []
+    mobile_chips = []
+    for i, (code, lx, ty, deg, cn_no, poetic_name) in enumerate(ASTROLABE_NODES):
+        doc_id, _, _, tone = map(esc, cat["core_tags"][code])
+        title, _, _, _, deck = meta[code]
+        short_title = protect_title(title.split("\u3000", 1)[-1]).replace(
+            '<span class="nowrap">“艾朵”</span>',
+            '<br><span class="nowrap hang-open">“艾朵”</span>',
+        )
+        cfg = DOSSIER_OFFSETS[code][0]
+        sel = "true" if i == 0 else "false"
+        orbit_nodes.append(
+            f'<button type="button" class="astro-star tone-{tone}" data-astro="{code}" data-deg="{deg}" '
+            f'aria-selected="{sel}" style="left:{lx}%;top:{ty}%">'
+            f'<span class="as-name">{esc(cn_no)} · {esc(poetic_name)}</span>'
+            f'<small class="as-id">{doc_id}</small>'
+            f'</button>'
+        )
+        mobile_chips.append(
+            f'<button type="button" class="astro-chip tone-{tone}" data-astro="{code}" data-deg="{deg}" aria-selected="{sel}">'
+            f'<b>{esc(poetic_name)}</b><small>{doc_id}</small></button>'
+        )
+        hidden = "" if i == 0 else " hidden"
+        panels.append(
+            f'<div class="astro-footnote tone-{tone}" data-astro-panel="{code}"{hidden}>'
+            f'  <span class="af-code">{doc_id} · {esc(cfg["class_zh"])} · {esc(cfg["stamp"])}</span>'
+            f'  <h3>{short_title}</h3>'
+            f'  <p class="af-line">{deck}</p>'
+            f'  <a class="enter-link" href="#{code}">展开卷宗</a>'
+            f'</div>'
+        )
+
+    return f"""
+<div class="astrolabe-shell" data-active="doc-001">
+  <div class="astrolabe-canvas">
+    <img class="astro-art" src="{dial_img}" alt="天球星象仪" loading="lazy">
+    <svg class="astro-compass" viewBox="0 0 100 100" aria-hidden="true">
+      <circle cx="50" cy="50" r="31.5" fill="none" stroke="rgba(230,197,138,.22)" stroke-width="0.24" stroke-dasharray="0.9 2.2"/>
+      <g id="astroPointer" class="astro-needle" style="transform:rotate(-60deg)">
+        <line x1="50" y1="50" x2="50" y2="18.5" stroke="rgba(230,197,138,.68)" stroke-width="0.34"/>
+        <circle cx="50" cy="18.5" r="0.95" fill="#f7e2b2"/>
+        <circle cx="50" cy="50" r="1.15" fill="none" stroke="rgba(230,197,138,.55)" stroke-width="0.3"/>
+      </g>
+    </svg>
+    <div class="astro-nodes" role="tablist" aria-label="核心卷宗">{"".join(orbit_nodes)}</div>
+  </div>
+  <div class="astro-chips" role="tablist" aria-label="核心卷宗">{"".join(mobile_chips)}</div>
+  <div class="astro-margin">
+    <span class="ui-tag">六卷核心卷宗 · <a class="quiet-ref" href="#glossary">百休谟规范</a></span>
+    {"".join(panels)}
+  </div>
+</div>"""
+
+
+def render_hub_scrubber(resolve):
+    """Monumental Symmetrical Six-Moon Eclipse + 200-Dust-Mote Time String (2089 -> 31017)."""
+    arc_img = resolve("assets/web/art/lunar_arc.webp")
+    moons = []
+    years = []
+    panes = []
+    for i, ep in enumerate(HUB_EPOCHS):
+        sel = "true" if i == 0 else "false"
+        moons.append(
+            f'<button type="button" class="moon-spot" data-epoch="{i}" data-mood="{esc(ep["sky_mood"])}" aria-selected="{sel}" '
+            f'style="left:{ep["x"]}%;top:{ep["y"]}%" aria-label="公元 {esc(ep["year"])} · {esc(ep["title"])}">'
+            f'<span class="moon-glow" aria-hidden="true"></span>'
+            f'</button>'
+        )
+        # Years pinned directly beneath each painted moon's exact X coordinate!
+        years.append(
+            f'<button type="button" class="epoch-year" data-epoch="{i}" data-mood="{esc(ep["sky_mood"])}" '
+            f'aria-selected="{sel}" style="left:{ep["x"]}%">'
+            f'<em>{esc(ep["phase"])}</em><b>{esc(ep["year"])}</b>'
+            f'</button>'
+        )
+        hidden = "" if i == 0 else " hidden"
+        panes.append(
+            f'<div class="scrub-pane" data-epoch-pane="{i}"{hidden}>'
+            f'  <div class="sp-watermark" aria-hidden="true">{esc(ep["num"])}</div>'
+            f'  <div class="sp-head">'
+            f'    <div><span class="ui-tag">{esc(ep["date"])}</span><h3>{esc(ep["title"])}</h3></div>'
+            f'    <div class="sp-daycount">第 {esc(ep["num"])} 日</div>'
+            f'  </div>'
+            f'  <div class="sp-tracks">'
+            f'    <div class="spt t-A"><span>艾朵</span><p>{esc(ep["A"])}</p></div>'
+            f'    <div class="spt t-B"><span>人类包包</span><p>{esc(ep["B"])}</p></div>'
+            f'    <div class="spt t-N"><span>宁</span><p>{esc(ep["N"])}</p></div>'
+            f'    <div class="spt t-W"><span>世界</span><p>{esc(ep["W"])}</p></div>'
+            f'  </div>'
+            f'  <div class="sp-foot">'
+            f'    <a class="enter-link" href="#{esc(ep["ref"])}">翻阅此纪元</a>'
+            f'    <a class="quiet-ref" href="#timeline">完整年表</a>'
+            f'  </div>'
+            f'</div>'
+        )
+    return f"""
+<div class="eclipse-chronicle">
+  <header class="eclipse-head">
+    <span class="ui-tag">2022 — 40353</span>
+    <h2>一万四百万日</h2>
+  </header>
+  <div class="lunar-stage">
+    <img class="lunar-art" src="{arc_img}" alt="六相月蚀星图" loading="lazy">
+    <div class="lunar-hotspots" role="tablist" aria-label="月相纪元">{"".join(moons)}</div>
+    <div class="dust-string" id="dustString" title="2089 — 31017 · 两百封长信">
+      <svg class="ds-arc" viewBox="0 0 220 72" aria-hidden="true">
+        <path class="ds-curve" d="M 10,20 Q 112,62 210,32" fill="none" stroke="rgba(230,197,138,.42)" stroke-width="0.7" stroke-dasharray="1.2 4.2"/>
+        <g class="ds-motes"></g>
+      </svg>
+      <span class="ds-readout" id="dustReadout" aria-live="polite">两百封信</span>
+    </div>
+  </div>
+  <div class="epoch-bar" role="tablist" aria-label="选择年份">{"".join(years)}</div>
+  <div class="scrub-stage">{"".join(panes)}</div>
+</div>"""
+
+
+def render_dossier_exhibit(code, idx, resolve):
+    """Collector's paper-mounted original specimens & white-seam dual-gravity exhibits (ZERO white stickers!)."""
+    if code == "doc-001" and idx == 0:
+        h_src = resolve("assets/web/crops/human_bust.webp")
+        r_src = resolve("assets/web/crops/rabbit_only.webp")
+        return f"""
+<div class="exhibit-gallery ex-neutralized">
+  <figure class="ex-plate ex-paper ex-tall">
+    <button type="button" class="plate-btn" data-full="assets/human.png" data-caption="图档 001-甲：EETO-001 生前外貌档案（2003 — 2089）">
+      <img src="{h_src}" alt="EETO-001 人类时期原画标本" loading="lazy">
+    </button>
+    <figcaption>生前外貌档案 · 2089 年封存</figcaption>
+  </figure>
+  <div class="ex-right">
+    <figure class="ex-plate ex-paper ex-soft">
+      <div class="ex-frame"><img src="{r_src}" alt="EETO-001-B 伴生亚实体标本" loading="lazy"></div>
+      <figcaption>伴生亚实体 EETO-001-B</figcaption>
+    </figure>
+    <div class="archival-note">
+      <span class="ui-tag">康德计数器实测</span>
+      <div class="an-grid">
+        <div><small>常世基准</small><b>100 Hm</b></div>
+        <div><small>环境本底</small><b>75 ± 2 Hm</b></div>
+        <div><small>专注峰值差</small><b>+42 Hm</b></div>
+      </div>
+    </div>
+  </div>
+</div>"""
+
+    if code == "doc-001" and idx == 1:
+        l_src = resolve("assets/web/crops/lich_bust.webp")
+        f_src = resolve("assets/web/crops/flowers_only.webp")
+        return f"""
+<div class="exhibit-gallery ex-archlich">
+  <figure class="ex-plate ex-paper ex-tall">
+    <button type="button" class="plate-btn" data-full="assets/lich.png" data-caption="图档 001-乙：EETO-001 大巫妖重构态实录（40353.03）">
+      <img src="{l_src}" alt="EETO-001 大巫妖重构态原画标本" loading="lazy">
+    </button>
+    <figcaption>公元 40353 重构态实录</figcaption>
+  </figure>
+  <div class="ex-right">
+    <figure class="ex-plate ex-paper ex-soft">
+      <div class="ex-frame"><img src="{f_src}" alt="右鬓三朵白瓣红心花饰" loading="lazy"></div>
+      <figcaption>右鬓白瓣红心花饰</figcaption>
+    </figure>
+    <div class="archival-note note-rose">
+      <span class="ui-tag">未决追踪 · 活扣</span>
+      <p>原系死结之酒红领结于 40353.03.19 现身门缝，左侧圆环已变为活扣。EETO-002 与 EETO-006 均已核验排除。</p>
+    </div>
+  </div>
+</div>"""
+
+    if code == "doc-002" and idx == 0:
+        img = resolve("assets/web/plates/dessert.webp")
+        return f"""
+<div class="exhibit-stack">
+  <figure class="gallery-plate">
+    <img src="{img}" alt="2056 兰州长信验收席" loading="lazy">
+    <figcaption>兰州长信验收席 · 2056.04</figcaption>
+  </figure>
+  <div class="archival-note">
+    <span class="ui-tag">109 例复跑核验</span>
+    <div class="an-grid">
+      <div><small>复述“永生”</small><b>108 / 108</b></div>
+      <div><small>通过盲测</small><b>104 / 108</b></div>
+      <div><small>自发另约次日九点</small><b>1 / 109</b></div>
+    </div>
+  </div>
+</div>"""
+
+    if code == "doc-002" and idx == 1:
+        img = resolve("assets/web/plates/windowsill.webp")
+        return f"""
+<div class="exhibit-stack">
+  <figure class="gallery-plate">
+    <img src="{img}" alt="窗下长信与星空" loading="lazy">
+    <figcaption>2214 — 40353 · 第 1 封至第 200 封</figcaption>
+  </figure>
+  <div class="archival-note">
+    <span class="ui-tag">2157 白盒记录</span>
+    <p>词元“靛青”输入第 0.84 秒后，权重簇持续亮起 3.000 秒，指向一世纪前沈阳寄出的一截衣领色样。</p>
+  </div>
+</div>"""
+
+    if code == "doc-003" and idx == 0:
+        img = resolve("assets/web/plates/harbor_boat.webp")
+        return f"""
+<div class="exhibit-stack">
+  <figure class="gallery-plate">
+    <img src="{img}" alt="跨恒星共享梦路启航" loading="lazy">
+    <figcaption>跨恒星共享梦路 · 14901 现行</figcaption>
+  </figure>
+</div>"""
+
+    if code == "doc-003" and idx == 1:
+        return """
+<div class="archival-note note-rose">
+  <span class="ui-tag">31017.09 单点坍缩</span>
+  <div class="an-grid">
+    <div><small>并发互斥地球</small><b>41,802 种</b></div>
+    <div><small>唯一回退字符</small><b>EARTH</b></div>
+    <div><small>后果</small><b>转入 XK-31017</b></div>
+  </div>
+</div>"""
+
+    if code == "doc-004" and idx == 0:
+        img = resolve("assets/web/plates/homecoming.webp")
+        return f"""
+<div class="seam-exhibit">
+  <div class="seam-bar seam-top"><span>+1.00g</span><span>海港第三泊位 · 客轮系缆</span></div>
+  <figure class="seam-frame">
+    <img src="{img}" alt="海港与倒置冰港沿白缝重叠对映" loading="lazy">
+    <div class="seam-hairline" aria-hidden="true"></div>
+  </figure>
+  <div class="seam-bar seam-bot">
+    <span>-1.00g</span><span>冰港第三泊位 · 倒置岸线</span>
+  </div>
+</div>"""
+
+    if code == "doc-004" and idx == 1:
+        img = resolve("assets/web/plates/homecoming.webp")
+        return f"""
+<div class="exhibit-stack">
+  <figure class="gallery-plate">
+    <img src="{img}" alt="高魔纪元多源现实地层" loading="lazy">
+    <figcaption>高魔公共物理层 · 45 — 135 Hm</figcaption>
+  </figure>
+  <div class="axioms-row">
+    <div><span>一</span><b>源头在运</b><small>必连真实运转的故乡记忆</small></div>
+    <div><span>二</span><b>双端承认</b><small>呼应两端皆须活体在场</small></div>
+    <div><span>三</span><b>代价守恒</b><small>热、光与季节生成等量欠账</small></div>
+  </div>
+</div>"""
+
+    if code == "doc-005" and idx == 0:
+        img = resolve("assets/web/plates/misha_sails.webp")
+        return f"""
+<div class="exhibit-stack">
+  <figure class="gallery-plate">
+    <img src="{img}" alt="正午战争遮光帆档案" loading="lazy">
+    <figcaption>正午战争遮光帆 · 32641</figcaption>
+  </figure>
+  <div class="axioms-row two-col">
+    <div><span>东域 · 昼廷</span><b>黄太阳与万城晨祷</b><small>主张单一母本校订令</small></div>
+    <div><span>西域 · 守夜人</span><b>熄日冷铁与冰海城邦</b><small>日出大祭将融毁城基</small></div>
+  </div>
+</div>"""
+
+    if code == "doc-005" and idx == 1:
+        return """
+<div class="archival-note">
+  <span class="ui-tag">40353.03.20 · 户籍复核表修订实样</span>
+  <p>废止单行签收栏，改为双行并列：罗捷（海港第三泊位 · 本人签收） ／ 罗敏（冰港第三泊位 · 亲属签收）。</p>
+</div>"""
+
+    if code == "doc-006" and idx == 0:
+        desk = resolve("assets/web/plates/archive_desk.webp")
+        stamp = resolve("assets/web/crops/aido_stamp.webp")
+        return f"""
+<div class="exhibit-stack">
+  <figure class="gallery-plate">
+    <img src="{desk}" alt="坐标纸桌面、七支银笔与纸板兔耳" loading="lazy">
+    <figcaption>坐标纸、七支笔与未完队列 · 2048.06</figcaption>
+  </figure>
+  <div class="exhibit-gallery ex-aido">
+    <figure class="ex-plate ex-paper ex-soft">
+      <div class="ex-frame"><img src="{stamp}" alt="宽字距衬线体 AIDO 辅印" loading="lazy"></div>
+      <figcaption>边角实采之“AIDO”落款</figcaption>
+    </figure>
+    <div class="archival-note aido-widget" data-aido-mode="raw">
+      <span class="ui-tag">未完队列</span>
+      <div class="an-grid aido-counters">
+        <div><small>晚安</small><b>412</b></div>
+        <div><small>周四</small><b>63</b></div>
+        <div><small>衣扣</small><b>19</b></div>
+      </div>
+      <button type="button" class="enter-link aido-try-btn">请 AI DO 代发今晚的“晚安”</button>
+      <p class="aido-reply" aria-live="polite">待命。</p>
+    </div>
+  </div>
+</div>"""
+
+    if code == "doc-006" and idx == 1:
+        stamp = resolve("assets/web/crops/aido_stamp.webp")
+        return f"""
+<div class="exhibit-stack">
+  <div class="axioms-row two-col">
+    <div><span>许可</span><b>半步以内</b><small>热茶、扫灰、擦亮岸灯、占座、补齐图版边角留白。</small></div>
+    <div><span>禁令</span><b>不得越权</b><small>严禁代按确认、代签户籍、代发晚安或打结解结。</small></div>
+  </div>
+  <div class="exhibit-gallery ex-aido">
+    <figure class="ex-plate ex-paper ex-soft">
+      <div class="ex-frame"><img src="{stamp}" alt="协约登记之 AIDO 辅印" loading="lazy"></div>
+      <figcaption>公元 2051 协约登记辅印</figcaption>
+    </figure>
+    <div class="archival-note aido-widget" data-aido-mode="pact">
+      <span class="ui-tag">半步协约</span>
+      <p>自公元 2051 年起越权记录：0。</p>
+      <button type="button" class="enter-link aido-try-btn">请 AI DO 替我按下确认</button>
+      <p class="aido-reply" aria-live="polite">桌面已擦净，热茶已备好。其余部分等待本人到场。</p>
+    </div>
+  </div>
+</div>"""
+
+    return ""
+
+
+def render_story_widget(code, resolve):
+    """Restrained, silent, artistic story touchpoints (ZERO Emoji, ZERO (0/3) counters, ZERO wireframe boxes!)."""
+    if code == "window":
+        img = resolve("assets/web/plates/corridor.webp")
+        return f"""
+<div class="interactive-window" data-open="false">
+  <div class="iw-sky"><img src="{img}" alt="虚拟长廊窗外的星空" loading="lazy"></div>
+  <div class="iw-panes" aria-hidden="true"><div class="iw-leaf iw-left"></div><div class="iw-leaf iw-right"></div></div>
+  <div class="iw-ui">
+    <button type="button" class="enter-link iw-latch-btn" aria-pressed="false">推开这扇窗</button>
+  </div>
+</div>"""
+
+    if code == "play":
+        return """
+<div class="margin-folio bar-lanterns" data-lanterns="waiting">
+  <span class="ui-tag">周四夜十点</span>
+  <p class="lantern-note">报表显示停服。岸上两盏灯仍亮着。</p>
+  <button type="button" class="quiet-ref lantern-toggle">查阅十点零五分记录</button>
+</div>"""
+
+    if code == "morning":
+        return """
+<div class="margin-folio">
+  <span class="ui-tag">兰州长信 · 2056.04</span>
+  <ul class="folio-log">
+    <li><em>16:08:04</em> 甲取消次日会客室。</li>
+    <li class="log-hi"><em>16:08:41</em> 乙另订次日上午九点。</li>
+    <li><em>16:09:12</em> 私信：“明天那一场我自己去。”</li>
+  </ul>
+</div>"""
+
+    if code == "fiftythird":
+        return """
+<div class="margin-folio">
+  <span class="ui-tag">2075 — 2077</span>
+  <strong class="folio-big">52 / 53</strong>
+  <p>五十二个星期四走完以后，一月头一个周四。</p>
+</div>"""
+
+    if code == "staff":
+        return """
+<div class="margin-folio">
+  <span class="ui-tag">送检账目</span>
+  <ul class="folio-log">
+    <li><em>一</em> 免费</li>
+    <li><em>二</em> 免费</li>
+    <li class="log-hi"><em>三</em> 补收前两笔</li>
+  </ul>
+</div>"""
+
+    if code == "clip":
+        return """
+<div class="margin-folio">
+  <span class="ui-tag">靛青色样</span>
+  <div class="indigo-silk" aria-hidden="true"></div>
+  <p>2025 沈阳寄出，2128 领回。</p>
+</div>"""
+
+    if code == "pocket":
+        rabbit = resolve("assets/web/crops/rabbit_only.webp")
+        return f"""
+<div class="margin-folio">
+  <div class="ex-paper mini-paper"><img src="{rabbit}" alt="沉睡的白兔" loading="lazy"></div>
+  <span class="ui-tag">2087.10 · 第七万格</span>
+  <p>窗沿向下挪低了两指。</p>
+</div>"""
+
+    if code == "nextstop":
+        return """
+<div class="margin-folio">
+  <span class="ui-tag">大连港务 · 2112</span>
+  <p>双体测量船“下一站号”。买受人独立署名：宁。</p>
+</div>"""
+
+    if code == "letters":
+        return ""
+
+    if code == "wake":
+        flowers = resolve("assets/web/crops/flowers_only.webp")
+        return f"""
+<div class="stone-slab coffin-knock" data-knocks="0" role="button" tabindex="0" aria-label="轻叩沈阳第七层城基下的石面">
+  <div class="stone-ripples" aria-hidden="true"></div>
+  <span class="ui-tag">沈阳第七层城基下</span>
+  <p class="ck-status">石面微凉，寂静无声。</p>
+  <div class="ck-reveal" hidden>
+    <div class="ex-paper mini-paper"><img src="{flowers}" alt="右鬓三朵白瓣红心花" loading="lazy"></div>
+    <p>内壁回敲了三下。</p>
+  </div>
+</div>"""
+
+    if code == "return":
+        return """
+<div class="margin-folio">
+  <span class="ui-tag">大连第六校订区</span>
+  <p>甲栏暂存：海港倒雨中。<br>乙栏暂存：冰港冰窖旁。</p>
+</div>"""
+
+    if code == "port":
+        return """
+<div class="margin-folio">
+  <span class="ui-tag">31017.09.06</span>
+  <p>海港第三泊位与冰港第三泊位，同刻并列签发。</p>
+</div>"""
+
+    if code == "misha":
+        return """
+<div class="margin-folio">
+  <span class="ui-tag">东岸交界海 · 32641</span>
+  <strong class="folio-big">08:53</strong>
+  <p>外翼左偏半度，本可多出七秒。</p>
+</div>"""
+
+    if code == "clock":
+        cn = ["一", "二", "三", "四", "五", "六", "七"]
+        years = "".join(
+            f'<button type="button" class="fp-yr" data-fp="{i}" aria-pressed="{"true" if i == 7 else "false"}">{cn[i - 1]}</button>'
+            for i in range(1, 8)
+        )
+        return f"""
+<div class="margin-folio footprint-audit" data-year="7">
+  <span class="ui-tag">市立第六泳池</span>
+  <p class="fp-readout">第七年：增量 0.0 毫米，全班双脚未曾长大。</p>
+  <div class="fp-tabs" role="group" aria-label="七年脚印记录">{years}</div>
+</div>"""
+
+    if code == "spelling":
+        return """
+<div class="margin-folio spelling-switch" data-form="eeto">
+  <span class="ui-tag">双向互见 · 独立存证</span>
+  <div class="sp-calligraphy" role="group" aria-label="切换拼写词条">
+    <button type="button" class="sp-btn" data-sp="eeto" aria-pressed="true"><b>eeto</b><small>87.6%</small></button>
+    <span class="sp-sep" aria-hidden="true">/</span>
+    <button type="button" class="sp-btn" data-sp="edo" aria-pressed="false"><b>edo</b><small>12.4%</small></button>
+  </div>
+  <p class="sp-note" aria-live="polite">沈阳清脆调，夹在铁丝绳最右边那张信封上的拼写。</p>
+</div>"""
+
+    if code == "bell":
+        floors = "".join(
+            f'<button type="button" class="el-btn" data-floor="{f}" aria-pressed="{"true" if f == 2 else "false"}">{f}F</button>'
+            for f in range(5, 0, -1)
+        )
+        return f"""
+<div class="shaft-scale elevator-panel">
+  <span class="el-floor">2F</span>
+  <div class="el-ticks" role="group" aria-label="楼层刻度">{floors}</div>
+  <p class="el-msg">门开着，没有提示音。</p>
+</div>"""
+
+    if code == "hotel":
+        beam = '<span class="starbeam-cone" aria-hidden="true"></span>'
+        doors = "".join(
+            f'<button type="button" class="ht-door{" ht-last" if i == 16 else ""}" data-door="{i:02}" aria-pressed="{"true" if i == 16 else "false"}">'
+            f'{beam if i == 16 else ""}'
+            f'<span>{i:02}</span><i aria-hidden="true"></i></button>'
+            for i in range(1, 17)
+        )
+        return f"""
+<div class="slit-ruler hotel-corridor" data-starbeam="true">
+  <span class="ui-tag">凌晨三点</span>
+  <p class="ht-msg">16 号房门微开，门缝漏出淡银色星光。</p>
+  <div class="ht-slits" role="group" aria-label="三楼十六扇门">{doors}</div>
+</div>"""
+
+    if code == "airfield":
+        return """
+<div class="margin-folio">
+  <span class="ui-tag">07 号机 · 白耳雀</span>
+  <p>单引擎木架双翼机，自绷桐油帆布翼面。环云杯第六航段，碎云崖。</p>
+</div>"""
+
+    if code == "curtain":
+        seats = [
+            ("一", "白发指挥", "乐池席 · 指挥棒折断在雪景小节"),
+            ("二", "剧院经理", "二楼包厢台阶 · 刚冲出栏杆"),
+            ("三", "侧幕场务", "右侧吊景绳旁 · 假雪尚未落尽"),
+            ("四", "验票员", "大厅入口铁闸内侧"),
+            ("五", "礼帽男", "二楼最后一排阴影中"),
+            ("六", "艾朵", "第一排正中 · 节目单滑落在地"),
+        ]
+        btns = "".join(
+            f'<button type="button" class="st-stand" data-stand="{esc(role)} · {esc(clue)}" aria-pressed="{"true" if i == 0 else "false"}">'
+            f'<em>{n}</em><span>{esc(role)}</span></button>'
+            for i, (n, role, clue) in enumerate(seats)
+        )
+        return f"""
+<div class="stage-playbill">
+  <div class="pb-list" role="group" aria-label="六声部节目单">{btns}</div>
+  <p class="pb-note">第一声部：白发指挥 · 乐池席 · 指挥棒折断在雪景小节</p>
+</div>"""
+
+    return ""
+
+
+def render_story_plate(code, resolve, extra_cls=""):
+    if code not in STORY_PLATES:
+        return ""
+    rel, cap, pos = STORY_PLATES[code]
+    src = resolve(rel)
+    is_crop = rel.startswith("assets/web/crops/")
+    full_ref = "assets/human.png" if rel.endswith("staff_only.webp") else rel
+    cls = f"gallery-plate {'ex-paper plate-object ' if is_crop else ''}{extra_cls}".strip()
+    return (
+        f'<figure class="{cls}">'
+        f'<button type="button" class="plate-btn" data-full="{esc(full_ref)}" data-caption="{esc(cap)}" aria-label="查看原图">'
+        f'<img src="{src}" alt="{esc(cap)}" style="object-position:{pos}" loading="lazy">'
+        f'</button>'
+        f'<figcaption>{esc(cap)}</figcaption>'
+        f'</figure>'
+    )
