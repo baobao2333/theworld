@@ -4,7 +4,6 @@ from html import escape as esc
 from html.parser import HTMLParser
 from itertools import groupby
 import argparse
-from src.aido import render as draw_aido
 import json
 import os
 import re
@@ -169,8 +168,7 @@ def render(offline=False):
     revision = ""
     if "return" in order:
         revision = '<p><b>大归乡增刊</b>　港务通告之后，有了领走那份抄件的人。新增<a href="#return">《大归乡》</a>，插在《临时营业》和尾声之间，尾声仍保留原来的地址。</p>'
-    values = dict(CSS=css, JS=js, PORTRAIT=draw_aido(), WINDOW=read("src/window.svg"),
-                  LETTER=read("src/letter.svg"),
+    values = dict(CSS=css, JS=js, SEEDS=read("src/stars.json"),
                   SEARCH="".join(item(c, full=True) for c in serial + shelves + cat["else"]),
                   ARTICLES="\n".join(article(c).replace('<div class="endmark">', values_link+'<div class="endmark">') if c == "return" else article(c) for c in order), ABOUT=extra.replace("%%REVISION%%", revision))
     page = read("src/template.html")
@@ -200,7 +198,14 @@ class Check(HTMLParser):
                 assert Path(path).is_file(), path
         assert "%%" not in page
         assert not re.search(r"<(?:img|image|picture)\b|data:image/|\.png\b", page, re.I)
-        assert len(re.findall(r' data-thread="', page)) > 90
+        sky = page.split('<div class="sky"', 1)[1].split('<nav class="rail"', 1)[0]
+        assert sky.count("<canvas") == 1 and "<svg" not in sky and "data-thread" not in page
+        samples = json.loads(page.split('id="stardata">',1)[1].split('</script>',1)[0])
+        assert len(samples) == 3 and len({len(scene) for scene in samples}) == 1
+        for scene in samples:
+            assert len(scene) % 4 == 0 and len(scene) >= 4 * 1000
+            assert all(0 <= v <= 99 for v in scene[2::4])
+            assert all(0 <= v <= 4 for v in scene[3::4])
 
 
 if __name__ == "__main__":

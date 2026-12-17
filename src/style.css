@@ -29,42 +29,18 @@ html.menu-open{overflow:hidden;scroll-snap-type:none}
 #hub{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 @supports(height:100dvh){:root{--height:100dvh}}
 .sky,#aether,#stars,#toc{position:fixed;top:0;right:0;bottom:0;left:0}
-.sky,#aether,#stars,#frame,.text,.stop{pointer-events:none}
+.sky,#aether,#stars,.text,.stop{pointer-events:none}
 .sky{overflow:hidden;background:
-  radial-gradient(ellipse at 53% 43%,#131834 0,transparent 54%),
-  radial-gradient(ellipse at 10% 0,#0d1730,transparent 65%),
+  radial-gradient(ellipse at 53% 43%,#0d1730 0,transparent 54%),
+  radial-gradient(ellipse at 10% 0,#0b1529,transparent 65%),
   linear-gradient(150deg,#070b1f,#050717 65%,#040514)}
 #aether{background:
-  radial-gradient(ellipse at 55% 47%,rgba(96,79,174,.14),transparent 43%),
-  radial-gradient(ellipse at 34% 51%,rgba(56,106,211,.09),transparent 45%),
-  radial-gradient(ellipse at 88% 76%,rgba(87,36,117,.10),transparent 34%);
-  transition:filter 1s;will-change:transform}
+  radial-gradient(ellipse at 55% 47%,rgba(90,95,183,.10),transparent 43%),
+  radial-gradient(ellipse at 34% 51%,rgba(40,107,188,.08),transparent 45%),
+  radial-gradient(ellipse at 88% 76%,rgba(87,36,117,.08),transparent 34%);
+  transition:filter 1s}
 .sky:after{content:"";display:block;position:absolute;top:0;bottom:0;left:0;right:0;box-shadow:inset 0 0 10vmax #02051a55}
-#frame{position:absolute;width:min(89vw,77vh);left:50%;top:42%;transform:translate(-50%,-50%);transform-origin:50% 50%;will-change:transform}
-#weave,#dust{display:block;width:100%;overflow:visible}
-#dust{position:absolute;top:-25%;left:-25%;width:150%;height:150%;pointer-events:none}
-.vision{transform-origin:500px 350px;will-change:opacity}
-#spirit{opacity:1}
-#glass,#letter,.night-pin,.rest-eye,.smile{opacity:0}
-.away .day-pin,.away .crown{opacity:0}
-.away .night-pin{opacity:1}
-.away #portrait-art{filter:saturate(.53) brightness(1.13)}
-.away .open-eye{opacity:.85}
-.open-eye,.rest-eye,.iris,.mouth,.smile,.ear,.crown,.tail{transform-box:fill-box;transform-origin:center}
-.ear{transform-origin:94% 40%;animation:listen 8s ease-in-out infinite}
-.ear.second{animation-delay:-3.1s}
-.tail{transform-origin:86% 9%;animation:ripple 7s ease-in-out infinite}
-.crown{transform-origin:50% 96%;animation:wave 5s ease-in-out infinite}
-@keyframes wave{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(4deg)}}
-@keyframes ripple{0%,100%{transform:skewX(1deg) scaleY(.97)}50%{transform:skewX(-6deg) scaleY(1.05)}}
-@keyframes listen{0%,100%{transform:rotate(0)}50%{transform:rotate(2.35deg)}66%{transform:rotate(.7deg)}69%{transform:rotate(2.8deg)}75%{transform:rotate(1.1deg)}}
-.open-eye,.rest-eye,.mouth,.smile{transition:opacity .09s,transform .12s}
-.blink .open-eye,.wink .open-eye.left-eye{transform:scaleY(.02);opacity:0}
-.blink .rest-eye,.wink .left-rest,.wink .smile{opacity:1}
-.wink .mouth{opacity:0}
-.wink .ear{animation:none;transform:rotate(8deg) translateY(-3px);transition:transform .27s}
-.wink .ear.second{transform:rotate(-4deg)}
-/* A still point for the title. The drawings rise and fall around it. */
+/* A still point for the title. The star field drifts around it. */
 .stop{width:100%;height:var(--height);position:relative;scroll-snap-align:start}
 .text{position:absolute;left:50%;top:74%;width:max-content;max-width:92vw;text-align:center;
   transform:translate(-50%,-50%);color:#fff6ff;white-space:nowrap;pointer-events:auto}
