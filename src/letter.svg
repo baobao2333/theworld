@@ -1,0 +1,204 @@
+<g id="letter-art">
+<defs>
+  <linearGradient id="l-foil" x1="0" y1="0" x2="1" y2=".48">
+    <stop stop-color="#ae7eaf"/><stop offset=".14" stop-color="#fff9ec"/><stop offset=".25" stop-color="#f1b182"/>
+    <stop offset=".45" stop-color="#ffd9a0"/><stop offset=".59" stop-color="#fffdee"/><stop offset=".78" stop-color="#e8a471"/>
+    <stop offset="1" stop-color="#ffdebd"/>
+  </linearGradient>
+  <linearGradient id="l-side" x1="0" y1=".95" x2=".4" y2="0">
+    <stop stop-color="#403053" stop-opacity=".56"/><stop offset=".48" stop-color="#161635" stop-opacity=".90"/>
+    <stop offset=".84" stop-color="#713d6d" stop-opacity=".52"/><stop offset="1" stop-color="#ffc39d" stop-opacity=".55"/>
+  </linearGradient>
+  <linearGradient id="l-paper" x1="0" y1="1" x2=".45" y2="0">
+    <stop stop-color="#060919" stop-opacity=".9"/><stop offset=".66" stop-color="#493955" stop-opacity=".42"/>
+    <stop offset="1" stop-color="#b8bdea" stop-opacity=".11"/>
+  </linearGradient>
+  <linearGradient id="l-aura" x1=".16" y1="0" x2=".72" y2="1">
+    <stop stop-color="#8285e7" stop-opacity="0"/><stop offset=".16" stop-color="#bfb5fd"/>
+    <stop offset=".42" stop-color="#fff5f1"/><stop offset=".7" stop-color="#ffb89e"/><stop offset="1" stop-color="#f583bd" stop-opacity="0"/>
+  </linearGradient>
+  <linearGradient id="l-rose" x1=".2" y1="0" x2=".78" y2="1">
+    <stop stop-color="#fff7db"/><stop offset=".3" stop-color="#ffcea2"/><stop offset=".5" stop-color="#f99ad9"/>
+    <stop offset="1" stop-color="#a491f7"/>
+  </linearGradient>
+  <linearGradient id="l-dust" x1="0" y1="1" x2="1" y2="0">
+    <stop stop-color="#f5adf2" stop-opacity="0"/><stop offset=".37" stop-color="#ffe3ba"/>
+    <stop offset=".7" stop-color="#ffd99d"/><stop offset="1" stop-color="#b49ced" stop-opacity="0"/>
+  </linearGradient>
+  <radialGradient id="l-mist">
+    <stop stop-color="#ffcd96" stop-opacity=".54"/><stop offset=".25" stop-color="#f799c8" stop-opacity=".20"/>
+    <stop offset=".59" stop-color="#a772db" stop-opacity=".11"/><stop offset="1" stop-color="#6369ca" stop-opacity="0"/>
+  </radialGradient>
+  <radialGradient id="l-shine">
+    <stop stop-color="#fffdeb"/><stop offset=".10" stop-color="#ffe5a7" stop-opacity=".86"/>
+    <stop offset=".28" stop-color="#ffae88" stop-opacity=".38"/><stop offset="1" stop-color="#ff947b" stop-opacity="0"/>
+  </radialGradient>
+  <radialGradient id="l-stone" cx=".4" cy=".3" r=".7">
+    <stop stop-color="#8b477a"/><stop offset=".38" stop-color="#481f50"/><stop offset=".76" stop-color="#181839"/>
+    <stop offset=".87" stop-color="#833c67"/><stop offset="1" stop-color="#281331"/>
+  </radialGradient>
+  <g id="l-glint">
+    <circle r="24" fill="url(#l-shine)" opacity=".66"/>
+    <path d="M0-20C1-3 2-2 12 0C2 2 1 3 0 20C-1 3-2 2-12 0C-2-2-1-3 0-20Z" fill="#fff7ed"/>
+  </g>
+  <g id="l-pin">
+    <circle r="13" fill="url(#l-shine)" opacity=".50"/><circle r="1.7" fill="#fffaf1"/>
+  </g>
+  <g id="l-spindle" fill="none" stroke-linejoin="round">
+    <path d="M0-27L8 0 0 26-8 0Z" fill="#ef93c4" fill-opacity=".22" stroke="url(#l-foil)" stroke-width="1.5"/>
+    <path d="M0-18L3 0 0 17-3 0Z" fill="#ffd8bf"/><path d="M-12 0H12" stroke="#ffe4bf" stroke-width=".8"/>
+    <use href="#l-pin"/>
+  </g>
+  <g id="l-petal">
+    <path d="M0 0Q-4-13 4-20Q13-27 14-31Q17-8 0 0Z" stroke="url(#l-rose)" stroke-width="1.3" fill="url(#l-rose)" fill-opacity=".25"/>
+    <path d="M0 0Q9-16 12-19" stroke="#f99ad9" stroke-width=".85" fill="none"/>
+  </g>
+  <g id="l-corner" fill="none" stroke="url(#l-foil)" stroke-width="1.08">
+    <path d="M0-59V0H91M7-49V-7H75" stroke-opacity=".68"/>
+    <path d="M7-42C7-13 17-7 41-7M8-8C8-16 22-26 29-23C25-14 18-11 8-8ZM10-11L38-31M25-21C29-18 38-20 50-14C37-12 30-14 25-21Z"/>
+    <path d="M2-42L7-52 12-42 7-32Z" fill="#ffe5be" fill-opacity=".42"/><use href="#l-pin" x="7" y="-7" stroke="none"/>
+  </g>
+  <g id="l-waxwing" stroke="url(#l-rose)" fill="none" stroke-width="1.05">
+    <path d="M0 0C-32-21-63-16-83-3C-117 20-141 1-121-12C-107-20-93-11-101-6C-107-3-111-7-110-9"/>
+    <path d="M-7 0C-54-6-62 9-72 11C-98 20-98-5-80-9C-65-11-67-1-71-2M-98 5C-87-19-72-19-61-21C-68-13-88-13-98 5Z"/>
+    <path d="M-36-4L-48-9-60-2-48 2Z" fill="#ffdaac" fill-opacity=".45"/>
+    <circle cx="-130" cy="0" r="2"/><use href="#l-glint" transform="translate(-141 -1) scale(.5)" stroke="none"/>
+  </g>
+</defs>
+<style>
+@keyframes l-signal {0%,100%{opacity:.46}48%{opacity:1}}
+@keyframes l-rise {0%,100%{transform:translate(0,3px)}50%{transform:translate(4px,-5px)}}
+@keyframes l-travel {to{stroke-dashoffset:-98}}
+@media (prefers-reduced-motion:no-preference){
+ #letter-art .l-pulse{animation:l-signal 5.5s ease-in-out infinite}
+ #letter-art .l-air{animation:l-rise 7.7s ease-in-out infinite}
+ #letter-art .l-flow{animation:l-travel 13s linear infinite}
+}
+</style>
+<ellipse cx="510" cy="335" rx="409" ry="276" fill="url(#l-mist)" opacity=".62"/>
+<g fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <!-- Two crossing currents, beyond the unfolded paper. -->
+  <g stroke="url(#l-dust)">
+    <path data-thread="gold" d="M75 496C196 578 418 383 626 244S918 126 927 232" stroke-width="1.6" opacity=".86"/>
+    <path d="M55 482C196 610 445 357 632 242S894 112 961 192M142 469C351 502 696 58 909 178" stroke-width=".85" opacity=".7"/>
+    <path d="M80 526C275 542 448 387 648 231S914 145 950 197" stroke-dasharray="1 6" opacity=".86" stroke-width="1.3" class="l-flow"/>
+    <path data-thread="gold" d="M106 173C238 123 394 291 580 421C748 541 884 494 891 410C896 362 778 345 707 327" stroke-width="1.3" opacity=".76"/>
+    <path d="M84 180C224 109 455 340 576 423C731 532 893 540 898 411M752 445C850 529 975 429 926 359" stroke-width=".8" opacity=".64"/>
+  </g>
+  <path d="M168 236L203 148 272 176 316 130 401 152M754 226L801 166 852 202 883 153" stroke="#ffcdb6" stroke-opacity=".28" stroke-dasharray="2 4" stroke-width="1.2"/>
+  <g stroke="#dfccff" stroke-width=".8" opacity=".42">
+    <circle cx="203" cy="148" r="7"/><circle cx="316" cy="130" r="3"/><circle cx="801" cy="166" r="8"/>
+    <path d="M801 139V193M777 166H826M203 127V170M184 148H222"/>
+  </g>
+  <use href="#l-glint" transform="translate(203 148) scale(.76)"/>
+  <use href="#l-glint" transform="translate(801 166)"/>
+  <use href="#l-pin" x="168" y="236"/><use href="#l-pin" x="272" y="176"/><use href="#l-pin" x="316" y="130"/>
+  <use href="#l-pin" x="852" y="202"/><use href="#l-pin" x="883" y="153"/>
+  <g transform="rotate(-12 500 375)">
+    <!-- Back flap and the inset card. -->
+    <path data-thread="gold" d="M258 316L477 157Q500 140 523 157L742 316V575Q742 580 737 580H263Q258 580 258 575Z" stroke="url(#l-foil)" stroke-width="2.3" fill="url(#l-paper)"/>
+    <path d="M260 326L484 163Q500 151 516 163L741 326M259 332L486 170Q500 158 514 170L741 332" stroke="url(#l-rose)" stroke-opacity=".65" stroke-width="1"/>
+    <path d="M266 320L480 158Q500 143 520 158L733 318" stroke="#f8d9b3" opacity=".24" stroke-width="10"/>
+    <g transform="rotate(7 500 447)">
+      <path data-thread="gold" d="M301 438V214Q301 205 310 205H678Q688 205 688 214V458L496 502Z" fill="#0c1027" fill-opacity=".81" stroke="#ffdbb9" stroke-width="1.6"/>
+      <path d="M301 438V214Q301 205 310 205H678Q688 205 688 214V458L496 502Z" fill="url(#l-paper)"/>
+      <path d="M312 430V236Q332 236 332 216H657Q657 236 677 236V430M324 417V244Q338 244 339 224H650Q650 242 667 244V427" stroke="url(#l-foil)" stroke-width="1.1" opacity=".67"/>
+      <path d="M319 215L327 223L319 231L311 223Z M671 215L679 223L671 231L663 223Z" stroke="url(#l-foil)" fill="#ffdfac" fill-opacity=".58"/>
+      <path d="M380 311H457M532 311H610M376 353H612M394 366H591M414 379H573" stroke="url(#l-foil)" stroke-width="1" opacity=".58"/>
+      <path d="M468 311Q492 311 494 280Q498 311 522 311Q498 311 494 341Q492 311 468 311Z" fill="url(#l-rose)" opacity=".86" stroke="#fff5ed" stroke-width="1"/>
+      <path d="M494 271V350M458 311H531" stroke="#ffe8c3" stroke-width="1"/>
+      <circle cx="494" cy="311" r="60" fill="url(#l-shine)" opacity=".72"/>
+      <use href="#l-glint" x="494" y="311"/>
+      <path d="M319 258V311M671 278V315" stroke="#e9dbfb" stroke-opacity=".47" stroke-dasharray="1 5"/>
+    </g>
+    <!-- Folded side gussets. -->
+    <path data-thread="gold" d="M258 316L500 462 742 316V575Q742 580 737 580H263Q258 580 258 575Z" fill="#100f29" fill-opacity=".90" stroke="url(#l-foil)" stroke-width="2"/>
+    <path d="M258 316L500 462 742 316V575Q742 580 737 580H263Q258 580 258 575Z" fill="url(#l-side)"/>
+    <path d="M260 328L500 472 740 328M260 334L500 479 740 334M267 348V557M733 349V559" stroke="url(#l-foil)" stroke-width="1.04" opacity=".80"/>
+    <path d="M275 352L469 470M725 352L531 470" stroke="#f7bcaa" stroke-dasharray="2 5" stroke-width="1"/>
+    <path d="M271 353Q277 410 307 420Q285 425 271 477M729 353Q723 410 693 420Q715 425 729 477" stroke="url(#l-rose)" stroke-width="1.2" opacity=".75"/>
+    <use href="#l-spindle" transform="translate(284 419) scale(.66)"/><use href="#l-spindle" transform="translate(716 419) scale(.66)"/>
+    <path data-thread="gold" d="M260 577L458 430Q500 398 542 430L740 577Q739 580 736 580H264Q261 580 260 577Z" fill="#0b0b22" stroke="url(#l-foil)" stroke-width="2.4"/>
+    <path d="M260 577L458 430Q500 398 542 430L740 577Z" fill="url(#l-side)"/>
+    <path d="M277 576L466 437Q500 411 534 437L723 576M289 576L469 444Q500 419 531 444L711 576M275 571H725" stroke="url(#l-foil)" stroke-width="1" stroke-opacity=".7"/>
+    <path d="M309 571L473 449Q500 430 527 449L691 571" stroke="#ffdbbc" stroke-width="1.1" stroke-dasharray="1 5" opacity=".55"/>
+    <use href="#l-corner" transform="translate(268 570)"/>
+    <use href="#l-corner" transform="translate(732 570) scale(-1 1)"/>
+    <path d="M340 554H660M399 560H601" stroke="url(#l-foil)" opacity=".65"/>
+    <path d="M337 554L350 550L364 554L350 558Z M663 554L650 550L636 554L650 558Z" fill="#ffe8b9"/>
+    <use href="#l-waxwing" transform="translate(500 531) scale(.79)"/>
+    <use href="#l-waxwing" transform="translate(500 531) scale(-.79 .79)"/>
+    <use href="#l-glint" transform="translate(258 316) scale(1.15)"/>
+    <use href="#l-glint" transform="translate(742 316) scale(.68)"/>
+    <use href="#l-glint" transform="translate(742 580) scale(1.22)"/>
+    <use href="#l-glint" transform="translate(257 578) scale(.74)"/>
+    <use href="#l-pin" x="316" y="351"/><use href="#l-pin" x="670" y="359"/>
+    <!-- The seal catches the light from the first dawn. -->
+    <g transform="translate(500 435)">
+      <circle r="99" fill="url(#l-shine)" opacity=".55"/>
+      <path data-thread="gold" d="M-8-57Q2-66 17-58L33-54Q47-52 50-37L59-24Q66-14 60-2L60 15Q60 31 48 37L36 47Q30 60 14 59L-4 63Q-17 67-27 56L-43 49Q-54 45-55 30L-63 14Q-70 4-63-9L-61-27Q-60-37-47-43L-34-52Q-25-63-8-57Z" fill="url(#l-stone)" stroke="url(#l-rose)" stroke-width="2"/>
+      <circle data-thread="gold" r="53" stroke="url(#l-foil)" stroke-width="2.2"/>
+      <circle r="49" stroke="#ffe4bb" opacity=".68" stroke-width="1.1" stroke-dasharray=".9 3"/>
+      <circle r="44" stroke="url(#l-foil)" stroke-width=".95"/>
+      <path d="M-2-34A34 34 0 1 0 34 1A27 27 0 1 1-2-34Z" fill="url(#l-foil)" fill-opacity=".89" stroke="#fff9dc" stroke-width="1.1"/>
+      <use href="#l-glint" transform="translate(10 -7) scale(1.18)"/>
+      <use href="#l-pin" x="28" y="-20"/><use href="#l-pin" x="2" y="12"/>
+      <path d="M-51 3Q-25 30 20 18Q60 9 62-2Q62-8 46-9" stroke="#ffe7bb" stroke-width="1.3" opacity=".77"/>
+      <use href="#l-glint" transform="translate(-42 -31) scale(.71)"/>
+    </g>
+  </g>
+  <!-- A handful of light pulled out with the letter. -->
+  <ellipse cx="522" cy="273" rx="184" ry="214" fill="url(#l-mist)" opacity=".82"/>
+  <g stroke="url(#l-aura)">
+    <path data-thread="gold" d="M482 304C439 187 702 240 744 126C757 89 723 69 677 81C635 92 624 128 666 126C695 125 729 64 810 47" stroke-width="1.65"/>
+    <path d="M467 300C469 195 725 243 750 118C760 75 695 60 663 89M477 294C444 155 738 279 736 99M469 273C469 180 748 248 734 92" stroke-width=".85" opacity=".74"/>
+    <path data-thread="gold" d="M521 299C574 220 419 167 324 118C228 71 156 112 177 187" stroke-width="1.5"/>
+    <path d="M496 272C522 188 345 123 294 116C195 103 180 151 168 176M511 287C526 215 412 129 304 106C188 81 140 148 180 205M461 243C441 191 250 53 181 146" stroke-width=".85" opacity=".78"/>
+    <path data-thread="gold" d="M478 268C519 198 424 137 433 92Q438 69 462 56" stroke-width="1.6"/>
+    <path d="M474 275C499 202 461 182 446 145Q415 100 445 60M499 244C518 150 376 124 457 61" stroke-width=".86" stroke-opacity=".77"/>
+    <path d="M570 268Q589 190 772 176Q868 168 909 271" stroke-width="1.3"/>
+  </g>
+  <g stroke="url(#l-dust)">
+    <path class="l-flow" d="M432 258C509 201 357 119 260 102M424 222Q411 161 285 168M492 257C576 146 442 143 537 42M497 288C491 176 701 252 728 126M511 305C557 242 626 223 733 221" stroke-dasharray="1 6" stroke-width="1.86"/>
+    <path data-thread="gold" d="M490 305C539 306 580 142 660 122Q735 102 739 108" stroke-width="1.55"/>
+    <path d="M468 316C530 290 553 182 627 133Q693 96 726 110M506 306C550 302 596 92 730 145" stroke-width=".8"/>
+  </g>
+  <g class="l-air">
+    <g transform="translate(584 134) rotate(11)">
+      <circle r="91" fill="url(#l-shine)" opacity=".48"/>
+      <use href="#l-glint" transform="scale(2.32)"/>
+      <path d="M0-54C4-19 8-8 36 0C7 7 4 19 0 54C-4 20-6 7-36 0C-9-8-4-19 0-54Z" stroke="url(#l-foil)" stroke-width="1.6"/>
+      <path d="M-54 0H54M0-78V79M-23 23L23-23M-23-23L23 23" stroke="#f7d2bb" stroke-width=".97" stroke-opacity=".72"/>
+      <circle r="28" stroke="#ffe1a8" stroke-opacity=".77" stroke-dasharray="1 5"/>
+      <use href="#l-pin" y="-56"/><use href="#l-pin" x="23" y="23"/><use href="#l-pin" x="-23" y="-23"/>
+    </g>
+    <use href="#l-petal" transform="translate(365 177) rotate(-69) scale(1.21)"/>
+    <use href="#l-petal" transform="translate(530 209) rotate(12) scale(.63)"/>
+    <use href="#l-petal" transform="translate(671 177) rotate(19) scale(1.21)"/>
+    <use href="#l-petal" transform="translate(764 99) rotate(42) scale(.86)"/>
+    <use href="#l-petal" transform="translate(768 315) rotate(15) scale(.57)"/>
+    <use href="#l-petal" transform="translate(804 302) rotate(66) scale(1.29)"/>
+    <use href="#l-petal" transform="translate(372 287) rotate(-117) scale(.66)"/>
+    <use href="#l-petal" transform="translate(251 276) rotate(-48) scale(1.08)"/>
+    <use href="#l-petal" transform="translate(304 92) rotate(-102) scale(.58)"/>
+    <use href="#l-petal" transform="translate(911 391) rotate(182) scale(1.10)"/>
+    <use href="#l-petal" transform="translate(178 543) rotate(202) scale(.86)"/>
+  </g>
+  <!-- The thread returning across the foreground. -->
+  <g stroke="url(#l-dust)">
+    <path data-thread="gold" d="M100 535C69 472 172 411 285 459C499 551 774 673 908 399" stroke-width="1.45" opacity=".94"/>
+    <path d="M98 518C105 411 247 433 302 468C560 633 818 591 897 440M86 576C76 411 212 420 336 481C672 650 819 547 901 460" opacity=".54" stroke-width=".9"/>
+    <path class="l-flow" d="M95 493C117 397 259 438 320 479C521 601 789 627 917 420" stroke-width="1.45" stroke-dasharray="1 6"/>
+    <path data-thread="gold" d="M76 539C117 604 270 533 366 386Q440 288 515 277" stroke-width="1.4"/>
+    <path d="M134 580C237 560 289 522 337 436Q397 336 459 299" stroke-width=".9" stroke-opacity=".83"/>
+  </g>
+  <g class="l-pulse">
+    <use href="#l-glint" transform="translate(180 451) scale(.79)"/><use href="#l-glint" transform="translate(293 468) scale(1.15)"/>
+    <use href="#l-glint" transform="translate(812 520) scale(.8)"/><use href="#l-glint" transform="translate(737 555) scale(.44)"/>
+    <use href="#l-glint" transform="translate(431 171) scale(1.24)"/><use href="#l-glint" transform="translate(662 183) scale(.51)"/>
+    <use href="#l-glint" transform="translate(751 102) scale(.53)"/><use href="#l-glint" transform="translate(509 90) scale(.53)"/>
+    <use href="#l-glint" transform="translate(231 308) scale(.69)"/><use href="#l-glint" transform="translate(778 394) scale(.94)"/>
+    <use href="#l-glint" transform="translate(850 326) scale(.52)"/><use href="#l-glint" transform="translate(369 366) scale(.63)"/>
+  </g>
+</g>
+</g>

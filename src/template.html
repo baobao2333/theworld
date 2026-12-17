@@ -1,58 +1,107 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="zh-CN" class="at-home">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0c192c">
+<meta name="theme-color" content="#060819">
 <meta name="description" content="艾朵中心页。七万日，别处的艾朵，以及一只从来没有醒过的白兔。">
 <title>艾朵中心页</title>
 %%CSS%%
-<noscript><style>main>section{display:block!important}.tools,.filter,.searchbar{display:none}.article{scroll-margin-top:65px}</style></noscript>
+<noscript><style>html.at-home{scroll-snap-type:none!important}.tools,.spectrum,.sky,.rail,.leaf,.searchbar,.filter,.down{display:none!important}main>section,.catalog #matches>a{display:block!important}.stop{opacity:1!important;pointer-events:auto!important;height:30vh!important}.intro,.stop .text{position:static!important;transform:none!important;display:block;margin:5vh auto}.article,.catalog{background:var(--paper);scroll-margin-top:70px}#matches a{padding:1em}#matches>* *{display:block}#toc{display:flex!important;position:static;height:auto!important}</style></noscript>
 </head>
-<body>
+<body class="dark">
 <header class="bar">
-<div class="wrap">
-<a class="brand" href="#hub" aria-label="艾朵中心页">
-<svg viewBox="0 0 44 44" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 21C4 11 4 3 7 3c4-1 11 15 12 18 0-7 1-19 5-19 5 0 3 13 2 18 6 3 9 8 7 13-3 7-21 8-26 2-4-4-3-10 3-14Z"/><path d="M12 29q2 2 4 0m6 0q2 2 4 0m8-15l2-6 2 6 5 1-5 2-2 5-2-5-4-2Z"/></svg>艾朵</a>
-<nav class="links" aria-label="主导航"><a href="#one">七万日</a><a href="#else">别处的艾朵</a><a class="secondary" href="#catalog">总目录</a><a class="mobile" href="#guide">创作指南</a></nav>
-<div class="tools"><a href="#catalog" aria-label="检索全部篇目" title="检索全部篇目"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7.3"/><path d="M15 15L22 22"/></svg></a><button id="set" aria-controls="prefs" aria-expanded="false" title="阅读设置" aria-label="阅读设置">Aa</button></div>
-</div><div id="prefs" hidden><span>阅读设置</span><div id="sizes" class="opt"><button data-size="16">小</button><button data-size="18">标准</button><button data-size="21">大</button></div><div id="themes" class="opt"><button data-theme="light">日间</button><button data-theme="dark">夜间</button></div></div><div id="progress"></div></header>
+  <a class="word" href="#hub" aria-label="艾朵中心页">
+    <svg aria-hidden="true" viewBox="0 0 48 40" fill="none" stroke="currentColor" stroke-width="1.35">
+    <path d="M24 32C20 19 12 1 7 6S16 26 24 29C32 26 46 11 41 6S28 19 24 32ZM24 29C16 24 3 26 4 34C6 39 17 36 24 29ZM24 29C32 24 45 26 44 34C42 39 31 36 24 29Z"/>
+    <path d="M24 2Q24 11 30 12Q24 13 24 22Q24 13 18 12Q24 11 24 2Z" fill="currentColor" stroke="none"/></svg>
+    AIDO
+  </a>
+  <div class="tools">
+    <button class="spectrum" id="song" aria-label="开启星光音效" aria-pressed="false" title="星光音效">
+      <i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+    </button>
+    <button id="set" aria-controls="prefs" aria-expanded="false" title="阅读设置" aria-label="阅读设置">Aa</button>
+    <button id="menu" aria-controls="toc" aria-expanded="false" aria-label="打开菜单"><i></i><i></i></button>
+  </div>
+  <div id="prefs" hidden><div id="sizes" class="opt"><button data-size="16">小</button><button data-size="18">标准</button><button data-size="21">大</button></div><div id="themes" class="opt"><button data-theme="light">日间</button><button data-theme="dark">夜间</button></div></div>
+  <div id="progress"></div>
+</header>
+
+<nav id="toc" hidden aria-label="主导航">
+  <a href="#hub">艾朵中心页</a>
+  <a href="#catalog">作品检索</a>
+  <a href="#guide">创作指南</a>
+  <div><a href="#canon">宁线校勘</a><a href="#editor">编者附记</a><a href="https://github.com/baobao2333/theworld">GitHub ↗</a></div>
+</nav>
+
 <main>
 <section id="hub" class="current">
-<div class="hero">
-<div class="wrap"><div class="eyeline">包包 原作　 /　 开放故事集</div>
-<h1>艾朵中心页</h1>
-<blockquote>“要是碰见两个不一样的我，<br>不用费劲替我们对口供。<br>先跟你喜欢的那一个走。”　　—— 艾朵</blockquote>
-<div class="cta"><a id="start" href="#window">读第一篇　→</a><a href="#else">去别的世界看看</a></div>
-</div></div>
-<div class="wrap">
-<div class="strip"><div><b>一无二随</b>故事可以彼此矛盾。这里的每一个艾朵，都有她自己的主意。</div><a href="#guide">写一个艾朵　↗</a></div>
-<section id="one" class="chapter">
-<div class="eyebrow">七万日　 /　 第一季</div><h2>窗外的人</h2>
-<p>游戏里有条走不出去的长廊。包包在里面转了好几晚，终于有人敲窗了。那个人也遇上了点麻烦。她抱着一只兔子，腾不出手。</p>
-%%ONE%%
+  <div class="sky" aria-hidden="true">
+    <div id="aether"></div><canvas id="stars"></canvas>
+    <div id="frame">
+      <svg id="weave" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 700" focusable="false">
+        <g id="spirit" class="vision">%%PORTRAIT%%</g>
+        <g id="glass" class="vision">%%WINDOW%%</g>
+        <g id="letter" class="vision">%%LETTER%%</g>
+      </svg>
+      <canvas id="dust"></canvas>
+    </div>
+  </div>
+  <nav class="rail" aria-label="场景切换">
+    <a href="#hub" aria-label="艾朵" class="lit"></a>
+    <a href="#one" aria-label="七万日第一季"></a>
+    <a href="#two" aria-label="七万日第二季"></a>
+    <a href="#else" aria-label="别处的艾朵"></a>
+  </nav>
+  <div class="stop first">
+    <div class="text intro">
+      <h1><a id="start" href="#window" aria-label="从第一篇开始阅读">艾朵中心页</a></h1>
+    </div>
+  </div>
+  <div class="stop" id="one"><div class="text">
+    <small>七万日　 /　 第一季</small>
+    <h2><a href="#window">窗外的人</a></h2>
+    <a class="enter" href="#window">推开窗 <span></span></a>
+  </div></div>
+  <div class="stop" id="two"><div class="text">
+    <small>七万日　 /　 第二季</small>
+    <h2><a href="#letters">从里面开门</a></h2>
+    <a class="enter" href="#letters">拆开信 <span></span></a>
+  </div></div>
+  <div class="stop last" id="else"><div class="text">
+    <h2><a href="#bell">别处的艾朵</a></h2>
+    <a class="enter" href="#bell">换个世界 <span></span></a>
+  </div></div>
+  <a href="#one" class="down" aria-label="下一幕" title="下一幕">
+    <svg viewBox="0 0 52 64" aria-hidden="true" stroke="currentColor" stroke-width="1" fill="none">
+      <path d="M26 3V45M18 37l8 8 8-8"/>
+      <path d="M2 26Q26 57 50 26" stroke-opacity=".38"/>
+      <path d="M26 47 Q26 54 31 54 Q26 54 26 61 Q26 54 21 54 Q26 54 26 47" fill="currentColor" stroke="none"/>
+    </svg>
+  </a>
+  <button id="motion" title="暂停动画" aria-label="暂停动画" aria-pressed="false"><i></i><i></i></button>
 </section>
-<section id="two" class="chapter">
-<div class="eyebrow">七万日　 /　 第二季</div><h2>从里面开门</h2>
-<p>宁每隔七万天写一封信。两百封信，够星星换好几次位置，够两座城各自长出几万年的历史。艾朵拆到倒数第二封，决定给自己买一件泳衣。</p>
-<div class="feature"><a href="#return"><span class="eyebrow">本期小说</span><b>大归乡</b><span>一个母亲想让两个女儿见上一面。</span><i>→</i></a></div>
-%%TWO%%
-</section>
-<section class="extra" id="else"><div class="eyebrow">独立故事　 /　 各自成篇</div><h2>别处的艾朵</h2>
-<p>在这里，你可以遇到一位从没听说过宁的艾朵。也可以遇到一位从没做过梦的。</p>
-<div class="paired rows">%%ELSE%%</div></section>
-<aside class="endnote"><h3>给拿起笔的人</h3><p>请让艾朵做主角。她可以哭，可以把门摔得很响。友善、积极、向上的她，接下来会怎么处理这件事？</p>
-<a href="#guide">创作指南</a><a href="#canon">宁线设定与画稿</a><a href="#catalog">全部篇目</a><a href="#editor">编者附记</a></aside>
-</div></section>
+
 <section class="catalog" id="catalog">
-<nav class="trail"><a href="#hub">艾朵中心页</a>　/　检索</nav><h1>总目录</h1>
-<div class="searchbar"><input type="search" id="query" autocomplete="off" aria-label="检索标题、正文与公元年份" placeholder="试试「伞」「夜航」或「31017」"></div>
-<div class="filter" id="filter"><button data-f="all">全部</button><button data-f="seq">七万日正篇</button><button data-f="ref">相关文档</button><button data-f="alt">独立故事</button><button data-f="new">未读</button></div>
-<div id="count" aria-live="polite"></div><div id="matches" class="rows">%%SEARCH%%</div></section>
+  <h1 class="sr">作品检索</h1>
+  <div class="searchbar">
+    <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="10" cy="10" r="7.2"/><path d="M15 15L22 22"/></svg>
+    <input type="search" id="query" autocomplete="off" aria-label="检索标题、正文与公元年份" placeholder="检索作品">
+    <select id="filter" aria-label="选择作品分类"><option value="all">全部</option><option value="seq">七万日正篇</option><option value="ref">相关文档</option><option value="alt">独立故事</option><option value="new">未读</option></select>
+  </div>
+  <div id="shelf">
+    <div id="matches" aria-live="polite">%%SEARCH%%</div>
+    <p id="emptyList" hidden>这一页还是空的。</p>
+  </div>
+  <div class="leaf">
+    <button id="before" aria-label="上一篇">←</button>
+    <span id="count" aria-live="polite"></span>
+    <button id="after" aria-label="下一篇">→</button>
+  </div>
+</section>
 %%ARTICLES%%
 %%ABOUT%%
 </main>
-<footer><div class="wrap"><div>艾朵中心页　 /　 原作 包包　 ·　 架空虚构</div><div><a href="#hub">首页</a><a href="#canon">宁线校勘</a><a href="#editor">编者附记</a><a href="https://github.com/baobao2333/theworld">GitHub ↗</a></div></div></footer>
-<div id="mask" role="dialog" aria-label="画稿原图" aria-modal="true" hidden><button aria-label="关闭画稿">×</button><img alt="艾朵角色画稿，点击放大"></div>
 %%JS%%
 </body></html>

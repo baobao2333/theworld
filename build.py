@@ -4,7 +4,7 @@ from html import escape as esc
 from html.parser import HTMLParser
 from itertools import groupby
 import argparse
-import base64
+from src.aido import render as draw_aido
 import json
 import os
 import re
@@ -122,14 +122,6 @@ def item(code, number=0, full=False):
     return f'<a class="item" data-cat="{cat_id}" href="#{code}">{num}<span class="grow">{label}<b>{title}</b>{desc}</span><span class="tip" aria-hidden="true">↗</span></a>'
 
 
-def columns(group, shelf):
-    rows = "".join(item(c, i) for i, c in enumerate(cat[group], 1))
-    notes = "".join(item(c) for c in cat[shelf])
-    return f"""<div class="cols">
-<div class="rows"><div class="label">正篇<small>按顺序阅读　 /　 {len(cat[group])} 篇</small></div>{rows}</div>
-<div class="short"><div class="label">相关文档<small>随篇查阅　 /　 {len(cat[shelf])} 份</small></div>{notes}</div></div>"""
-
-
 def article(code):
     title, form, time, who, deck = meta[code]
     group = next(g for g in groups if code in cat[g])
@@ -162,24 +154,14 @@ def article(code):
 </section>"""
 
 
-def uri(asset, offline):
-    path = Path("assets") / (asset + ".png")
-    if not offline:
-        return path.as_posix()
-    return "data:image/png;base64," + base64.b64encode(path.read_bytes()).decode("ascii")
-
-
 def render(offline=False):
-    images = []
-    for k, caption in (("human", "人类时期　 /　 梦境魔法使"), ("lich", "第二百封信　 /　 大巫妖")):
-        images.append(f'<figure><button class="imagebtn"><img src="{uri(k,offline)}" loading="lazy" alt="{caption}"></button><figcaption>{caption}</figcaption></figure>')
     if offline:
-        css = "<style>" + read("src/style.css").replace("../assets/aido.png",uri("aido", True)) + "</style>"
-        js = "<script>" + read("src/reader.js") + "</script>"
+        css = "<style>" + read("src/style.css") + "</style>"
+        js = "<script>" + read("src/night.js") + "\n" + read("src/reader.js") + "</script>"
     else:
         css = '<link rel="stylesheet" href="src/style.css">'
-        js = '<script src="src/reader.js"></script>'
-    extra = read("src/guide.html").replace("%%ART%%", "".join(images)) + read("src/editor.html")
+        js = '<script src="src/night.js"></script><script src="src/reader.js"></script>'
+    extra = read("src/guide.html") + read("src/editor.html")
     if not offline:
         values_link = '<p class="notice"><a href="assets/homecoming.pdf">阅读《大归乡》PDF 单行本 ↗</a></p>'
     else:
@@ -187,8 +169,9 @@ def render(offline=False):
     revision = ""
     if "return" in order:
         revision = '<p><b>大归乡增刊</b>　港务通告之后，有了领走那份抄件的人。新增<a href="#return">《大归乡》</a>，插在《临时营业》和尾声之间，尾声仍保留原来的地址。</p>'
-    values = dict(CSS=css, JS=js, ONE=columns("one","shelf1"), TWO=columns("two","shelf2"),
-                  ELSE="".join(item(c) for c in cat["else"]), SEARCH="".join(item(c, full=True) for c in order),
+    values = dict(CSS=css, JS=js, PORTRAIT=draw_aido(), WINDOW=read("src/window.svg"),
+                  LETTER=read("src/letter.svg"),
+                  SEARCH="".join(item(c, full=True) for c in serial + shelves + cat["else"]),
                   ARTICLES="\n".join(article(c).replace('<div class="endmark">', values_link+'<div class="endmark">') if c == "return" else article(c) for c in order), ABOUT=extra.replace("%%REVISION%%", revision))
     page = read("src/template.html")
     for key,value in values.items():
@@ -216,6 +199,8 @@ class Check(HTMLParser):
             elif not path.startswith("https://"):
                 assert Path(path).is_file(), path
         assert "%%" not in page
+        assert not re.search(r"<(?:img|image|picture)\b|data:image/|\.png\b", page, re.I)
+        assert len(re.findall(r' data-thread="', page)) > 90
 
 
 if __name__ == "__main__":
@@ -225,10 +210,13 @@ if __name__ == "__main__":
     args = parser.parse_args()
     page = render()
     Check().verify(page)
+    assert not re.search(r"url\([^)]*\.(png|webp|jpg)", read("src/style.css"), re.I)
     if args.check:
         assert page == read("index.html"), "首页尚未更新，请运行 python build.py"
     else:
         write("index.html",page)
     if args.offline:
-        write("offline/艾朵中心页.html",render(True))
+        offline = render(True)
+        Check().verify(offline)
+        write("offline/艾朵中心页.html",offline)
     print(f"{len(order)} 篇 / 正篇 {len(serial)} / 文档 {len(shelves)} / 独立故事 {len(cat['else'])}")
