@@ -41,6 +41,21 @@ assert len(set(order)) == len(order) and set(order) == set(meta)
 assert set(shelves) == set(cat["connection"])
 assert set(cat["see"]) == set(meta)
 assert len(letters) == 15 and letters[-1][0] == 200
+assert "return" in serial and serial[serial.index("wake") + 1] == "return"
+
+
+def ordinal(date):
+    # Proleptic Gregorian dates exceed datetime's maximum year.
+    year, month, day = map(int, date.split("."))
+    leap = year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)
+    lengths = [31, 28 + leap, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
+    assert 1 <= month <= 12 and 1 <= day <= lengths[month-1]
+    y = year - 1
+    return 365*y + y//4 - y//100 + y//400 + sum(lengths[:month-1]) + day
+
+
+for number, date, text in letters:
+    assert ordinal(date) - ordinal("2022.07.07") + 1 == 70000 * number, date
 
 
 def correspondence():
@@ -165,12 +180,16 @@ def render(offline=False):
         css = '<link rel="stylesheet" href="src/style.css">'
         js = '<script src="src/reader.js"></script>'
     extra = read("src/guide.html").replace("%%ART%%", "".join(images)) + read("src/editor.html")
+    if not offline:
+        values_link = '<p class="notice"><a href="assets/homecoming.pdf">阅读《大归乡》PDF 单行本 ↗</a></p>'
+    else:
+        values_link = ""
     revision = ""
     if "return" in order:
         revision = '<p><b>大归乡增刊</b>　港务通告之后，有了领走那份抄件的人。新增<a href="#return">《大归乡》</a>，插在《临时营业》和尾声之间，尾声仍保留原来的地址。</p>'
     values = dict(CSS=css, JS=js, ONE=columns("one","shelf1"), TWO=columns("two","shelf2"),
                   ELSE="".join(item(c) for c in cat["else"]), SEARCH="".join(item(c, full=True) for c in order),
-                  ARTICLES="\n".join(article(c) for c in order), ABOUT=extra.replace("%%REVISION%%", revision))
+                  ARTICLES="\n".join(article(c).replace('<div class="endmark">', values_link+'<div class="endmark">') if c == "return" else article(c) for c in order), ABOUT=extra.replace("%%REVISION%%", revision))
     page = read("src/template.html")
     for key,value in values.items():
         page = page.replace("%%"+key+"%%",value)

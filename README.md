@@ -20,3 +20,7 @@
 角色与世界原作 · 包包　｜　文字、编排与建站协作 · ChatGPT
 
 本项目与 SCP 基金会网站无隶属关系。文体与编排的参考出处列在编辑附记，故事正文独立创作。
+
+## 《大归乡》单行本
+
+网站的第二季收录了完整小说。可直接阅读 [PDF 单行本](assets/homecoming.pdf)。正文源文件为 [works/return.txt](works/return.txt)。仅在修改单行本时需要 PyMuPDF、fontTools 和 Noto CJK 的宋体与黑体字库，运行 `python src/print_story.py` 重新排版。字库位置见该脚本。普通网站构建只依赖 Python 标准库。
