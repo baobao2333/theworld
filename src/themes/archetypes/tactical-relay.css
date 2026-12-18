@@ -150,9 +150,9 @@ body:not(.dark) [data-archetype="tactical-relay"] {
 }
 [data-archetype="tactical-relay"] .hr-title {
   display: block;
-  writing-mode: vertical-rl;
+  writing-mode: horizontal-tb;
   white-space: nowrap;
-  letter-spacing: 0.18em;
+  letter-spacing: 0.08em;
   font-size: 0.62rem;
   color: var(--t-accent);
   margin-bottom: 0.8em;

@@ -40,9 +40,9 @@ body:not(.dark) [data-archetype="observatory-dossier"] {
 }
 [data-archetype="observatory-dossier"] .hr-title {
   display: block;
-  writing-mode: vertical-rl;
+  writing-mode: horizontal-tb;
   white-space: nowrap;
-  letter-spacing: 0.18em;
+  letter-spacing: 0.08em;
   font-size: 0.62rem;
   color: var(--t-ink-faint);
   margin-bottom: 0.8em;

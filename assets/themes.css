@@ -639,6 +639,13 @@ body:not(.dark) .article.work .plate-object img {
   margin: 0 0 0.4em;
   text-wrap: balance;
 }
+.nowrap {
+  white-space: nowrap;
+}
+.tight-colon {
+  letter-spacing: -0.18em;
+  margin-right: 0.08em;
+}
 
 .work-subtitle {
   font-size: 0.92rem;
@@ -1533,9 +1540,9 @@ body:not(.dark) [data-archetype="observatory-dossier"] {
 }
 [data-archetype="observatory-dossier"] .hr-title {
   display: block;
-  writing-mode: vertical-rl;
+  writing-mode: horizontal-tb;
   white-space: nowrap;
-  letter-spacing: 0.18em;
+  letter-spacing: 0.08em;
   font-size: 0.62rem;
   color: var(--t-ink-faint);
   margin-bottom: 0.8em;
@@ -2044,9 +2051,9 @@ body:not(.dark) [data-archetype="tactical-relay"] {
 }
 [data-archetype="tactical-relay"] .hr-title {
   display: block;
-  writing-mode: vertical-rl;
+  writing-mode: horizontal-tb;
   white-space: nowrap;
-  letter-spacing: 0.18em;
+  letter-spacing: 0.08em;
   font-size: 0.62rem;
   color: var(--t-accent);
   margin-bottom: 0.8em;

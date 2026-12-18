@@ -605,6 +605,13 @@ body:not(.dark) .article.work .plate-object img {
   margin: 0 0 0.4em;
   text-wrap: balance;
 }
+.nowrap {
+  white-space: nowrap;
+}
+.tight-colon {
+  letter-spacing: -0.18em;
+  margin-right: 0.08em;
+}
 
 .work-subtitle {
   font-size: 0.92rem;
