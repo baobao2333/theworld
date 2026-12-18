@@ -855,7 +855,7 @@
       box.dataset.form = f;
       box.querySelectorAll('.sp-btn').forEach(b => b.setAttribute('aria-pressed', String(b === spBtn)));
       box.querySelector('.sp-note').textContent = f === 'eeto'
-        ? '沈阳清脆调，夹在铁丝绳最右边那张信封上的拼写。'
+        ? '北榆清脆调，夹在铁丝绳最右边那张信封上的拼写。'
         : '海风隔半海里呼喊时清塞音浊化，留在了冰港帆布铺门框上。';
       return;
     }
@@ -895,6 +895,29 @@
       box.querySelectorAll('.st-stand').forEach(b => b.setAttribute('aria-pressed', String(b === stBtn)));
       const head = stBtn.querySelector('em') ? stBtn.querySelector('em').textContent : '';
       box.querySelector('.pb-note').textContent = '第' + head + '声部：' + stBtn.dataset.stand;
+      return;
+    }
+
+    const btBtn = e.target.closest('.bt-step');
+    if (btBtn) {
+      const box = btBtn.closest('.battle-telemetry');
+      box.querySelectorAll('.bt-step').forEach(b => b.setAttribute('aria-pressed', String(b === btBtn)));
+      box.dataset.tone = btBtn.dataset.btTone || 'warn';
+      const valEl = box.querySelector('.bt-val');
+      const barEl = box.querySelector('.bt-bar i');
+      const noteEl = box.querySelector('.bt-note');
+      if (valEl) valEl.textContent = btBtn.dataset.btVal || '';
+      if (barEl) barEl.style.width = (btBtn.dataset.btPct || '50') + '%';
+      if (noteEl) noteEl.textContent = btBtn.dataset.btNote || '';
+      return;
+    }
+
+    const scBtn = e.target.closest('.sc-cut');
+    if (scBtn) {
+      const box = scBtn.closest('.shear-cadence');
+      box.querySelectorAll('.sc-cut').forEach(b => b.setAttribute('aria-pressed', String(b === scBtn)));
+      const noteEl = box.querySelector('.sc-note');
+      if (noteEl) noteEl.textContent = scBtn.dataset.scNote || '';
       return;
     }
 

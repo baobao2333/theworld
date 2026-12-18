@@ -42,7 +42,7 @@ order = sum([cat[g] for g in groups], [])
 core_docs = cat["core"]
 serial = cat["one"] + cat["two"]
 shelves = cat["shelf1"] + cat["shelf2"]
-direct_shelves = {"staff", "clip", "hem", "doors", "clipper", "misha", "beacon", "spelling"}
+direct_shelves = {"staff", "clip", "hem", "doors", "clipper", "misha", "beacon", "redbuoy", "spelling"}
 
 OFFSET_RE = re.compile(r"^===\s*OFFSET\s*\|\s*(.+?)\s*===$", re.M)
 
@@ -65,7 +65,7 @@ meta["letters"] = (
     "两百封信中选出十五封。一把会开花的椅子，一张初中志愿表，还有一封留在膝头的信。",
 )
 plain_texts["letters"] = (
-    "第七万天，宁带着发夹去了沈阳。她敲过三下，石缝里只传来艾朵早早留下的一句话。我还困。你先去玩吧。"
+    "第七万天，宁带着发夹去了北榆。她敲过三下，石缝里只传来艾朵早早留下的一句话。我还困。你先去玩吧。"
     + " ".join(f"第{n}封 {d} {line}" for n, d, line in letters)
 )
 
@@ -122,7 +122,7 @@ def inline_md(text):
 
 
 def correspondence():
-    opening = """<p>第七万天，宁带着发夹去了沈阳。她敲过三下，石缝里只传来艾朵早早留下的一句话。</p>
+    opening = """<p>第七万天，宁带着发夹去了北榆。她敲过三下，石缝里只传来艾朵早早留下的一句话。</p>
 <blockquote><p>我还困。你先去玩吧。</p></blockquote>
 <p>雨停了，宁回家写第一封信。此后每过七万天，她就往窗下的口袋里添一封。下面是夜航留下的十五张抄件。长信只摘开头。</p>
 <div class="letter-stream">"""
@@ -309,7 +309,7 @@ def hub_shelf_item(code):
 
 def hub_else_item(code, num_idx, resolve):
     title, form, time, who, deck = meta[code]
-    roman = ["I", "II", "III", "IV"][num_idx % 4]
+    roman = ["I", "II", "III", "IV", "V"][num_idx % 5]
     plate_info = visuals.STORY_PLATES.get(code)
     img_html = ""
     if plate_info:
@@ -757,6 +757,29 @@ def article(code, resolve, offline=False):
   </div>
 </section>"""
 
+    if layout == "duel":
+        # Bespoke Nocturnal Rooftop Shear-Duel (#scissor): high-contrast moonlit crest + 3-cut cadence bar
+        return f"""
+<section class="{cls}" id="{code}" data-skin="{skin}" data-layout="{layout}">
+  <header class="duel-hero">
+    <img class="th-bg" src="{hero_img}" alt="{hero_cap}" style="object-position:{hero_pos}" loading="lazy">
+    <div class="th-veil" aria-hidden="true"></div>
+    <div class="duel-head">
+      <nav class="trail"><a href="#hub">艾朵中心页</a>　/　<a href="#{where}">{loc}</a></nav>
+      <h1>{h1_title}</h1>
+      <div class="slug"><span>{form} · {t_str}</span><span class="slug-no">{idx + 1:02} / {len(seq):02}</span></div>
+    </div>
+  </header>
+  <div class="duel-folio">
+    {widget_html}
+    <div class="prose">{prose_html}</div>
+    <div class="endmark" aria-hidden="true">·</div>
+    {colophon}
+    {rel_html}
+    <div class="actions">{back}{forward}</div>
+  </div>
+</section>"""
+
     # Default 'mirror': asymmetric left prose + clean right floating plate & minimal note (NO duplicate ctx card!)
     return f"""
 <section class="{cls}" id="{code}" data-skin="{skin}" data-layout="{layout}">
@@ -819,12 +842,12 @@ def render(offline=False):
 
     if offline:
         raw_css = read("src/style.css")
-        # In single-file offline build, embed tiny Palatino Latin serif & fall back CJK cleanly to installed local fonts
-        pala_uri = data_uri("assets/fonts/palatino.woff", "font/woff")
-        raw_css = raw_css.replace("url('../assets/fonts/palatino.woff') format('woff')", f"url('{pala_uri}') format('woff')")
-        raw_css = raw_css.replace("url('../assets/fonts/noto-serif-sc.woff') format('woff')", "local('Noto Serif SC'), local('Source Han Serif CN'), local('Songti SC'), local('STSong')")
-        raw_css = raw_css.replace("url('../assets/fonts/lxgw-wenkai-light.woff') format('woff')", "local('LXGW WenKai Light'), local('霞鹜文楷 Light'), local('LXGW WenKai'), local('KaiTi'), local('STKaiti')")
-        raw_css = raw_css.replace("url('../assets/fonts/noto-sans-sc.woff') format('woff')", "local('Noto Sans SC'), local('Source Han Sans CN'), local('PingFang SC')")
+        # In single-file offline build, embed tiny JetBrains Mono & fall back CJK cleanly to installed Alibaba PuHuiTi 3.0 / system sans
+        mono_uri = data_uri("assets/fonts/jetbrains-mono.woff", "font/woff")
+        raw_css = raw_css.replace("url('../assets/fonts/jetbrains-mono.woff') format('woff')", f"url('{mono_uri}') format('woff')")
+        raw_css = raw_css.replace("url('../assets/fonts/puhuiti-regular.woff') format('woff')", "local('Alibaba PuHuiTi 3.0 55 Regular'), local('Alibaba PuHuiTi 3.0'), local('PingFang SC'), local('Microsoft YaHei UI')")
+        raw_css = raw_css.replace("url('../assets/fonts/puhuiti-medium.woff') format('woff')", "local('Alibaba PuHuiTi 3.0 65 Medium'), local('Alibaba PuHuiTi 3.0'), local('PingFang SC'), local('Microsoft YaHei UI')")
+        raw_css = raw_css.replace("url('../assets/fonts/puhuiti-semibold.woff') format('woff')", "local('Alibaba PuHuiTi 3.0 75 SemiBold'), local('Alibaba PuHuiTi 3.0'), local('PingFang SC'), local('Microsoft YaHei UI')")
         css = "<style>" + raw_css + "</style>"
         js = "<script>" + read("src/night.js") + "\n" + read("src/reader.js") + "</script>"
         imgs = {

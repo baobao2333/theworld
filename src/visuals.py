@@ -333,15 +333,19 @@ STORY_SKINS = {
     "summer": "chlorine",
     "wake": "archlich",
     "counter": "tailor",
+    "seamwar": "seamclash",
     "return": "highmagic",
     "work": "terminal",
     "bridge": "transit",
     "hearing": "archive",
+    "ashschool": "warfire",
     "port": "collapse",
     "clipper": "archive",
+    "noonblade": "warfire",
     "misha": "eclipse",
     "beacon": "eclipse",
     "vigil": "archive",
+    "redbuoy": "voidhunt",
     "clock": "chlorine",
     "spelling": "aido-pact",
     "last": "archlich",
@@ -349,6 +353,7 @@ STORY_SKINS = {
     "hotel": "brass",
     "airfield": "skyways",
     "curtain": "theatre",
+    "scissor": "voidhunt",
 }
 
 # Distinct spatial architectures — including 4 truly distinct layouts for the 4 Else stories!
@@ -356,11 +361,14 @@ STORY_LAYOUT = {
     "window": "threshold",
     "wake": "threshold",
     "return": "threshold",
+    "seamwar": "threshold",
+    "noonblade": "threshold",
     "misha": "threshold",
     "beacon": "threshold",
     "nextstop": "threshold",
     "letters": "chronicle",
     "spider": "chronicle",
+    "ashschool": "chronicle",
     "fiftythird": "chronicle",
     "rain": "chronicle",
     "pocket": "chronicle",
@@ -374,11 +382,13 @@ STORY_LAYOUT = {
     "work": "meridian",
     "doors": "meridian",
     "hearing": "meridian",
+    "redbuoy": "meridian",
     "bridge": "meridian",
     "bell": "shaft",
     "hotel": "corridor",
     "curtain": "stage",
     "airfield": "skyline",
+    "scissor": "duel",
     "port": "mirror",
     "clipper": "mirror",
     "spelling": "mirror",
@@ -399,43 +409,48 @@ STORY_PLATES = {
     "window": ("assets/web/plates/corridor.webp", "2022.07.07 · 虚拟走廊尽头的窗", "center 45%"),
     "play": ("assets/web/plates/harbor_boat.webp", "2023—2030 · 周四夜十点的渡口", "center 52%"),
     "leave": ("assets/web/plates/tailor.webp", "2027 · 打烊前的夜航", "center 48%"),
-    "green": ("assets/web/plates/rainstop.webp", "2032 · 广州夏夜", "center 45%"),
+    "green": ("assets/web/plates/rainstop.webp", "2032 · 榕洲夏夜", "center 45%"),
     "ice": ("assets/web/plates/dessert.webp", "2034—2037 · 甜品店", "center 50%"),
-    "morning": ("assets/web/plates/dessert.webp", "2056.04 · 兰州长信，次日上午九点", "center 52%"),
-    "rain": ("assets/web/plates/rainstop.webp", "2063 · 沈阳雨夜", "center 50%"),
+    "morning": ("assets/web/plates/dessert.webp", "2056.04 · 河皋长信，次日上午九点", "center 52%"),
+    "rain": ("assets/web/plates/rainstop.webp", "2063 · 北榆雨夜", "center 50%"),
     "fiftythird": ("assets/web/plates/rainstop.webp", "2075—2077 · 空站台", "center 54%"),
     "pocket": ("assets/web/plates/windowsill.webp", "2087.10 · 第七万格", "center 50%"),
     "staff": ("assets/web/crops/staff_only.webp", "月牙杖", "center center"),
-    "hem": ("assets/web/plates/tailor.webp", "2025 · 沈阳夜航改衣铺", "center 48%"),
+    "hem": ("assets/web/plates/tailor.webp", "2025 · 北榆夜航改衣铺", "center 48%"),
     "clip": ("assets/web/plates/tailor.webp", "2025—2128 · 靛青衣领", "center 44%"),
     "empty": ("assets/web/plates/tailor.webp", "2027 · 四箱滞留礼服", "center 50%"),
     "scrap": ("assets/web/plates/tailor.webp", "2028 · 宋桂芳作坊", "center 52%"),
     "electric": ("assets/web/plates/archive_desk.webp", "2034—2054 · 电网调度交班簿", "center 50%"),
     "doors": ("assets/web/plates/archive_desk.webp", "2046.05 · 梦门公约", "center 48%"),
     "delay": ("assets/web/plates/archive_desk.webp", "2060 · 调解庭卷宗", "center 50%"),
-    "will": ("assets/web/plates/archive_desk.webp", "2056.04.14 · 兰州机房旁路带 TAP-LZ-205604-K04", "center 48%"),
+    "will": ("assets/web/plates/archive_desk.webp", "2056.04.14 · 河皋机房旁路带 TAP-HG-205604-K04", "center 48%"),
     "nextstop": ("assets/web/plates/harbor_boat.webp", "2112—2113 · 下一站号", "center 50%"),
     "letters": ("assets/web/plates/windowsill.webp", "2214—40353 · 窗下两百封信", "center 46%"),
     "spider": ("assets/web/plates/windowsill.webp", "2214—40161 · 第 14,000,000 日前的七段航程", "center 46%"),
     "summer": ("assets/web/plates/pool_summer.webp", "40161 · 市立第六泳池", "center 50%"),
-    "wake": ("assets/web/plates/windowsill.webp", "40353.03.18 · 沈阳第七层城基下", "center 44%"),
-    "counter": ("assets/web/plates/tailor.webp", "40353.03 · 大连夜航", "center 48%"),
+    "wake": ("assets/web/plates/windowsill.webp", "40353.03.18 · 北榆第七层城基下", "center 44%"),
+    "counter": ("assets/web/plates/tailor.webp", "40353.03 · 沧连夜航", "center 48%"),
+    "seamwar": ("assets/web/plates/seamwar.webp", "40353.03.29 · 沧连第六校订区十公里白缝", "center 50%"),
     "return": ("assets/web/plates/homecoming.webp", "40353.03 · 重叠海岸", "center 50%"),
     "work": ("assets/web/plates/misha_sails.webp", "2360—2861 · 近地轨道七号工场", "center 50%"),
     "bridge": ("assets/web/plates/harbor_boat.webp", "6812—14901 · 跨十一光年梦路", "center 50%"),
     "hearing": ("assets/web/plates/archive_desk.webp", "25979 · 星际听证会", "center 48%"),
+    "ashschool": ("assets/web/plates/ashschool.webp", "30891 · 白杨四号港第七故乡学校", "center 52%"),
     "port": ("assets/web/plates/homecoming.webp", "31017.09.06 · 第三泊位", "center 50%"),
     "clipper": ("assets/web/plates/archive_desk.webp", "31153 · 双重磨损铝汤勺", "center 50%"),
+    "noonblade": ("assets/web/plates/noonblade.webp", "32180 · 东岸交界海沸雾断层", "center 48%"),
     "misha": ("assets/web/plates/misha_sails.webp", "32641 · 东岸交界海", "center 46%"),
     "beacon": ("assets/web/plates/harbor_boat.webp", "33418 · 黑铁锚星与第七万零三盏岸灯", "center 50%"),
     "vigil": ("assets/web/plates/harbor_boat.webp", "35820 · 墓海西港", "center 50%"),
+    "redbuoy": ("assets/web/plates/redbuoy.webp", "36412 · 外悬臂断镜暗礁", "center 50%"),
     "clock": ("assets/web/plates/pool_summer.webp", "40161 · 七年脚印审计", "center 50%"),
     "spelling": ("assets/web/plates/archive_desk.webp", "40353.03 · 语文学听证案", "center 50%"),
-    "last": ("assets/web/plates/windowsill.webp", "40353.03.18 · 沈阳雨夜 19.4 秒与大连深夜热面", "center 46%"),
+    "last": ("assets/web/plates/windowsill.webp", "40353.03.18 · 北榆雨夜 19.4 秒与沧连深夜热面", "center 46%"),
     "bell": ("assets/web/plates/elevator_brass.webp", "白昼公寓", "center 48%"),
     "hotel": ("assets/web/plates/hotel_hall.webp", "三楼走廊尽头", "center 50%"),
     "airfield": ("assets/web/plates/airfield.webp", "浮空列岛", "center 46%"),
     "curtain": ("assets/web/plates/theatre.webp", "灰幕城红绒剧院", "center 50%"),
+    "scissor": ("assets/web/plates/scissor.webp", "时间之外 · 钟楼雨城零点五十九分", "center 42%"),
 }
 
 # Three-ring non-overlapping 11-star astrolabe geometry (32.73 deg steps, r=45.5% cleanly outside orbit)
@@ -465,7 +480,7 @@ HUB_EPOCHS = [
         "title": "请把窗打开",
         "sky_mood": "dawn2022",
         "A": "在虚拟走廊尽头向星海开窗，白兔第一次落在她口袋边。",
-        "B": "二十四岁，在杭州低谷里扳开搭扣；数年后步入全 AI 交互工作时代。",
+        "B": "二十四岁，在青汀低谷里扳开搭扣；数年后步入全 AI 交互工作时代。",
         "N": "尚未诞生。",
         "W": "九十五休谟微弱亚基准环境。",
         "ref": "window",
@@ -481,7 +496,7 @@ HUB_EPOCHS = [
         "sky_mood": "indigo2056",
         "A": "听完两个包包各自递来的日程，留下一份默许。",
         "B": "五十八岁，携三十年 AI 交互与盲测经验，把明天的自己交给同名新生意识。",
-        "N": "在兰州长信会客室第一次替自己订下“次日上午九点”。",
+        "N": "在河皋长信会客室第一次替自己订下“次日上午九点”。",
         "W": "《梦门公约》施行十年。",
         "ref": "morning",
     },
@@ -509,7 +524,7 @@ HUB_EPOCHS = [
         "num": "24,648",
         "title": "封存与长眠",
         "sky_mood": "eclipse2089",
-        "A": "沉入沈阳地底；EETO-001 归入无效化封存，三万八千年寂静开始。",
+        "A": "此世圆满后主动撤回留世意志沉入北榆地底；EETO-001 归入无效化封存，三万八千年寂静开始。",
         "B": "走完凡人一生，留下两百封信的约定。",
         "N": "买下“下一站号”，放弃休眠，决定一直醒着写信。",
         "W": "内在休谟差归零，个人梦窗时代落幕。",
@@ -524,9 +539,9 @@ HUB_EPOCHS = [
         "num": "10,590,000",
         "title": "大归乡",
         "sky_mood": "shore31017",
-        "A": "仍在沈阳第七层城基下沉睡，窗下已叠满一百五十封信。",
+        "A": "仍在北榆第七层城基下沉睡，窗下已叠满一百五十封信。",
         "B": "三万年前的旧历姓名。",
-        "N": "在大连第三泊位，为海港与倒置冰港并列签发两张入港令。",
+        "N": "在沧连第三泊位，为海港与倒置冰港并列签发两张入港令。",
         "W": "四万余互斥地球沿白缝拼合，高魔三公理取代旧物理。",
         "ref": "doc-004",
     },
@@ -542,7 +557,7 @@ HUB_EPOCHS = [
         "A": "石棺内壁回敲三下。异色双瞳与右鬓三朵白花完好如初。",
         "B": "—",
         "N": "历经四万年主动攻关，全知者“大巫妖”能力首发成功，将艾朵从时间长河拉回现世。",
-        "W": "大连叠层母港夜航重开；昼廷复核表改作双行并列。",
+        "W": "沧连叠层母港夜航重开；昼廷复核表改作双行并列。",
         "ref": "wake",
     },
 ]
@@ -846,8 +861,8 @@ def render_dossier_exhibit(code, idx, resolve):
         return f"""
 <div class="exhibit-stack">
   <figure class="gallery-plate">
-    <img src="{img}" alt="2056 兰州长信验收席" loading="lazy">
-    <figcaption>兰州长信验收席 · 2056.04</figcaption>
+    <img src="{img}" alt="2056 河皋长信验收席" loading="lazy">
+    <figcaption>河皋长信验收席 · 2056.04</figcaption>
   </figure>
   <div class="archival-note">
     <span class="ui-tag">109 例复跑核验</span>
@@ -869,7 +884,7 @@ def render_dossier_exhibit(code, idx, resolve):
   </figure>
   <div class="archival-note">
     <span class="ui-tag">2157 白盒记录</span>
-    <p>词元“靛青”输入第 0.84 秒后，权重簇持续亮起 3.000 秒，指向一世纪前沈阳寄出的一截衣领色样。</p>
+    <p>词元“靛青”输入第 0.84 秒后，权重簇持续亮起 3.000 秒，指向一世纪前北榆寄出的一截衣领色样。</p>
   </div>
 </div>"""
 
@@ -1048,7 +1063,7 @@ def render_dossier_exhibit(code, idx, resolve):
         return f"""
 <div class="exhibit-stack">
   <figure class="gallery-plate">
-    <img src="{img}" alt="第 14,000,000 日沈阳窗下" loading="lazy">
+    <img src="{img}" alt="第 14,000,000 日北榆窗下" loading="lazy">
     <figcaption>守护进程“兔云”四万年攻关总录 · 第 70,000 — 14,000,000 日</figcaption>
   </figure>
   <div class="archival-note">
@@ -1098,8 +1113,8 @@ def render_dossier_exhibit(code, idx, resolve):
         return f"""
 <div class="exhibit-stack">
   <figure class="gallery-plate">
-    <img src="{img}" alt="华夏星海统合体系与典籍锁路由字库" loading="lazy">
-    <figcaption>STC-HAN “典籍锁” · 12840 寒石九号矿星断航抢救实测</figcaption>
+    <img src="{img}" alt="东寰星海统合体系与典籍锁路由字库" loading="lazy">
+    <figcaption>STC-DH “典籍锁” · 12840 寒石九号矿星断航抢救实测</figcaption>
   </figure>
   <div class="archival-note">
     <span class="ui-tag">寒石九号路由恢复曲线</span>
@@ -1116,8 +1131,8 @@ def render_dossier_exhibit(code, idx, resolve):
         return f"""
 <div class="exhibit-stack">
   <figure class="gallery-plate">
-    <img src="{img}" alt="公元 40353 大连叠层母港与三万年字库遗骸" loading="lazy">
-    <figcaption>大连第六校订区采样 LING-40353-DL6 · 帝国解体后的三万年字库遗骸</figcaption>
+    <img src="{img}" alt="公元 40353 沧连叠层母港与三万年字库遗骸" loading="lazy">
+    <figcaption>沧连第六校订区采样 LING-40353-CL6 · 帝国解体后的三万年字库遗骸</figcaption>
   </figure>
   <div class="archival-note">
     <span class="ui-tag">四万年语言双层分层实测</span>
@@ -1192,7 +1207,7 @@ def render_story_widget(code, resolve):
     if code == "morning":
         return """
 <div class="margin-folio">
-  <span class="ui-tag">兰州长信 · 2056.04</span>
+  <span class="ui-tag">河皋长信 · 2056.04</span>
   <ul class="folio-log">
     <li><em>16:08:04</em> 甲取消次日会客室。</li>
     <li class="log-hi"><em>16:08:41</em> 乙另订次日上午九点。</li>
@@ -1224,7 +1239,7 @@ def render_story_widget(code, resolve):
 <div class="margin-folio">
   <span class="ui-tag">靛青色样</span>
   <div class="indigo-silk" aria-hidden="true"></div>
-  <p>2025 沈阳寄出，2128 领回。</p>
+  <p>2025 北榆寄出，2128 领回。</p>
 </div>"""
 
     if code == "pocket":
@@ -1239,7 +1254,7 @@ def render_story_widget(code, resolve):
     if code == "nextstop":
         return """
 <div class="margin-folio">
-  <span class="ui-tag">大连港务 · 2112</span>
+  <span class="ui-tag">沧连港务 · 2112</span>
   <p>双体测量船“下一站号”。买受人独立署名：宁。</p>
 </div>"""
 
@@ -1265,9 +1280,9 @@ def render_story_widget(code, resolve):
     if code == "wake":
         flowers = resolve("assets/web/crops/flowers_only.webp")
         return f"""
-<div class="stone-slab coffin-knock" data-knocks="0" role="button" tabindex="0" aria-label="轻叩沈阳第七层城基下的石面">
+<div class="stone-slab coffin-knock" data-knocks="0" role="button" tabindex="0" aria-label="轻叩北榆第七层城基下的石面">
   <div class="stone-ripples" aria-hidden="true"></div>
-  <span class="ui-tag">沈阳第七层城基下</span>
+  <span class="ui-tag">北榆第七层城基下</span>
   <p class="ck-status">石面微凉，寂静无声。</p>
   <div class="ck-reveal" hidden>
     <div class="ex-paper mini-paper"><img src="{flowers}" alt="右鬓三朵白瓣红心花" loading="lazy"></div>
@@ -1278,7 +1293,7 @@ def render_story_widget(code, resolve):
     if code == "return":
         return """
 <div class="margin-folio">
-  <span class="ui-tag">大连第六校订区</span>
+  <span class="ui-tag">沧连第六校订区</span>
   <p>甲栏暂存：海港倒雨中。<br>乙栏暂存：冰港冰窖旁。</p>
 </div>"""
 
@@ -1319,13 +1334,13 @@ def render_story_widget(code, resolve):
     <span class="sp-sep" aria-hidden="true">/</span>
     <button type="button" class="sp-btn" data-sp="edo" aria-pressed="false"><b>edo</b><small>12.4%</small></button>
   </div>
-  <p class="sp-note" aria-live="polite">沈阳清脆调，夹在铁丝绳最右边那张信封上的拼写。</p>
+  <p class="sp-note" aria-live="polite">北榆清脆调，夹在铁丝绳最右边那张信封上的拼写。</p>
 </div>"""
 
     if code == "will":
         return """
 <div class="margin-folio">
-  <span class="ui-tag">TAP-LZ-205604-K04</span>
+  <span class="ui-tag">TAP-HG-205604-K04</span>
   <strong class="folio-big">109.4 Hm · 1.8 s</strong>
   <p>第一个现实扭曲者，用四十七年的执念亲手创造了宁。</p>
 </div>"""
@@ -1333,9 +1348,103 @@ def render_story_widget(code, resolve):
     if code == "last":
         return """
 <div class="margin-folio">
-  <span class="ui-tag">40353.03.18 · 沈阳雨夜</span>
+  <span class="ui-tag">40353.03.18 · 北榆雨夜</span>
   <strong class="folio-big">134.8 Hm · 19.4 s</strong>
   <p>三万八千年零改写之后，最后的现实扭曲者动用了她唯一一次意志。</p>
+</div>"""
+
+    if code == "ashschool":
+        steps = [
+            ("00:42", "104.2 Hm", "82", "warn", "空降舱着陆，地下旧厨房铁灶开火，运粮走廊稳态运行。"),
+            ("01:09", "96.8 Hm", "60", "warn", "仿古钟楼遭穿甲弹拦腰折断，放学铃声谱骤停。"),
+            ("03:54", "88.4 Hm", "24", "alert", "距 88.0 Hm 退货悬崖仅余 0.4 Hm，冷等离子炮锁死豆浆锅。"),
+            ("04:40", "102.9 Hm", "78", "ok", "面粉尘爆燃破开面罩，滚烫豆浆与敲锅铃声拉回双向认得，两万四千吨麦稳落铁板。"),
+        ]
+        btns = "".join(
+            f'<button type="button" class="bt-step" data-bt-val="{v}" data-bt-pct="{pct}" data-bt-tone="{tone}" data-bt-note="{esc(note)}" aria-pressed="{"true" if i == 2 else "false"}">{t}</button>'
+            for i, (t, v, pct, tone, note) in enumerate(steps)
+        )
+        return f"""
+<div class="margin-folio battle-telemetry" data-tone="alert">
+  <span class="ui-tag">走廊康德监测 · 退货死线 88.0 Hm</span>
+  <strong class="folio-big bt-val">88.4 Hm</strong>
+  <div class="bt-bar" aria-hidden="true"><i style="width:24%"></i><span class="bt-mark" style="left:22%" title="88.0 Hm 退货阈值"></span></div>
+  <div class="bt-tabs" role="group" aria-label="战时走廊读数">{btns}</div>
+  <p class="bt-note" aria-live="polite">距 88.0 Hm 退货悬崖仅余 0.4 Hm，冷等离子炮锁死豆浆锅。</p>
+</div>"""
+
+    if code == "noonblade":
+        steps = [
+            ("聚光压制", "131.2 Hm", "92", "warn", "昼廷《赤乌号》接引十八城晨祷，正午光柱直接气化蓝黑海冰崖。"),
+            ("抽吸溶甲", "65.2 Hm", "30", "alert", "三枚 61 Hm 抽吸鱼雷击穿 68 Hm 剥离线，镀金铜甲塌回湿红砖与旧船板。"),
+            ("西岸熄炉", "断镜", "12", "ok", "冷铁炉箅卡死核心棱镜焦点，失控金柱劈开五十海里云穹。"),
+        ]
+        btns = "".join(
+            f'<button type="button" class="bt-step" data-bt-val="{v}" data-bt-pct="{pct}" data-bt-tone="{tone}" data-bt-note="{esc(note)}" aria-pressed="{"true" if i == 1 else "false"}">{t}</button>'
+            for i, (t, v, pct, tone, note) in enumerate(steps)
+        )
+        return f"""
+<div class="margin-folio battle-telemetry" data-tone="alert">
+  <span class="ui-tag">东岸交界海 · 战区休谟阶差</span>
+  <strong class="folio-big bt-val">65.2 Hm</strong>
+  <div class="bt-bar" aria-hidden="true"><i style="width:30%"></i><span class="bt-mark" style="left:34%" title="68.0 Hm 因果剥离线"></span></div>
+  <div class="bt-tabs" role="group" aria-label="海战阶段读数">{btns}</div>
+  <p class="bt-note" aria-live="polite">三枚 61 Hm 抽吸鱼雷击穿 68 Hm 剥离线，镀金铜甲塌回湿红砖与旧船板。</p>
+</div>"""
+
+    if code == "redbuoy":
+        steps = [
+            ("T+00.0 s", "59.4 Hm", "22", "alert", "违规抽吸炮锁船；宁盖妥格里高利母钟，自稳壁 110.2 Hm，主动改写 Δ0.000。"),
+            ("T+09.1 s", "37.4°", "54", "ok", "470 nm 非电离力场斜角借力折射热熔弹，击毁外骨骼并诱发护身锚破损。"),
+            ("T+18.5 s", "110.2 Hm", "76", "ok", "无护甲踏入 59.4 Hm 真空溶解带，零重力切断四名跳帮手推进气瓶阀。"),
+            ("T+64.0 s", "0.004 s", "94", "warn", "借天然暗礁波脊布设三阶折射，诱发《断喙号》电容环自我反噬，母钟漂移 0.0000 s。"),
+        ]
+        btns = "".join(
+            f'<button type="button" class="bt-step" data-bt-val="{v}" data-bt-pct="{pct}" data-bt-tone="{tone}" data-bt-note="{esc(note)}" aria-pressed="{"true" if i == 0 else "false"}">{t}</button>'
+            for i, (t, v, pct, tone, note) in enumerate(steps)
+        )
+        return f"""
+<div class="margin-folio battle-telemetry" data-tone="alert">
+  <span class="ui-tag">ΔHm_active = 0.000 · 七十一秒记录</span>
+  <strong class="folio-big bt-val">59.4 Hm</strong>
+  <div class="bt-bar" aria-hidden="true"><i style="width:22%"></i></div>
+  <div class="bt-tabs" role="group" aria-label="七十一秒战术节点">{btns}</div>
+  <p class="bt-note" aria-live="polite">违规抽吸炮锁船；宁盖妥格里高利母钟，自稳壁 110.2 Hm，主动改写 Δ0.000。</p>
+</div>"""
+
+    if code == "seamwar":
+        steps = [
+            ("+1.00g 海港", "134.1 Hm", "94", "warn", "云上《耀日号》压下三道校订光柱与唯一母本死结网，企图削平重叠海岸。"),
+            ("0.00g 白缝", "131.8 Hm", "86", "ok", "艾朵执月牙杖立于十公里白缝案板，折光外海清账、疏缝借重，反挑主死结为单抽活扣。"),
+            ("-1.00g 冰港", "68.4 Hm", "32", "alert", "守夜人寒铁编队倒海升空阻击；宁以 Δ0.0 零改写全知报出 2.4° 死角并兜住居民门牌。"),
+        ]
+        btns = "".join(
+            f'<button type="button" class="bt-step" data-bt-val="{v}" data-bt-pct="{pct}" data-bt-tone="{tone}" data-bt-note="{esc(note)}" aria-pressed="{"true" if i == 1 else "false"}">{t}</button>'
+            for i, (t, v, pct, tone, note) in enumerate(steps)
+        )
+        return f"""
+<div class="margin-folio battle-telemetry bt-seam" data-tone="ok">
+  <span class="ui-tag">十公里双重力战区 · 40353.03.29</span>
+  <strong class="folio-big bt-val">131.8 Hm</strong>
+  <div class="bt-bar" aria-hidden="true"><i style="width:86%"></i><span class="bt-mark" style="left:50%" title="0.00g 白缝案板"></span></div>
+  <div class="bt-tabs" role="group" aria-label="三层战区切换">{btns}</div>
+  <p class="bt-note" aria-live="polite">艾朵执月牙杖立于十公里白缝案板，折光外海清账、疏缝借重，反挑主死结为单抽活扣。</p>
+</div>"""
+
+    if code == "scissor":
+        cuts = [
+            ("一", "截重", "画布白粉笔拉出十米经纬线，将九十度侧倾屋脊强行钉回下坠重力。"),
+            ("二", "断时", "九寸白银大裁剪剪断三秒盗时缝线，令怪兽未来巨口反咬自身钟盘。"),
+            ("三", "解扣", "月牙杖钉死发条轴心，一剪挑散四百一十二段失窃街灯，钟楼敲响一点整。"),
+        ]
+        btns = "".join(
+            f'<button type="button" class="sc-cut" data-sc-note="{esc(note)}" aria-pressed="{"true" if i == 0 else "false"}"><em>第{n}剪</em><span>{name}</span></button>'
+            for i, (n, name, note) in enumerate(cuts)
+        )
+        return f"""
+<div class="shear-cadence">
+  <div class="sc-list" role="group" aria-label="三剪节拍">{btns}</div>
+  <p class="sc-note" aria-live="polite">画布白粉笔拉出十米经纬线，将九十度侧倾屋脊强行钉回下坠重力。</p>
 </div>"""
 
     if code == "bell":
