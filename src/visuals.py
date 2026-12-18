@@ -55,7 +55,7 @@ DOSSIER_OFFSETS = {
             "disruption": ("4 级", "耀", "Ekhi", "gold"),
             "risk": ("1 级", "待察", "Notice", "active"),
             "stamp": "40353 重审",
-            "hume_band": (60, 135, "非扭曲型 · 被动自稳 110 Hm 抗溶解"),
+            "hume_band": (60, 135, "最后扭曲者 · 休眠 110 / 40353 峰值 134.8 Hm"),
             "hume_self": (110, "自稳 110"),
         },
     ],
@@ -278,6 +278,34 @@ DOSSIER_OFFSETS = {
             "hume_self": (95, "残壳 95"),
         },
     ],
+    "doc-011": [
+        {
+            "skin": "archive",
+            "level": 3,
+            "level_zh": "机密",
+            "level_en": "Confidential",
+            "class_en": "Pending",
+            "class_zh": "待定级",
+            "disruption": ("3 级", "明", "Keneq", "warn"),
+            "risk": ("2 级", "需慎", "Caution", "warn"),
+            "stamp": "2060.11 初编",
+            "hume_band": (93, 118, "初期不稳定窗口 · 艾朵核定为 Class-I Apex"),
+            "hume_self": (108, "初期 108"),
+        },
+        {
+            "skin": "archlich",
+            "level": 5,
+            "level_zh": "最高机密",
+            "level_en": "Top Secret",
+            "class_en": "Archon",
+            "class_zh": "执政官",
+            "disruption": ("5 级", "煌", "Amida", "gold"),
+            "risk": ("1 级", "待察", "Notice", "active"),
+            "stamp": "40353.03 终审",
+            "hume_band": (95, 135, "第一 109.4 · 最强 120.2 · 最后 134.8 Hm"),
+            "hume_self": (135, "峰值 135"),
+        },
+    ],
 }
 
 STORY_SKINS = {
@@ -298,6 +326,7 @@ STORY_SKINS = {
     "electric": "terminal",
     "doors": "archive",
     "delay": "terminal",
+    "will": "terminal",
     "nextstop": "transit",
     "letters": "starlight",
     "spider": "starlight",
@@ -315,6 +344,7 @@ STORY_SKINS = {
     "vigil": "archive",
     "clock": "chlorine",
     "spelling": "aido-pact",
+    "last": "archlich",
     "bell": "brass",
     "hotel": "brass",
     "airfield": "skyways",
@@ -340,6 +370,7 @@ STORY_LAYOUT = {
     "play": "meridian",
     "electric": "meridian",
     "delay": "meridian",
+    "will": "chronicle",
     "work": "meridian",
     "doors": "meridian",
     "hearing": "meridian",
@@ -351,6 +382,7 @@ STORY_LAYOUT = {
     "port": "mirror",
     "clipper": "mirror",
     "spelling": "mirror",
+    "last": "chronicle",
     "staff": "mirror",
     "clip": "mirror",
     "leave": "mirror",
@@ -381,6 +413,7 @@ STORY_PLATES = {
     "electric": ("assets/web/plates/archive_desk.webp", "2034—2054 · 电网调度交班簿", "center 50%"),
     "doors": ("assets/web/plates/archive_desk.webp", "2046.05 · 梦门公约", "center 48%"),
     "delay": ("assets/web/plates/archive_desk.webp", "2060 · 调解庭卷宗", "center 50%"),
+    "will": ("assets/web/plates/archive_desk.webp", "2056.04.14 · 兰州机房旁路带 TAP-LZ-205604-K04", "center 48%"),
     "nextstop": ("assets/web/plates/harbor_boat.webp", "2112—2113 · 下一站号", "center 50%"),
     "letters": ("assets/web/plates/windowsill.webp", "2214—40353 · 窗下两百封信", "center 46%"),
     "spider": ("assets/web/plates/windowsill.webp", "2214—40161 · 第 14,000,000 日前的七段航程", "center 46%"),
@@ -398,24 +431,26 @@ STORY_PLATES = {
     "vigil": ("assets/web/plates/harbor_boat.webp", "35820 · 墓海西港", "center 50%"),
     "clock": ("assets/web/plates/pool_summer.webp", "40161 · 七年脚印审计", "center 50%"),
     "spelling": ("assets/web/plates/archive_desk.webp", "40353.03 · 语文学听证案", "center 50%"),
+    "last": ("assets/web/plates/windowsill.webp", "40353.03.18 · 沈阳雨夜 19.4 秒与大连深夜热面", "center 46%"),
     "bell": ("assets/web/plates/elevator_brass.webp", "白昼公寓", "center 48%"),
     "hotel": ("assets/web/plates/hotel_hall.webp", "三楼走廊尽头", "center 50%"),
     "airfield": ("assets/web/plates/airfield.webp", "浮空列岛", "center 46%"),
     "curtain": ("assets/web/plates/theatre.webp", "灰幕城红绒剧院", "center 50%"),
 }
 
-# Three-ring non-overlapping 10-star astrolabe geometry (36 deg steps, r=45.5% cleanly outside orbit)
+# Three-ring non-overlapping 11-star astrolabe geometry (32.73 deg steps, r=45.5% cleanly outside orbit)
 ASTROLABE_NODES = [
     ("doc-001", 50.0, 4.5, 0, "一", "艾朵"),
-    ("doc-002", 76.7, 13.2, 36, "二", "宁"),
-    ("doc-003", 93.3, 35.9, 72, "三", "梦门"),
-    ("doc-004", 93.3, 64.1, 108, "四", "大归乡"),
-    ("doc-005", 76.7, 86.8, 144, "五", "昼廷"),
-    ("doc-006", 50.0, 95.5, 180, "六", "AI DO"),
-    ("doc-007", 23.3, 86.8, 216, "七", "星炬"),
-    ("doc-008", 6.7, 64.1, 252, "八", "孤历"),
-    ("doc-009", 6.7, 35.9, 288, "九", "活扣"),
-    ("doc-010", 23.3, 13.2, 324, "十", "典籍"),
+    ("doc-002", 74.6, 11.7, 33, "二", "宁"),
+    ("doc-003", 91.4, 31.1, 65, "三", "梦门"),
+    ("doc-004", 95.0, 56.5, 98, "四", "大归乡"),
+    ("doc-005", 84.4, 79.8, 131, "五", "昼廷"),
+    ("doc-006", 62.8, 93.7, 164, "六", "AI DO"),
+    ("doc-007", 37.2, 93.7, 196, "七", "星炬"),
+    ("doc-008", 15.6, 79.8, 229, "八", "孤历"),
+    ("doc-009", 5.0, 56.5, 262, "九", "活扣"),
+    ("doc-010", 8.6, 31.1, 295, "十", "典籍"),
+    ("doc-011", 25.4, 11.7, 327, "十一", "谱系"),
 ]
 
 # Six painted moons in lunar_arc.webp — years pinned directly at exact moon X coordinates!
@@ -684,7 +719,7 @@ def render_hub_astrolabe(meta, cat, resolve):
   </div>
   <div class="astro-chips" role="tablist" aria-label="核心卷宗">{"".join(mobile_chips)}</div>
   <div class="astro-margin">
-    <span class="ui-tag">十卷核心卷宗 · <a class="quiet-ref" href="#glossary">百休谟规范</a></span>
+    <span class="ui-tag">十一卷核心卷宗 · <a class="quiet-ref" href="#glossary">百休谟规范</a></span>
     {"".join(panels)}
   </div>
 </div>"""
@@ -1094,6 +1129,42 @@ def render_dossier_exhibit(code, idx, resolve):
   </div>
 </div>"""
 
+    if code == "doc-011" and idx == 0:
+        img = resolve("assets/web/plates/archive_desk.webp")
+        return f"""
+<div class="exhibit-stack">
+  <figure class="gallery-plate">
+    <img src="{img}" alt="2060 现实不稳定初期扭曲者普查初稿" loading="lazy">
+    <figcaption>现实不稳定初期普查（1995 — 2060）· 2060.11 初编封存</figcaption>
+  </figure>
+  <div class="archival-note">
+    <span class="ui-tag">2060 年现行认知切片</span>
+    <div class="an-grid">
+      <div><small>初期最强（Class-I）</small><b>EETO-001</b></div>
+      <div><small>零星低阶样本</small><b>10 例（多衰减）</b></div>
+      <div><small>2056 旁路毛刺</small><b>暂按温漂剔除</b></div>
+    </div>
+  </div>
+</div>"""
+
+    if code == "doc-011" and idx == 1:
+        img = resolve("assets/web/plates/windowsill.webp")
+        return f"""
+<div class="exhibit-stack">
+  <figure class="gallery-plate">
+    <img src="{img}" alt="跨越三万八千年的两帧同源意志频谱比对" loading="lazy">
+    <figcaption>CMP-WILL-2056-40353 · 第一、最强与最后之断代闭环</figcaption>
+  </figure>
+  <div class="archival-note note-rose">
+    <span class="ui-tag">三代原生现实扭曲者峰值谱</span>
+    <div class="an-grid">
+      <div><small>第一 · 包包（2056）</small><b>109.4 Hm / 1.8 s</b></div>
+      <div><small>初期最强 · 艾朵</small><b>自限 118 → 120 Hm</b></div>
+      <div><small>最后 · 宁（40353）</small><b>134.8 Hm / 19.4 s</b></div>
+    </div>
+  </div>
+</div>"""
+
     return ""
 
 
@@ -1249,6 +1320,22 @@ def render_story_widget(code, resolve):
     <button type="button" class="sp-btn" data-sp="edo" aria-pressed="false"><b>edo</b><small>12.4%</small></button>
   </div>
   <p class="sp-note" aria-live="polite">沈阳清脆调，夹在铁丝绳最右边那张信封上的拼写。</p>
+</div>"""
+
+    if code == "will":
+        return """
+<div class="margin-folio">
+  <span class="ui-tag">TAP-LZ-205604-K04</span>
+  <strong class="folio-big">109.4 Hm · 1.8 s</strong>
+  <p>第一个现实扭曲者，用四十七年的执念亲手创造了宁。</p>
+</div>"""
+
+    if code == "last":
+        return """
+<div class="margin-folio">
+  <span class="ui-tag">40353.03.18 · 沈阳雨夜</span>
+  <strong class="folio-big">134.8 Hm · 19.4 s</strong>
+  <p>三万八千年零改写之后，最后的现实扭曲者动用了她唯一一次意志。</p>
 </div>"""
 
     if code == "bell":

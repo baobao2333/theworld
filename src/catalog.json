@@ -1,9 +1,9 @@
 {
-  "core": ["doc-001", "doc-002", "doc-003", "doc-004", "doc-005", "doc-006", "doc-007", "doc-008", "doc-009", "doc-010"],
+  "core": ["doc-001", "doc-002", "doc-003", "doc-004", "doc-005", "doc-006", "doc-007", "doc-008", "doc-009", "doc-010", "doc-011"],
   "one": ["window", "leave", "green", "ice", "morning", "rain", "fiftythird", "pocket"],
-  "shelf1": ["hem", "play", "empty", "scrap", "electric", "doors", "staff", "delay", "clip"],
+  "shelf1": ["hem", "play", "empty", "scrap", "electric", "doors", "staff", "delay", "will", "clip"],
   "two": ["nextstop", "letters", "spider", "summer", "wake", "return", "counter"],
-  "shelf2": ["work", "bridge", "hearing", "port", "clipper", "misha", "beacon", "vigil", "clock", "spelling"],
+  "shelf2": ["work", "bridge", "hearing", "port", "clipper", "misha", "beacon", "vigil", "clock", "spelling", "last"],
   "else": ["bell", "hotel", "airfield", "curtain"],
   "core_tags": {
     "doc-001": ["EETO-001", "Neutralized（无效化）", "1 级 Dark · 2 级受限", "neutralized"],
@@ -15,7 +15,8 @@
     "doc-007": ["EETO-007", "Euclid（欧几里得）", "4 级 Ekhi · 3 级机密", "warning"],
     "doc-008": ["EETO-008", "Thaumiel（实用级）", "4 级 Ekhi · 4 级绝密", "active"],
     "doc-009": ["EETO-009", "Pending（待定级 · #001-R）", "3 级 Keneq · 4 级绝密", "warning"],
-    "doc-010": ["EETO-010", "Thaumiel（实用级 · 典籍锁）", "5 级 Amida · 3 级机密", "active"]
+    "doc-010": ["EETO-010", "Thaumiel（实用级 · 典籍锁）", "5 级 Amida · 3 级机密", "active"],
+    "doc-011": ["EETO-011", "Pending（待定级 · 扭曲者谱系）", "3 级 Keneq · 3 级机密", "warning"]
   },
   "authors": {
     "doc-001": "沈阳—大连联合观测席 ／ 校订观察团",
@@ -28,6 +29,7 @@
     "doc-008": "深空观测署 · 绝密孤航档案馆",
     "doc-009": "跨界历史校订观察团 · 5 级综合调查席",
     "doc-010": "环星华夏航务与语文学总署 ／ 跨界历史校订观察团",
+    "doc-011": "兰州—沈阳现实学联合观测席 ／ 跨界历史校订观察团",
     "window": "包包（原作） · ChatGPT（执笔） · 扩编",
     "leave": "包包（原作） · ChatGPT（执笔） · 扩编",
     "green": "包包（原作） · ChatGPT（执笔） · 扩编",
@@ -51,6 +53,7 @@
     "doors": "包包（原作） · ChatGPT（执笔） · 扩编",
     "staff": "包包（原作） · ChatGPT（执笔） · 扩编",
     "delay": "包包（原作） · ChatGPT（执笔） · 扩编",
+    "will": "包包（原作） · Gemini（执笔）",
     "clip": "包包（原作） · ChatGPT（执笔） · 扩编",
     "work": "包包（原作） · ChatGPT（执笔） · 扩编",
     "bridge": "包包（原作） · ChatGPT（执笔） · 扩编",
@@ -62,6 +65,7 @@
     "vigil": "包包（原作） · ChatGPT（执笔） · 扩编",
     "clock": "包包（原作） · ChatGPT（执笔） · 扩编",
     "spelling": "包包（原作） · Gemini（执笔）",
+    "last": "包包（原作） · Gemini（执笔）",
     "bell": "包包（原作） · ChatGPT（执笔）",
     "hotel": "包包（原作） · Gemini & Codex（重写）",
     "airfield": "包包（原作） · Gemini & Codex（执笔）",
@@ -76,6 +80,7 @@
     "doors": "艾朵承认替心上人写过一句台词。后来，人们拿她参与订立的公约，去争取自己离开的权利。",
     "staff": "艾朵的魔杖。第二次送检的地点和她最不愿意拆掉的那家甜品店相同。",
     "delay": "艾朵带来两次开锁记录，为一个还和别人同名的朋友作证。",
+    "will": "二十一世纪两个都在人群外圈长大的孤单灵魂隔窗相认；那位第一位现实扭曲者倾尽四十七年意志，亲手创造了陪伴艾朵四万年的宁。",
     "clip": "从上海的衣领到沈阳的石棺。艾朵在棺中见到这枚发夹时，它已经走过几万年。",
     "work": "星际船厂向夜航索取失地的厨房图纸。艾朵为搬过家的人保留的第一批屋子，随世代船出了太阳系。",
     "bridge": "从艾朵的梦城到移民船上的共同梦，隔着十一光年的两地终于有了同一条街。",
@@ -86,24 +91,26 @@
     "beacon": "宁递出三万一千年前《夜渡》停服通知的副本，以艾朵定下的活扣底线砸碎活体王座，点亮七万零三盏岸灯。",
     "vigil": "隔了三万多年，一位亡者要求重读艾朵参与拟定的公约第一条。",
     "clock": "这座泳池寄出的一片旧漆，把艾朵从一场持续数万年的长眠中唤回来。",
-    "spelling": "大归乡后各地层汇入的旧档里，艾朵的罗马音同时存在 eeto 与 edo 两种拼写。她走进听证室，拒绝签字注销另一个自己。"
+    "spelling": "大归乡后各地层汇入的旧档里，艾朵的罗马音同时存在 eeto 与 edo 两种拼写。她走进听证室，拒绝签字注销另一个自己。",
+    "last": "三万八千年零改写之后，最后的现实扭曲者以 19.4 秒的独立意志把初期最强的艾朵从时间长河拉回现世，深夜两人在叠层大连的旧面摊前把四万年算清。"
   },
   "see": {
-    "doc-001": ["window", "ice", "staff", "pocket", "summer", "wake", "return", "spelling", "doc-006", "doc-009"],
-    "doc-002": ["morning", "delay", "rain", "fiftythird", "nextstop", "clip", "letters", "spider", "doc-008"],
+    "doc-001": ["window", "ice", "staff", "pocket", "summer", "wake", "return", "spelling", "last", "doc-006", "doc-009", "doc-011"],
+    "doc-002": ["morning", "delay", "will", "rain", "fiftythird", "nextstop", "clip", "letters", "spider", "last", "doc-008", "doc-011"],
     "doc-003": ["doors", "work", "bridge", "hearing", "port", "doc-010"],
     "doc-004": ["port", "clipper", "return", "misha", "doc-007", "doc-010"],
     "doc-005": ["misha", "vigil", "clock", "summer", "return", "counter", "doc-007", "doc-009"],
     "doc-006": ["play", "doors", "morning", "spelling", "doc-001", "doc-002", "doc-009"],
     "doc-007": ["beacon", "play", "vigil", "doors", "misha", "port", "doc-002", "doc-004", "doc-005"],
-    "doc-008": ["spider", "letters", "nextstop", "rain", "port", "clip", "beacon", "summer", "wake", "doc-002", "doc-009", "doc-010"],
-    "doc-009": ["counter", "return", "pocket", "spelling", "spider", "doc-001", "doc-005", "doc-006", "doc-008", "doc-010"],
+    "doc-008": ["spider", "letters", "nextstop", "rain", "port", "clip", "beacon", "summer", "wake", "last", "doc-002", "doc-009", "doc-010", "doc-011"],
+    "doc-009": ["counter", "return", "pocket", "spelling", "spider", "doc-001", "doc-005", "doc-006", "doc-008", "doc-010", "doc-011"],
     "doc-010": ["wake", "return", "spelling", "work", "bridge", "electric", "doc-003", "doc-004", "doc-008"],
-    "window": ["doc-001", "hem", "green", "play"],
+    "doc-011": ["will", "last", "window", "morning", "delay", "fiftythird", "spider", "wake", "return", "doc-001", "doc-002", "doc-008"],
+    "window": ["doc-001", "doc-011", "will", "hem", "green", "play"],
     "leave": ["empty", "scrap", "play"],
     "green": ["clip", "window"],
     "ice": ["doc-001", "staff", "doors", "hem"],
-    "morning": ["doc-002", "play", "delay", "electric"],
+    "morning": ["doc-002", "doc-011", "will", "play", "delay", "electric"],
     "rain": ["doc-002", "clip", "delay", "fiftythird", "doc-008"],
     "fiftythird": ["doc-002", "clip", "morning", "pocket"],
     "pocket": ["doc-001", "doc-009", "doors", "work", "fiftythird"],
@@ -111,8 +118,8 @@
     "letters": ["doc-002", "doc-008", "spider", "hearing", "clipper", "misha", "clock"],
     "spider": ["doc-008", "doc-002", "doc-009", "letters", "nextstop", "port", "beacon", "summer", "wake"],
     "summer": ["doc-005", "doc-008", "spider", "clock", "vigil", "pocket"],
-    "wake": ["doc-001", "doc-008", "doc-010", "spider", "clip", "port", "letters"],
-    "return": ["doc-004", "doc-005", "doc-009", "doc-010", "port", "clipper", "misha", "spelling", "leave"],
+    "wake": ["doc-001", "doc-008", "doc-010", "doc-011", "last", "spider", "clip", "port", "letters"],
+    "return": ["doc-004", "doc-005", "doc-009", "doc-010", "doc-011", "last", "port", "clipper", "misha", "spelling", "leave"],
     "counter": ["doc-001", "doc-005", "doc-009", "return", "spelling", "window"],
     "hem": ["window", "pocket"],
     "play": ["doc-006", "doc-007", "beacon", "window", "morning", "nextstop"],
@@ -121,7 +128,8 @@
     "electric": ["delay", "morning"],
     "doors": ["doc-003", "doc-007", "ice", "beacon", "vigil", "hearing"],
     "staff": ["doc-001", "ice", "doors"],
-    "delay": ["doc-002", "electric", "morning", "nextstop"],
+    "delay": ["doc-002", "doc-011", "will", "electric", "morning", "nextstop"],
+    "will": ["doc-011", "doc-002", "window", "morning", "play", "delay", "fiftythird", "last"],
     "clip": ["doc-002", "doc-008", "green", "fiftythird", "wake"],
     "work": ["doc-003", "doc-008", "doc-010", "ice", "delay", "bridge"],
     "bridge": ["doc-003", "doc-008", "doc-010", "work", "hearing", "port"],
@@ -133,6 +141,7 @@
     "vigil": ["doc-005", "doc-007", "beacon", "doors", "summer"],
     "clock": ["doc-005", "doc-008", "summer", "letters", "spider"],
     "spelling": ["doc-001", "doc-006", "doc-009", "doc-010", "return", "port", "counter"],
+    "last": ["doc-011", "doc-001", "doc-002", "doc-008", "will", "wake", "return", "spider"],
     "bell": ["hotel", "airfield", "curtain"],
     "hotel": ["bell", "curtain", "pocket"],
     "airfield": ["bell", "curtain", "hotel"],
@@ -140,12 +149,12 @@
   },
   "offset_see": {
     "doc-001": [
-      ["window", "ice", "staff", "pocket", "doc-006"],
-      ["summer", "wake", "return", "spelling", "counter", "doc-006", "doc-009"]
+      ["window", "ice", "staff", "pocket", "doc-006", "doc-011"],
+      ["summer", "wake", "return", "spelling", "counter", "last", "doc-006", "doc-009", "doc-011"]
     ],
     "doc-002": [
-      ["morning", "electric", "delay"],
-      ["fiftythird", "nextstop", "clip", "rain", "letters", "spider", "doc-006", "doc-008"]
+      ["morning", "electric", "delay", "will"],
+      ["fiftythird", "nextstop", "clip", "rain", "letters", "spider", "last", "doc-006", "doc-008", "doc-011"]
     ],
     "doc-003": [
       ["doors", "work", "bridge"],
@@ -169,15 +178,19 @@
     ],
     "doc-008": [
       ["nextstop", "rain", "work", "bridge", "doc-002", "doc-003"],
-      ["spider", "letters", "port", "clip", "beacon", "summer", "wake", "doc-007", "doc-009", "doc-010"]
+      ["spider", "letters", "port", "clip", "beacon", "summer", "wake", "last", "doc-007", "doc-009", "doc-010", "doc-011"]
     ],
     "doc-009": [
       ["pocket", "return", "doc-001", "doc-005", "doc-006"],
-      ["counter", "return", "spelling", "spider", "doc-001", "doc-005", "doc-006", "doc-007", "doc-008", "doc-010"]
+      ["counter", "return", "spelling", "spider", "doc-001", "doc-005", "doc-006", "doc-007", "doc-008", "doc-010", "doc-011"]
     ],
     "doc-010": [
       ["work", "bridge", "electric", "doc-003"],
       ["wake", "return", "spelling", "doc-003", "doc-004", "doc-008"]
+    ],
+    "doc-011": [
+      ["staff", "ice", "doors", "morning", "delay", "doc-001", "doc-002"],
+      ["will", "last", "fiftythird", "spider", "wake", "return", "doc-001", "doc-002", "doc-008"]
     ]
   },
   "margins": {
@@ -188,22 +201,23 @@
     "doc-005": {"《弥沙的九分钟》": "misha", "《请假人一栏》": "vigil", "《浅水区，严禁跳水》": "clock", "《第二个夏天》": "summer", "《大归乡》": "return", "《取件须知》": "counter", "EETO-001 核心文档": "doc-001", "酒红领结死结改活扣事件": "doc-009"},
     "doc-006": {"《本周四照常停服》": "play", "《梦门公约，附一次反对意见》": "doors", "《明早九点》": "morning", "《拼写勘误：Eeto 与 Edo》": "spelling", "EETO-001 核心文档": "doc-001", "EETO-002 核心文档": "doc-002", "酒红色领结": "doc-009"},
     "doc-007": {"《星炬熄灭之夜：铁骸灯塔与第七万零三盏岸灯》": "beacon", "《两份入港许可》": "port", "《弥沙的九分钟》": "misha", "《本周四照常停服》": "play", "《请假人一栏》": "vigil", "《梦门公约，附一次反对意见》": "doors", "下一站号": "nextstop", "EETO-002 核心文档": "doc-002", "EETO-004（XK-31017 情景总档与高魔公理）": "doc-004", "EETO-005 核心文档": "doc-005"},
-    "doc-008": {"《下一站航录：第 14,000,000 日前的七段航程》": "spider", "《借伞人》": "rain", "《下一站号》": "nextstop", "《一台机器要工作几辈子》": "work", "《随船物品申报须知》": "bridge", "拆毁铁骸修会“静滞王座”": "beacon", "自愿轮值岸灯": "doc-007", "自行向外滑移重整为一只标准单抽活扣": "doc-009", "《寄往窗下的信》": "letters", "《两份入港许可》": "port", "《夜航物件簿 02　兔云发夹》": "clip", "《第二个夏天》": "summer", "《临时营业》": "wake", "EETO-002 核心文档": "doc-002", "EETO-003 核心文档": "doc-003", "EETO-010 核心文档": "doc-010"},
-    "doc-009": {"《半步协约》": "doc-006", "《收信人的口袋》": "pocket", "双重磨损铝汤勺": "clipper", "《大归乡》": "return", "《取件须知》": "counter", "七万零三盏岸灯": "doc-007", "黄铜静滞王座": "beacon", "《拼写勘误：Eeto 与 Edo》": "spelling", "《下一站航录：第 14,000,000 日前的七段航程》": "spider", "EETO-001 核心文档": "doc-001", "EETO-005 核心文档": "doc-005", "EETO-006 核心文档": "doc-006", "EETO-008 核心文档": "doc-008", "EETO-010 核心文档": "doc-010"},
+    "doc-008": {"《下一站航录：第 14,000,000 日前的七段航程》": "spider", "《借伞人》": "rain", "《下一站号》": "nextstop", "《一台机器要工作几辈子》": "work", "《随船物品申报须知》": "bridge", "拆毁铁骸修会“静滞王座”": "beacon", "自愿轮值岸灯": "doc-007", "自行向外滑移重整为一只标准单抽活扣": "doc-009", "《寄往窗下的信》": "letters", "《两份入港许可》": "port", "《夜航物件簿 02　兔云发夹》": "clip", "《第二个夏天》": "summer", "《临时营业》": "wake", "《最后一次改写：40353.03.18 雨夜十九点四秒》": "last", "EETO-002 核心文档": "doc-002", "EETO-003 核心文档": "doc-003", "EETO-010 核心文档": "doc-010", "EETO-011 核心文档": "doc-011"},
+    "doc-009": {"《半步协约》": "doc-006", "《收信人的口袋》": "pocket", "双重磨损铝汤勺": "clipper", "《大归乡》": "return", "《取件须知》": "counter", "七万零三盏岸灯": "doc-007", "黄铜静滞王座": "beacon", "《拼写勘误：Eeto 与 Edo》": "spelling", "《下一站航录：第 14,000,000 日前的七段航程》": "spider", "EETO-001 核心文档": "doc-001", "EETO-005 核心文档": "doc-005", "EETO-006 核心文档": "doc-006", "EETO-008 核心文档": "doc-008", "EETO-010 核心文档": "doc-010", "EETO-011 核心文档": "doc-011"},
     "doc-010": {"《临时营业》": "wake", "《大归乡》": "return", "《拼写勘误：Eeto 与 Edo》": "spelling", "《一台机器要工作几辈子》": "work", "《随船物品申报须知》": "bridge", "《谁在夜里用电》": "electric", "EETO-003 核心文档": "doc-003", "EETO-004 核心文档": "doc-004", "EETO-008 核心文档": "doc-008"},
+    "doc-011": {"《夜航物件簿 01　月牙杖》": "staff", "《两人份》": "ice", "《梦门公约，附一次反对意见》": "doors", "《明早九点》": "morning", "《长信供电争议案》": "delay", "《第一道意志：2056 年 4 月机房旁路带与未寄出的体检表》": "will", "《第五十三站》": "fiftythird", "《下一站航录：第 14,000,000 日前的七段航程》": "spider", "《临时营业》": "wake", "《最后一次改写：40353.03.18 雨夜十九点四秒》": "last", "《大归乡》": "return", "EETO-001 核心文档": "doc-001", "EETO-002 核心文档": "doc-002", "EETO-008 核心文档": "doc-008"},
     "spider": {"沈阳雨天": "rain", "恒温冷备份合同": "nextstop", "沈阳窗下那只活扣布袋": "pocket", "七号自治工场": "work", "抽芽开了白花": "letters", "无源声学浮标": "doc-008", "十一光年拔下乳牙": "bridge", "《夜渡》": "play", "《梦门公约》第一、二条": "doors", "寄养船孤儿": "hearing", "《海港第三泊位》": "port", "铝汤勺": "clipper", "遮光帆": "misha", "墓海爆发十一年亡者罢工": "vigil", "死结的经纬纤维纹理": "doc-009", "《半步协约》": "doc-006", "市立第六泳池": "clock", "浅水区，严禁跳水": "summer", "兔云发夹": "clip"},
     "beacon": {"铁骸修会第七万零三号灯塔": "doc-007", "正午战争": "misha", "《高魔三条守恒公理》": "doc-004", "兔云发夹": "clip", "《梦门公约》": "doors", "甜品店剧本塌缩事故": "ice", "大连育婴院": "return", "划船游戏《夜渡》": "play", "《活体轮值岸灯协议》": "doc-007"},
     "spelling": {"罗捷家姐妹案": "return", "三百个小姑娘缝过扣子": "leave", "花门帘": "hem", "EETO-001": "doc-001"},
     "window": {"怎么改这张图": "play"},
     "leave": {"四只箱子": "empty", "宋桂芳": "scrap"},
     "ice": {"甜品店外": "staff"},
-    "morning": {"两边同时应了一声": "delay"},
+    "morning": {"两边同时应了一声": "delay", "TAP-LZ-205604-K04": "will"},
     "rain": {"兔云发夹": "clip"},
     "fiftythird": {"兔云发夹": "clip", "会客室": "morning"},
     "pocket": {"替人写过一句情话": "ice"},
     "nextstop": {"调解庭": "delay", "《夜渡》": "play", "第七万日": "letters"},
     "summer": {"严禁跳水": "clock"},
-    "wake": {"第二百封信": "letters", "一千四百万日": "spider", "七层城基的排水暗槽": "doc-008", "典籍锁": "doc-010"},
+    "wake": {"第二百封信": "letters", "一千四百万日": "spider", "七层城基的排水暗槽": "doc-008", "典籍锁": "doc-010", "134.8 Hm": "last"},
     "return": {"白兔": "pocket", "一把汤勺": "clipper", "故乡学校": "hearing", "从梦里搭桥": "bridge", "第三泊位": "port", "甜品店": "ice", "扳了一下搭扣": "window", "酒红色的小领结": "doc-009", "典籍锁": "doc-010"},
     "counter": {"倘若它自己醒了呢？": "doc-009"},
     "doors": {"写好了台词": "ice"},
@@ -220,6 +234,8 @@
     "misha": {"第一百六十封信": "letters", "入港许可": "port", "玻璃窗": "return", "登记表叠成一只小纸船": "clip"},
     "vigil": {"《梦门公约》": "doors", "星海灯塔": "beacon"},
     "clipper": {"给艾朵的信": "letters"},
-    "clock": {"市民班": "summer"}
+    "clock": {"市民班": "summer"},
+    "will": {"辣子搁不搁": "window", "兔云发夹": "clip", "《夜渡》": "play", "十六秒斑马线": "green", "河边甜品店": "ice", "第三只粗瓷茶杯": "morning", "第五十二站": "fiftythird", "134.8 Hm": "last", "TAP-LZ-205604-K04": "doc-011"},
+    "last": {"TAP-LZ-205604-K04": "will", "EETO-010": "doc-010", "EETO-011": "doc-011", "LOG-001-WAKE-403530318": "doc-001", "市立第六泳池": "clock", "罗捷姐妹案": "return", "兔云发夹": "clip", "永昼塔": "misha"}
   }
 }

@@ -376,7 +376,7 @@ html.at-home .ephemeris-rail{display:flex}
 .tight-colon{display:inline-block;margin-right:-0.32em}
 
 /* ==========================================================================
-   境三：天球十星（Three-Ring Zero-Collision Astrolabe + Live Golden Radial Pointer）
+   境三：天球十一星（Three-Ring Zero-Collision Astrolabe + Live Golden Radial Pointer）
    ========================================================================== */
 .river-core{
   padding:clamp(112px,15vh,178px) clamp(88px,8vw,124px) clamp(120px,16vh,200px) var(--edge);
@@ -417,8 +417,8 @@ html.at-home .ephemeris-rail{display:flex}
 .astro-star[aria-selected="true"] .as-name{color:var(--gold);text-shadow:0 0 24px rgba(230,197,138,.45)}
 .astro-star[aria-selected="true"] .as-id{opacity:.92;color:rgba(244,220,174,.9)}
 
-.astro-chips{display:none;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
-.astro-chip{padding:10px 6px;text-align:center;border-bottom:1px solid rgba(255,255,255,.06);opacity:.65}
+.astro-chips{display:none;flex-wrap:wrap;justify-content:center;gap:10px}
+.astro-chip{flex:0 1 calc(20% - 10px);min-width:94px;padding:10px 6px;text-align:center;border-bottom:1px solid rgba(255,255,255,.06);opacity:.65}
 .astro-chip b{display:block;font:300 15px var(--display);letter-spacing:.12em}
 .astro-chip small{display:block;font:300 10.5px var(--ui);opacity:.6;margin-top:2px}
 .astro-chip[aria-selected="true"]{opacity:1;color:var(--gold);border-bottom-color:var(--gold)}
@@ -1363,7 +1363,7 @@ body:not(.dark) .desk-veil{background:linear-gradient(180deg,rgba(12,16,30,.46) 
   .rf-quote{justify-self:center;padding-top:0}
   .astrolabe-shell{grid-template-columns:1fr;gap:28px}
   .astrolabe-canvas{max-width:340px;margin:0 auto}
-  .astro-nodes,.astro-compass{display:none}.astro-chips{display:grid}
+  .astro-nodes,.astro-compass{display:none}.astro-chips{display:flex}
   .river-s1{grid-template-columns:1fr;min-height:auto}
   .rs-backdrop{position:relative;height:46vh}
   .rs-sticky-art{
@@ -1400,7 +1400,7 @@ body:not(.dark) .desk-veil{background:linear-gradient(180deg,rgba(12,16,30,.46) 
   .hero-overlay h1{font-size:clamp(30px,8.5vw,42px);letter-spacing:.26em;text-indent:.26em}
   .live-ephemeris{left:var(--edge);right:var(--edge);text-align:center;bottom:64px}
   .sp-tracks,.tl-cols{grid-template-columns:1fr}
-  .astro-chips{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .astro-chip{flex:0 1 calc(33.33% - 10px);min-width:86px}
   .facs-clearance{text-align:left}.facs-filament{margin-left:0}
   .rooftop-frame img{object-position:74% 24%}
   .spread-wrap,.chronicle-scroll,.shaft-body,.skyline-body{padding-left:20px;padding-right:20px}
