@@ -8,7 +8,9 @@ import base64
 import json
 import os
 import re
+import shutil
 import sys
+import zipfile
 
 ROOT = Path(__file__).resolve().parent
 os.chdir(ROOT)
@@ -931,7 +933,8 @@ class Check(HTMLParser):
             if attr in kv:
                 self.paths.append(kv[attr])
 
-    def verify(self, page, offline=False):
+    def verify(self, page, offline=False, base_dir=None):
+        root = Path(base_dir) if base_dir else Path(".")
         self.feed(page)
         for path in self.paths:
             if path.startswith("#"):
@@ -940,7 +943,9 @@ class Check(HTMLParser):
             elif path.startswith("https://") or path.startswith("data:"):
                 continue
             else:
-                assert Path(path).is_file(), f"Missing asset: {path}"
+                assert not path.startswith("/"), f"Disallowed root-relative path: {path}"
+                clean = path[2:] if path.startswith("./") else path
+                assert (root / clean).is_file(), f"Missing asset in {root}: {path}"
         assert "%%" not in page, "Unreplaced placeholder found"
         hero_sky = page.split('<div class="hero-sky"', 1)[1].split('<div class="hero-overlay"', 1)[0]
         assert hero_sky.count("<canvas") == 1 and "<img" not in hero_sky
@@ -954,9 +959,108 @@ class Check(HTMLParser):
             assert 'src="assets/' not in page, "Offline build still references external assets"
 
 
+TOY_WHITELIST = {
+    ".html", ".htm", ".css", ".js", ".json", ".wasm", ".webmanifest",
+    ".txt", ".data", ".md", ".csv", ".tsv", ".xml", ".lrc", ".ini", ".pdf",
+    ".png", ".jpg", ".jpeg", ".gif", ".svg", ".webp", ".avif", ".ico",
+    ".woff2", ".woff", ".ttf", ".eot", ".otf",
+    ".mp3", ".wav", ".ogg", ".m4a", ".mp4", ".webm", ".mov",
+    ".atlas", ".ani", ".part", ".nani", ".unityweb", ".pck", ".sog",
+    ".bin", ".dat", ".glb", ".hdr", ".cconb", ".skel", ".dbbin",
+    ".resj", ".resjson", ".csf", ".mix", ".hva", ".vxl",
+}
+
+
+def build_toy(page_html, dist_dir="dist", zip_path="toy/theworld-toy.zip"):
+    """Build a Bilibili Toy compliant static dist/ folder and root-entry .zip bundle."""
+    dist = Path(dist_dir)
+    if dist.exists():
+        shutil.rmtree(dist)
+    (dist / "assets").mkdir(parents=True, exist_ok=True)
+
+    # 1. Build merged assets/app.js & relative-font assets/style.css
+    toy_css = read("src/style.css").replace("url('../assets/fonts/", "url('./fonts/")
+    write(dist / "assets" / "style.css", toy_css)
+    toy_js = read("src/night.js").rstrip() + "\n\n" + read("src/reader.js").lstrip()
+    write(dist / "assets" / "app.js", toy_js)
+
+    # 2. Rewrite index.html to strictly use explicit ./assets/... relative paths & inline <4KB tiny images
+    toy_html = page_html.replace(
+        '<link rel="stylesheet" href="src/style.css">',
+        '<link rel="stylesheet" href="./assets/style.css">',
+    ).replace(
+        '<script src="src/night.js"></script><script src="src/reader.js"></script>',
+        '<script src="./assets/app.js"></script>',
+    )
+
+    def rewrite_attr(m):
+        attr, rel = m.group(1), m.group(2)
+        src_file = Path(rel)
+        # Follow Toy assetsInlineLimit: 4096 best practice for tiny <4KB image sprites/stamps
+        if attr == "src" and src_file.suffix.lower() == ".webp" and src_file.stat().st_size < 4096:
+            return f'{attr}="{data_uri(src_file, "image/webp")}"'
+        return f'{attr}="./{rel}"'
+
+    toy_html = re.sub(r'\b(src|href|data-full)="(assets/[^"]+)"', rewrite_attr, toy_html)
+    write(dist / "index.html", toy_html)
+
+    # 3. Copy ONLY referenced assets (zero unused files, zero src/, zero .map/.DS_Store)
+    checker = Check()
+    checker.feed(toy_html)
+    referenced = set()
+    for path in checker.paths:
+        if path.startswith("./assets/"):
+            rel = path[2:]
+            if rel not in ("assets/style.css", "assets/app.js"):
+                referenced.add(rel)
+    for m in re.finditer(r"url\(['\"]?(\./[^'\")]+)['\"]?\)", toy_css):
+        css_rel = "assets/" + m.group(1)[2:]
+        referenced.add(css_rel)
+
+    for rel in sorted(referenced):
+        src_p = Path(rel)
+        assert src_p.is_file(), f"Missing Toy asset: {rel}"
+        dst_p = dist / rel
+        dst_p.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(src_p, dst_p)
+
+    # 4. Strict Toy compliance self-check
+    Check().verify(toy_html, offline=False, base_dir=dist)
+    for label, text in [("index.html", toy_html), ("assets/style.css", toy_css), ("assets/app.js", toy_js)]:
+        assert not re.search(r'(?:src|href)=["\']/(?!/)', text), f"Root-slash path found in {label}"
+        assert not re.search(r"url\(['\"]?/(?!/)", text), f"Root-slash CSS url found in {label}"
+        assert "src/style.css" not in text and "src/reader.js" not in text and "src/night.js" not in text
+
+    all_files = sorted(p for p in dist.rglob("*") if p.is_file())
+    assert (dist / "index.html").is_file(), "dist/index.html missing at root"
+    assert len(all_files) <= 2000, f"Too many files for Toy: {len(all_files)}"
+    for f in all_files:
+        rel_posix = f.relative_to(dist).as_posix()
+        assert not rel_posix.startswith(("node_modules/", "src/", ".git/")), f"Forbidden dir: {rel_posix}"
+        assert f.name != ".DS_Store" and f.suffix.lower() != ".map", f"Forbidden file: {rel_posix}"
+        assert f.suffix.lower() in TOY_WHITELIST, f"Non-whitelisted extension: {rel_posix}"
+
+    # 5. Package standard .zip with index.html directly at ZIP root (forward slashes)
+    zpath = Path(zip_path)
+    zpath.parent.mkdir(parents=True, exist_ok=True)
+    with zipfile.ZipFile(zpath, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=6) as zf:
+        for f in all_files:
+            zf.write(f, arcname=f.relative_to(dist).as_posix())
+
+    with zipfile.ZipFile(zpath, "r") as zf:
+        assert zf.testzip() is None, "Corrupted ZIP entry detected"
+        names = zf.namelist()
+        assert "index.html" in names, "index.html missing at ZIP root"
+
+    raw_mb = sum(f.stat().st_size for f in all_files) / (1024 * 1024)
+    zip_mb = zpath.stat().st_size / (1024 * 1024)
+    print(f"Bilibili Toy 构建完成: {dist}/ ({len(all_files)} 个文件, {raw_mb:.2f} MB) -> {zpath} ({zip_mb:.2f} MB)")
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--offline", action="store_true")
+    parser.add_argument("--toy", action="store_true")
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
     page = render(False)
@@ -969,4 +1073,6 @@ if __name__ == "__main__":
         offline = render(True)
         Check().verify(offline, offline=True)
         write("offline/艾朵中心页.html", offline)
+    if args.toy:
+        build_toy(page)
     print(f"{len(order)} 篇 / 核心文档 {len(core_docs)} / 正篇 {len(serial)} / 文档 {len(shelves)} / 独立故事 {len(cat['else'])}")

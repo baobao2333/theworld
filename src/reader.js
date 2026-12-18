@@ -49,8 +49,111 @@
 
   try { Object.assign(state, JSON.parse(localStorage.getItem(key) || '{}')); } catch (_) {}
 
-  function save() {
+  let cloudTimer = 0, cloudLastJson = '', cloudRetries = 0;
+
+  function save(syncCloud) {
     try { localStorage.setItem(key, JSON.stringify(state)); } catch (_) {}
+    if (syncCloud) scheduleCloudSync();
+  }
+
+  // Optional Bilibili Toy SDK bridge (graceful capability detection + safe-area sync + throttled cloud storage)
+  function applyToyContainer(info) {
+    if (!info || typeof info !== 'object') return;
+    const sa = info.safeArea || info.safeAreaInsets || info.insets || info;
+    const rootStyle = document.documentElement.style;
+    const px = v => (typeof v === 'number' && isFinite(v) && v >= 0) ? (v + 'px') : null;
+    const top = px(sa.top), bot = px(sa.bottom), left = px(sa.left), right = px(sa.right);
+    if (top) rootStyle.setProperty('--sat', top);
+    if (bot) rootStyle.setProperty('--sab', bot);
+    if (left) rootStyle.setProperty('--sal', left);
+    if (right) rootStyle.setProperty('--sar', right);
+  }
+
+  function toySupported(ability) {
+    const toy = window.toy;
+    if (!toy) return Promise.resolve(false);
+    if (typeof toy.isSupport !== 'function') return Promise.resolve(true);
+    try {
+      const res = toy.isSupport(ability);
+      return Promise.resolve(res).then(v => !!v).catch(() => false);
+    } catch (_) {
+      return Promise.resolve(false);
+    }
+  }
+
+  function scheduleCloudSync() {
+    const toy = window.toy;
+    if (!toy || typeof toy.setCloudStorage !== 'function') return;
+    const payload = JSON.stringify({
+      theme: state.theme,
+      size: state.size,
+      font: state.font,
+      read: state.read,
+      last: state.last,
+    });
+    if (payload === cloudLastJson) return;
+    clearTimeout(cloudTimer);
+    cloudTimer = setTimeout(() => {
+      toySupported('setCloudStorage').then(ok => {
+        if (!ok) return;
+        try {
+          Promise.resolve(toy.setCloudStorage({ key, value: payload }))
+            .then(() => {
+              cloudLastJson = payload;
+              cloudRetries = 0;
+            })
+            .catch(err => {
+              // Rate-limit backoff for Bilibili Toy 307044 without blocking reading
+              if (err && Number(err.code) === 307044 && cloudRetries < 3) {
+                cloudRetries++;
+                clearTimeout(cloudTimer);
+                cloudTimer = setTimeout(() => scheduleCloudSync(), 3000 * Math.pow(2, cloudRetries));
+              }
+            });
+        } catch (_) {}
+      });
+    }, 2800);
+  }
+
+  function initToyBridge() {
+    const toy = window.toy;
+    if (!toy) return;
+    if (typeof toy.getContainerState === 'function') {
+      toySupported('getContainerState').then(ok => {
+        if (!ok) return;
+        try { Promise.resolve(toy.getContainerState()).then(applyToyContainer).catch(() => {}); } catch (_) {}
+      });
+    }
+    if (typeof toy.onContainerChange === 'function') {
+      try { toy.onContainerChange(applyToyContainer); } catch (_) {}
+    }
+    if (typeof toy.getCloudStorage === 'function') {
+      toySupported('getCloudStorage').then(ok => {
+        if (!ok) return;
+        try {
+          Promise.resolve(toy.getCloudStorage({ key })).then(res => {
+            const raw = typeof res === 'string' ? res : (res && (res.value || res.data));
+            if (!raw) return;
+            const parsed = typeof raw === 'string' ? JSON.parse(raw) : raw;
+            if (!parsed || typeof parsed !== 'object') return;
+            if (Array.isArray(parsed.read)) {
+              const merged = Array.from(new Set([...state.read, ...parsed.read]));
+              state.read = merged;
+            }
+            if (parsed.theme === 'dark' || parsed.theme === 'light') state.theme = parsed.theme;
+            if ([16, 18, 21].includes(Number(parsed.size))) state.size = Number(parsed.size);
+            if (parsed.font === 'serif' || parsed.font === 'kai') state.font = parsed.font;
+            if (parsed.last && !state.last && routes.has(parsed.last)) state.last = parsed.last;
+            cloudLastJson = JSON.stringify({
+              theme: state.theme, size: state.size, font: state.font, read: state.read, last: state.last,
+            });
+            try { localStorage.setItem(key, JSON.stringify(state)); } catch (_) {}
+            appearance();
+            syncReadMarks();
+          }).catch(() => {});
+        } catch (_) {}
+      });
+    }
   }
   function rememberPosition() {
     try { history.replaceState({ y: window.scrollY }, '', location.href); } catch (_) {}
@@ -268,7 +371,7 @@
   }
 
   function resolveRoute(hash) {
-    const raw = (hash || 'hub').replace(/^#/, '');
+    const raw = (hash || 'hub').replace(/^#?\/+|^#/, '');
     const parts = raw.split('/');
     const clean = parts[0] || 'hub';
     const offsetIdx = parts.length > 1 && /^\d+$/.test(parts[1]) ? Number(parts[1]) : 0;
@@ -319,7 +422,7 @@
     if (page.classList.contains('work')) {
       state.last = current;
       state.y = y || 0;
-      save();
+      save(true);
     }
     syncReadMarks();
     if (current === 'catalog') runSearch();
@@ -443,7 +546,7 @@
       const em = page.querySelector('.endmark');
       if (em && em.getBoundingClientRect().top < innerHeight && !state.read.includes(current)) {
         state.read.push(current);
-        save();
+        save(true);
         syncReadMarks();
       }
     }
@@ -877,7 +980,7 @@
     if (b && b.dataset.size) state.size = Number(b.dataset.size);
     if (b && b.dataset.theme) state.theme = b.dataset.theme;
     if (b && b.dataset.font) state.font = b.dataset.font;
-    if (b && pref.contains(b)) { appearance(); save(); measure(); return; }
+    if (b && pref.contains(b)) { appearance(); save(true); measure(); return; }
 
     // Internal hash navigation
     const a = e.target.closest('a[href^="#"]');
@@ -930,6 +1033,7 @@
     });
   });
 
+  initToyBridge();
   initLiveEphemeris();
   setupDualTrackHighlight();
   appearance();
