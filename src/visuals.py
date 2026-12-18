@@ -14,19 +14,21 @@ DOSSIER_OFFSETS = {
             "disruption": ("1 级", "暗", "Dark", "muted"),
             "risk": ("1 级", "待察", "Notice", "muted"),
             "stamp": "2089.12 封存",
-            "hume_band": (54, 96, "75 Hm 环境 · 2089 归零"),
+            "hume_band": (82, 118, "环境 95 Hm · 静息 108 Hm · 2089 归零"),
+            "hume_self": (108, "内在 108"),
         },
         {
             "skin": "archlich",
-            "level": 4,
-            "level_zh": "绝密",
-            "level_en": "Secret",
+            "level": 5,
+            "level_zh": "最高机密",
+            "level_en": "Top Secret",
             "class_en": "Archon",
             "class_zh": "执政官",
             "disruption": ("3 级", "明", "Keneq", "gold"),
             "risk": ("2 级", "需慎", "Caution", "warn"),
             "stamp": "40353.03 修订",
-            "hume_band": (45, 135, "45 — 135 Hm 高魔梯度"),
+            "hume_band": (60, 135, "环境 60–135 · 自身恒定 120 Hm 抗溶解"),
+            "hume_self": (120, "自稳 120"),
         },
     ],
     "doc-002": [
@@ -40,7 +42,8 @@ DOSSIER_OFFSETS = {
             "disruption": ("1 级", "暗", "Dark", "active"),
             "risk": ("1 级", "待察", "Notice", "active"),
             "stamp": "2060.11 归档",
-            "hume_band": (72, 78, "75 ± 2 Hm 弱基准"),
+            "hume_band": (93, 103, "环境 95±2 · 节点微隆 102 Hm"),
+            "hume_self": (102, "节点 102"),
         },
         {
             "skin": "starlab",
@@ -52,7 +55,8 @@ DOSSIER_OFFSETS = {
             "disruption": ("4 级", "耀", "Ekhi", "gold"),
             "risk": ("1 级", "待察", "Notice", "active"),
             "stamp": "40353 重审",
-            "hume_band": (70, 118, "跨纪元全域观测"),
+            "hume_band": (60, 135, "非扭曲型 · 被动自稳 110 Hm 抗溶解"),
+            "hume_self": (110, "自稳 110"),
         },
     ],
     "doc-003": [
@@ -66,7 +70,7 @@ DOSSIER_OFFSETS = {
             "disruption": ("4 级", "耀", "Ekhi", "active"),
             "risk": ("1 级", "待察", "Notice", "active"),
             "stamp": "14901.08 现行",
-            "hume_band": (64, 86, "瞬态梦桥 · 醒后闭合"),
+            "hume_band": (84, 106, "集体认得走廊 102–106 Hm"),
         },
         {
             "skin": "collapse",
@@ -78,7 +82,7 @@ DOSSIER_OFFSETS = {
             "disruption": ("5 级", "煌", "Amida", "alert"),
             "risk": ("5 级", "危急", "Critical", "alert"),
             "stamp": "31017.09 废止",
-            "hume_band": (45, 135, "31017 单点坍缩"),
+            "hume_band": (60, 135, "31017 并发击穿 95 Hm 单一基准"),
         },
     ],
     "doc-004": [
@@ -92,7 +96,7 @@ DOSSIER_OFFSETS = {
             "disruption": ("5 级", "煌", "Amida", "alert"),
             "risk": ("5 级", "危急", "Critical", "alert"),
             "stamp": "31017.09.06 实时",
-            "hume_band": (58, 92, "岸线重叠 · 震荡"),
+            "hume_band": (64, 118, "95 Hm 单一基准撕裂震荡"),
         },
         {
             "skin": "highmagic",
@@ -104,7 +108,7 @@ DOSSIER_OFFSETS = {
             "disruption": ("5 级", "煌", "Amida", "alert"),
             "risk": ("5 级", "危急", "Critical", "alert"),
             "stamp": "40353.03 总编",
-            "hume_band": (45, 135, "45 — 135 Hm 高魔公理"),
+            "hume_band": (60, 135, "60–135 Hm 高魔梯度 · 常规 85–120"),
         },
     ],
     "doc-005": [
@@ -118,7 +122,7 @@ DOSSIER_OFFSETS = {
             "disruption": ("5 级", "煌", "Amida", "warn"),
             "risk": ("5 级", "危急", "Critical", "alert"),
             "stamp": "40237 评估",
-            "hume_band": (48, 132, "单一母本校订僵局"),
+            "hume_band": (62, 132, "强锚 >125 压制非母本 <68 Hm"),
         },
         {
             "skin": "reopen",
@@ -130,7 +134,8 @@ DOSSIER_OFFSETS = {
             "disruption": ("5 级", "煌", "Amida", "alert"),
             "risk": ("5 级", "危急", "Critical", "alert"),
             "stamp": "40353.03.20 急报",
-            "hume_band": (45, 135, "双行签收判例生效"),
+            "hume_band": (60, 135, "VAR-01 凭 120 Hm 自稳抗定向溶解"),
+            "hume_self": (120, "支点 120"),
         },
     ],
     "doc-006": [
@@ -144,7 +149,8 @@ DOSSIER_OFFSETS = {
             "disruption": ("3 级", "明", "Keneq", "warn"),
             "risk": ("2 级", "需慎", "Caution", "warn"),
             "stamp": "2048.06 建档",
-            "hume_band": (72, 78, "75 Hm 弱基准环境"),
+            "hume_band": (93, 105, "环境 95 · 落点微隆 102–105 Hm"),
+            "hume_self": (104, "核 104"),
         },
         {
             "skin": "aido-pact",
@@ -156,7 +162,120 @@ DOSSIER_OFFSETS = {
             "disruption": ("1 级", "暗", "Dark", "active"),
             "risk": ("1 级", "待察", "Notice", "active"),
             "stamp": "40353 协约",
-            "hume_band": (72, 78, "半步协约 · 零越权"),
+            "hume_band": (60, 135, "窄域 104 Hm 自稳核跨四万年不解体"),
+            "hume_self": (104, "自稳 104"),
+        },
+    ],
+    "doc-007": [
+        {
+            "skin": "eclipse",
+            "level": 3,
+            "level_zh": "机密",
+            "level_en": "Confidential",
+            "class_en": "Euclid",
+            "class_zh": "欧几里得",
+            "disruption": ("4 级", "耀", "Ekhi", "warn"),
+            "risk": ("4 级", "危险", "Danger", "alert"),
+            "stamp": "33418.04 封存",
+            "hume_band": (62, 118, "白缝 62 Hm · 囚体 114 Hm · 外射跌 83 Hm"),
+            "hume_self": (114, "囚体 114"),
+        },
+        {
+            "skin": "starlight",
+            "level": 4,
+            "level_zh": "绝密",
+            "level_en": "Secret",
+            "class_en": "Safe",
+            "class_zh": "安全",
+            "disruption": ("2 级", "亮", "Vlam", "active"),
+            "risk": ("1 级", "待察", "Notice", "active"),
+            "stamp": "35820 ／ 40353 修订",
+            "hume_band": (60, 135, "七万零三盏活体岸灯稳态 122 Hm"),
+            "hume_self": (122, "岸灯 122"),
+        },
+    ],
+    "doc-008": [
+        {
+            "skin": "transit",
+            "level": 4,
+            "level_zh": "绝密",
+            "level_en": "Secret",
+            "class_en": "Thaumiel",
+            "class_zh": "实用级",
+            "disruption": ("4 级", "耀", "Ekhi", "active"),
+            "risk": ("1 级", "待察", "Notice", "active"),
+            "stamp": "18888.01 密档",
+            "hume_band": (78, 112, "暗礁 78.6 · 白兔 106.2 · 宁壁 110.2 Hm"),
+            "hume_self": (110, "自稳 110"),
+        },
+        {
+            "skin": "starlab",
+            "level": 5,
+            "level_zh": "最高机密",
+            "level_en": "Top Secret",
+            "class_en": "Archon",
+            "class_zh": "执政官",
+            "disruption": ("5 级", "煌", "Amida", "gold"),
+            "risk": ("1 级", "待察", "Notice", "active"),
+            "stamp": "40353.03 启封",
+            "hume_band": (60, 135, "第 14,000,000 日孤历锚点 · 自稳 110.2 Hm"),
+            "hume_self": (110, "孤历 110"),
+        },
+    ],
+    "doc-009": [
+        {
+            "skin": "reopen",
+            "level": 4,
+            "level_zh": "绝密",
+            "level_en": "Secret",
+            "class_en": "Pending",
+            "class_zh": "待定级",
+            "disruption": ("3 级", "明", "Keneq", "warn"),
+            "risk": ("2 级", "需慎", "Caution", "warn"),
+            "stamp": "40353.03.20 急立",
+            "hume_band": (66, 120, "白缝 66.4 · 活扣领结残余自稳 106.8 Hm"),
+            "hume_self": (107, "领结 107"),
+        },
+        {
+            "skin": "archlich",
+            "level": 5,
+            "level_zh": "最高机密",
+            "level_en": "Top Secret",
+            "class_en": "Archon",
+            "class_zh": "执政官（暂定）",
+            "disruption": ("5 级", "煌", "Amida", "gold"),
+            "risk": ("1 级", "待察", "Notice", "active"),
+            "stamp": "40353.03.26 增补",
+            "hume_band": (60, 135, "五大假说并列 · 104–107 Hm 频谱开放"),
+            "hume_self": (106, "频谱 106"),
+        },
+    ],
+    "doc-010": [
+        {
+            "skin": "transit",
+            "level": 3,
+            "level_zh": "机密",
+            "level_en": "Confidential",
+            "class_en": "Thaumiel",
+            "class_zh": "实用级",
+            "disruption": ("5 级", "煌", "Amida", "gold"),
+            "risk": ("2 级", "需慎", "Caution", "warn"),
+            "stamp": "14901.09 现行",
+            "hume_band": (86, 106, "断航 86.4 → 路由重连 104.3 Hm"),
+            "hume_self": (104, "路由 104"),
+        },
+        {
+            "skin": "highmagic",
+            "level": 4,
+            "level_zh": "绝密",
+            "level_en": "Secret",
+            "class_en": "Decommissioned",
+            "class_zh": "已废止",
+            "disruption": ("5 级", "煌", "Amida", "gold"),
+            "risk": ("1 级", "待察", "Notice", "active"),
+            "stamp": "40353.03 修订",
+            "hume_band": (60, 135, "帝国解体 · 三万年路由字库遗骸留存"),
+            "hume_self": (95, "残壳 95"),
         },
     ],
 }
@@ -181,6 +300,7 @@ STORY_SKINS = {
     "delay": "terminal",
     "nextstop": "transit",
     "letters": "starlight",
+    "spider": "starlight",
     "summer": "chlorine",
     "wake": "archlich",
     "counter": "tailor",
@@ -191,6 +311,7 @@ STORY_SKINS = {
     "port": "collapse",
     "clipper": "archive",
     "misha": "eclipse",
+    "beacon": "eclipse",
     "vigil": "archive",
     "clock": "chlorine",
     "spelling": "aido-pact",
@@ -206,8 +327,10 @@ STORY_LAYOUT = {
     "wake": "threshold",
     "return": "threshold",
     "misha": "threshold",
+    "beacon": "threshold",
     "nextstop": "threshold",
     "letters": "chronicle",
+    "spider": "chronicle",
     "fiftythird": "chronicle",
     "rain": "chronicle",
     "pocket": "chronicle",
@@ -260,6 +383,7 @@ STORY_PLATES = {
     "delay": ("assets/web/plates/archive_desk.webp", "2060 · 调解庭卷宗", "center 50%"),
     "nextstop": ("assets/web/plates/harbor_boat.webp", "2112—2113 · 下一站号", "center 50%"),
     "letters": ("assets/web/plates/windowsill.webp", "2214—40353 · 窗下两百封信", "center 46%"),
+    "spider": ("assets/web/plates/windowsill.webp", "2214—40161 · 第 14,000,000 日前的七段航程", "center 46%"),
     "summer": ("assets/web/plates/pool_summer.webp", "40161 · 市立第六泳池", "center 50%"),
     "wake": ("assets/web/plates/windowsill.webp", "40353.03.18 · 沈阳第七层城基下", "center 44%"),
     "counter": ("assets/web/plates/tailor.webp", "40353.03 · 大连夜航", "center 48%"),
@@ -270,6 +394,7 @@ STORY_PLATES = {
     "port": ("assets/web/plates/homecoming.webp", "31017.09.06 · 第三泊位", "center 50%"),
     "clipper": ("assets/web/plates/archive_desk.webp", "31153 · 双重磨损铝汤勺", "center 50%"),
     "misha": ("assets/web/plates/misha_sails.webp", "32641 · 东岸交界海", "center 46%"),
+    "beacon": ("assets/web/plates/harbor_boat.webp", "33418 · 黑铁锚星与第七万零三盏岸灯", "center 50%"),
     "vigil": ("assets/web/plates/harbor_boat.webp", "35820 · 墓海西港", "center 50%"),
     "clock": ("assets/web/plates/pool_summer.webp", "40161 · 七年脚印审计", "center 50%"),
     "spelling": ("assets/web/plates/archive_desk.webp", "40353.03 · 语文学听证案", "center 50%"),
@@ -279,14 +404,18 @@ STORY_PLATES = {
     "curtain": ("assets/web/plates/theatre.webp", "灰幕城红绒剧院", "center 50%"),
 }
 
-# Three-ring non-overlapping astrolabe geometry: dial r~26%, dashed orbit+needle r=31.5%, star labels cleanly outside
+# Three-ring non-overlapping 10-star astrolabe geometry (36 deg steps, r=45.5% cleanly outside orbit)
 ASTROLABE_NODES = [
-    ("doc-001", 8.0, 27.0, -60, "一", "艾朵"),
-    ("doc-002", 50.0, 7.0, 0, "二", "宁"),
-    ("doc-003", 92.0, 27.0, 60, "三", "梦门"),
-    ("doc-004", 92.0, 73.0, 120, "四", "大归乡"),
-    ("doc-005", 50.0, 93.0, 180, "五", "昼廷"),
-    ("doc-006", 8.0, 73.0, 240, "六", "AI DO"),
+    ("doc-001", 50.0, 4.5, 0, "一", "艾朵"),
+    ("doc-002", 76.7, 13.2, 36, "二", "宁"),
+    ("doc-003", 93.3, 35.9, 72, "三", "梦门"),
+    ("doc-004", 93.3, 64.1, 108, "四", "大归乡"),
+    ("doc-005", 76.7, 86.8, 144, "五", "昼廷"),
+    ("doc-006", 50.0, 95.5, 180, "六", "AI DO"),
+    ("doc-007", 23.3, 86.8, 216, "七", "星炬"),
+    ("doc-008", 6.7, 64.1, 252, "八", "孤历"),
+    ("doc-009", 6.7, 35.9, 288, "九", "活扣"),
+    ("doc-010", 23.3, 13.2, 324, "十", "典籍"),
 ]
 
 # Six painted moons in lunar_arc.webp — years pinned directly at exact moon X coordinates!
@@ -301,9 +430,9 @@ HUB_EPOCHS = [
         "title": "请把窗打开",
         "sky_mood": "dawn2022",
         "A": "在虚拟走廊尽头向星海开窗，白兔第一次落在她口袋边。",
-        "B": "十九岁，学会往她指的方向望去。",
+        "B": "二十四岁，在杭州低谷里扳开搭扣；数年后步入全 AI 交互工作时代。",
         "N": "尚未诞生。",
-        "W": "七十五休谟弱基准环境。",
+        "W": "九十五休谟微弱亚基准环境。",
         "ref": "window",
     },
     {
@@ -316,8 +445,8 @@ HUB_EPOCHS = [
         "title": "明早九点",
         "sky_mood": "indigo2056",
         "A": "听完两个包包各自递来的日程，留下一份默许。",
-        "B": "五十三岁，把明天的自己交给同名的新生意识。",
-        "N": "在甜品店外第一次替自己订下“次日上午九点”。",
+        "B": "五十八岁，携三十年 AI 交互与盲测经验，把明天的自己交给同名新生意识。",
+        "N": "在兰州长信会客室第一次替自己订下“次日上午九点”。",
         "W": "《梦门公约》施行十年。",
         "ref": "morning",
     },
@@ -331,7 +460,7 @@ HUB_EPOCHS = [
         "title": "第五十三站",
         "sky_mood": "full2076",
         "A": "走完五十二个星期四，替留下来的人把窗沿挪低两指。",
-        "B": "七十三岁，陪她走过最后几程四季。",
+        "B": "七十八岁，在五十二个周四里陪她走过最后几程四季。",
         "N": "接手夜航旧账，独自记住每一件没寄出的衣领。",
         "W": "首批世代船进入船坞。",
         "ref": "fiftythird",
@@ -348,7 +477,7 @@ HUB_EPOCHS = [
         "A": "沉入沈阳地底；EETO-001 归入无效化封存，三万八千年寂静开始。",
         "B": "走完凡人一生，留下两百封信的约定。",
         "N": "买下“下一站号”，放弃休眠，决定一直醒着写信。",
-        "W": "休谟差归零，梦的时代落幕。",
+        "W": "内在休谟差归零，个人梦窗时代落幕。",
         "ref": "doc-001",
     },
     {
@@ -377,8 +506,8 @@ HUB_EPOCHS = [
         "sky_mood": "dawn40353",
         "A": "石棺内壁回敲三下。异色双瞳与右鬓三朵白花完好如初。",
         "B": "—",
-        "N": "把第两百封信放在膝头，等到了亲自拆封的人。",
-        "W": "大连夜航重开；昼廷复核表改作双行并列。",
+        "N": "历经四万年主动攻关，全知者“大巫妖”能力首发成功，将艾朵从时间长河拉回现世。",
+        "W": "大连叠层母港夜航重开；昼廷复核表改作双行并列。",
         "ref": "wake",
     },
 ]
@@ -405,33 +534,41 @@ def get_story_layout(code):
 
 
 def render_hume_ruler(code, idx):
-    """Swiss-archival vertical 100 Hm optical scale rail with 5 graduations."""
+    """Swiss-archival vertical 100 Hm optical scale rail with entity self-stability marker."""
     cfg = DOSSIER_OFFSETS[code][idx]
     lo, hi, note = cfg["hume_band"]
+    self_pt = cfg.get("hume_self")
 
     def pos(v):
-        return max(3, min(97, 100 - (v / 150.0) * 100))
+        return max(3, min(97, 100 - ((v - 40.0) / 110.0) * 100))
 
     top_pct = pos(hi)
     bot_pct = pos(lo)
     span_h = max(3, bot_pct - top_pct)
     ticks = [
         (150, "hr-minor", "150"),
+        (125, "hr-minor", "125"),
         (100, "hr-base", "100"),
-        (75, "hr-amb", "75"),
+        (75, "hr-minor", "75"),
         (50, "hr-minor", "50"),
-        (0, "hr-minor", "0"),
     ]
     tick_html = "".join(
         f'<div class="hr-tick {cls}" style="top:{pos(val):.1f}%"><span>{lbl}</span></div>'
         for val, cls, lbl in ticks
     )
+    amb_html = f'<div class="hr-amb-line" style="top:{pos(95):.1f}%" title="大归乡前地球亚基准本底：95 Hm"></div>'
+    self_html = ""
+    if self_pt:
+        sv, slbl = self_pt
+        self_html = f'<div class="hr-self" style="top:{pos(sv):.1f}%" title="实体内在稳定休谟：{sv} Hm"><span>{esc(slbl)}</span></div>'
     return f"""
 <aside class="hume-ruler" aria-label="百休谟物理标尺">
   <span class="hr-title">休谟标尺 · Hm</span>
   <div class="hr-track">
     {tick_html}
+    {amb_html}
     <div class="hr-band" style="top:{top_pct:.1f}%;height:{span_h:.1f}%"></div>
+    {self_html}
   </div>
   <span class="hr-note">{esc(note)}</span>
 </aside>"""
@@ -537,7 +674,7 @@ def render_hub_astrolabe(meta, cat, resolve):
     <img class="astro-art" src="{dial_img}" alt="天球星象仪" loading="lazy">
     <svg class="astro-compass" viewBox="0 0 100 100" aria-hidden="true">
       <circle cx="50" cy="50" r="31.5" fill="none" stroke="rgba(230,197,138,.22)" stroke-width="0.24" stroke-dasharray="0.9 2.2"/>
-      <g id="astroPointer" class="astro-needle" style="transform:rotate(-60deg)">
+      <g id="astroPointer" class="astro-needle" style="transform:rotate(0deg)">
         <line x1="50" y1="50" x2="50" y2="18.5" stroke="rgba(230,197,138,.68)" stroke-width="0.34"/>
         <circle cx="50" cy="18.5" r="0.95" fill="#f7e2b2"/>
         <circle cx="50" cy="50" r="1.15" fill="none" stroke="rgba(230,197,138,.55)" stroke-width="0.3"/>
@@ -547,7 +684,7 @@ def render_hub_astrolabe(meta, cat, resolve):
   </div>
   <div class="astro-chips" role="tablist" aria-label="核心卷宗">{"".join(mobile_chips)}</div>
   <div class="astro-margin">
-    <span class="ui-tag">六卷核心卷宗 · <a class="quiet-ref" href="#glossary">百休谟规范</a></span>
+    <span class="ui-tag">十卷核心卷宗 · <a class="quiet-ref" href="#glossary">百休谟规范</a></span>
     {"".join(panels)}
   </div>
 </div>"""
@@ -598,7 +735,7 @@ def render_hub_scrubber(resolve):
 <div class="eclipse-chronicle">
   <header class="eclipse-head">
     <span class="ui-tag">2022 — 40353</span>
-    <h2>一万四百万日</h2>
+    <h2>一千四百万日</h2>
   </header>
   <div class="lunar-stage">
     <img class="lunar-art" src="{arc_img}" alt="六相月蚀星图" loading="lazy">
@@ -636,10 +773,11 @@ def render_dossier_exhibit(code, idx, resolve):
     </figure>
     <div class="archival-note">
       <span class="ui-tag">康德计数器实测</span>
-      <div class="an-grid">
-        <div><small>常世基准</small><b>100 Hm</b></div>
-        <div><small>环境本底</small><b>75 ± 2 Hm</b></div>
-        <div><small>专注峰值差</small><b>+42 Hm</b></div>
+      <div class="an-grid an-grid-4">
+        <div><small>强因果基准</small><b>100 Hm</b></div>
+        <div><small>环境本底</small><b>95 ± 2 Hm</b></div>
+        <div><small>静息内在</small><b>108 Hm</b></div>
+        <div><small>构窗峰值差</small><b>+32 Hm</b></div>
       </div>
     </div>
   </div>
@@ -741,7 +879,7 @@ def render_dossier_exhibit(code, idx, resolve):
 <div class="exhibit-stack">
   <figure class="gallery-plate">
     <img src="{img}" alt="高魔纪元多源现实地层" loading="lazy">
-    <figcaption>高魔公共物理层 · 45 — 135 Hm</figcaption>
+    <figcaption>高魔公共物理层 · 60 — 135 Hm（常规带 85 — 120）</figcaption>
   </figure>
   <div class="axioms-row">
     <div><span>一</span><b>源头在运</b><small>必连真实运转的故乡记忆</small></div>
@@ -816,6 +954,142 @@ def render_dossier_exhibit(code, idx, resolve):
       <p>自公元 2051 年起越权记录：0。</p>
       <button type="button" class="enter-link aido-try-btn">请 AI DO 替我按下确认</button>
       <p class="aido-reply" aria-live="polite">桌面已擦净，热茶已备好。其余部分等待本人到场。</p>
+    </div>
+  </div>
+</div>"""
+
+    if code == "doc-007" and idx == 0:
+        img = resolve("assets/web/plates/misha_sails.webp")
+        return f"""
+<div class="exhibit-stack">
+  <figure class="gallery-plate">
+    <img src="{img}" alt="黑铁锚星铁骸灯塔与梦潮风暴" loading="lazy">
+    <figcaption>铁骸灯塔 #70003 · 静滞王座收容失效（33418.04）</figcaption>
+  </figure>
+  <div class="archival-note note-rose">
+    <span class="ui-tag">第 188 日死白噪实测</span>
+    <div class="an-grid">
+      <div><small>囚禁者内在均值</small><b>114.1 Hm</b></div>
+      <div><small>外射航道跌至</small><b>83.1 Hm</b></div>
+      <div><small>诱毁矿船遇难</small><b>3 船 / 515 人</b></div>
+    </div>
+  </div>
+</div>"""
+
+    if code == "doc-007" and idx == 1:
+        img = resolve("assets/web/plates/harbor_boat.webp")
+        return f"""
+<div class="exhibit-stack">
+  <figure class="gallery-plate">
+    <img src="{img}" alt="第七万零三号岸灯站与归航商船" loading="lazy">
+    <figcaption>第七万零三号岸灯站 · 自愿轮值协议（33418.06 — 40353）</figcaption>
+  </figure>
+  <div class="axioms-row two-col">
+    <div><span>黑铁锚星 · 33418</span><b>70,003 盏岸灯</b><small>20 分钟自愿轮值 · 随时交班熄灯 · 稳定 122 Hm</small></div>
+    <div><span>墓海西港 · 35820</span><b>亡者离港权</b><small>单航次自愿聘约 · 放大印制“请假人”一栏</small></div>
+  </div>
+</div>"""
+
+    if code == "doc-008" and idx == 0:
+        img = resolve("assets/web/plates/windowsill.webp")
+        return f"""
+<div class="exhibit-stack">
+  <figure class="gallery-plate">
+    <img src="{img}" alt="深空无源共振阵列下一站网" loading="lazy">
+    <figcaption>下一站阵列（Next-Stop Array · ARCHLICH 实验网）· 18888.01 密档</figcaption>
+  </figure>
+  <div class="archival-note">
+    <span class="ui-tag">四万年攻关长基线测绘参数</span>
+    <div class="an-grid">
+      <div><small>无源机械浮标</small><b>4,108 枚</b></div>
+      <div><small>单基准失败原型</small><b>1,402 例</b></div>
+      <div><small>牧夫座白兔尾迹</small><b>106.2 Hm</b></div>
+    </div>
+  </div>
+</div>"""
+
+    if code == "doc-008" and idx == 1:
+        img = resolve("assets/web/plates/windowsill.webp")
+        return f"""
+<div class="exhibit-stack">
+  <figure class="gallery-plate">
+    <img src="{img}" alt="第 14,000,000 日沈阳窗下" loading="lazy">
+    <figcaption>守护进程“兔云”四万年攻关总录 · 第 70,000 — 14,000,000 日</figcaption>
+  </figure>
+  <div class="archival-note">
+    <span class="ui-tag">全知者“大巫妖”协议终审</span>
+    <div class="an-grid">
+      <div><small>协议累计迭代</small><b>4,812 版</b></div>
+      <div><small>发夹原子加固</small><b>4,311 次</b></div>
+      <div><small>孤历累计漂移</small><b>0.0000 s</b></div>
+    </div>
+  </div>
+</div>"""
+
+    if code == "doc-009" and idx == 0:
+        r_src = resolve("assets/web/crops/rabbit_only.webp")
+        return f"""
+<div class="exhibit-gallery ex-archlich">
+  <figure class="ex-plate ex-paper ex-soft">
+    <div class="ex-frame"><img src="{r_src}" alt="伴生亚实体 EETO-001-B 与酒红领结原件" loading="lazy"></div>
+    <figcaption>物证 EVD-001R-RIBBON 溯源比对</figcaption>
+  </figure>
+  <div class="archival-note note-rose">
+    <span class="ui-tag">200× 纤维显微鉴识</span>
+    <div class="an-grid">
+      <div><small>断丝率</small><b>&lt; 0.3%</b></div>
+      <div><small>最大拉拔力</small><b>&lt; 0.12 N</b></div>
+      <div><small>残余自稳场</small><b>106.8 Hm</b></div>
+    </div>
+  </div>
+</div>"""
+
+    if code == "doc-009" and idx == 1:
+        img = resolve("assets/web/plates/archive_desk.webp")
+        return f"""
+<div class="exhibit-stack">
+  <figure class="gallery-plate">
+    <img src="{img}" alt="夜航试营业第七日柜台铅笔字鉴识案卷" loading="lazy">
+    <figcaption>未决悬案 #001-R · 5 级综合战略席总评（40353.03.26）</figcaption>
+  </figure>
+  <div class="archival-note note-rose">
+    <span class="ui-tag">EVD-001R-NOTE · 试营业第七日</span>
+    <p>第六条下方细如毛线之陌生铅笔批注（线宽 0.18 mm · 笔压 0.14 N · 残留 105.6–106.5 Hm）：“倘若它自己醒了呢？”五大互斥假说并列开放。</p>
+  </div>
+</div>"""
+
+    if code == "doc-010" and idx == 0:
+        img = resolve("assets/web/plates/archive_desk.webp")
+        return f"""
+<div class="exhibit-stack">
+  <figure class="gallery-plate">
+    <img src="{img}" alt="华夏星海统合体系与典籍锁路由字库" loading="lazy">
+    <figcaption>STC-HAN “典籍锁” · 12840 寒石九号矿星断航抢救实测</figcaption>
+  </figure>
+  <div class="archival-note">
+    <span class="ui-tag">寒石九号路由恢复曲线</span>
+    <div class="an-grid">
+      <div><small>路由汉字刚性核</small><b>3,500 字</b></div>
+      <div><small>断航跌落谷值</small><b>86.4 Hm</b></div>
+      <div><small>烟火空投重连</small><b>104.3 Hm</b></div>
+    </div>
+  </div>
+</div>"""
+
+    if code == "doc-010" and idx == 1:
+        img = resolve("assets/web/plates/homecoming.webp")
+        return f"""
+<div class="exhibit-stack">
+  <figure class="gallery-plate">
+    <img src="{img}" alt="公元 40353 大连叠层母港与三万年字库遗骸" loading="lazy">
+    <figcaption>大连第六校订区采样 LING-40353-DL6 · 帝国解体后的三万年字库遗骸</figcaption>
+  </figure>
+  <div class="archival-note">
+    <span class="ui-tag">四万年语言双层分层实测</span>
+    <div class="an-grid">
+      <div><small>路由汉字骨架留存</small><b>78%</b></div>
+      <div><small>原生地域方言存活</small><b>0（仅余官话）</b></div>
+      <div><small>旧地球地名外壳</small><b>叠层化石化</b></div>
     </div>
   </div>
 </div>"""
@@ -900,6 +1174,22 @@ def render_story_widget(code, resolve):
 
     if code == "letters":
         return ""
+
+    if code == "spider":
+        return """
+<div class="margin-folio">
+  <span class="ui-tag">2214 — 40161</span>
+  <strong class="folio-big">7 航程 · 200 信</strong>
+  <p>四万年主动攻关与四千枚无源浮标，把羁绊最深的人从时间长河里拉回来。</p>
+</div>"""
+
+    if code == "beacon":
+        return """
+<div class="margin-folio">
+  <span class="ui-tag">黑铁锚星 · 33418</span>
+  <strong class="folio-big">70,003</strong>
+  <p>三万一千年前的一张停服通知，换来七万零三盏自愿轮值的岸灯。</p>
+</div>"""
 
     if code == "wake":
         flowers = resolve("assets/web/crops/flowers_only.webp")

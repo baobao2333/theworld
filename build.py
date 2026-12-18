@@ -40,7 +40,7 @@ order = sum([cat[g] for g in groups], [])
 core_docs = cat["core"]
 serial = cat["one"] + cat["two"]
 shelves = cat["shelf1"] + cat["shelf2"]
-direct_shelves = {"staff", "clip", "hem", "doors", "clipper", "misha", "spelling"}
+direct_shelves = {"staff", "clip", "hem", "doors", "clipper", "misha", "beacon", "spelling"}
 
 OFFSET_RE = re.compile(r"^===\s*OFFSET\s*\|\s*(.+?)\s*===$", re.M)
 
@@ -124,7 +124,7 @@ def correspondence():
 <blockquote><p>我还困。你先去玩吧。</p></blockquote>
 <p>雨停了，宁回家写第一封信。此后每过七万天，她就往窗下的口袋里添一封。下面是夜航留下的十五张抄件。长信只摘开头。</p>
 <div class="letter-stream">"""
-    ref_map = {125: "hearing", 152: "clipper", 160: "misha", 199: "clock"}
+    ref_map = {88: "spider", 125: "hearing", 152: "clipper", 160: "misha", 199: "clock"}
     for n, date, line in letters:
         days = f"{70000 * n:,}"
         stamp = f'<div class="letter-meta"><span>第 {n} 封 · {esc(date)}</span><span class="letter-day">第 {days} 日</span></div>'
