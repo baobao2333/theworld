@@ -1,0 +1,15 @@
+/* Work theme · rain (epistolary-fold / serif) */
+.article.work[data-theme="rain"] {
+  --t-accent: #9bc4e6;
+  --t-accent-2: #d8c8b0;
+  --t-edge-glow: rgba(155,196,230, 0.11);
+  --wash-x: 32%;
+  --wash-y: 30%;
+  --t-measure: 32em;
+}
+body:not(.dark) .article.work[data-theme="rain"] {
+  --t-accent: #265578;
+  --t-edge-glow: rgba(155,196,230, 0.07);
+}
+@media (min-width: 960px) { .article.work[data-theme="rain"] .prose { margin-left: 2%; } }
+[data-theme="rain"]::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: repeating-linear-gradient(102deg, transparent 0 42px, rgba(155,196,230,0.03) 42px 43px); }

@@ -1,0 +1,91 @@
+/* ==========================================================================
+   Archetype 06 · hearing-transcript
+   听证会与录音笔录时间轴：左侧纵向细音轨脊线、等宽时间戳、发言人色丝与磁带停顿
+   ========================================================================== */
+
+[data-archetype="hearing-transcript"] {
+  --t-accent: #9cc1de;
+  --t-accent-2: #d8c7a3;
+  --t-edge-glow: rgba(156, 193, 222, 0.09);
+  --t-measure: 40em;
+  --wash-x: 18%;
+  --wash-y: 24%;
+}
+body:not(.dark) [data-archetype="hearing-transcript"] {
+  --t-accent: #275375;
+  --t-accent-2: #7b5d2b;
+  --t-edge-glow: rgba(39, 83, 117, 0.08);
+}
+
+[data-archetype="hearing-transcript"] .prose {
+  position: relative;
+  padding-left: clamp(20px, 3vw, 38px);
+  font-family: var(--t-sans);
+  font-size: clamp(15px, 1.08vw, 17px);
+  line-height: 1.88;
+}
+
+/* 左侧纵向磁带音轨脊线（绝非横线） */
+[data-archetype="hearing-transcript"] .prose::before {
+  content: "";
+  position: absolute;
+  left: 4px;
+  top: 0.4em;
+  bottom: 0.4em;
+  width: 1px;
+  background: linear-gradient(
+    180deg,
+    transparent,
+    color-mix(in srgb, var(--t-accent) 44%, transparent) 12%,
+    color-mix(in srgb, var(--t-accent) 28%, transparent) 88%,
+    transparent
+  );
+}
+
+[data-archetype="hearing-transcript"] .prose > p {
+  position: relative;
+}
+[data-archetype="hearing-transcript"] .prose > p::before {
+  content: "";
+  position: absolute;
+  left: calc(-1 * clamp(20px, 3vw, 38px) + 2px);
+  top: 0.88em;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--t-accent);
+  opacity: 0.35;
+}
+
+[data-archetype="hearing-transcript"] .prose > blockquote {
+  margin-left: clamp(8px, 2.2vw, 24px);
+  padding: 0.35em 0 0.35em 1.2em;
+  border-left: 2px solid color-mix(in srgb, var(--t-accent-2) 62%, transparent);
+  font-family: var(--t-serif);
+  color: var(--t-ink);
+}
+[data-archetype="hearing-transcript"] .prose h2 {
+  font-family: var(--t-mono), var(--t-sans);
+  font-size: 0.8rem;
+  letter-spacing: 0.16em;
+  color: var(--t-accent);
+}
+[data-archetype="hearing-transcript"] .folio-log {
+  list-style: none;
+  padding: 0;
+  margin: 0.6em 0 0;
+  font-size: 0.82rem;
+}
+[data-archetype="hearing-transcript"] .folio-log li {
+  margin: 0.42em 0;
+  color: var(--t-ink-soft);
+}
+[data-archetype="hearing-transcript"] .folio-log em {
+  font-family: var(--t-mono), var(--t-sans);
+  font-style: normal;
+  color: var(--t-accent);
+  margin-right: 0.65em;
+}
+[data-archetype="hearing-transcript"] .folio-log .log-hi {
+  color: var(--t-ink);
+}

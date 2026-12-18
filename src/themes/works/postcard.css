@@ -1,0 +1,17 @@
+/* Work theme · postcard (epistolary-fold / serif) */
+.article.work[data-theme="postcard"] {
+  --t-accent: #e8b982;
+  --t-accent-2: #8db0c8;
+  --t-edge-glow: rgba(232,185,130, 0.11);
+  --wash-x: 68%;
+  --wash-y: 34%;
+  --t-measure: 32em;
+}
+body:not(.dark) .article.work[data-theme="postcard"] {
+  --t-accent: #8b521c;
+  --t-edge-glow: rgba(232,185,130, 0.07);
+}
+@media (min-width: 960px) { .article.work[data-theme="postcard"] .prose { margin-left: 8%; } }
+[data-theme="postcard"] .prose { background: radial-gradient(circle 48px at 84% 18%, rgba(212,148,72,0.13), transparent 72%), radial-gradient(ellipse 88% 82% at 48% 52%, rgba(232,185,130,0.065), transparent 78%); }
+[data-theme="postcard"] .prose del { color: #e28072; opacity: 0.72; }
+[data-theme="postcard"] .artifact-stamp { --t-stamp-color: #d98268; --stamp-rot: 4.2deg; }

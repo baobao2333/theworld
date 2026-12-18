@@ -1,0 +1,17 @@
+/* Work theme · window (dream-scatter / serif) */
+.article.work[data-theme="window"] {
+  --t-accent: #f2c4dc;
+  --t-accent-2: #9cd4ff;
+  --t-edge-glow: rgba(156,212,255, 0.11);
+  --wash-x: 62%;
+  --wash-y: 28%;
+  --t-measure: 29em;
+}
+body:not(.dark) .article.work[data-theme="window"] {
+  --t-accent: #8a3c66;
+  --t-edge-glow: rgba(156,212,255, 0.07);
+}
+@media (min-width: 960px) { .article.work[data-theme="window"] .prose { margin-left: 8%; } }
+[data-theme="window"] .threshold-hero { position: relative; max-width: 780px; margin-bottom: 2em; }
+[data-theme="window"] .th-bg { max-height: 290px; object-fit: cover; }
+[data-theme="window"] .prose > p:first-of-type { font-size: 1.08em; color: var(--t-ink); }

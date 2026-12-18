@@ -1,0 +1,60 @@
+/* ==========================================================================
+   Archetype 10 · aviation-log
+   蓝图航图与航海通告：极淡氰图经纬纹、红笔禁令戳、方位刻度与航志对齐排印
+   ========================================================================== */
+
+[data-archetype="aviation-log"] {
+  --t-accent: #8cc9f2;
+  --t-accent-2: #f4be82;
+  --t-accent-alert: #e66a5c;
+  --t-edge-glow: rgba(74, 150, 210, 0.12);
+  --t-measure: 40em;
+  --wash-x: 68%;
+  --wash-y: 18%;
+}
+body:not(.dark) [data-archetype="aviation-log"] {
+  --t-accent: #1d5780;
+  --t-accent-2: #945619;
+  --t-accent-alert: #b53024;
+  --t-edge-glow: rgba(29, 87, 128, 0.09);
+}
+
+[data-archetype="aviation-log"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    linear-gradient(to right, color-mix(in srgb, var(--t-accent) 4.2%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in srgb, var(--t-accent) 4.2%, transparent) 1px, transparent 1px);
+  background-size: 64px 64px;
+  -webkit-mask-image: radial-gradient(ellipse 68% 60% at 62% 28%, #000 18%, transparent 86%);
+  mask-image: radial-gradient(ellipse 68% 60% at 62% 28%, #000 18%, transparent 86%);
+}
+
+[data-archetype="aviation-log"] .work-title {
+  font-family: var(--t-sans);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+[data-archetype="aviation-log"] .prose {
+  font-family: var(--t-sans);
+  font-size: clamp(15px, 1.06vw, 17px);
+  line-height: 1.88;
+}
+[data-archetype="aviation-log"] .prose h2 {
+  font-family: var(--t-mono), var(--t-sans);
+  font-size: 0.84rem;
+  letter-spacing: 0.16em;
+  color: var(--t-accent);
+}
+[data-archetype="aviation-log"] .prose dl {
+  grid-template-columns: minmax(6.5em, auto) 1fr;
+  font-family: var(--t-mono), var(--t-sans);
+  font-size: 0.84rem;
+}
+[data-archetype="aviation-log"] .artifact-stamp {
+  --t-stamp-color: var(--t-accent-alert);
+  --stamp-rot: -4deg;
+}

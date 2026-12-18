@@ -1,22 +1,45 @@
-/* Navigation, accurate full-text snippet search, dual-track highlighting, drawer, timeline & lightbox. */
+/* 4D Memory Astrolabe Router, Phase Thread, Live World Search, Artifact Widgets & Toy Sync. */
 (function () {
   'use strict';
   const id = n => document.getElementById(n);
   const list = q => Array.from(document.querySelectorAll(q));
+  const root = document.documentElement;
+  const body = document.body;
   const key = 'theworld.aido.read.v1';
+  const clamp = (v, lo = 0, hi = 1) => (v < lo ? lo : v > hi ? hi : v);
+
   const pages = list('main > section');
   const routes = new Set(pages.map(p => p.id));
-  const hubAnchors = new Set(['hub', 'hero', 'preface', 'core', 'one', 'two', 'hubScrubber', 'else']);
-  const canonAnchors = new Set(['folio', 'submit']);
+  const zoneAnchors = {
+    hub: 'entry',
+    hero: 'entry',
+    preface: 'entry',
+    core: 'core',
+    one: 'one',
+    hubScrubber: 'eclipse',
+    two: 'two',
+    else: 'else',
+  };
   const scene = window.Aido;
 
   const pref = id('prefs'), toc = id('toc'), drawer = id('drawer');
+  const ws = id('worldSearch'), wsInput = id('wsQuery'), wsClear = id('wsClear'), wsResults = id('wsResults'), wsCount = id('wsCount');
   const queryInput = id('query'), clearBtn = id('clearQuery');
   const lb = id('lightbox'), lbImg = id('lbImg'), lbCap = id('lbCap');
   const catRows = list('#matches .cat-row');
-  const searchRecords = JSON.parse(id('searchdata').textContent);
+
+  function parseJsonEl(elId, fallback) {
+    const node = id(elId);
+    if (!node) return fallback;
+    const raw = (node.textContent || '').trim();
+    if (!raw || (raw[0] !== '{' && raw[0] !== '[')) return fallback;
+    try { return JSON.parse(raw); } catch (_) { return fallback; }
+  }
+
+  const searchRecords = parseJsonEl('searchdata', []);
   const recordById = new Map(searchRecords.map(r => [r.id, r]));
-  const offlineAssets = id('offlineassets') ? JSON.parse(id('offlineassets').textContent) : null;
+  const rawWorldData = parseJsonEl('worlddata', null);
+  const offlineAssets = parseJsonEl('offlineassets', null);
 
   if (offlineAssets) {
     list('img[data-offimg]').forEach(img => {
@@ -25,26 +48,237 @@
     });
   }
 
-  function applyPageSkin(page) {
-    if (!page || page.id === 'hub') {
-      delete document.body.dataset.skin;
-      return;
-    }
-    let skin = page.dataset.skin || '';
-    if (page.dataset.hasOffsets) {
-      const openPane = page.querySelector('[data-offset-pane]:not([hidden])');
-      if (openPane && openPane.dataset.offsetSkin) skin = openPane.dataset.offsetSkin;
-    }
-    if (skin) document.body.dataset.skin = skin;
-    else delete document.body.dataset.skin;
-    if (scene && scene.setGravitySplit) {
-      const openPane = page.querySelector('[data-offset-pane]:not([hidden])');
-      scene.setGravitySplit(page.id === 'doc-004' && openPane && openPane.dataset.offsetPane === '1');
-    }
+  // Default 9 temporal phase milestones (4th dimension tau in [0, 1])
+  const DEFAULT_EPOCHS = [
+    { tau: 0.06, short: '1998', label: '序章 · 两个愿望', span: '1998 — 2021', major: true },
+    { tau: 0.16, short: '2022', label: '窗外的人', span: '2022 — 2046', major: true },
+    { tau: 0.26, short: '2056', label: '两个包包', span: '2056 — 2063', major: false },
+    { tau: 0.35, short: '2076', label: '第五十三站', span: '2075 — 2088', major: false },
+    { tau: 0.43, short: '2089', label: '日蚀深渊', span: '2089 — 2214', major: true },
+    { tau: 0.58, short: '19842', label: '典籍锁', span: '2214 — 25979', major: false },
+    { tau: 0.72, short: '31017', label: '白缝双岸', span: '30891 — 38910', major: true },
+    { tau: 0.84, short: '40353', label: '从里面开门', span: '40161 — 40353', major: true },
+    { tau: 0.95, short: '别处', label: '时间之外', span: '∞', major: true },
+  ];
+
+  const epochs = (rawWorldData && Array.isArray(rawWorldData.epochs) && rawWorldData.epochs.length >= 4)
+    ? rawWorldData.epochs.map(e => ({
+        tau: clamp(Number(e.tau) || 0, 0, 1),
+        short: e.short || e.year || '',
+        label: e.label || e.title || '',
+        span: e.span || e.short || '',
+        major: e.major !== false,
+      }))
+    : DEFAULT_EPOCHS;
+
+  function parseYearNum(str) {
+    if (!str) return 0;
+    const m = String(str).match(/(\d{4,5})/);
+    return m ? Number(m[1]) : 0;
   }
 
+  function yearToTau(yr, grp) {
+    if (grp === 'else') return 0.95;
+    if (!yr) return grp === 'core' ? 0.30 : 0.5;
+    if (yr <= 2021) return 0.04 + ((yr - 1998) / 24) * 0.08;
+    if (yr <= 2055) return 0.14 + ((yr - 2022) / 34) * 0.10;
+    if (yr <= 2074) return 0.25 + ((yr - 2056) / 19) * 0.08;
+    if (yr <= 2088) return 0.33 + ((yr - 2075) / 14) * 0.07;
+    if (yr <= 2214) return 0.41 + ((yr - 2089) / 126) * 0.06;
+    if (yr <= 26000) return 0.48 + ((yr - 2214) / 24000) * 0.18;
+    if (yr <= 39500) return 0.67 + ((yr - 26000) / 13500) * 0.13;
+    return 0.80 + clamp((yr - 39500) / 1000, 0, 1) * 0.07;
+  }
+
+  function groupHue(grp, idx) {
+    if (grp === 'core') return (330 + idx * 14) % 360;
+    if (grp === 'one' || grp === 'shelf1') return 212 + (idx % 6) * 5;
+    if (grp === 'two' || grp === 'shelf2') return 196 + (idx % 8) * 6;
+    if (grp === 'else') return 36 + (idx % 5) * 8;
+    return 222;
+  }
+
+  // Build deterministic 62-node 4D world coordinates (prefers #worlddata, falls back cleanly to DOM + #searchdata)
+  function buildWorldNodes() {
+    // Collect links from existing hub constellation markup if available
+    const domLinks = new Map();
+    const domGroups = new Map();
+    list('[data-code][data-links]').forEach(el => {
+      domLinks.set(el.dataset.code, (el.dataset.links || '').split(',').filter(Boolean));
+    });
+    catRows.forEach(row => {
+      if (row.dataset.code && row.dataset.group) domGroups.set(row.dataset.code, row.dataset.group);
+    });
+
+    let items = [];
+    if (rawWorldData && Array.isArray(rawWorldData.works) && rawWorldData.works.length) {
+      items = rawWorldData.works.map((w, idx) => {
+        const grp = w.group || domGroups.get(w.id) || 'one';
+        const yr = Number(w.year) || parseYearNum(w.time);
+        const rawPos = Array.isArray(w.pos) && w.pos.length === 3 ? w.pos : null;
+        return {
+          id: w.id,
+          title: w.title || w.id,
+          short_title: w.short_title || '',
+          displayTitle: (grp === 'core' && w.title && w.title.includes('\u3000'))
+            ? w.title.split('\u3000').slice(1).join(' ')
+            : (w.short_title || w.title || w.id),
+          group: grp,
+          category: w.category || '',
+          form: w.form || '',
+          time: w.time || '',
+          year: yr,
+          tau: typeof w.tau === 'number' ? clamp(w.tau, 0, 1) : yearToTau(yr, grp),
+          wx: rawPos ? Number(rawPos[0]) : null,
+          wy: rawPos ? Number(rawPos[1]) : null,
+          wz: rawPos ? clamp(Number(rawPos[2]), 0.08, 1) : 0.45,
+          archetype: w.archetype || '',
+          theme: w.theme || w.id,
+          font_voice: w.font_voice || '',
+          hue: typeof w.hue === 'number' ? w.hue : groupHue(grp, idx),
+          hume: typeof w.hume === 'number' ? clamp(w.hume, 0, 1) : 0.5,
+          deck: w.deck || '',
+          links: Array.isArray(w.links) ? w.links : (domLinks.get(w.id) || []),
+          tier: (grp === 'core' || grp === 'one' || grp === 'two' || grp === 'else') ? 'primary' : 'sat',
+          offsets: Array.isArray(w.offsets) ? w.offsets : null,
+        };
+      });
+    } else {
+      items = searchRecords.map((rec, idx) => {
+        const grp = domGroups.get(rec.id) || (rec.id.startsWith('doc-') ? 'core' : 'one');
+        const yr = parseYearNum(rec.time);
+        const secEl = id(rec.id);
+        return {
+          id: rec.id,
+          title: rec.title,
+          short_title: rec.title.includes('\u3000') ? rec.title.split('\u3000')[1] : rec.title,
+          displayTitle: (grp === 'core' && rec.title.includes('\u3000')) ? rec.title.split('\u3000')[1] : rec.title,
+          group: grp,
+          form: rec.form,
+          time: rec.time,
+          year: yr,
+          tau: secEl && secEl.dataset.tau ? clamp(Number(secEl.dataset.tau), 0, 1) : yearToTau(yr, grp),
+          wx: null, wy: null, wz: grp === 'core' ? 0.52 : (grp === 'one' || grp === 'two' ? 0.65 : 0.35),
+          archetype: secEl ? (secEl.dataset.archetype || '') : '',
+          theme: secEl ? (secEl.dataset.theme || rec.id) : rec.id,
+          font_voice: secEl ? (secEl.dataset.fontVoice || '') : '',
+          hue: groupHue(grp, idx),
+          hume: 0.5,
+          deck: rec.deck || '',
+          links: domLinks.get(rec.id) || [],
+          tier: (grp === 'core' || grp === 'one' || grp === 'two' || grp === 'else') ? 'primary' : 'sat',
+          offsets: null,
+        };
+      });
+    }
+
+    // Ensure every node has a graceful 3D spatial position (if missing or out of bounds)
+    const buckets = { core: [], one: [], shelf1: [], two: [], shelf2: [], else: [] };
+    items.forEach(n => { (buckets[n.group] || buckets.one).push(n); });
+
+    const needLayout = items.some(n => n.wx === null || !isFinite(n.wx) || Math.abs(n.wx) > 2.2);
+    if (needLayout) {
+      // 12-star Core Astrolabe Ring (30° intervals, crisp monument!)
+      buckets.core.forEach((n, i) => {
+        if (n.wx !== null && isFinite(n.wx) && Math.abs(n.wx) <= 1.8) return;
+        const ang = (i / Math.max(1, buckets.core.length)) * Math.PI * 2 - Math.PI * 0.5;
+        n.wx = Math.cos(ang) * 0.34;
+        n.wy = Math.sin(ang) * 0.34 - 0.02;
+        n.wz = 0.55;
+      });
+      // Season 1 winding stream (left-upper arc)
+      buckets.one.forEach((n, i) => {
+        if (n.wx !== null && isFinite(n.wx) && Math.abs(n.wx) <= 1.8) return;
+        const k = i / Math.max(1, buckets.one.length - 1);
+        n.wx = -0.82 + k * 0.44 + Math.sin(i * 1.9) * 0.09;
+        n.wy = -0.34 + k * 0.62;
+        n.wz = 0.68;
+      });
+      buckets.shelf1.forEach((n, i) => {
+        if (n.wx !== null && isFinite(n.wx) && Math.abs(n.wx) <= 1.8) return;
+        const ang = -2.4 + (i / Math.max(1, buckets.shelf1.length)) * 2.6;
+        const rad = 0.64 + (i % 3) * 0.14;
+        n.wx = Math.cos(ang) * rad - 0.28;
+        n.wy = Math.sin(ang) * rad * 0.68;
+        n.wz = 0.36;
+      });
+      // Season 2 mirrored arc across the 31017 White Seam (right-deep nebula)
+      buckets.two.forEach((n, i) => {
+        if (n.wx !== null && isFinite(n.wx) && Math.abs(n.wx) <= 1.8) return;
+        const k = i / Math.max(1, buckets.two.length - 1);
+        n.wx = 0.46 + k * 0.42 + Math.cos(i * 1.7) * 0.09;
+        n.wy = -0.34 + k * 0.64;
+        n.wz = 0.72;
+      });
+      buckets.shelf2.forEach((n, i) => {
+        if (n.wx !== null && isFinite(n.wx) && Math.abs(n.wx) <= 1.8) return;
+        const ang = -0.9 + (i / Math.max(1, buckets.shelf2.length)) * 2.9;
+        const rad = 0.66 + (i % 3) * 0.14;
+        n.wx = Math.cos(ang) * rad + 0.26;
+        n.wy = Math.sin(ang) * rad * 0.72;
+        n.wz = 0.40;
+      });
+      // 5 Elsewhere Vertical-Slit Halo
+      buckets.else.forEach((n, i) => {
+        if (n.wx !== null && isFinite(n.wx) && Math.abs(n.wx) <= 1.8) return;
+        n.wx = -0.64 + i * 0.32;
+        n.wy = 0.18 + ((i % 2) ? -0.22 : 0.16);
+        n.wz = 0.80;
+      });
+    } else {
+      // Gently normalize external coordinates into [-1.08, 1.08] x [-0.66, 0.66]
+      let maxAbsX = 0.01, maxAbsY = 0.01;
+      items.forEach(n => {
+        if (Math.abs(n.wx) > maxAbsX) maxAbsX = Math.abs(n.wx);
+        if (Math.abs(n.wy) > maxAbsY) maxAbsY = Math.abs(n.wy);
+      });
+      const sx = maxAbsX > 1.08 ? 1.02 / maxAbsX : 1;
+      const sy = maxAbsY > 0.68 ? 0.62 / maxAbsY : 1;
+      items.forEach(n => { n.wx *= sx; n.wy *= sy; });
+    }
+
+    // Light deterministic repulsion pass so nodes never sit literally on top of each other
+    for (let step = 0; step < 12; step++) {
+      for (let i = 0; i < items.length; i++) {
+        for (let j = i + 1; j < items.length; j++) {
+          const a = items[i], b = items[j];
+          const dx = b.wx - a.wx, dy = b.wy - a.wy;
+          const d = Math.hypot(dx, dy);
+          const minD = (a.group === 'core' && b.group === 'core') ? 0.13 : 0.115;
+          if (d < minD && d > 0.0001) {
+            const push = (minD - d) * 0.32;
+            const nx = dx / d, ny = dy / d;
+            a.wx = clamp(a.wx - nx * push, -1.06, 1.06);
+            a.wy = clamp(a.wy - ny * push, -0.62, 0.62);
+            b.wx = clamp(b.wx + nx * push, -1.06, 1.06);
+            b.wy = clamp(b.wy + ny * push, -0.62, 0.62);
+          }
+        }
+      }
+    }
+    return items;
+  }
+
+  // Extract 15 milestone letter captions directly from rendered #letters DOM
+  function extractLetterMilestones() {
+    const out = [];
+    list('#letters .letter-entry').forEach(art => {
+      const metaEl = art.querySelector('.letter-meta span');
+      const p = art.querySelector('p');
+      if (!metaEl || !p) return;
+      const m = metaEl.textContent.match(/第\s*(\d+)\s*封\s*·?\s*([\d.]*)/);
+      if (m) out.push([Number(m[1]), m[2] || '', p.textContent.trim().slice(0, 44)]);
+    });
+    return out;
+  }
+
+  const worldNodes = buildWorldNodes();
+  const worldNodeMap = new Map(worldNodes.map(n => [n.id, n]));
+  const letterMilestones = extractLetterMilestones();
+
+  // Persistence & Toy Bridge
   const state = { theme: 'dark', size: 18, font: 'serif', read: [], last: '', y: 0 };
-  let current = '', filterVal = 'all', timer = 0, locked = false, lastQuery = '';
+  let current = '', currentMode = 'atlas', filterVal = 'all', timer = 0, locked = false, lastQuery = '';
   let lastTrigger = null;
 
   try { Object.assign(state, JSON.parse(localStorage.getItem(key) || '{}')); } catch (_) {}
@@ -56,41 +290,29 @@
     if (syncCloud) scheduleCloudSync();
   }
 
-  // Optional Bilibili Toy SDK bridge (graceful capability detection + safe-area sync + throttled cloud storage)
   function applyToyContainer(info) {
     if (!info || typeof info !== 'object') return;
     const sa = info.safeArea || info.safeAreaInsets || info.insets || info;
-    const rootStyle = document.documentElement.style;
+    const st = root.style;
     const px = v => (typeof v === 'number' && isFinite(v) && v >= 0) ? (v + 'px') : null;
-    const top = px(sa.top), bot = px(sa.bottom), left = px(sa.left), right = px(sa.right);
-    if (top) rootStyle.setProperty('--sat', top);
-    if (bot) rootStyle.setProperty('--sab', bot);
-    if (left) rootStyle.setProperty('--sal', left);
-    if (right) rootStyle.setProperty('--sar', right);
+    if (px(sa.top)) st.setProperty('--sat', px(sa.top));
+    if (px(sa.bottom)) st.setProperty('--sab', px(sa.bottom));
+    if (px(sa.left)) st.setProperty('--sal', px(sa.left));
+    if (px(sa.right)) st.setProperty('--sar', px(sa.right));
   }
 
   function toySupported(ability) {
     const toy = window.toy;
     if (!toy) return Promise.resolve(false);
     if (typeof toy.isSupport !== 'function') return Promise.resolve(true);
-    try {
-      const res = toy.isSupport(ability);
-      return Promise.resolve(res).then(v => !!v).catch(() => false);
-    } catch (_) {
-      return Promise.resolve(false);
-    }
+    try { return Promise.resolve(toy.isSupport(ability)).then(v => !!v).catch(() => false); }
+    catch (_) { return Promise.resolve(false); }
   }
 
   function scheduleCloudSync() {
     const toy = window.toy;
     if (!toy || typeof toy.setCloudStorage !== 'function') return;
-    const payload = JSON.stringify({
-      theme: state.theme,
-      size: state.size,
-      font: state.font,
-      read: state.read,
-      last: state.last,
-    });
+    const payload = JSON.stringify({ theme: state.theme, size: state.size, font: state.font, read: state.read, last: state.last });
     if (payload === cloudLastJson) return;
     clearTimeout(cloudTimer);
     cloudTimer = setTimeout(() => {
@@ -98,12 +320,8 @@
         if (!ok) return;
         try {
           Promise.resolve(toy.setCloudStorage({ key, value: payload }))
-            .then(() => {
-              cloudLastJson = payload;
-              cloudRetries = 0;
-            })
+            .then(() => { cloudLastJson = payload; cloudRetries = 0; })
             .catch(err => {
-              // Rate-limit backoff for Bilibili Toy 307044 without blocking reading
               if (err && Number(err.code) === 307044 && cloudRetries < 3) {
                 cloudRetries++;
                 clearTimeout(cloudTimer);
@@ -136,17 +354,12 @@
             if (!raw) return;
             const parsed = typeof raw === 'string' ? JSON.parse(raw) : raw;
             if (!parsed || typeof parsed !== 'object') return;
-            if (Array.isArray(parsed.read)) {
-              const merged = Array.from(new Set([...state.read, ...parsed.read]));
-              state.read = merged;
-            }
+            if (Array.isArray(parsed.read)) state.read = Array.from(new Set([...state.read, ...parsed.read]));
             if (parsed.theme === 'dark' || parsed.theme === 'light') state.theme = parsed.theme;
             if ([16, 18, 21].includes(Number(parsed.size))) state.size = Number(parsed.size);
             if (parsed.font === 'serif' || parsed.font === 'kai') state.font = parsed.font;
             if (parsed.last && !state.last && routes.has(parsed.last)) state.last = parsed.last;
-            cloudLastJson = JSON.stringify({
-              theme: state.theme, size: state.size, font: state.font, read: state.read, last: state.last,
-            });
+            cloudLastJson = JSON.stringify({ theme: state.theme, size: state.size, font: state.font, read: state.read, last: state.last });
             try { localStorage.setItem(key, JSON.stringify(state)); } catch (_) {}
             appearance();
             syncReadMarks();
@@ -155,49 +368,77 @@
       });
     }
   }
+
   function rememberPosition() {
     try { history.replaceState({ y: window.scrollY }, '', location.href); } catch (_) {}
   }
 
   function appearance() {
-    document.body.classList.toggle('dark', state.theme === 'dark');
-    document.body.dataset.font = state.font || 'serif';
-    document.documentElement.style.setProperty('--read', state.size + 'px');
+    const isLight = state.theme === 'light';
+    body.classList.toggle('dark', !isLight);
+    body.dataset.font = state.font || 'serif';
+    root.style.setProperty('--read', state.size + 'px');
     list('[data-size]').forEach(b => b.classList.toggle('active', Number(b.dataset.size) === state.size));
     list('[data-theme]').forEach(b => b.classList.toggle('active', b.dataset.theme === state.theme));
     list('[data-font]').forEach(b => b.classList.toggle('active', b.dataset.font === (state.font || 'serif')));
+    if (scene && scene.setThemeLight) scene.setThemeLight(isLight);
   }
 
   function settings(open) {
     pref.hidden = !open;
-    id('set').setAttribute('aria-expanded', String(open));
+    const btn = id('set');
+    if (btn) btn.setAttribute('aria-expanded', String(open));
+    const hud = id('topbar');
+    if (hud) hud.classList.toggle('has-open-prefs', open);
   }
 
   function toggleMenu(open) {
-    if (open) toggleDrawer(false);
+    if (open) { toggleDrawer(false); toggleWorldSearch(false); settings(false); }
     toc.hidden = !open;
     id('menu').setAttribute('aria-expanded', String(open));
-    id('menu').setAttribute('aria-label', open ? '关闭菜单' : '打开菜单');
-    document.documentElement.classList.toggle('menu-open', open);
-    document.querySelector('main').toggleAttribute('inert', open);
+    id('menu').setAttribute('aria-label', open ? '关闭菜单' : '打开全站索引');
+    root.classList.toggle('menu-open', open);
+    const m = id('worldMain');
+    if (m) m.toggleAttribute('inert', open);
     if (open) {
-      settings(false);
-      toc.querySelector('a').focus({ preventScroll: true });
+      const first = toc.querySelector('a');
+      if (first) first.focus({ preventScroll: true });
     }
-    scene.suspend(open);
+    if (scene) scene.suspend(open);
   }
 
   function toggleDrawer(open) {
     if (open) {
       if (!toc.hidden) toggleMenu(false);
+      toggleWorldSearch(false);
       settings(false);
     }
     drawer.hidden = !open;
-    id('drawerBtn').setAttribute('aria-expanded', String(open));
-    document.documentElement.classList.toggle('drawer-open', open);
+    const btn = id('drawerBtn');
+    if (btn) btn.setAttribute('aria-expanded', String(open));
+    root.classList.toggle('drawer-open', open);
     if (open) {
       const curItem = drawer.querySelector('.dr-item.is-current') || drawer.querySelector('.dr-item');
       if (curItem) curItem.focus({ preventScroll: true });
+    }
+  }
+
+  function toggleWorldSearch(open) {
+    if (!ws) return;
+    if (open) {
+      if (!toc.hidden) toggleMenu(false);
+      if (!drawer.hidden) toggleDrawer(false);
+      settings(false);
+    }
+    ws.hidden = !open;
+    const btn = id('searchTrigger');
+    if (btn) btn.setAttribute('aria-expanded', String(open));
+    root.classList.toggle('ws-open', open);
+    if (open) {
+      runWorldSearch();
+      setTimeout(() => { if (wsInput) wsInput.focus({ preventScroll: true }); }, 10);
+    } else if (scene && scene.setSearchFilter) {
+      scene.setSearchFilter(null);
     }
   }
 
@@ -207,32 +448,39 @@
     const readCount = searchRecords.filter(r => readSet.has(r.id)).length;
 
     catRows.forEach(a => a.classList.toggle('seen', readSet.has(a.dataset.code)));
-    list('.core-card, .astro-star, .portal-slice, .main-entry, .shelf-item, .else-card, .dr-item').forEach(el => {
+    list('.dr-item').forEach(el => {
       if (el.dataset.code) el.classList.toggle('seen', readSet.has(el.dataset.code));
       el.classList.toggle('is-current', el.dataset.code === current);
     });
-
     const meter = id('readProgress');
     if (meter) meter.textContent = '已读 ' + readCount + ' / ' + total;
     const hubMeter = id('hubReadMeter');
     if (hubMeter) hubMeter.textContent = readCount ? ('已读 ' + readCount + '/' + total + ' 卷') : (total + ' 卷');
     const drStat = id('drawerStat');
     if (drStat) drStat.textContent = readCount + ' / ' + total;
+    const catTotal = id('catTotal');
+    if (catTotal) catTotal.textContent = String(total);
+
+    if (scene && scene.setReadSet) scene.setReadSet(state.read);
 
     const start = id('start');
-    if (!start) return;
-    if (routes.has(state.last) && id(state.last).classList.contains('work')) {
-      const next = id(state.last).querySelector('[rel="next"]');
+    if (start && routes.has(state.last) && id(state.last).classList.contains('work')) {
+      const wn = worldNodeMap.get(state.last);
       let target = state.last;
-      if (readSet.has(target) && next) target = next.hash.slice(1);
-      const tTitle = id(target).querySelector('h1').textContent;
-      start.href = '#' + target;
-      start.textContent = '继续阅读《' + tTitle + '》';
-      start.setAttribute('aria-label', '继续阅读《' + tTitle + '》');
+      if (readSet.has(target) && wn && wn.links && wn.links.length) {
+        const nextUnread = wn.links.find(l => !readSet.has(l) && routes.has(l));
+        if (nextUnread) target = nextUnread;
+      }
+      const h1 = id(target) && id(target).querySelector('h1');
+      if (h1) {
+        start.href = '#' + target;
+        start.textContent = '继续阅读《' + h1.textContent.trim() + '》';
+        start.setAttribute('aria-label', start.textContent);
+      }
     }
   }
 
-  // Real-time living day counter stitched directly into《七万日》timeline (2022.07.07 -> today)
+  // Real-time living day counter stitched to 2022.07.07 -> today
   function initLiveEphemeris() {
     const box = id('liveEphemeris');
     if (!box) return;
@@ -247,9 +495,9 @@
       '<small>距第七万日尚余 ' + fmt(remain) + ' 日</small>';
   }
 
-  // Accurate full-text search: ONLY title, deck, form, time, author, connection & prose (no nav/links)
+  // Accurate full-text snippet search
   function escapeHtml(s) {
-    return s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    return String(s || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   }
   function makeSnippet(text, terms, fullPhrase) {
     const lower = text.toLowerCase();
@@ -261,10 +509,9 @@
       }
     }
     if (bestPos < 0) return '';
-    const start = Math.max(0, bestPos - 26);
-    const end = Math.min(text.length, bestPos + 78);
-    let slice = (start > 0 ? '……' : '') + text.slice(start, end) + (end < text.length ? '……' : '');
-    let html = escapeHtml(slice);
+    const start = Math.max(0, bestPos - 22);
+    const end = Math.min(text.length, bestPos + 72);
+    let html = escapeHtml((start > 0 ? '……' : '') + text.slice(start, end) + (end < text.length ? '……' : ''));
     const hlList = fullPhrase && lower.includes(fullPhrase) ? [fullPhrase] : terms;
     for (const term of hlList) {
       const safe = term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -273,10 +520,51 @@
     return html;
   }
 
+  function runWorldSearch() {
+    if (!wsInput || !wsResults) return;
+    const raw = wsInput.value.trim();
+    lastQuery = raw;
+    if (wsClear) wsClear.hidden = !raw;
+    const terms = raw ? raw.toLowerCase().split(/\s+/).filter(Boolean) : [];
+    const phrase = raw.toLowerCase();
+    const hits = [];
+
+    for (const rec of searchRecords) {
+      if (!terms.length) continue;
+      const hay = (rec.title + ' ' + rec.form + ' ' + rec.time + ' ' + rec.who + ' ' + rec.author + ' ' + rec.deck + ' ' + rec.conn + ' ' + rec.text).toLowerCase();
+      if (terms.every(t => hay.includes(t))) {
+        hits.push({ rec, snip: makeSnippet(rec.text, terms, phrase) || makeSnippet(rec.conn || rec.deck, terms, phrase) });
+      }
+    }
+
+    if (scene && scene.setSearchFilter) {
+      scene.setSearchFilter(terms.length ? hits.map(h => h.rec.id) : null);
+    }
+
+    if (!terms.length) {
+      if (wsCount) wsCount.textContent = '共 ' + searchRecords.length + ' 卷 · 输入关键词点亮星群';
+      wsResults.innerHTML = '';
+      return;
+    }
+
+    if (wsCount) wsCount.textContent = '点亮 ' + hits.length + ' 颗星辰';
+    if (!hits.length) {
+      wsResults.innerHTML = '<p class="ws-empty">星海中没有找到与“' + escapeHtml(raw) + '”共振的卷目。</p>';
+      return;
+    }
+    wsResults.innerHTML = hits.slice(0, 18).map(({ rec, snip }) =>
+      '<a class="ws-hit" role="option" data-ws-hit="' + escapeHtml(rec.id) + '" href="#' + escapeHtml(rec.id) + '">' +
+        '<div class="ws-hit-head"><b>' + escapeHtml(rec.title) + '</b><small>' + escapeHtml(rec.time || rec.form) + '</small></div>' +
+        (snip ? '<p>' + snip + '</p>' : '') +
+      '</a>'
+    ).join('');
+  }
+
   function runSearch() {
+    if (!queryInput) return;
     const raw = queryInput.value.trim();
     lastQuery = raw;
-    clearBtn.hidden = !raw;
+    if (clearBtn) clearBtn.hidden = !raw;
     const terms = raw ? raw.toLowerCase().split(/\s+/).filter(Boolean) : [];
     const readSet = new Set(state.read);
     let shown = 0;
@@ -287,63 +575,102 @@
       const catOk = filterVal === 'all' || filterVal === row.dataset.cat || (filterVal === 'new' && !readSet.has(code));
       let match = catOk;
       const snipEl = row.querySelector('.cat-snippet');
-
-      if (match && terms.length) {
+      if (match && terms.length && rec) {
         const hay = (rec.title + ' ' + rec.form + ' ' + rec.time + ' ' + rec.who + ' ' + rec.author + ' ' + rec.deck + ' ' + rec.conn + ' ' + rec.text).toLowerCase();
         match = terms.every(t => hay.includes(t));
         if (match && snipEl) {
           const phrase = raw.toLowerCase();
           const bodySnip = makeSnippet(rec.text, terms, phrase) || makeSnippet(rec.conn, terms, phrase);
-          if (bodySnip) {
-            snipEl.innerHTML = bodySnip;
-            snipEl.hidden = false;
-          } else {
-            snipEl.hidden = true;
-          }
+          if (bodySnip) { snipEl.innerHTML = bodySnip; snipEl.hidden = false; }
+          else snipEl.hidden = true;
         }
       } else if (snipEl) {
         snipEl.hidden = true;
       }
-
       row.hidden = !match;
       if (match) shown++;
     });
 
-    id('emptyList').hidden = shown > 0;
-    id('count').textContent = terms.length || filterVal !== 'all'
-      ? ('找到 ' + shown + ' 卷')
-      : ('共 ' + shown + ' 卷');
+    if (id('emptyList')) id('emptyList').hidden = shown > 0;
+    if (id('count')) id('count').textContent = (terms.length || filterVal !== 'all') ? ('找到 ' + shown + ' 卷') : ('共 ' + shown + ' 卷');
   }
 
-  // Highlight matched search term inside opened article and scroll to it once (auto-switches offset pane if needed)
   function focusMatchedTerm(page, rawTerm) {
     list('.search-hit').forEach(el => el.classList.remove('search-hit'));
     if (!rawTerm) return false;
     const phrase = rawTerm.trim().toLowerCase();
     const terms = phrase.split(/\s+/).filter(Boolean);
     if (!terms.length) return false;
-    const blocks = Array.from(page.querySelectorAll('.prose p, .prose li, .prose h2, .prose h3, .prose blockquote, .prose dd, .prose td, .noteBox'));
+    const blocks = Array.from(page.querySelectorAll('.prose p, .prose li, .prose h2, .prose h3, .prose blockquote, .prose dd, .prose td, .marginalia'));
     const hit =
       blocks.find(b => b.textContent.toLowerCase().includes(phrase)) ||
       blocks.find(b => terms.every(t => b.textContent.toLowerCase().includes(t))) ||
       blocks.find(b => b.textContent.toLowerCase().includes(terms[0]));
     if (hit) {
       const pane = hit.closest('[data-offset-pane]');
-      if (pane && pane.hidden) {
-        setOffset(page, Number(pane.dataset.offsetPane), true, false, true);
-      }
+      if (pane && pane.hidden) setOffset(page, Number(pane.dataset.offsetPane), true, false, true);
       hit.classList.add('search-hit');
-      hit.scrollIntoView({ behavior: scene.paused() ? 'auto' : 'smooth', block: 'center' });
+      hit.scrollIntoView({ behavior: (scene && scene.paused()) ? 'auto' : 'smooth', block: 'center' });
       return true;
     }
     return false;
+  }
+
+  // Apply unified world/theme attributes onto <body> & living canvas
+  function applyPageSkin(page) {
+    if (!page || page.id === 'hub' || page.id === 'catalog' || page.id === 'timeline') {
+      delete body.dataset.skin;
+      delete body.dataset.doc;
+      delete body.dataset.theme;
+      delete body.dataset.archetype;
+      delete body.dataset.fontVoice;
+      delete body.dataset.offset;
+      if (scene && scene.setGravitySplit) scene.setGravitySplit(false);
+      return;
+    }
+    const openPane = page.dataset.hasOffsets ? page.querySelector('[data-offset-pane]:not([hidden])') : null;
+    const skin = (openPane && openPane.dataset.offsetSkin) || page.dataset.skin || '';
+    const archetype = (openPane && openPane.dataset.archetype) || page.dataset.archetype || '';
+    const fontVoice = (openPane && openPane.dataset.fontVoice) || page.dataset.fontVoice || '';
+    const theme = (openPane && openPane.dataset.theme) || page.dataset.theme || page.id;
+    const offsetIdx = openPane ? (openPane.dataset.offsetPane || '0') : '0';
+
+    if (skin) body.dataset.skin = skin; else delete body.dataset.skin;
+    body.dataset.doc = page.id;
+    body.dataset.theme = theme;
+    if (archetype) body.dataset.archetype = archetype; else delete body.dataset.archetype;
+    if (fontVoice) body.dataset.fontVoice = fontVoice; else delete body.dataset.fontVoice;
+    body.dataset.offset = offsetIdx;
+
+    const wn = worldNodeMap.get(page.id);
+    const offMeta = wn && wn.offsets && wn.offsets[Number(offsetIdx)];
+    const targetTau = (offMeta && typeof offMeta.tau === 'number') ? offMeta.tau : (wn ? wn.tau : 0.3);
+    const gravitySplit = page.id === 'doc-004' && offsetIdx === '1';
+
+    if (scene && scene.setDocAtmosphere) {
+      scene.setDocAtmosphere({
+        id: page.id,
+        hue: (offMeta && typeof offMeta.hue === 'number') ? offMeta.hue : (wn ? wn.hue : 222),
+        hume: (offMeta && typeof offMeta.hume === 'number') ? offMeta.hume : (wn ? wn.hume : 0.5),
+        tau: targetTau,
+        gravitySplit,
+        archetype,
+      });
+    }
   }
 
   function setOffset(page, idx, updateHash, scrollTop, replaceHistory) {
     const panes = Array.from(page.querySelectorAll('[data-offset-pane]'));
     if (!panes.length) return;
     const safe = Math.max(0, Math.min(panes.length - 1, Number(idx) || 0));
-    panes.forEach(p => { p.hidden = Number(p.dataset.offsetPane) !== safe; });
+    panes.forEach(p => {
+      const active = Number(p.dataset.offsetPane) === safe;
+      p.hidden = !active;
+      if (active) {
+        p.classList.remove('is-shifting');
+        requestAnimationFrame(() => p.classList.add('is-shifting'));
+      }
+    });
     page.querySelectorAll('.offset-tab').forEach(tab => {
       const tIdx = Number(tab.dataset.offsetTarget);
       const isActive = tIdx === safe;
@@ -355,6 +682,13 @@
       }
     });
     applyPageSkin(page);
+
+    // Shift living cosmos 4th dimension tau to match Offset historical era
+    const wn = worldNodeMap.get(page.id);
+    if (wn && wn.offsets && wn.offsets[safe] && typeof wn.offsets[safe].tau === 'number' && scene) {
+      scene.setTau(wn.offsets[safe].tau, true);
+    }
+
     if (updateHash) {
       const targetHash = '#' + page.id + (safe > 0 ? '/' + safe : '');
       if (location.hash !== targetHash) {
@@ -366,8 +700,9 @@
     }
     if (scrollTop) {
       window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
-      document.documentElement.scrollTop = 0;
+      root.scrollTop = 0;
     }
+    window.dispatchEvent(new CustomEvent('aido:world', { detail: { mode: currentMode, doc: page.id, offset: safe, tau: scene ? scene.getTau() : 0 } }));
   }
 
   function resolveRoute(hash) {
@@ -375,51 +710,63 @@
     const parts = raw.split('/');
     const clean = parts[0] || 'hub';
     const offsetIdx = parts.length > 1 && /^\d+$/.test(parts[1]) ? Number(parts[1]) : 0;
-    if (hubAnchors.has(clean)) return { pageId: 'hub', subId: clean === 'hub' ? '' : clean, offsetIdx: 0 };
-    if (clean === 'submit') return { pageId: 'guide', subId: 'submit', offsetIdx: 0 };
-    if (clean === 'folio') return { pageId: 'canon', subId: 'folio', offsetIdx: 0 };
-    if (clean.startsWith('era-')) return { pageId: 'timeline', subId: clean, offsetIdx: 0 };
-    if (routes.has(clean)) return { pageId: clean, subId: '', offsetIdx };
-    return { pageId: 'hub', subId: '', offsetIdx: 0 };
+    if (zoneAnchors[clean]) return { pageId: 'hub', zone: zoneAnchors[clean], subId: '', offsetIdx: 0 };
+    if (clean === 'submit') return { pageId: 'guide', zone: '', subId: 'submit', offsetIdx: 0 };
+    if (clean === 'folio') return { pageId: 'canon', zone: '', subId: 'folio', offsetIdx: 0 };
+    if (clean.startsWith('era-')) return { pageId: 'timeline', zone: '', subId: clean, offsetIdx: 0 };
+    if (routes.has(clean)) return { pageId: clean, zone: '', subId: '', offsetIdx };
+    return { pageId: 'hub', zone: 'entry', subId: '', offsetIdx: 0 };
   }
 
-  function updateBarTheme() {
-    const bar = id('topbar');
-    if (!bar) return;
-    if (current === 'hub') {
-      const heroH = id('hero') ? id('hero').offsetHeight : window.innerHeight;
-      bar.classList.toggle('bar-solid', window.scrollY > heroH * 0.72);
-    } else {
-      bar.classList.add('bar-solid');
+  function navigateTo(hash, opts) {
+    rememberPosition();
+    if (location.hash !== hash) {
+      try { history.pushState({}, '', hash); } catch (_) { location.hash = hash; }
     }
+    jump(hash.slice(1), opts && opts.y, !(opts && opts.instant), !!(opts && opts.fromSearch), !(opts && opts.noAnim));
   }
 
-  function jump(where, y, smooth, searchJump) {
-    if (!toc.hidden) toggleMenu(false);
-    if (!drawer.hidden) toggleDrawer(false);
+  function jump(where, y, smooth, searchJump, animateEnter) {
+    if (toc && !toc.hidden) toggleMenu(false);
+    if (drawer && !drawer.hidden) toggleDrawer(false);
+    if (ws && !ws.hidden) toggleWorldSearch(false);
     settings(false);
 
-    const { pageId, subId, offsetIdx } = resolveRoute(where);
+    const { pageId, zone, subId, offsetIdx } = resolveRoute(where);
     const home = pageId === 'hub';
+    const isWork = !home && id(pageId) && id(pageId).classList.contains('work');
+    const nextMode = home ? 'atlas' : (pageId === 'catalog' ? 'index' : (pageId === 'timeline' ? 'timeline' : 'reading'));
     const previous = current;
+    const prevMode = currentMode;
     current = pageId;
+    currentMode = nextMode;
     const page = id(current);
 
     locked = true;
-    document.documentElement.classList.toggle('at-home', home);
-    pages.forEach(p => p.classList.toggle('current', p === page));
-    if (page.dataset.hasOffsets) setOffset(page, offsetIdx, false, false, false);
-    applyPageSkin(page);
-    document.title = home ? '艾朵中心页' : page.querySelector('h1').textContent + ' · 艾朵中心页';
-
-    // Update topbar quick nav active indicator
-    list('.bar-nav a').forEach(a => {
-      const target = a.hash.slice(1);
-      const active = target === current || (home && subId === target);
-      a.classList.toggle('is-active', active);
+    root.classList.toggle('at-home', home);
+    root.dataset.worldMode = nextMode;
+    body.dataset.worldMode = nextMode;
+    pages.forEach(p => {
+      p.classList.toggle('current', p === page);
+      p.classList.remove('is-entering');
     });
 
-    if (page.classList.contains('work')) {
+    if (animateEnter && !home && previous && previous !== current && !(scene && scene.paused())) {
+      page.classList.add('is-entering');
+    }
+
+    if (page.dataset.hasOffsets) setOffset(page, offsetIdx, false, false, false);
+    applyPageSkin(page);
+
+    const h1 = page.querySelector('h1');
+    document.title = home ? '艾朵中心页' : ((h1 ? h1.textContent.trim() : current) + ' · 艾朵中心页');
+
+    // Sync HUD active link
+    list('.tools .hud-link').forEach(a => {
+      a.classList.toggle('is-active', a.hash.slice(1) === current);
+    });
+
+    if (isWork) {
       state.last = current;
       state.y = y || 0;
       save(true);
@@ -427,124 +774,76 @@
     syncReadMarks();
     if (current === 'catalog') runSearch();
 
+    // Update 4D Camera smoothly!
+    if (scene) {
+      scene.setMode(nextMode);
+      if (home) {
+        scene.setActiveId('');
+        if (prevMode === 'reading' && zone === 'entry' && previous && previous !== 'hub') {
+          scene.restoreFromReading();
+        } else if (zone) {
+          scene.focusZone(zone);
+        }
+      } else if (isWork) {
+        if (prevMode === 'reading' && previous && previous !== current) {
+          scene.triggerWarpPulse(previous, current);
+        }
+        scene.setActiveId(current);
+        scene.focusNode(current, true);
+      } else {
+        scene.setActiveId('');
+      }
+    }
+
     let scrolledToHit = false;
-    if (searchJump && lastQuery && page.classList.contains('work')) {
+    if (searchJump && lastQuery && isWork) {
       window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
       scrolledToHit = focusMatchedTerm(page, lastQuery);
     }
     if (!scrolledToHit) {
       let top = 0;
-      if (typeof y === 'number') {
-        top = y;
-      } else if (subId && id(subId)) {
-        const barH = id('topbar') ? id('topbar').offsetHeight : 68;
-        top = Math.max(0, id(subId).getBoundingClientRect().top + window.scrollY - barH - 12);
+      if (typeof y === 'number') top = y;
+      else if (subId && id(subId)) {
+        top = Math.max(0, id(subId).getBoundingClientRect().top + window.scrollY - 64);
       }
-      const animate = smooth && previous === current && !scene.paused();
-      window.scrollTo({ top, left: 0, behavior: animate ? 'smooth' : 'instant' });
-      if (!animate) {
-        document.documentElement.scrollTop = top;
-        document.body.scrollTop = top;
+      window.scrollTo({ top, left: 0, behavior: (smooth && previous === current && !(scene && scene.paused())) ? 'smooth' : 'instant' });
+      if (!(smooth && previous === current)) {
+        root.scrollTop = top;
+        body.scrollTop = top;
       }
     }
 
-    scene.activate(home);
-    updateBarTheme();
     if (previous && previous !== current) {
       page.tabIndex = -1;
       page.focus({ preventScroll: true });
     }
-    const ensureTop = () => {
-      if (!scrolledToHit && typeof y !== 'number' && !subId) {
-        window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
-        document.documentElement.scrollTop = 0;
-      }
-    };
+
     requestAnimationFrame(() => {
-      ensureTop();
       locked = false;
       measure();
-      observeReveals();
     });
-    setTimeout(ensureTop, 40);
-  }
-
-  function updateHubMotion() {
-    if (current !== 'hub') return;
-    const rail = id('ephemerisRail');
-    const railLinks = list('#ephemerisRail a');
-    if (railLinks.length) {
-      const mid = window.innerHeight * 0.44;
-      let activeSec = 'hero';
-      for (const a of railLinks) {
-        const el = id(a.dataset.sec);
-        if (el && el.getBoundingClientRect().top <= mid) activeSec = a.dataset.sec;
-      }
-      railLinks.forEach(a => a.classList.toggle('is-on', a.dataset.sec === activeSec));
-    }
-    // Auto-fade ephemeris rail over full-bleed photographic vistas (06 white-seam & 08 rooftop) so it NEVER collides with art/titles!
-    if (rail) {
-      const vh = window.innerHeight;
-      const vistas = list('.white-seam-vista, .rooftop-finale');
-      const overVista = vistas.some(v => {
-        const vr = v.getBoundingClientRect();
-        return vr.top < vh * 0.72 && vr.bottom > vh * 0.24;
-      });
-      rail.classList.toggle('is-hidden', overVista);
-    }
-    // Cross-fade Season 1 left sticky dream-window across corridor -> tailor -> rainstop
-    const s1 = id('one');
-    if (s1) {
-      const r = s1.getBoundingClientRect();
-      const imgs = s1.querySelectorAll('.rs-img');
-      if (imgs.length === 3 && r.height > 0) {
-        const p = Math.max(0, Math.min(1, (-r.top + window.innerHeight * 0.35) / Math.max(1, r.height - window.innerHeight * 0.4)));
-        const activeIdx = p < 0.36 ? 0 : (p < 0.72 ? 1 : 2);
-        imgs.forEach((im, idx) => im.classList.toggle('is-visible', idx === activeIdx));
-      }
-    }
-    if (!scene.paused()) {
-      list('[data-parallax]').forEach(box => {
-        const img = box.querySelector('img');
-        if (!img) return;
-        const rect = box.getBoundingClientRect();
-        if (rect.bottom < -60 || rect.top > window.innerHeight + 60) return;
-        const pct = (rect.top + rect.height * 0.5 - window.innerHeight * 0.5) / window.innerHeight;
-        const shift = Math.max(-24, Math.min(24, pct * -30));
-        img.style.transform = 'translate3d(0,' + shift.toFixed(1) + 'px,0) scale(1.07)';
-      });
-    }
-  }
-
-  function selectAstrolabe(code) {
-    const shell = document.querySelector('.astrolabe-shell');
-    if (!shell || !code) return;
-    shell.dataset.active = code;
-    let deg = 0;
-    shell.querySelectorAll('[data-astro]').forEach(btn => {
-      const on = btn.dataset.astro === code;
-      btn.setAttribute('aria-selected', String(on));
-      if (on && btn.dataset.deg) deg = Number(btn.dataset.deg);
-    });
-    const ptr = id('astroPointer');
-    if (ptr) ptr.style.transform = 'rotate(' + deg + 'deg)';
-    shell.querySelectorAll('[data-astro-panel]').forEach(p => {
-      p.hidden = p.dataset.astroPanel !== code;
-    });
+    window.dispatchEvent(new CustomEvent('aido:world', { detail: { mode: nextMode, doc: current, tau: scene ? scene.getTau() : 0 } }));
   }
 
   function measure() {
-    updateBarTheme();
-    updateHubMotion();
-    if (locked) return;
-    const h = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    if (locked || currentMode === 'atlas') {
+      if (id('progress')) id('progress').style.width = '0';
+      root.style.setProperty('--scroll-p', '0');
+      return;
+    }
+    const h = Math.max(1, root.scrollHeight - window.innerHeight);
+    const pct = clamp(window.scrollY / h, 0, 1);
+    root.style.setProperty('--scroll-p', pct.toFixed(3));
     const page = id(current);
     const reading = page && page.classList.contains('work');
-    id('progress').style.width = reading ? Math.min(100, (window.scrollY * 100) / h) + '%' : '0';
+    if (id('progress')) id('progress').style.width = reading ? (pct * 100).toFixed(1) + '%' : '0';
+
     if (reading) {
       state.y = window.scrollY;
-      const em = page.querySelector('.endmark');
-      if (em && em.getBoundingClientRect().top < innerHeight && !state.read.includes(current)) {
+      // Mark read when reaching near bottom OR seeing .endmark / .resonance-threads
+      const em = page.querySelector('.endmark, .resonance-threads');
+      const done = (pct > 0.88) || (em && em.getBoundingClientRect().top < window.innerHeight);
+      if (done && !state.read.includes(current)) {
         state.read.push(current);
         save(true);
         syncReadMarks();
@@ -554,156 +853,125 @@
     timer = setTimeout(() => {
       if (!locked) rememberPosition();
       save();
-    }, 160);
+    }, 180);
   }
 
-  // Live Golden SVG Constellation Web connecting hovered primary chapter star to linked satellite archives
-  function setupDualTrackHighlight() {
-    list('.constellation-field').forEach(field => {
-      const web = field.querySelector('.constellation-web');
-      const items = Array.from(field.querySelectorAll('[data-code][data-links]'));
-      function clear() {
-        field.classList.remove('has-highlight');
-        items.forEach(el => el.classList.remove('is-lit', 'is-source'));
-        if (web) web.innerHTML = '';
-      }
-      let lineTimer = 0;
-      function drawLines(srcEl, targetEls) {
-        if (!web || window.innerWidth <= 1020) return;
-        const fr = field.getBoundingClientRect();
-        const isMirrored = field.classList.contains('constellation-mirrored');
-        const srcIsPrimary = srcEl.classList.contains('star-primary');
-        const srcTitle = srcEl.querySelector('.star-title, .sat-title') || srcEl;
-        const srcBox = srcEl.querySelector('.star-link') || srcEl;
-        const sr = srcTitle.getBoundingClientRect();
-        const sb = srcBox.getBoundingClientRect();
-        // Exit horizontally PAST the full whisper/link bounding box on the title's clear air line — 0% text crossing!
-        const srcOnLeft = isMirrored ? !srcIsPrimary : srcIsPrimary;
-        const x1 = srcOnLeft ? (sr.right - fr.left + 14) : (sr.left - fr.left - 14);
-        const y1 = sr.top - fr.top + sr.height * 0.5;
-        const clearX = srcOnLeft
-          ? Math.max(x1 + 12, sb.right - fr.left + 16)
-          : Math.min(x1 - 12, sb.left - fr.left - 16);
-        const shapes = [];
-        let hasValidTarget = false;
-        targetEls.forEach(t => {
-          const tgtIsPrimary = t.classList.contains('star-primary');
-          if (tgtIsPrimary === srcIsPrimary) return;
-          const tgtTitle = t.querySelector('.star-title, .sat-title') || t;
-          const tr = tgtTitle.getBoundingClientRect();
-          const tgtOnLeft = isMirrored ? !tgtIsPrimary : tgtIsPrimary;
-          const x2 = tgtOnLeft ? (tr.right - fr.left + 14) : (tr.left - fr.left - 14);
-          const y2 = tr.top - fr.top + tr.height * 0.5;
-          // Ensure bend point stays strictly inside the text-free middle corridor between clearX and x2
-          const gx = srcOnLeft ? Math.min(clearX, x2 - 22) : Math.max(clearX, x2 + 22);
-          const c1x = gx + (x2 - gx) * 0.48;
-          const c2x = gx + (x2 - gx) * 0.52;
-          hasValidTarget = true;
-          shapes.push(
-            '<path class="c-thread" d="M' + x1.toFixed(1) + ',' + y1.toFixed(1) +
-            ' L' + gx.toFixed(1) + ',' + y1.toFixed(1) +
-            ' C' + c1x.toFixed(1) + ',' + y1.toFixed(1) + ' ' + c2x.toFixed(1) + ',' + y2.toFixed(1) + ' ' + x2.toFixed(1) + ',' + y2.toFixed(1) + '"/>' +
-            '<circle class="c-node" cx="' + x2.toFixed(1) + '" cy="' + y2.toFixed(1) + '" r="1.8"/>'
-          );
-        });
-        if (hasValidTarget) {
-          shapes.unshift('<circle class="c-node" cx="' + x1.toFixed(1) + '" cy="' + y1.toFixed(1) + '" r="2.1"/>');
-        }
-        web.removeAttribute('viewBox');
-        web.innerHTML = shapes.join('');
-      }
-      function highlight(el) {
-        clearTimeout(lineTimer);
-        const code = el.dataset.code;
-        const set = new Set((el.dataset.links || '').split(',').filter(Boolean));
-        field.classList.add('has-highlight');
-        const linkedEls = [];
-        items.forEach(other => {
-          const oc = other.dataset.code;
-          const isSrc = oc === code;
-          const isLit = isSrc || set.has(oc);
-          other.classList.toggle('is-source', isSrc);
-          other.classList.toggle('is-lit', isLit);
-          if (!isSrc && isLit) linkedEls.push(other);
-        });
-        drawLines(el, linkedEls);
-        // Re-snap target endpoints smoothly once whisper expansion settles
-        lineTimer = setTimeout(() => {
-          if (field.classList.contains('has-highlight')) drawLines(el, linkedEls);
-        }, 320);
-      }
-      items.forEach(el => {
-        el.addEventListener('mouseenter', () => highlight(el));
-        el.addEventListener('mouseleave', clear);
-        el.addEventListener('focusin', () => highlight(el));
-        el.addEventListener('focusout', e => {
-          if (!field.contains(e.relatedTarget)) clear();
-        });
+  // 4D Time-Phase Thread (#phaseThread)
+  function initPhaseThread() {
+    const track = id('ptTrack');
+    const ticksEl = id('ptTicks');
+    const fillEl = id('ptFill');
+    const headEl = id('ptHead');
+    const eraEl = id('ptEra');
+    const yrEl = id('ptYear');
+    if (!track || !ticksEl) return;
+
+    ticksEl.innerHTML = epochs.map((ep, idx) =>
+      '<button type="button" class="pt-tick' + (ep.major ? ' is-major' : '') + '" data-tau-idx="' + idx + '" style="left:' + (ep.tau * 100).toFixed(2) + '%" aria-label="' + escapeHtml(ep.label + ' ' + ep.span) + '">' +
+        '<span>' + escapeHtml(ep.short) + '</span>' +
+      '</button>'
+    ).join('');
+    const tickBtns = Array.from(ticksEl.querySelectorAll('.pt-tick'));
+
+    function renderPhase(tVal) {
+      const pct = (clamp(tVal, 0, 1) * 100).toFixed(2) + '%';
+      if (fillEl) fillEl.style.width = pct;
+      if (headEl) headEl.style.left = pct;
+      let nearestIdx = 0, bestD = 99;
+      epochs.forEach((ep, i) => {
+        const d = Math.abs(ep.tau - tVal);
+        if (d < bestD) { bestD = d; nearestIdx = i; }
       });
+      const ep = epochs[nearestIdx];
+      if (eraEl) eraEl.textContent = ep.label;
+      if (yrEl) yrEl.textContent = ep.span;
+      track.setAttribute('aria-valuenow', String(Math.round(tVal * 100)));
+      track.setAttribute('aria-valuetext', ep.label + ' · ' + ep.span);
+      tickBtns.forEach((b, i) => b.classList.toggle('is-active', i === nearestIdx));
+    }
+
+    function scrubAt(clientX) {
+      const r = track.getBoundingClientRect();
+      const val = clamp((clientX - r.left) / Math.max(1, r.width), 0, 1);
+      if (scene) {
+        scene.setTau(val, false);
+        if (scene.getCamera().z < 0.22) scene.focusZone(val < 0.36 ? 'one' : val < 0.50 ? 'eclipse' : val < 0.86 ? 'two' : 'else');
+      }
+      renderPhase(val);
+    }
+
+    let scrubbing = false;
+    track.addEventListener('pointerdown', e => {
+      if (e.target.closest('.pt-tick')) return;
+      scrubbing = true;
+      track.setPointerCapture && track.setPointerCapture(e.pointerId);
+      scrubAt(e.clientX);
+    });
+    track.addEventListener('pointermove', e => {
+      if (!scrubbing) return;
+      scrubAt(e.clientX);
+    });
+    const endScrub = () => { scrubbing = false; };
+    track.addEventListener('pointerup', endScrub);
+    track.addEventListener('pointercancel', endScrub);
+
+    ticksEl.addEventListener('click', e => {
+      const btn = e.target.closest('[data-tau-idx]');
+      if (!btn || !scene) return;
+      const ep = epochs[Number(btn.dataset.tauIdx)];
+      if (!ep) return;
+      scene.setTau(ep.tau, true);
+      if (scene.getCamera().z < 0.26) scene.enterCosmos();
+      renderPhase(ep.tau);
     });
 
-    // Shimmering 200-Dust-Mote Starlight Arc in clear dark sky below 2089 -> 31017
-    const dust = id('dustString');
-    const readout = id('dustReadout');
-    if (dust && readout) {
-      const motesG = dust.querySelector('.ds-motes');
-      if (motesG) {
-        const ns = 'http://www.w3.org/2000/svg';
-        // Quadratic Bezier M(10,20) Q(112,62) (210,32) suspended in clear midnight void below eclipse glare
-        for (let i = 0; i < 96; i++) {
-          const u = (i + 0.5) / 96;
-          const inv = 1 - u;
-          const bx = inv * inv * 10 + 2 * inv * u * 112 + u * u * 210;
-          const by = inv * inv * 20 + 2 * inv * u * 62 + u * u * 32;
-          const spread = Math.sin(i * 7.3) * 5.6 + Math.cos(i * 3.1) * 2.4;
-          const c = document.createElementNS(ns, 'circle');
-          c.setAttribute('cx', (bx + Math.cos(i * 5.9) * 1.4).toFixed(1));
-          c.setAttribute('cy', (by + spread).toFixed(1));
-          c.setAttribute('r', (0.55 + ((i * 23) % 9) * 0.14).toFixed(2));
-          c.setAttribute('fill', i % 3 === 0 ? '#c4e0ff' : '#fae3b4');
-          c.setAttribute('opacity', (0.34 + ((i * 29) % 10) * 0.068).toFixed(2));
-          motesG.appendChild(c);
-        }
-      }
-      dust.addEventListener('pointermove', e => {
-        const r = dust.getBoundingClientRect();
-        const pct = Math.max(0, Math.min(1, (e.clientX - r.left) / Math.max(1, r.width)));
-        const n = Math.max(1, Math.min(200, Math.round(pct * 199) + 1));
-        readout.textContent = '第 ' + String(n).padStart(3, '0') + ' 封';
-        readout.style.left = (pct * 100).toFixed(1) + '%';
-        dust.classList.add('is-reading');
-      });
-      dust.addEventListener('pointerleave', () => {
-        dust.classList.remove('is-reading');
-        readout.textContent = '两百封信';
-        readout.style.left = '52%';
+    track.addEventListener('keydown', e => {
+      if (!scene) return;
+      const cur = scene.getTau();
+      if (e.key === 'ArrowRight' || e.key === 'ArrowUp') { e.preventDefault(); scene.setTau(clamp(cur + 0.04, 0, 1), true); }
+      else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') { e.preventDefault(); scene.setTau(clamp(cur - 0.04, 0, 1), true); }
+      else if (e.key === 'Home') { e.preventDefault(); scene.setTau(0, true); }
+      else if (e.key === 'End') { e.preventDefault(); scene.setTau(1, true); }
+    });
+
+    if (scene && scene.setCallbacks) {
+      scene.setCallbacks({
+        selectNode(nodeId, fromCanvas) {
+          navigateTo('#' + nodeId, { instant: !fromCanvas });
+        },
+        phaseChange(tVal) {
+          renderPhase(tVal);
+        },
+        dustLetter() {
+          navigateTo('#letters');
+        },
       });
     }
+    renderPhase(scene ? scene.getTau() : 0.06);
   }
 
-  // Scroll-reveal choreography for Hub sections & Season SVG emblems
-  let revealObserver = null;
-  function observeReveals() {
-    const targets = list('[data-reveal]:not(.revealed)');
-    if (!targets.length) return;
-    if (!('IntersectionObserver' in window) || scene.paused()) {
-      targets.forEach(t => t.classList.add('revealed'));
-      return;
-    }
-    if (!revealObserver) {
-      revealObserver = new IntersectionObserver(entries => {
-        entries.forEach(ent => {
-          if (ent.isIntersecting) {
-            ent.target.classList.add('revealed');
-            revealObserver.unobserve(ent.target);
-          }
-        });
-      }, { threshold: 0.08, rootMargin: '0px 0px -40px 0px' });
-    }
-    targets.forEach(t => revealObserver.observe(t));
+  function stepEpoch(dir) {
+    if (!scene) return;
+    const cur = scene.getTau();
+    let best = 0, bestD = 99;
+    epochs.forEach((ep, i) => {
+      const d = Math.abs(ep.tau - cur);
+      if (d < bestD) { bestD = d; best = i; }
+    });
+    const nextIdx = Math.max(0, Math.min(epochs.length - 1, best + dir));
+    scene.setTau(epochs[nextIdx].tau, true);
+    if (scene.getCamera().z < 0.26) scene.enterCosmos();
   }
 
-  // Lightbox for high-res artwork viewing (gracefully falls back to inline WebP when offline)
+  function randomWarp() {
+    const readSet = new Set(state.read);
+    const pool = searchRecords.filter(r => !readSet.has(r.id));
+    const listPool = pool.length ? pool : searchRecords;
+    const pick = listPool[Math.floor(Math.random() * listPool.length)];
+    if (pick) navigateTo('#' + pick.id);
+  }
+
+  // Lightbox
   function openLightbox(trigger) {
     lastTrigger = trigger;
     const thumb = trigger.querySelector('img');
@@ -715,50 +983,66 @@
     lbImg.onerror = () => { if (thumb && lbImg.src !== thumb.src) lbImg.src = thumb.src; };
     lbCap.textContent = trigger.dataset.caption || '';
     lb.hidden = false;
-    document.documentElement.classList.add('lb-open');
-    lb.querySelector('.lb-close').focus({ preventScroll: true });
+    root.classList.add('lb-open');
+    const closeBtn = lb.querySelector('.lb-close');
+    if (closeBtn) closeBtn.focus({ preventScroll: true });
   }
   function closeLightbox() {
     if (lb.hidden) return;
     lb.hidden = true;
     lbImg.removeAttribute('src');
-    document.documentElement.classList.remove('lb-open');
+    root.classList.remove('lb-open');
     if (lastTrigger) lastTrigger.focus({ preventScroll: true });
   }
 
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 
+  // Delegated click handler
   document.addEventListener('click', e => {
-    // Lightbox open / close
+    // Lightbox
     const lbOpenBtn = e.target.closest('[data-full]');
     if (lbOpenBtn) { openLightbox(lbOpenBtn); return; }
     if (e.target.closest('[data-close-lb]')) { closeLightbox(); return; }
 
-    // Drawer open / close
+    // Floating search
+    if (e.target.closest('#searchTrigger')) { toggleWorldSearch(ws.hidden); return; }
+    if (e.target.closest('[data-close-ws]')) { toggleWorldSearch(false); return; }
+    if (e.target.closest('#wsClear')) {
+      wsInput.value = '';
+      runWorldSearch();
+      wsInput.focus();
+      return;
+    }
+    if (e.target.closest('#wsRandom') || e.target.closest('#warpRandom') || e.target.closest('#randomWork')) {
+      randomWarp();
+      return;
+    }
+    const wsHit = e.target.closest('[data-ws-hit]');
+    if (wsHit) {
+      e.preventDefault();
+      navigateTo('#' + wsHit.dataset.wsHit, { fromSearch: true });
+      return;
+    }
+
+    // Enter Cosmos button on monumental entry
+    if (e.target.closest('#enterCosmos')) {
+      if (scene) scene.enterCosmos();
+      return;
+    }
+
+    // Drawer
     if (e.target.closest('#drawerBtn')) { toggleDrawer(drawer.hidden); return; }
     if (e.target.closest('[data-close-drawer]')) { toggleDrawer(false); return; }
 
-    // Interactive Celestial Astrolabe nodes (#hub #core)
-    const astroBtn = e.target.closest('[data-astro]');
-    if (astroBtn) {
-      selectAstrolabe(astroBtn.dataset.astro);
+    // Inline redaction tap-to-peek for mobile & desktop click accessibility
+    const red = e.target.closest('.redact');
+    if (red) {
+      const rev = red.classList.toggle('is-revealed');
+      red.setAttribute('aria-expanded', String(rev));
       return;
     }
 
-    // Interactive Painted Six-Moon Eclipse Chronicle (#hubScrubber)
-    const epBtn = e.target.closest('[data-epoch]');
-    if (epBtn) {
-      const wrap = id('hubScrubber');
-      const idx = epBtn.dataset.epoch;
-      if (wrap) {
-        wrap.querySelectorAll('[data-epoch]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.epoch === idx)));
-        wrap.querySelectorAll('[data-epoch-pane]').forEach(p => { p.hidden = p.dataset.epochPane !== idx; });
-        if (scene && scene.setEpochShift) scene.setEpochShift(idx);
-      }
-      return;
-    }
-
-    // Dossier SCP Offset switcher (top tabs or bottom revision gate)
+    // Dossier Offset switcher
     const offBtn = e.target.closest('[data-offset-target]');
     if (offBtn) {
       const page = offBtn.closest('section.article');
@@ -766,7 +1050,7 @@
       return;
     }
 
-    // Interactive diegetic widgets across story & dossier pages
+    // Preserved interactive story & dossier widgets
     const latchBtn = e.target.closest('.iw-latch-btn');
     if (latchBtn) {
       const box = latchBtn.closest('.interactive-window');
@@ -776,19 +1060,15 @@
       latchBtn.textContent = open ? '合上这扇窗' : '推开这扇窗';
       return;
     }
-
     const lanternBtn = e.target.closest('.lantern-toggle');
     if (lanternBtn) {
       const box = lanternBtn.closest('.bar-lanterns');
       const note = box.querySelector('.lantern-note');
       const alt = box.dataset.lanterns === 'waiting';
       box.dataset.lanterns = alt ? 'checked' : 'waiting';
-      note.textContent = alt
-        ? '十点零五分，两盏灯还挂在岸上。自动发船已停用，等本人亲手解缆。'
-        : '报表显示停服。岸上两盏灯仍亮着。';
+      if (note) note.textContent = alt ? '十点零五分，两盏灯还挂在岸上。自动发船已停用，等本人亲手解缆。' : '报表显示停服。岸上两盏灯仍亮着。';
       return;
     }
-
     const aidoBtn = e.target.closest('.aido-try-btn');
     if (aidoBtn) {
       const box = aidoBtn.closest('.aido-widget');
@@ -797,38 +1077,36 @@
         const num = box.querySelector('.aido-counters b');
         if (num) num.textContent = String(Math.max(0, Number(num.textContent) - 1));
         box.classList.add('aido-fired');
-        reply.textContent = '已于 0.04 秒前替您发出“晚安”，落款 AI DO。您今晚可以早些睡了。';
+        if (reply) reply.textContent = '已于 0.04 秒前替您发出“晚安”，落款 AI DO。您今晚可以早些睡了。';
       } else {
         box.classList.add('aido-fired');
-        reply.textContent = '桌面已擦净，热茶已备好。按半步协约第四款，按下确认须由您本人完成。';
+        if (reply) reply.textContent = '桌面已擦净，热茶已备好。按半步协约第四款，按下确认须由您本人完成。';
       }
       return;
     }
-
     const stoneSlab = e.target.closest('.stone-slab');
     if (stoneSlab && stoneSlab.dataset.awake !== 'true') {
       const next = Math.min(3, (Number(stoneSlab.dataset.knocks) || 0) + 1);
       stoneSlab.dataset.knocks = String(next);
       stoneSlab.classList.remove('knock-pulse');
-      void stoneSlab.offsetWidth;
-      stoneSlab.classList.add('knock-pulse');
+      requestAnimationFrame(() => stoneSlab.classList.add('knock-pulse'));
       const st = stoneSlab.querySelector('.ck-status');
-      if (next === 1) st.textContent = '七层城基之下寂静无声。';
-      else if (next === 2) st.textContent = '力场合拢，石面仍无回音。';
-      else {
-        stoneSlab.dataset.awake = 'true';
-        st.textContent = '……';
-        // Deliberate 0.9s silence before three warm rose-gold answering ripples blossom from inside
-        setTimeout(() => {
-          stoneSlab.classList.add('stone-answered');
-          st.textContent = '石棺内壁传来了三声轻敲。';
-          const rev = stoneSlab.querySelector('.ck-reveal');
-          if (rev) rev.hidden = false;
-        }, 900);
+      if (st) {
+        if (next === 1) st.textContent = '七层城基之下寂静无声。';
+        else if (next === 2) st.textContent = '力场合拢，石面仍无回音。';
+        else {
+          stoneSlab.dataset.awake = 'true';
+          st.textContent = '……';
+          setTimeout(() => {
+            stoneSlab.classList.add('stone-answered');
+            st.textContent = '石棺内壁传来了三声轻敲。';
+            const rev = stoneSlab.querySelector('.ck-reveal');
+            if (rev) rev.hidden = false;
+          }, 900);
+        }
       }
       return;
     }
-
     const fpBtn = e.target.closest('.fp-yr');
     if (fpBtn) {
       const box = fpBtn.closest('.footprint-audit');
@@ -842,119 +1120,107 @@
         4: '第四年：平均 35 码，较上年增 6.5 毫米。',
         5: '第五年：平均 36 码，较上年增 7.4 毫米。',
         6: '第六年：平均 37 码，较上年增 6.9 毫米。',
-        7: '第七年：增量 0.0 毫米，全班双脚未曾长大。'
+        7: '第七年：增量 0.0 毫米，全班双脚未曾长大。',
       };
-      box.querySelector('.fp-readout').textContent = notes[yr] || '';
+      const out = box.querySelector('.fp-readout');
+      if (out) out.textContent = notes[yr] || '';
       return;
     }
-
     const spBtn = e.target.closest('.sp-btn');
     if (spBtn) {
       const box = spBtn.closest('.spelling-switch');
       const f = spBtn.dataset.sp;
       box.dataset.form = f;
       box.querySelectorAll('.sp-btn').forEach(b => b.setAttribute('aria-pressed', String(b === spBtn)));
-      box.querySelector('.sp-note').textContent = f === 'eeto'
-        ? '北榆清脆调，夹在铁丝绳最右边那张信封上的拼写。'
-        : '海风隔半海里呼喊时清塞音浊化，留在了冰港帆布铺门框上。';
+      const note = box.querySelector('.sp-note');
+      if (note) note.textContent = f === 'eeto' ? '北榆清脆调，夹在铁丝绳最右边那张信封上的拼写。' : '海风隔半海里呼喊时清塞音浊化，留在了冰港帆布铺门框上。';
       return;
     }
-
     const elBtn = e.target.closest('.el-btn');
     if (elBtn) {
       const box = elBtn.closest('.elevator-panel');
       const fl = Number(elBtn.dataset.floor);
       box.querySelectorAll('.el-btn').forEach(b => b.setAttribute('aria-pressed', String(b === elBtn)));
-      box.querySelector('.el-floor').textContent = fl + 'F';
+      const flEl = box.querySelector('.el-floor');
+      if (flEl) flEl.textContent = fl + 'F';
       const msgs = {
         1: '大堂。门轻轻合上。',
         2: '门开着，没有提示音。',
         3: '走廊飘来晚归住户煮面的葱花味。',
         4: '门外放着一双刚刷干净的白球鞋。',
-        5: '楼梯口通往能看见星星的天台。'
+        5: '楼梯口通往能看见星星的天台。',
       };
-      box.querySelector('.el-msg').textContent = msgs[fl] || '';
+      const msg = box.querySelector('.el-msg');
+      if (msg) msg.textContent = msgs[fl] || '';
       return;
     }
-
     const htBtn = e.target.closest('.ht-door');
     if (htBtn) {
       const box = htBtn.closest('.hotel-corridor');
       const num = htBtn.dataset.door;
       box.querySelectorAll('.ht-door').forEach(b => b.setAttribute('aria-pressed', String(b === htBtn)));
       box.dataset.starbeam = String(num === '16');
-      box.querySelector('.ht-msg').textContent = num === '16'
-        ? '16 号房门微开，门缝漏出淡银色星光。'
-        : num + ' 号房门紧闭，门后是平稳的呼吸声。';
+      const msg = box.querySelector('.ht-msg');
+      if (msg) msg.textContent = num === '16' ? '16 号房门微开，门缝漏出淡银色星光。' : num + ' 号房门紧闭，门后是平稳的呼吸声。';
       return;
     }
-
     const stBtn = e.target.closest('.st-stand');
     if (stBtn) {
       const box = stBtn.closest('.stage-playbill');
       box.querySelectorAll('.st-stand').forEach(b => b.setAttribute('aria-pressed', String(b === stBtn)));
       const head = stBtn.querySelector('em') ? stBtn.querySelector('em').textContent : '';
-      box.querySelector('.pb-note').textContent = '第' + head + '声部：' + stBtn.dataset.stand;
+      const note = box.querySelector('.pb-note');
+      if (note) note.textContent = '第' + head + '声部：' + stBtn.dataset.stand;
       return;
     }
-
     const btBtn = e.target.closest('.bt-step');
     if (btBtn) {
       const box = btBtn.closest('.battle-telemetry');
       box.querySelectorAll('.bt-step').forEach(b => b.setAttribute('aria-pressed', String(b === btBtn)));
       box.dataset.tone = btBtn.dataset.btTone || 'warn';
-      const valEl = box.querySelector('.bt-val');
-      const barEl = box.querySelector('.bt-bar i');
-      const noteEl = box.querySelector('.bt-note');
-      if (valEl) valEl.textContent = btBtn.dataset.btVal || '';
-      if (barEl) barEl.style.width = (btBtn.dataset.btPct || '50') + '%';
-      if (noteEl) noteEl.textContent = btBtn.dataset.btNote || '';
+      if (box.querySelector('.bt-val')) box.querySelector('.bt-val').textContent = btBtn.dataset.btVal || '';
+      if (box.querySelector('.bt-bar i')) box.querySelector('.bt-bar i').style.width = (btBtn.dataset.btPct || '50') + '%';
+      if (box.querySelector('.bt-note')) box.querySelector('.bt-note').textContent = btBtn.dataset.btNote || '';
       return;
     }
-
     const scBtn = e.target.closest('.sc-cut');
     if (scBtn) {
       const box = scBtn.closest('.shear-cadence');
       box.querySelectorAll('.sc-cut').forEach(b => b.setAttribute('aria-pressed', String(b === scBtn)));
-      const noteEl = box.querySelector('.sc-note');
-      if (noteEl) noteEl.textContent = scBtn.dataset.scNote || '';
+      const note = box.querySelector('.sc-note');
+      if (note) note.textContent = scBtn.dataset.scNote || '';
       return;
     }
-
-    // Spoiler unveil on canon folio
     const unveil = e.target.closest('.unveil-btn');
     if (unveil) {
       const fig = unveil.closest('.spoiler-plate');
       if (fig) fig.dataset.revealed = 'true';
       return;
     }
-
-    // Eye-aligned morph tabs on canon page
     const morphTab = e.target.closest('[data-morph]');
     if (morphTab) {
       const wrap = morphTab.closest('.morph');
       const mode = morphTab.dataset.morph;
       wrap.dataset.state = mode;
       wrap.querySelectorAll('[data-morph]').forEach(t => t.setAttribute('aria-selected', String(t === morphTab)));
-      wrap.querySelector('.cap-human').hidden = mode !== 'human';
-      wrap.querySelector('.cap-lich').hidden = mode !== 'lich';
+      if (wrap.querySelector('.cap-human')) wrap.querySelector('.cap-human').hidden = mode !== 'human';
+      if (wrap.querySelector('.cap-lich')) wrap.querySelector('.cap-lich').hidden = mode !== 'lich';
       return;
     }
-
-    // Tactile wax-seal envelope for Letter #200
     const envBtn = e.target.closest('.envelope-trigger');
     if (envBtn) {
       const wrap = envBtn.closest('.envelope-wrap');
-      const body = id('letter-200');
+      const envBody = id('letter-200');
       const open = wrap.dataset.opened !== 'true';
       wrap.dataset.opened = String(open);
       envBtn.setAttribute('aria-expanded', String(open));
-      body.hidden = !open;
-      envBtn.querySelector('.env-act').textContent = open ? '合上' : '拆封';
+      if (envBody) envBody.hidden = !open;
+      const act = envBtn.querySelector('.env-act');
+      if (act) act.textContent = open ? '合上' : '拆封';
       return;
     }
 
-    // Timeline key-only toggle
+    // Timeline & Catalog controls
     if (e.target.closest('#tlKeyOnly')) {
       const btn = id('tlKeyOnly');
       const on = btn.getAttribute('aria-pressed') !== 'true';
@@ -962,8 +1228,6 @@
       id('timeline').classList.toggle('key-only', on);
       return;
     }
-
-    // Catalog filter pills
     const pill = e.target.closest('#filterPills button');
     if (pill) {
       filterVal = pill.dataset.f;
@@ -971,26 +1235,10 @@
       runSearch();
       return;
     }
-
-    // Clear search
     if (e.target.closest('#clearQuery')) {
       queryInput.value = '';
       runSearch();
       queryInput.focus();
-      return;
-    }
-
-    // Random unread work ("随手推开一扇门")
-    if (e.target.closest('#randomWork')) {
-      const readSet = new Set(state.read);
-      const pool = searchRecords.filter(r => !readSet.has(r.id));
-      const listPool = pool.length ? pool : searchRecords;
-      const pick = listPool[Math.floor(Math.random() * listPool.length)];
-      if (pick) {
-        rememberPosition();
-        try { history.pushState({}, '', '#' + pick.id); } catch (_) { location.hash = '#' + pick.id; }
-        jump(pick.id, 0, false);
-      }
       return;
     }
 
@@ -999,66 +1247,99 @@
     if (b === id('menu')) { toggleMenu(toc.hidden); return; }
     if (e.target === toc) { toggleMenu(false); return; }
     if (b === id('set')) { settings(pref.hidden); return; }
-    if (!pref.contains(e.target)) settings(false);
+    if (pref && !pref.contains(e.target)) settings(false);
     if (b && b.dataset.size) state.size = Number(b.dataset.size);
     if (b && b.dataset.theme) state.theme = b.dataset.theme;
     if (b && b.dataset.font) state.font = b.dataset.font;
-    if (b && pref.contains(b)) { appearance(); save(true); measure(); return; }
+    if (b && pref && pref.contains(b)) { appearance(); save(true); measure(); return; }
 
-    // Internal hash navigation
+    // Internal hash navigation (supports .resonance-thread, .crossref, #homeAnchor, #start, etc.)
     const a = e.target.closest('a[href^="#"]');
-    if (!a || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+    if (!a || a.classList.contains('world-node') || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
     e.preventDefault();
     const where = a.hash.slice(1);
     const fromSearch = !!a.closest('#matches') && !!lastQuery;
     const dest = a.id === 'start' && state.last === where && !state.read.includes(where) ? state.y : undefined;
-    rememberPosition();
-    if (location.hash !== a.hash) {
-      try { history.pushState({}, '', a.hash); } catch (_) { location.hash = a.hash; }
-    }
-    jump(where, dest, true, fromSearch);
+    navigateTo(a.hash, { y: dest, fromSearch });
   });
 
+  // Keyboard shortcuts for fluid 4D navigation
   document.addEventListener('keydown', e => {
+    const tag = (e.target && e.target.tagName) || '';
+    const typing = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
+
     if (e.key === 'Escape') {
-      if (!lb.hidden) { closeLightbox(); return; }
-      if (!drawer.hidden) { toggleDrawer(false); id('drawerBtn').focus(); return; }
-      if (!toc.hidden) { toggleMenu(false); id('menu').focus(); return; }
-      settings(false);
+      if (lb && !lb.hidden) { closeLightbox(); return; }
+      if (ws && !ws.hidden) { toggleWorldSearch(false); return; }
+      if (drawer && !drawer.hidden) { toggleDrawer(false); return; }
+      if (toc && !toc.hidden) { toggleMenu(false); return; }
+      if (pref && !pref.hidden) { settings(false); return; }
+      if (currentMode !== 'atlas') {
+        navigateTo('#hub');
+      }
+      return;
     }
-    if (e.key === 'Tab' && !toc.hidden) {
-      const links = [id('menu'), ...toc.querySelectorAll('a')];
+
+    if (e.key === 'Tab' && toc && !toc.hidden) {
+      const links = [id('menu'), ...toc.querySelectorAll('a')].filter(Boolean);
       const i = links.indexOf(document.activeElement);
       e.preventDefault();
       links[(i + links.length + (e.shiftKey ? -1 : 1)) % links.length].focus({ preventScroll: true });
+      return;
+    }
+
+    if (e.key === 'Enter' && e.target === wsInput) {
+      const firstHit = wsResults && wsResults.querySelector('[data-ws-hit]');
+      if (firstHit) {
+        e.preventDefault();
+        navigateTo('#' + firstHit.dataset.wsHit, { fromSearch: true });
+      }
+      return;
+    }
+
+    if ((e.key === 'Enter' || e.key === ' ') && e.target && e.target.classList && e.target.classList.contains('redact')) {
+      e.preventDefault();
+      e.target.classList.toggle('is-revealed');
+      return;
+    }
+
+    if (typing || e.ctrlKey || e.metaKey || e.altKey) return;
+
+    if (e.key === '/') {
+      e.preventDefault();
+      toggleWorldSearch(true);
+      return;
+    }
+    if (e.key === 'r' || e.key === 'R') {
+      e.preventDefault();
+      randomWarp();
+      return;
+    }
+    if (e.key === '[') { e.preventDefault(); stepEpoch(-1); return; }
+    if (e.key === ']') { e.preventDefault(); stepEpoch(1); return; }
+
+    if (currentMode === 'atlas' && scene && (toc.hidden && drawer.hidden && ws.hidden)) {
+      if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') { scene.nudgeCamera(-0.14, 0); }
+      else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') { scene.nudgeCamera(0.14, 0); }
+      else if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') { scene.nudgeCamera(0, -0.11); }
+      else if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') { scene.nudgeCamera(0, 0.11); }
     }
   });
 
-  queryInput.addEventListener('input', runSearch);
-  window.addEventListener('popstate', e => jump(location.hash.slice(1), e.state && typeof e.state.y === 'number' ? e.state.y : undefined, false));
-  window.addEventListener('hashchange', () => jump(location.hash.slice(1), undefined, false));
+  if (wsInput) wsInput.addEventListener('input', runWorldSearch);
+  if (queryInput) queryInput.addEventListener('input', runSearch);
+  window.addEventListener('popstate', e => jump(location.hash.slice(1), e.state && typeof e.state.y === 'number' ? e.state.y : undefined, false, false, false));
+  window.addEventListener('hashchange', () => jump(location.hash.slice(1), undefined, false, false, true));
   window.addEventListener('scroll', measure, { passive: true });
-  window.addEventListener('pagehide', save);
+  window.addEventListener('pagehide', () => save(false));
 
-  // Desktop hover preview on Celestial Astrolabe star-nodes & Six-Moon phases
-  list('.astro-star').forEach(btn => {
-    btn.addEventListener('mouseenter', () => selectAstrolabe(btn.dataset.astro));
-  });
-  list('.moon-spot').forEach(btn => {
-    btn.addEventListener('mouseenter', () => {
-      const wrap = id('hubScrubber');
-      const idx = btn.dataset.epoch;
-      if (wrap) {
-        wrap.querySelectorAll('[data-epoch]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.epoch === idx)));
-        wrap.querySelectorAll('[data-epoch-pane]').forEach(p => { p.hidden = p.dataset.epochPane !== idx; });
-        if (scene && scene.setEpochShift) scene.setEpochShift(idx);
-      }
-    });
-  });
-
+  // Boot 4D World Engine
+  if (scene && scene.initWorld) {
+    scene.initWorld(worldNodes, epochs, letterMilestones);
+  }
+  initPhaseThread();
   initToyBridge();
   initLiveEphemeris();
-  setupDualTrackHighlight();
   appearance();
-  jump(location.hash.slice(1), history.state ? history.state.y : undefined, false);
+  jump(location.hash.slice(1), history.state ? history.state.y : undefined, false, false, false);
 })();

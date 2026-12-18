@@ -1,0 +1,15 @@
+/* Work theme · summer (dream-scatter / serif) */
+.article.work[data-theme="summer"] {
+  --t-accent: #7be0e8;
+  --t-accent-2: #f4d48e;
+  --t-edge-glow: rgba(123,224,232, 0.11);
+  --wash-x: 52%;
+  --wash-y: 32%;
+  --t-measure: 31em;
+}
+body:not(.dark) .article.work[data-theme="summer"] {
+  --t-accent: #0e6b75;
+  --t-edge-glow: rgba(123,224,232, 0.07);
+}
+@media (min-width: 960px) { .article.work[data-theme="summer"] .prose { margin-left: 4%; } }
+[data-theme="summer"]::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: radial-gradient(ellipse 48% 36% at 54% 26%, rgba(123,224,232,0.11), transparent 72%); }

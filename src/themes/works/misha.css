@@ -1,0 +1,14 @@
+/* Work theme · misha (lithic-stele / serif) */
+.article.work[data-theme="misha"] {
+  --t-accent: #d8b88c;
+  --t-accent-2: #98b0c8;
+  --t-edge-glow: rgba(216,184,140, 0.11);
+  --wash-x: 50%;
+  --wash-y: 24%;
+  --t-measure: 33em;
+}
+body:not(.dark) .article.work[data-theme="misha"] {
+  --t-accent: #745020;
+  --t-edge-glow: rgba(216,184,140, 0.07);
+}
+[data-theme="misha"] .folio-big { font-family: var(--t-mono); font-size: 1.6rem; color: var(--t-accent); display: block; }

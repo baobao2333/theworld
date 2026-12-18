@@ -1,0 +1,14 @@
+/* Work theme · spider (oral-confession / serif) */
+.article.work[data-theme="spider"] {
+  --t-accent: #a6ccf2;
+  --t-accent-2: #e8c488;
+  --t-edge-glow: rgba(166,204,242, 0.11);
+  --wash-x: 30%;
+  --wash-y: 26%;
+  --t-measure: 35em;
+}
+body:not(.dark) .article.work[data-theme="spider"] {
+  --t-accent: #26527c;
+  --t-edge-glow: rgba(166,204,242, 0.07);
+}
+[data-theme="spider"] .folio-big { font-family: var(--t-mono); font-size: 1.5rem; color: var(--t-accent); display: block; margin: 0.25em 0; }

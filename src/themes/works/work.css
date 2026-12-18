@@ -1,0 +1,14 @@
+/* Work theme · work (aviation-log / sans) */
+.article.work[data-theme="work"] {
+  --t-accent: #b8cce0;
+  --t-accent-2: #e6ba82;
+  --t-edge-glow: rgba(184,204,224, 0.11);
+  --wash-x: 26%;
+  --wash-y: 22%;
+  --t-measure: 39em;
+}
+body:not(.dark) .article.work[data-theme="work"] {
+  --t-accent: #34506a;
+  --t-edge-glow: rgba(184,204,224, 0.07);
+}
+[data-theme="work"]::after { background-size: 40px 40px; opacity: 0.75; }

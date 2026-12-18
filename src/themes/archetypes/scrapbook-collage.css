@@ -1,0 +1,93 @@
+/* ==========================================================================
+   Archetype 05 · scrapbook-collage
+   手帐与剪报拼贴：半透明纸胶带锚点、微倾便签、裁缝针脚虚线与锯齿小票边缘
+   ========================================================================== */
+
+[data-archetype="scrapbook-collage"] {
+  --t-accent: #e5be84;
+  --t-accent-2: #8fb4d8;
+  --t-accent-alert: #d86e68;
+  --t-edge-glow: rgba(229, 190, 132, 0.09);
+  --t-measure: 36em;
+  --wash-x: 34%;
+  --wash-y: 28%;
+}
+body:not(.dark) [data-archetype="scrapbook-collage"] {
+  --t-accent: #8a5620;
+  --t-accent-2: #2d567e;
+  --t-accent-alert: #a3322c;
+  --t-edge-glow: rgba(138, 86, 32, 0.08);
+}
+
+[data-archetype="scrapbook-collage"] .prose {
+  font-family: var(--t-serif);
+  font-size: clamp(15.5px, 1.12vw, 18px);
+  line-height: 1.98;
+}
+
+/* 针脚虚线与纸胶带微细节：交错段落带轻微手贴倾角 */
+[data-archetype="scrapbook-collage"] .prose > blockquote,
+[data-archetype="scrapbook-collage"] .prose > dl {
+  position: relative;
+  margin: 1.65em 0 1.65em clamp(0px, 2vw, 24px);
+  padding: 1em 1.25em;
+  border-left: 1.5px dashed color-mix(in srgb, var(--t-accent) 44%, transparent);
+  background: linear-gradient(128deg, color-mix(in srgb, var(--t-accent) 7%, transparent), transparent 78%);
+  transform: rotate(-0.55deg);
+}
+[data-archetype="scrapbook-collage"] .prose > blockquote::before,
+[data-archetype="scrapbook-collage"] .prose > dl::before {
+  content: "";
+  position: absolute;
+  top: -7px;
+  left: 18%;
+  width: 54px;
+  height: 13px;
+  background: color-mix(in srgb, var(--t-accent) 20%, transparent);
+  transform: rotate(-3.5deg);
+  pointer-events: none;
+}
+
+[data-archetype="scrapbook-collage"] .prose > p:nth-of-type(4n + 2) {
+  margin-left: clamp(0px, 2.2vw, 28px);
+}
+[data-archetype="scrapbook-collage"] .prose h2 {
+  font-family: var(--t-sans);
+  font-size: 0.92rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  border-bottom: 1px dashed color-mix(in srgb, var(--t-accent) 32%, transparent);
+  display: inline-block;
+  padding-bottom: 0.18em;
+}
+[data-archetype="scrapbook-collage"] .marginalia {
+  font-family: var(--t-sans);
+  color: var(--t-accent-alert);
+  border-left-color: color-mix(in srgb, var(--t-accent-alert) 58%, transparent);
+  transform: rotate(0.45deg);
+  margin-left: clamp(8px, 4vw, 48px);
+}
+[data-archetype="scrapbook-collage"] .indigo-silk {
+  height: 22px;
+  width: 118px;
+  margin: 0.6em 0;
+  background: linear-gradient(100deg, #1d3258, #2b4e86 58%, #16243f);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+}
+[data-archetype="scrapbook-collage"] .mirror-shell {
+  display: block;
+}
+@media (min-width: 900px) {
+  [data-archetype="scrapbook-collage"] .spread-right-rail {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(200px, 0.65fr);
+    gap: 2.4em;
+    align-items: start;
+  }
+  [data-archetype="scrapbook-collage"] .spread-rail {
+    position: sticky;
+    top: 86px;
+    transform: rotate(0.9deg);
+  }
+}

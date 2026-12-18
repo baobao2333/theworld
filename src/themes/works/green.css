@@ -1,0 +1,15 @@
+/* Work theme · green (oral-confession / serif) */
+.article.work[data-theme="green"] {
+  --t-accent: #88d4b4;
+  --t-accent-2: #e6d89c;
+  --t-edge-glow: rgba(136,212,180, 0.11);
+  --wash-x: 28%;
+  --wash-y: 34%;
+  --t-measure: 30em;
+}
+body:not(.dark) .article.work[data-theme="green"] {
+  --t-accent: #1e6e50;
+  --t-edge-glow: rgba(136,212,180, 0.07);
+}
+@media (min-width: 960px) { .article.work[data-theme="green"] .prose { margin-left: 2%; } }
+[data-theme="green"]::after { content: ""; position: absolute; right: 8%; bottom: 18%; width: 220px; height: 220px; z-index: -1; pointer-events: none; background: radial-gradient(circle, rgba(136,212,180,0.09), transparent 72%); }

@@ -1,7 +1,7 @@
 """Museum-grade celestial exhibits, Swiss-archival Hume rulers & restrained literary touchpoints."""
 from html import escape as esc
 
-# Standardized ACS classification metadata (100% GLOSSARY.md compliant)
+# Standardized ACS classification metadata (100% zero-transliteration converged blueprint)
 DOSSIER_OFFSETS = {
     "doc-001": [
         {
@@ -10,24 +10,24 @@ DOSSIER_OFFSETS = {
             "level_zh": "受限",
             "level_en": "Restricted",
             "class_en": "Neutralized",
-            "class_zh": "无效化",
-            "disruption": ("1 级", "暗", "Dark", "muted"),
-            "risk": ("1 级", "待察", "Notice", "muted"),
+            "class_zh": "Neutralized",
+            "disruption": ("1 级", "Dark", "Dark", "muted"),
+            "risk": ("1 级", "Notice", "Notice", "muted"),
             "stamp": "2089.12 封存",
             "hume_band": (82, 118, "环境 95 Hm · 静息 108 Hm · 2089 归零"),
             "hume_self": (108, "内在 108"),
         },
         {
             "skin": "archlich",
-            "level": 5,
-            "level_zh": "最高机密",
-            "level_en": "Top Secret",
-            "class_en": "Archon",
-            "class_zh": "执政官",
-            "disruption": ("3 级", "明", "Keneq", "gold"),
-            "risk": ("2 级", "需慎", "Caution", "warn"),
+            "level": 4,
+            "level_zh": "绝密",
+            "level_en": "Secret",
+            "class_en": "Euclid",
+            "class_zh": "Euclid",
+            "disruption": ("2 级", "Vlam", "Vlam", "gold"),
+            "risk": ("2 级", "Caution", "Caution", "warn"),
             "stamp": "40353.03 修订",
-            "hume_band": (60, 135, "环境 60–135 · 自身恒定 120 Hm 抗溶解"),
+            "hume_band": (60, 135, "非拘禁协作监测 · 自身恒定 120 Hm"),
             "hume_self": (120, "自稳 120"),
         },
     ],
@@ -38,9 +38,9 @@ DOSSIER_OFFSETS = {
             "level_zh": "机密",
             "level_en": "Confidential",
             "class_en": "Euclid",
-            "class_zh": "欧几里得",
-            "disruption": ("1 级", "暗", "Dark", "active"),
-            "risk": ("1 级", "待察", "Notice", "active"),
+            "class_zh": "Euclid",
+            "disruption": ("1 级", "Dark", "Dark", "active"),
+            "risk": ("1 级", "Notice", "Notice", "active"),
             "stamp": "2060.11 归档",
             "hume_band": (93, 103, "环境 95±2 · 节点微隆 102 Hm"),
             "hume_self": (102, "节点 102"),
@@ -50,12 +50,12 @@ DOSSIER_OFFSETS = {
             "level": 4,
             "level_zh": "绝密",
             "level_en": "Secret",
-            "class_en": "Archon",
-            "class_zh": "执政官",
-            "disruption": ("4 级", "耀", "Ekhi", "gold"),
-            "risk": ("1 级", "待察", "Notice", "active"),
+            "class_en": "Euclid",
+            "class_zh": "Euclid",
+            "disruption": ("2 级", "Vlam", "Vlam", "gold"),
+            "risk": ("1 级", "Notice", "Notice", "active"),
             "stamp": "40353 重审",
-            "hume_band": (60, 135, "最后扭曲者 · 休眠 110 / 40353 峰值 134.8 Hm"),
+            "hume_band": (60, 135, "休眠 110 / 40353 峰值 134.8 Hm"),
             "hume_self": (110, "自稳 110"),
         },
     ],
@@ -66,21 +66,21 @@ DOSSIER_OFFSETS = {
             "level_zh": "机密",
             "level_en": "Confidential",
             "class_en": "Thaumiel",
-            "class_zh": "实用级",
-            "disruption": ("4 级", "耀", "Ekhi", "active"),
-            "risk": ("1 级", "待察", "Notice", "active"),
+            "class_zh": "Thaumiel",
+            "disruption": ("4 级", "Ekhi", "Ekhi", "active"),
+            "risk": ("2 级", "Caution", "Caution", "warn"),
             "stamp": "14901.08 现行",
             "hume_band": (84, 106, "集体认得走廊 102–106 Hm"),
         },
         {
             "skin": "collapse",
-            "level": 5,
-            "level_zh": "最高机密",
-            "level_en": "Top Secret",
+            "level": 4,
+            "level_zh": "绝密",
+            "level_en": "Secret",
             "class_en": "Decommissioned",
-            "class_zh": "已废止",
-            "disruption": ("5 级", "煌", "Amida", "alert"),
-            "risk": ("5 级", "危急", "Critical", "alert"),
+            "class_zh": "Decommissioned",
+            "disruption": ("4 级", "Ekhi", "Ekhi", "alert"),
+            "risk": ("4 级", "Danger", "Danger", "alert"),
             "stamp": "31017.09 废止",
             "hume_band": (60, 135, "31017 并发击穿 95 Hm 单一基准"),
         },
@@ -92,9 +92,9 @@ DOSSIER_OFFSETS = {
             "level_zh": "绝密",
             "level_en": "Secret",
             "class_en": "Pending",
-            "class_zh": "待定级",
-            "disruption": ("5 级", "煌", "Amida", "alert"),
-            "risk": ("5 级", "危急", "Critical", "alert"),
+            "class_zh": "Pending",
+            "disruption": ("5 级", "Amida", "Amida", "alert"),
+            "risk": ("5 级", "Critical", "Critical", "alert"),
             "stamp": "31017.09.06 实时",
             "hume_band": (64, 118, "95 Hm 单一基准撕裂震荡"),
         },
@@ -104,9 +104,9 @@ DOSSIER_OFFSETS = {
             "level_zh": "最高机密",
             "level_en": "Top Secret",
             "class_en": "Apollyon",
-            "class_zh": "亚玻伦",
-            "disruption": ("5 级", "煌", "Amida", "alert"),
-            "risk": ("5 级", "危急", "Critical", "alert"),
+            "class_zh": "Apollyon",
+            "disruption": ("5 级", "Amida", "Amida", "alert"),
+            "risk": ("4 级", "Danger", "Danger", "alert"),
             "stamp": "40353.03 总编",
             "hume_band": (60, 135, "60–135 Hm 高魔梯度 · 常规 85–120"),
         },
@@ -118,9 +118,9 @@ DOSSIER_OFFSETS = {
             "level_zh": "绝密",
             "level_en": "Secret",
             "class_en": "Keter",
-            "class_zh": "凯特",
-            "disruption": ("5 级", "煌", "Amida", "warn"),
-            "risk": ("5 级", "危急", "Critical", "alert"),
+            "class_zh": "Keter",
+            "disruption": ("5 级", "Amida", "Amida", "warn"),
+            "risk": ("5 级", "Critical", "Critical", "alert"),
             "stamp": "40237 评估",
             "hume_band": (62, 132, "强锚 >125 压制非母本 <68 Hm"),
         },
@@ -130,9 +130,9 @@ DOSSIER_OFFSETS = {
             "level_zh": "最高机密",
             "level_en": "Top Secret",
             "class_en": "Keter",
-            "class_zh": "凯特（重估中）",
-            "disruption": ("5 级", "煌", "Amida", "alert"),
-            "risk": ("5 级", "危急", "Critical", "alert"),
+            "class_zh": "Keter",
+            "disruption": ("4 级", "Ekhi", "Ekhi", "alert"),
+            "risk": ("4 级", "Danger", "Danger", "alert"),
             "stamp": "40353.03.20 急报",
             "hume_band": (60, 135, "VAR-01 凭 120 Hm 自稳抗定向溶解"),
             "hume_self": (120, "支点 120"),
@@ -145,9 +145,9 @@ DOSSIER_OFFSETS = {
             "level_zh": "机密",
             "level_en": "Confidential",
             "class_en": "Euclid",
-            "class_zh": "欧几里得",
-            "disruption": ("3 级", "明", "Keneq", "warn"),
-            "risk": ("2 级", "需慎", "Caution", "warn"),
+            "class_zh": "Euclid",
+            "disruption": ("3 级", "Keneq", "Keneq", "warn"),
+            "risk": ("2 级", "Caution", "Caution", "warn"),
             "stamp": "2048.06 建档",
             "hume_band": (93, 105, "环境 95 · 落点微隆 102–105 Hm"),
             "hume_self": (104, "核 104"),
@@ -158,9 +158,9 @@ DOSSIER_OFFSETS = {
             "level_zh": "受限",
             "level_en": "Restricted",
             "class_en": "Safe",
-            "class_zh": "安全",
-            "disruption": ("1 级", "暗", "Dark", "active"),
-            "risk": ("1 级", "待察", "Notice", "active"),
+            "class_zh": "Safe",
+            "disruption": ("1 级", "Dark", "Dark", "active"),
+            "risk": ("1 级", "Notice", "Notice", "active"),
             "stamp": "40353 协约",
             "hume_band": (60, 135, "窄域 104 Hm 自稳核跨四万年不解体"),
             "hume_self": (104, "自稳 104"),
@@ -173,22 +173,22 @@ DOSSIER_OFFSETS = {
             "level_zh": "机密",
             "level_en": "Confidential",
             "class_en": "Euclid",
-            "class_zh": "欧几里得",
-            "disruption": ("4 级", "耀", "Ekhi", "warn"),
-            "risk": ("4 级", "危险", "Danger", "alert"),
+            "class_zh": "Euclid",
+            "disruption": ("3 级", "Keneq", "Keneq", "warn"),
+            "risk": ("4 级", "Danger", "Danger", "alert"),
             "stamp": "33418.04 封存",
             "hume_band": (62, 118, "白缝 62 Hm · 囚体 114 Hm · 外射跌 83 Hm"),
             "hume_self": (114, "囚体 114"),
         },
         {
             "skin": "starlight",
-            "level": 4,
-            "level_zh": "绝密",
-            "level_en": "Secret",
+            "level": 3,
+            "level_zh": "机密",
+            "level_en": "Confidential",
             "class_en": "Safe",
-            "class_zh": "安全",
-            "disruption": ("2 级", "亮", "Vlam", "active"),
-            "risk": ("1 级", "待察", "Notice", "active"),
+            "class_zh": "Safe",
+            "disruption": ("2 级", "Vlam", "Vlam", "active"),
+            "risk": ("1 级", "Notice", "Notice", "active"),
             "stamp": "35820 ／ 40353 修订",
             "hume_band": (60, 135, "七万零三盏活体岸灯稳态 122 Hm"),
             "hume_self": (122, "岸灯 122"),
@@ -197,26 +197,26 @@ DOSSIER_OFFSETS = {
     "doc-008": [
         {
             "skin": "transit",
-            "level": 4,
-            "level_zh": "绝密",
-            "level_en": "Secret",
-            "class_en": "Thaumiel",
-            "class_zh": "实用级",
-            "disruption": ("4 级", "耀", "Ekhi", "active"),
-            "risk": ("1 级", "待察", "Notice", "active"),
+            "level": 3,
+            "level_zh": "机密",
+            "level_en": "Confidential",
+            "class_en": "Safe",
+            "class_zh": "Safe",
+            "disruption": ("2 级", "Vlam", "Vlam", "active"),
+            "risk": ("1 级", "Notice", "Notice", "active"),
             "stamp": "18888.01 密档",
             "hume_band": (78, 112, "暗礁 78.6 · 白兔 106.2 · 宁壁 110.2 Hm"),
             "hume_self": (110, "自稳 110"),
         },
         {
             "skin": "starlab",
-            "level": 5,
-            "level_zh": "最高机密",
-            "level_en": "Top Secret",
-            "class_en": "Archon",
-            "class_zh": "执政官",
-            "disruption": ("5 级", "煌", "Amida", "gold"),
-            "risk": ("1 级", "待察", "Notice", "active"),
+            "level": 4,
+            "level_zh": "绝密",
+            "level_en": "Secret",
+            "class_en": "Euclid",
+            "class_zh": "Euclid",
+            "disruption": ("3 级", "Keneq", "Keneq", "gold"),
+            "risk": ("1 级", "Notice", "Notice", "active"),
             "stamp": "40353.03 启封",
             "hume_band": (60, 135, "第 14,000,000 日孤历锚点 · 自稳 110.2 Hm"),
             "hume_self": (110, "孤历 110"),
@@ -229,22 +229,22 @@ DOSSIER_OFFSETS = {
             "level_zh": "绝密",
             "level_en": "Secret",
             "class_en": "Pending",
-            "class_zh": "待定级",
-            "disruption": ("3 级", "明", "Keneq", "warn"),
-            "risk": ("2 级", "需慎", "Caution", "warn"),
+            "class_zh": "Pending",
+            "disruption": ("2 级", "Vlam", "Vlam", "warn"),
+            "risk": ("2 级", "Caution", "Caution", "warn"),
             "stamp": "40353.03.20 急立",
             "hume_band": (66, 120, "白缝 66.4 · 活扣领结残余自稳 106.8 Hm"),
             "hume_self": (107, "领结 107"),
         },
         {
             "skin": "archlich",
-            "level": 5,
-            "level_zh": "最高机密",
-            "level_en": "Top Secret",
-            "class_en": "Archon",
-            "class_zh": "执政官（暂定）",
-            "disruption": ("5 级", "煌", "Amida", "gold"),
-            "risk": ("1 级", "待察", "Notice", "active"),
+            "level": 4,
+            "level_zh": "绝密",
+            "level_en": "Secret",
+            "class_en": "Euclid",
+            "class_zh": "Euclid",
+            "disruption": ("1 级", "Dark", "Dark", "gold"),
+            "risk": ("1 级", "Notice", "Notice", "active"),
             "stamp": "40353.03.26 增补",
             "hume_band": (60, 135, "五大假说并列 · 104–107 Hm 频谱开放"),
             "hume_self": (106, "频谱 106"),
@@ -256,23 +256,23 @@ DOSSIER_OFFSETS = {
             "level": 3,
             "level_zh": "机密",
             "level_en": "Confidential",
-            "class_en": "Thaumiel",
-            "class_zh": "实用级",
-            "disruption": ("5 级", "煌", "Amida", "gold"),
-            "risk": ("2 级", "需慎", "Caution", "warn"),
+            "class_en": "Euclid",
+            "class_zh": "Euclid",
+            "disruption": ("4 级", "Ekhi", "Ekhi", "gold"),
+            "risk": ("2 级", "Caution", "Caution", "warn"),
             "stamp": "14901.09 现行",
             "hume_band": (86, 106, "断航 86.4 → 路由重连 104.3 Hm"),
             "hume_self": (104, "路由 104"),
         },
         {
             "skin": "highmagic",
-            "level": 4,
-            "level_zh": "绝密",
-            "level_en": "Secret",
+            "level": 3,
+            "level_zh": "机密",
+            "level_en": "Confidential",
             "class_en": "Decommissioned",
-            "class_zh": "已废止",
-            "disruption": ("5 级", "煌", "Amida", "gold"),
-            "risk": ("1 级", "待察", "Notice", "active"),
+            "class_zh": "Decommissioned",
+            "disruption": ("3 级", "Keneq", "Keneq", "gold"),
+            "risk": ("1 级", "Notice", "Notice", "active"),
             "stamp": "40353.03 修订",
             "hume_band": (60, 135, "帝国解体 · 三万年路由字库遗骸留存"),
             "hume_self": (95, "残壳 95"),
@@ -284,26 +284,54 @@ DOSSIER_OFFSETS = {
             "level": 3,
             "level_zh": "机密",
             "level_en": "Confidential",
-            "class_en": "Pending",
-            "class_zh": "待定级",
-            "disruption": ("3 级", "明", "Keneq", "warn"),
-            "risk": ("2 级", "需慎", "Caution", "warn"),
+            "class_en": "Safe",
+            "class_zh": "Safe",
+            "disruption": ("1 级", "Dark", "Dark", "active"),
+            "risk": ("1 级", "Notice", "Notice", "active"),
             "stamp": "2060.11 初编",
-            "hume_band": (93, 118, "初期不稳定窗口 · 艾朵核定为 Class-I Apex"),
+            "hume_band": (93, 118, "初期不稳定窗口 · 普查索引档"),
             "hume_self": (108, "初期 108"),
         },
         {
             "skin": "archlich",
-            "level": 5,
-            "level_zh": "最高机密",
-            "level_en": "Top Secret",
-            "class_en": "Archon",
-            "class_zh": "执政官",
-            "disruption": ("5 级", "煌", "Amida", "gold"),
-            "risk": ("1 级", "待察", "Notice", "active"),
+            "level": 4,
+            "level_zh": "绝密",
+            "level_en": "Secret",
+            "class_en": "Explained",
+            "class_zh": "Explained",
+            "disruption": ("1 级", "Dark", "Dark", "gold"),
+            "risk": ("1 级", "Notice", "Notice", "active"),
             "stamp": "40353.03 终审",
-            "hume_band": (95, 135, "第一 109.4 · 最强 120.2 · 最后 134.8 Hm"),
+            "hume_band": (95, 135, "三代样本闭环 · 109.4 / 120.2 / 134.8 Hm"),
             "hume_self": (135, "峰值 135"),
+        },
+    ],
+    "doc-012": [
+        {
+            "skin": "terminal",
+            "level": 1,
+            "level_zh": "公开",
+            "level_en": "Unrestricted",
+            "class_en": "Safe",
+            "class_zh": "Safe",
+            "disruption": ("1 级", "Dark", "Dark", "active"),
+            "risk": ("1 级", "Notice", "Notice", "active"),
+            "stamp": "2038.11 建档",
+            "hume_band": (93, 98, "环境 95 ± 1.5 · 周四限电十四分钟残响"),
+            "hume_self": (95, "常态 95"),
+        },
+        {
+            "skin": "transit",
+            "level": 2,
+            "level_zh": "受限",
+            "level_en": "Restricted",
+            "class_en": "Safe",
+            "class_zh": "Safe",
+            "disruption": ("1 级", "Dark", "Dark", "active"),
+            "risk": ("1 级", "Notice", "Notice", "active"),
+            "stamp": "40353.04 增补",
+            "hume_band": (88, 102, "叠层后 +3.2 s 载波叠加冰港雾笛"),
+            "hume_self": (96, "载波 96"),
         },
     ],
 }
@@ -354,6 +382,11 @@ STORY_SKINS = {
     "airfield": "skyways",
     "curtain": "theatre",
     "scissor": "voidhunt",
+    "chalk": "tailor",
+    "postcard": "rain",
+    "chart": "transit",
+    "lexicon": "archive",
+    "surveyor": "eclipse",
 }
 
 # Distinct spatial architectures — including 4 truly distinct layouts for the 4 Else stories!
@@ -403,6 +436,11 @@ STORY_LAYOUT = {
     "ice": "mirror",
     "green": "mirror",
     "vigil": "mirror",
+    "chalk": "mirror",
+    "postcard": "mirror",
+    "chart": "mirror",
+    "lexicon": "mirror",
+    "surveyor": "mirror",
 }
 
 STORY_PLATES = {
@@ -451,21 +489,27 @@ STORY_PLATES = {
     "airfield": ("assets/web/plates/airfield.webp", "浮空列岛", "center 46%"),
     "curtain": ("assets/web/plates/theatre.webp", "灰幕城红绒剧院", "center 50%"),
     "scissor": ("assets/web/plates/scissor.webp", "时间之外 · 钟楼雨城零点五十九分", "center 42%"),
+    "chalk": ("assets/web/plates/tailor.webp", "2019.09 · 北榆中学备课夹页", "center 48%"),
+    "postcard": ("assets/web/plates/rainstop.webp", "2039.11 · 雾崖夜雨与葱油拌面小票", "center 50%"),
+    "chart": ("assets/web/plates/harbor_boat.webp", "2168.11 · 沧连浅水湾夜班海图", "center 52%"),
+    "lexicon": ("assets/web/plates/archive_desk.webp", "19842.06 · STC-DH 年度低权重词项核定卷", "center 48%"),
+    "surveyor": ("assets/web/plates/misha_sails.webp", "38910.04 · 东域第七测绘站月报", "center 50%"),
 }
 
-# Three-ring non-overlapping 11-star astrolabe geometry (32.73 deg steps, r=45.5% cleanly outside orbit)
+# 12-star astrolabe ring (30° exact spacing, r=45.5% cleanly outside orbit)
 ASTROLABE_NODES = [
     ("doc-001", 50.0, 4.5, 0, "一", "艾朵"),
-    ("doc-002", 74.6, 11.7, 33, "二", "宁"),
-    ("doc-003", 91.4, 31.1, 65, "三", "梦门"),
-    ("doc-004", 95.0, 56.5, 98, "四", "大归乡"),
-    ("doc-005", 84.4, 79.8, 131, "五", "昼廷"),
-    ("doc-006", 62.8, 93.7, 164, "六", "AI DO"),
-    ("doc-007", 37.2, 93.7, 196, "七", "星炬"),
-    ("doc-008", 15.6, 79.8, 229, "八", "孤历"),
-    ("doc-009", 5.0, 56.5, 262, "九", "活扣"),
-    ("doc-010", 8.6, 31.1, 295, "十", "典籍"),
-    ("doc-011", 25.4, 11.7, 327, "十一", "谱系"),
+    ("doc-002", 72.8, 10.6, 30, "二", "宁"),
+    ("doc-003", 89.4, 27.3, 60, "三", "梦门"),
+    ("doc-004", 95.5, 50.0, 90, "四", "大归乡"),
+    ("doc-005", 89.4, 72.8, 120, "五", "昼廷"),
+    ("doc-006", 72.8, 89.4, 150, "六", "AI DO"),
+    ("doc-007", 50.0, 95.5, 180, "七", "星炬"),
+    ("doc-008", 27.3, 89.4, 210, "八", "孤历"),
+    ("doc-009", 10.6, 72.8, 240, "九", "活扣"),
+    ("doc-010", 4.5, 50.0, 270, "十", "典籍"),
+    ("doc-011", 10.6, 27.3, 300, "十一", "谱系"),
+    ("doc-012", 27.3, 10.6, 330, "十二", "夜波"),
 ]
 
 # Six painted moons in lunar_arc.webp — years pinned directly at exact moon X coordinates!
@@ -524,7 +568,7 @@ HUB_EPOCHS = [
         "num": "24,648",
         "title": "封存与长眠",
         "sky_mood": "eclipse2089",
-        "A": "此世圆满后主动撤回留世意志沉入北榆地底；EETO-001 归入无效化封存，三万八千年寂静开始。",
+        "A": "此世圆满后主动撤锚沉入北榆地底；EETO-001 归入 Neutralized 封存，三万八千年寂静开始。",
         "B": "走完凡人一生，留下两百封信的约定。",
         "N": "买下“下一站号”，放弃休眠，决定一直醒着写信。",
         "W": "内在休谟差归零，个人梦窗时代落幕。",
@@ -556,7 +600,7 @@ HUB_EPOCHS = [
         "sky_mood": "dawn40353",
         "A": "石棺内壁回敲三下。异色双瞳与右鬓三朵白花完好如初。",
         "B": "—",
-        "N": "历经四万年主动攻关，全知者“大巫妖”能力首发成功，将艾朵从时间长河拉回现世。",
+        "N": "历经四万年主动攻关，ARCHLICH 跨时回收协议首发成功，将艾朵从时间长河拉回现世。",
         "W": "沧连叠层母港夜航重开；昼廷复核表改作双行并列。",
         "ref": "wake",
     },
@@ -660,19 +704,16 @@ def render_acs_header(code, idx, off, doc_id, resolve):
   </div>
   <div class="facs-ledger">
     <div class="facs-col">
-      <span class="facs-k">收容等级</span>
-      <b class="facs-class">{esc(cfg['class_zh'])}</b>
-      <small>{esc(cfg['class_en'])}</small>
+      <span class="facs-k">等级</span>
+      <b class="facs-class">{esc(cfg['class_en'])}</b>
     </div>
     <div class="facs-col tone-accent-{esc(d_tone)}">
-      <span class="facs-k">扰动等级</span>
-      <b>{esc(d_lv)} · {esc(d_zh)}</b>
-      <small>{esc(d_en)}</small>
+      <span class="facs-k">扰动</span>
+      <b>{esc(d_lv)} {esc(d_en)}</b>
     </div>
     <div class="facs-col tone-accent-{esc(r_tone)}">
-      <span class="facs-k">风险等级</span>
-      <b>{esc(r_lv)} · {esc(r_zh)}</b>
-      <small>{esc(r_en)}</small>
+      <span class="facs-k">风险</span>
+      <b>{esc(r_lv)} {esc(r_en)}</b>
     </div>
   </div>
   <div class="facs-foot">
@@ -734,7 +775,7 @@ def render_hub_astrolabe(meta, cat, resolve):
   </div>
   <div class="astro-chips" role="tablist" aria-label="核心卷宗">{"".join(mobile_chips)}</div>
   <div class="astro-margin">
-    <span class="ui-tag">十一卷核心卷宗 · <a class="quiet-ref" href="#glossary">百休谟规范</a></span>
+    <span class="ui-tag">十二卷核心卷宗 · <a class="quiet-ref" href="#glossary">百休谟规范</a></span>
     {"".join(panels)}
   </div>
 </div>"""
@@ -839,8 +880,8 @@ def render_dossier_exhibit(code, idx, resolve):
         return f"""
 <div class="exhibit-gallery ex-archlich">
   <figure class="ex-plate ex-paper ex-tall">
-    <button type="button" class="plate-btn" data-full="assets/lich.png" data-caption="图档 001-乙：EETO-001 大巫妖重构态实录（40353.03）">
-      <img src="{l_src}" alt="EETO-001 大巫妖重构态原画标本" loading="lazy">
+    <button type="button" class="plate-btn" data-full="assets/lich.png" data-caption="图档 001-乙：EETO-001 ARCHLICH 重构态实录（40353.03）">
+      <img src="{l_src}" alt="EETO-001 ARCHLICH 重构态原画标本" loading="lazy">
     </button>
     <figcaption>公元 40353 重构态实录</figcaption>
   </figure>
@@ -865,7 +906,7 @@ def render_dossier_exhibit(code, idx, resolve):
     <figcaption>河皋长信验收席 · 2056.04</figcaption>
   </figure>
   <div class="archival-note">
-    <span class="ui-tag">109 例复跑核验</span>
+    <span class="ui-tag">1 次原始 + 108 次对照组复跑（共 109 次）</span>
     <div class="an-grid">
       <div><small>复述“永生”</small><b>108 / 108</b></div>
       <div><small>通过盲测</small><b>104 / 108</b></div>
@@ -1067,7 +1108,7 @@ def render_dossier_exhibit(code, idx, resolve):
     <figcaption>守护进程“兔云”四万年攻关总录 · 第 70,000 — 14,000,000 日</figcaption>
   </figure>
   <div class="archival-note">
-    <span class="ui-tag">全知者“大巫妖”协议终审</span>
+    <span class="ui-tag">ARCHLICH 跨时回收协议终审</span>
     <div class="an-grid">
       <div><small>协议累计迭代</small><b>4,812 版</b></div>
       <div><small>发夹原子加固</small><b>4,311 次</b></div>
@@ -1177,6 +1218,28 @@ def render_dossier_exhibit(code, idx, resolve):
       <div><small>初期最强 · 艾朵</small><b>自限 118 → 120 Hm</b></div>
       <div><small>最后 · 宁（40353）</small><b>134.8 Hm / 19.4 s</b></div>
     </div>
+  </div>
+</div>"""
+
+    if code == "doc-012" and idx == 0:
+        return """
+<div class="archival-note">
+  <span class="ui-tag">西垣周四限电夜波段实测 · 2038.11</span>
+  <div class="an-grid">
+    <div><small>有效窗口</small><b>14 min</b></div>
+    <div><small>触发条件</small><b>周四停电夜</b></div>
+    <div><small>环境休谟</small><b>95.1 Hm</b></div>
+  </div>
+</div>"""
+
+    if code == "doc-012" and idx == 1:
+        return """
+<div class="archival-note">
+  <span class="ui-tag">大归乡后相邻载波复测 · 40353.04</span>
+  <div class="an-grid">
+    <div><small>叠加时延</small><b>+3.2 s</b></div>
+    <div><small>叠加音源</small><b>冰港雾笛</b></div>
+    <div><small>风险评级</small><b>1 级 Notice</b></div>
   </div>
 </div>"""
 

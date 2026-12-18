@@ -1,0 +1,14 @@
+/* Work theme · doors (hearing-transcript / editorial) */
+.article.work[data-theme="doors"] {
+  --t-accent: #a8c2e0;
+  --t-accent-2: #e6c696;
+  --t-edge-glow: rgba(168,194,224, 0.11);
+  --wash-x: 34%;
+  --wash-y: 20%;
+  --t-measure: 38em;
+}
+body:not(.dark) .article.work[data-theme="doors"] {
+  --t-accent: #2c4c72;
+  --t-edge-glow: rgba(168,194,224, 0.07);
+}
+[data-theme="doors"] .prose h2 { letter-spacing: 0.2em; }

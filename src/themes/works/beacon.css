@@ -1,0 +1,14 @@
+/* Work theme · beacon (observatory-dossier / mono) */
+.article.work[data-theme="beacon"] {
+  --t-accent: #f4c474;
+  --t-accent-2: #96c4d8;
+  --t-edge-glow: rgba(244,196,116, 0.11);
+  --wash-x: 28%;
+  --wash-y: 20%;
+  --t-measure: 40em;
+}
+body:not(.dark) .article.work[data-theme="beacon"] {
+  --t-accent: #8c5612;
+  --t-edge-glow: rgba(244,196,116, 0.07);
+}
+[data-theme="beacon"] .prose blockquote { font-family: var(--t-mono); border-left-color: rgba(244,196,116,0.6); }

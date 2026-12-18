@@ -1,0 +1,151 @@
+/* ==========================================================================
+   Archetype 03 · tactical-relay
+   加密战术通讯终端：无边框磷光遥测、极微扫描纹、等宽频段时间戳与双向错位电文
+   ========================================================================== */
+
+[data-archetype="tactical-relay"] {
+  --t-accent: #7ce2e8;
+  --t-accent-2: #f4c67c;
+  --t-accent-alert: #ff7a6b;
+  --t-edge-glow: rgba(74, 212, 224, 0.11);
+  --t-measure: 44em;
+  --wash-x: 70%;
+  --wash-y: 22%;
+}
+body:not(.dark) [data-archetype="tactical-relay"] {
+  --t-accent: #0f6870;
+  --t-accent-2: #9c5b12;
+  --t-accent-alert: #a82a1e;
+  --t-edge-glow: rgba(15, 104, 112, 0.08);
+}
+
+[data-archetype="tactical-relay"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--t-accent) 3.4%, transparent) 0 1px,
+    transparent 1px 4px
+  );
+  -webkit-mask-image: radial-gradient(ellipse 75% 70% at 50% 35%, #000 30%, transparent 92%);
+  mask-image: radial-gradient(ellipse 75% 70% at 50% 35%, #000 30%, transparent 92%);
+}
+
+[data-archetype="tactical-relay"] .work-title {
+  font-family: var(--t-sans);
+  font-weight: 600;
+  letter-spacing: 0.05em;
+}
+
+[data-archetype="tactical-relay"] .prose {
+  font-family: var(--t-mono), var(--t-sans);
+  font-size: clamp(14px, 1.05vw, 15.8px);
+  line-height: 1.85;
+  letter-spacing: 0.01em;
+}
+
+[data-archetype="tactical-relay"] .prose p {
+  padding-left: 1.15em;
+  position: relative;
+}
+[data-archetype="tactical-relay"] .prose p::before {
+  content: "›";
+  position: absolute;
+  left: 0;
+  color: var(--t-accent);
+  opacity: 0.52;
+}
+
+[data-archetype="tactical-relay"] .prose blockquote {
+  margin-left: clamp(12px, 5vw, 56px);
+  border-left: 2px solid color-mix(in srgb, var(--t-accent-2) 65%, transparent);
+  color: var(--t-accent-2);
+  padding: 0.3em 0 0.3em 1em;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--t-accent-2) 6%, transparent), transparent 72%);
+}
+
+[data-archetype="tactical-relay"] .prose h2 {
+  font-family: var(--t-mono), var(--t-sans);
+  font-size: 0.84rem;
+  letter-spacing: 0.18em;
+  color: var(--t-accent);
+  text-transform: uppercase;
+}
+[data-archetype="tactical-relay"] .prose h2::before {
+  content: "CH // ";
+  opacity: 0.5;
+}
+
+[data-archetype="tactical-relay"] .prose td {
+  font-family: var(--t-mono), var(--t-sans);
+  font-size: 0.84em;
+}
+
+[data-archetype="tactical-relay"] .battle-telemetry {
+  margin: 0.8em 0 1.4em;
+  padding: 0.6em 0 0.6em 1em;
+  border-left: 2px solid var(--t-accent);
+}
+[data-archetype="tactical-relay"] .bt-val {
+  display: block;
+  font-family: var(--t-mono), var(--t-sans);
+  font-size: 1.6rem;
+  font-weight: 500;
+  color: var(--t-accent-2);
+  margin: 0.15em 0 0.45em;
+}
+[data-archetype="tactical-relay"] .bt-bar {
+  position: relative;
+  height: 2px;
+  max-width: 240px;
+  background: color-mix(in srgb, var(--t-ink) 14%, transparent);
+  margin-bottom: 0.65em;
+}
+[data-archetype="tactical-relay"] .bt-bar i {
+  display: block;
+  height: 100%;
+  background: var(--t-accent);
+  transition: width 0.45s var(--t-ease);
+}
+[data-archetype="tactical-relay"] .bt-mark {
+  position: absolute;
+  top: -4px;
+  width: 1px;
+  height: 10px;
+  background: var(--t-accent-alert);
+}
+[data-archetype="tactical-relay"] .bt-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45em 1.1em;
+  margin-bottom: 0.45em;
+}
+[data-archetype="tactical-relay"] .bt-step {
+  font-family: var(--t-mono), var(--t-sans);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  color: var(--t-ink-faint);
+  padding: 0.1em 0;
+  cursor: pointer;
+}
+[data-archetype="tactical-relay"] .bt-step[aria-pressed="true"] {
+  color: var(--t-accent);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+[data-archetype="tactical-relay"] .dossier-layout {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr);
+  gap: 0 28px;
+}
+@media (max-width: 780px) {
+  [data-archetype="tactical-relay"] .dossier-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  [data-archetype="tactical-relay"] .hume-ruler {
+    display: none;
+  }
+}

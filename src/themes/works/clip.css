@@ -1,0 +1,15 @@
+/* Work theme · clip (scrapbook-collage / editorial) */
+.article.work[data-theme="clip"] {
+  --t-accent: #7fa4e0;
+  --t-accent-2: #f0c8d8;
+  --t-edge-glow: rgba(127,164,224, 0.11);
+  --wash-x: 72%;
+  --wash-y: 28%;
+  --t-measure: 34em;
+}
+body:not(.dark) .article.work[data-theme="clip"] {
+  --t-accent: #24447c;
+  --t-edge-glow: rgba(127,164,224, 0.07);
+}
+@media (min-width: 960px) { .article.work[data-theme="clip"] .prose { margin-left: 4%; } }
+[data-theme="clip"] .prose::after { content: ""; position: absolute; left: -14px; top: 18px; width: 4px; height: 96px; background: linear-gradient(180deg, #27447a, #426cb0); opacity: 0.68; }

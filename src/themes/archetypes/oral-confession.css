@@ -1,0 +1,65 @@
+/* ==========================================================================
+   Archetype 12 · oral-confession
+   偏轴深夜私语与散文长卷：极窄亲密阅读轴、大片留白呼应窗外夜色、温暖灯晕与呼吸停顿
+   ========================================================================== */
+
+[data-archetype="oral-confession"] {
+  --t-accent: #e6c696;
+  --t-accent-2: #9abfd9;
+  --t-edge-glow: rgba(230, 198, 150, 0.08);
+  --t-measure: 31em;
+  --wash-x: 28%;
+  --wash-y: 34%;
+}
+body:not(.dark) [data-archetype="oral-confession"] {
+  --t-accent: #7f5928;
+  --t-accent-2: #2b5a7c;
+  --t-edge-glow: rgba(127, 89, 40, 0.07);
+}
+
+[data-archetype="oral-confession"] .work-title {
+  font-family: var(--t-serif);
+  font-weight: 500;
+  letter-spacing: 0.05em;
+}
+[data-archetype="oral-confession"] .prose {
+  font-family: var(--t-serif);
+  font-size: clamp(16px, 1.16vw, 18.8px);
+  line-height: 2.08;
+  letter-spacing: 0.02em;
+  max-width: var(--t-measure);
+}
+[data-archetype="oral-confession"] .prose > p + p {
+  margin-top: 1.24em;
+}
+[data-archetype="oral-confession"] .prose > blockquote {
+  margin: 1.8em 0;
+  padding: 0.2em 0 0.2em 1.25em;
+  border-left: 1px solid color-mix(in srgb, var(--t-accent) 42%, transparent);
+  color: var(--t-ink-soft);
+}
+[data-archetype="oral-confession"] .prose h2 {
+  font-family: var(--t-serif);
+  font-size: 1.06rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  color: var(--t-accent);
+  margin: 2.4em 0 0.9em;
+}
+[data-archetype="oral-confession"] .aido-try-btn,
+[data-archetype="oral-confession"] .lantern-toggle {
+  margin-top: 0.6em;
+  font-family: var(--t-mono), var(--t-sans);
+  font-size: 0.74rem;
+  letter-spacing: 0.1em;
+  color: var(--t-accent);
+  border-bottom: 1px solid color-mix(in srgb, var(--t-accent) 52%, transparent);
+  padding: 0.15em 0;
+  cursor: pointer;
+}
+[data-archetype="oral-confession"] .aido-reply,
+[data-archetype="oral-confession"] .lantern-note {
+  margin-top: 0.45em;
+  font-size: 0.84rem;
+  color: var(--t-ink-soft);
+}

@@ -1,0 +1,1011 @@
+{
+  "version": "4d-v1",
+  "archetypes": [
+    "academic-folio",
+    "aviation-log",
+    "dream-scatter",
+    "duel-broadsheet",
+    "epistolary-fold",
+    "hearing-transcript",
+    "lithic-stele",
+    "observatory-dossier",
+    "oral-confession",
+    "scrapbook-collage",
+    "tactical-relay",
+    "theatre-playbill"
+  ],
+  "works": {
+    "doc-001": {
+      "archetype": "observatory-dossier",
+      "font_voice": "sans",
+      "year": 2089,
+      "tau": 0.28,
+      "off_axis": "left",
+      "hume": "95→120",
+      "hue": "#9fb2ca",
+      "accent2": "#e6b8cf",
+      "pos": [
+        0.414,
+        0.0,
+        -0.352
+      ],
+      "measure": "39em"
+    },
+    "doc-002": {
+      "archetype": "observatory-dossier",
+      "font_voice": "mono",
+      "year": 2056,
+      "tau": 0.16,
+      "off_axis": "right",
+      "hume": "95→134.8",
+      "hue": "#82d8f2",
+      "accent2": "#e8c48c",
+      "pos": [
+        -0.32,
+        0.179,
+        -0.544
+      ],
+      "measure": "41em"
+    },
+    "doc-003": {
+      "archetype": "academic-folio",
+      "font_voice": "serif",
+      "year": 14901,
+      "tau": 0.45,
+      "off_axis": "center",
+      "hume": "84–106",
+      "hue": "#89d4d4",
+      "accent2": "#d8c298",
+      "pos": [
+        0.045,
+        -0.403,
+        -0.08
+      ],
+      "measure": "60em"
+    },
+    "doc-004": {
+      "archetype": "observatory-dossier",
+      "font_voice": "sans",
+      "year": 31017,
+      "tau": 0.68,
+      "off_axis": "split",
+      "hume": "60–135",
+      "hue": "#f092a0",
+      "accent2": "#a6d2f8",
+      "pos": [
+        0.403,
+        0.41,
+        0.288
+      ],
+      "measure": "42em"
+    },
+    "doc-005": {
+      "archetype": "observatory-dossier",
+      "font_voice": "sans",
+      "year": 40237,
+      "tau": 0.8,
+      "off_axis": "right",
+      "hume": "62–132",
+      "hue": "#f2be7a",
+      "accent2": "#9cc1de",
+      "pos": [
+        -0.928,
+        -0.1,
+        0.48
+      ],
+      "measure": "40em"
+    },
+    "doc-006": {
+      "archetype": "oral-confession",
+      "font_voice": "editorial",
+      "year": 2048,
+      "tau": 0.14,
+      "off_axis": "left",
+      "hume": "104",
+      "hue": "#8fd6c0",
+      "accent2": "#f0c48a",
+      "pos": [
+        0.276,
+        -0.137,
+        -0.576
+      ],
+      "measure": "34em"
+    },
+    "doc-007": {
+      "archetype": "observatory-dossier",
+      "font_voice": "sans",
+      "year": 33418,
+      "tau": 0.72,
+      "off_axis": "left",
+      "hume": "62–122",
+      "hue": "#f0b174",
+      "accent2": "#8db4c8",
+      "pos": [
+        -0.178,
+        0.517,
+        0.352
+      ],
+      "measure": "39em"
+    },
+    "doc-008": {
+      "archetype": "lithic-stele",
+      "font_voice": "serif",
+      "year": 18888,
+      "tau": 0.52,
+      "off_axis": "center",
+      "hume": "78–110",
+      "hue": "#a6cce6",
+      "accent2": "#d8c49e",
+      "pos": [
+        -0.259,
+        -0.389,
+        0.032
+      ],
+      "measure": "34em"
+    },
+    "doc-009": {
+      "archetype": "observatory-dossier",
+      "font_voice": "sans",
+      "year": 40353,
+      "tau": 0.88,
+      "off_axis": "left",
+      "hume": "66–107",
+      "hue": "#e68ca4",
+      "accent2": "#c8b8d8",
+      "pos": [
+        0.738,
+        0.21,
+        0.608
+      ],
+      "measure": "38em"
+    },
+    "doc-010": {
+      "archetype": "academic-folio",
+      "font_voice": "serif",
+      "year": 14901,
+      "tau": 0.46,
+      "off_axis": "center",
+      "hume": "86–104",
+      "hue": "#dfbe88",
+      "accent2": "#9bb4c8",
+      "pos": [
+        -0.485,
+        0.156,
+        -0.064
+      ],
+      "measure": "61em"
+    },
+    "doc-011": {
+      "archetype": "academic-folio",
+      "font_voice": "serif",
+      "year": 2060,
+      "tau": 0.18,
+      "off_axis": "center",
+      "hume": "95–135",
+      "hue": "#c9d0e2",
+      "accent2": "#e8c88a",
+      "pos": [
+        0.149,
+        -0.248,
+        -0.512
+      ],
+      "measure": "62em"
+    },
+    "doc-012": {
+      "archetype": "tactical-relay",
+      "font_voice": "mono",
+      "year": 2038,
+      "tau": 0.12,
+      "off_axis": "left",
+      "hume": "95→96",
+      "hue": "#e8b872",
+      "accent2": "#8fd2d8",
+      "pos": [
+        0.094,
+        0.234,
+        -0.608
+      ],
+      "measure": "40em"
+    },
+    "window": {
+      "archetype": "dream-scatter",
+      "font_voice": "serif",
+      "year": 2022,
+      "tau": 0.08,
+      "off_axis": "right",
+      "hume": "95",
+      "hue": "#f2c4dc",
+      "accent2": "#9cd4ff",
+      "pos": [
+        -0.321,
+        -0.113,
+        -0.672
+      ],
+      "measure": "29em"
+    },
+    "leave": {
+      "archetype": "scrapbook-collage",
+      "font_voice": "editorial",
+      "year": 2027,
+      "tau": 0.09,
+      "off_axis": "left",
+      "hume": "95",
+      "hue": "#e4b888",
+      "accent2": "#9eb2c9",
+      "pos": [
+        0.289,
+        -0.05,
+        -0.656
+      ],
+      "measure": "34em"
+    },
+    "green": {
+      "archetype": "oral-confession",
+      "font_voice": "serif",
+      "year": 2032,
+      "tau": 0.1,
+      "off_axis": "left",
+      "hume": "95",
+      "hue": "#88d4b4",
+      "accent2": "#e6d89c",
+      "pos": [
+        -0.174,
+        0.193,
+        -0.64
+      ],
+      "measure": "30em"
+    },
+    "ice": {
+      "archetype": "oral-confession",
+      "font_voice": "serif",
+      "year": 2034,
+      "tau": 0.11,
+      "off_axis": "right",
+      "hume": "95",
+      "hue": "#f0c4c8",
+      "accent2": "#c8e0f0",
+      "pos": [
+        -0.051,
+        -0.238,
+        -0.624
+      ],
+      "measure": "30em"
+    },
+    "morning": {
+      "archetype": "epistolary-fold",
+      "font_voice": "serif",
+      "year": 2056,
+      "tau": 0.17,
+      "off_axis": "left",
+      "hume": "95",
+      "hue": "#e8cc98",
+      "accent2": "#98bede",
+      "pos": [
+        0.264,
+        0.174,
+        -0.528
+      ],
+      "measure": "34em"
+    },
+    "rain": {
+      "archetype": "epistolary-fold",
+      "font_voice": "serif",
+      "year": 2063,
+      "tau": 0.2,
+      "off_axis": "left",
+      "hume": "95",
+      "hue": "#9bc4e6",
+      "accent2": "#d8c8b0",
+      "pos": [
+        -0.364,
+        0.012,
+        -0.48
+      ],
+      "measure": "32em"
+    },
+    "fiftythird": {
+      "archetype": "oral-confession",
+      "font_voice": "serif",
+      "year": 2076,
+      "tau": 0.24,
+      "off_axis": "center",
+      "hume": "95",
+      "hue": "#c9b99c",
+      "accent2": "#9fb8ce",
+      "pos": [
+        0.276,
+        -0.214,
+        -0.416
+      ],
+      "measure": "30em"
+    },
+    "pocket": {
+      "archetype": "epistolary-fold",
+      "font_voice": "serif",
+      "year": 2087,
+      "tau": 0.27,
+      "off_axis": "right",
+      "hume": "95",
+      "hue": "#e4cfa6",
+      "accent2": "#f0b8d4",
+      "pos": [
+        -0.024,
+        0.317,
+        -0.368
+      ],
+      "measure": "31em"
+    },
+    "hem": {
+      "archetype": "scrapbook-collage",
+      "font_voice": "editorial",
+      "year": 2025,
+      "tau": 0.08,
+      "off_axis": "left",
+      "hume": "95",
+      "hue": "#9cb6e0",
+      "accent2": "#e6c08c",
+      "pos": [
+        -0.186,
+        -0.173,
+        -0.672
+      ],
+      "measure": "35em"
+    },
+    "play": {
+      "archetype": "oral-confession",
+      "font_voice": "editorial",
+      "year": 2026,
+      "tau": 0.09,
+      "off_axis": "right",
+      "hume": "95",
+      "hue": "#f2cc8a",
+      "accent2": "#8ec4dc",
+      "pos": [
+        0.375,
+        0.031,
+        -0.656
+      ],
+      "measure": "33em"
+    },
+    "empty": {
+      "archetype": "scrapbook-collage",
+      "font_voice": "editorial",
+      "year": 2027,
+      "tau": 0.09,
+      "off_axis": "left",
+      "hume": "95",
+      "hue": "#d8b896",
+      "accent2": "#98b0c4",
+      "pos": [
+        -0.243,
+        0.132,
+        -0.656
+      ],
+      "measure": "35em"
+    },
+    "scrap": {
+      "archetype": "scrapbook-collage",
+      "font_voice": "editorial",
+      "year": 2033,
+      "tau": 0.11,
+      "off_axis": "right",
+      "hume": "95",
+      "hue": "#d6c49a",
+      "accent2": "#c8867a",
+      "pos": [
+        0.087,
+        -0.235,
+        -0.624
+      ],
+      "measure": "34em"
+    },
+    "electric": {
+      "archetype": "hearing-transcript",
+      "font_voice": "mono",
+      "year": 2034,
+      "tau": 0.11,
+      "off_axis": "left",
+      "hume": "95",
+      "hue": "#f0c878",
+      "accent2": "#88c8d8",
+      "pos": [
+        0.153,
+        0.209,
+        -0.624
+      ],
+      "measure": "39em"
+    },
+    "doors": {
+      "archetype": "hearing-transcript",
+      "font_voice": "editorial",
+      "year": 2046,
+      "tau": 0.14,
+      "off_axis": "left",
+      "hume": "95",
+      "hue": "#a8c2e0",
+      "accent2": "#e6c696",
+      "pos": [
+        -0.311,
+        -0.077,
+        -0.576
+      ],
+      "measure": "38em"
+    },
+    "staff": {
+      "archetype": "scrapbook-collage",
+      "font_voice": "editorial",
+      "year": 2029,
+      "tau": 0.1,
+      "off_axis": "right",
+      "hume": "95",
+      "hue": "#edd092",
+      "accent2": "#9ec8ea",
+      "pos": [
+        0.351,
+        -0.099,
+        -0.64
+      ],
+      "measure": "34em"
+    },
+    "delay": {
+      "archetype": "hearing-transcript",
+      "font_voice": "sans",
+      "year": 2060,
+      "tau": 0.19,
+      "off_axis": "left",
+      "hume": "95",
+      "hue": "#9cb4cc",
+      "accent2": "#e8b484",
+      "pos": [
+        -0.138,
+        0.257,
+        -0.496
+      ],
+      "measure": "39em"
+    },
+    "will": {
+      "archetype": "hearing-transcript",
+      "font_voice": "mono",
+      "year": 2056,
+      "tau": 0.17,
+      "off_axis": "left",
+      "hume": "95→109.4",
+      "hue": "#90c8e8",
+      "accent2": "#e8a898",
+      "pos": [
+        -0.117,
+        -0.254,
+        -0.528
+      ],
+      "measure": "40em"
+    },
+    "clip": {
+      "archetype": "scrapbook-collage",
+      "font_voice": "editorial",
+      "year": 2025,
+      "tau": 0.08,
+      "off_axis": "right",
+      "hume": "95",
+      "hue": "#7fa4e0",
+      "accent2": "#f0c8d8",
+      "pos": [
+        0.328,
+        0.105,
+        -0.672
+      ],
+      "measure": "34em"
+    },
+    "chalk": {
+      "archetype": "scrapbook-collage",
+      "font_voice": "serif",
+      "year": 2019,
+      "tau": 0.05,
+      "off_axis": "left",
+      "hume": "95",
+      "hue": "#e8d4ad",
+      "accent2": "#e37e72",
+      "pos": [
+        -0.262,
+        0.054,
+        -0.72
+      ],
+      "measure": "34em"
+    },
+    "postcard": {
+      "archetype": "epistolary-fold",
+      "font_voice": "serif",
+      "year": 2039,
+      "tau": 0.12,
+      "off_axis": "right",
+      "hume": "95",
+      "hue": "#e8b982",
+      "accent2": "#8db0c8",
+      "pos": [
+        0.218,
+        -0.206,
+        -0.608
+      ],
+      "measure": "32em"
+    },
+    "nextstop": {
+      "archetype": "aviation-log",
+      "font_voice": "sans",
+      "year": 2112,
+      "tau": 0.31,
+      "off_axis": "left",
+      "hume": "95",
+      "hue": "#e4a872",
+      "accent2": "#7cc6ce",
+      "pos": [
+        0.073,
+        0.332,
+        -0.304
+      ],
+      "measure": "39em"
+    },
+    "letters": {
+      "archetype": "epistolary-fold",
+      "font_voice": "serif",
+      "year": 2214,
+      "tau": 0.36,
+      "off_axis": "center",
+      "hume": "95–120",
+      "hue": "#efd29c",
+      "accent2": "#f2b8d4",
+      "pos": [
+        -0.366,
+        -0.221,
+        -0.224
+      ],
+      "measure": "34em"
+    },
+    "spider": {
+      "archetype": "oral-confession",
+      "font_voice": "serif",
+      "year": 18888,
+      "tau": 0.5,
+      "off_axis": "left",
+      "hume": "95–110",
+      "hue": "#a6ccf2",
+      "accent2": "#e8c488",
+      "pos": [
+        0.548,
+        -0.035,
+        0.0
+      ],
+      "measure": "35em"
+    },
+    "summer": {
+      "archetype": "dream-scatter",
+      "font_voice": "serif",
+      "year": 40161,
+      "tau": 0.78,
+      "off_axis": "center",
+      "hume": "104",
+      "hue": "#7be0e8",
+      "accent2": "#f4d48e",
+      "pos": [
+        -0.491,
+        0.414,
+        0.448
+      ],
+      "measure": "31em"
+    },
+    "wake": {
+      "archetype": "lithic-stele",
+      "font_voice": "serif",
+      "year": 40353,
+      "tau": 0.84,
+      "off_axis": "center",
+      "hume": "120",
+      "hue": "#c9d8d2",
+      "accent2": "#f2b8d4",
+      "pos": [
+        0.004,
+        -0.593,
+        0.544
+      ],
+      "measure": "31em"
+    },
+    "return": {
+      "archetype": "oral-confession",
+      "font_voice": "serif",
+      "year": 31017,
+      "tau": 0.69,
+      "off_axis": "left",
+      "hume": "85–120",
+      "hue": "#e6cfa0",
+      "accent2": "#9dc8e6",
+      "pos": [
+        0.449,
+        0.386,
+        0.304
+      ],
+      "measure": "34em"
+    },
+    "counter": {
+      "archetype": "scrapbook-collage",
+      "font_voice": "editorial",
+      "year": 40353,
+      "tau": 0.86,
+      "off_axis": "right",
+      "hume": "104–120",
+      "hue": "#e8c690",
+      "accent2": "#98b8d8",
+      "pos": [
+        -0.985,
+        -0.056,
+        0.576
+      ],
+      "measure": "34em"
+    },
+    "seamwar": {
+      "archetype": "duel-broadsheet",
+      "font_voice": "serif",
+      "year": 40353,
+      "tau": 0.9,
+      "off_axis": "split",
+      "hume": "68–134",
+      "hue": "#f2cc84",
+      "accent2": "#98d4f4",
+      "pos": [
+        0.636,
+        -0.376,
+        0.64
+      ],
+      "measure": "36em"
+    },
+    "work": {
+      "archetype": "aviation-log",
+      "font_voice": "sans",
+      "year": 2360,
+      "tau": 0.38,
+      "off_axis": "left",
+      "hume": "95",
+      "hue": "#b8cce0",
+      "accent2": "#e6ba82",
+      "pos": [
+        -0.085,
+        0.365,
+        -0.192
+      ],
+      "measure": "39em"
+    },
+    "bridge": {
+      "archetype": "aviation-log",
+      "font_voice": "sans",
+      "year": 6812,
+      "tau": 0.42,
+      "off_axis": "right",
+      "hume": "95",
+      "hue": "#82d4d8",
+      "accent2": "#e8c48c",
+      "pos": [
+        -0.341,
+        -0.33,
+        -0.128
+      ],
+      "measure": "39em"
+    },
+    "hearing": {
+      "archetype": "hearing-transcript",
+      "font_voice": "sans",
+      "year": 25979,
+      "tau": 0.58,
+      "off_axis": "left",
+      "hume": "95",
+      "hue": "#c4d0e6",
+      "accent2": "#e8bc88",
+      "pos": [
+        0.578,
+        0.124,
+        0.128
+      ],
+      "measure": "39em"
+    },
+    "ashschool": {
+      "archetype": "tactical-relay",
+      "font_voice": "mono",
+      "year": 30891,
+      "tau": 0.64,
+      "off_axis": "left",
+      "hume": "88–104",
+      "hue": "#f0aa72",
+      "accent2": "#e8d29c",
+      "pos": [
+        -0.567,
+        0.227,
+        0.224
+      ],
+      "measure": "40em"
+    },
+    "port": {
+      "archetype": "aviation-log",
+      "font_voice": "mono",
+      "year": 31017,
+      "tau": 0.68,
+      "off_axis": "split",
+      "hume": "60–120",
+      "hue": "#f0949e",
+      "accent2": "#90cef4",
+      "pos": [
+        0.23,
+        -0.484,
+        0.288
+      ],
+      "measure": "40em"
+    },
+    "clipper": {
+      "archetype": "epistolary-fold",
+      "font_voice": "serif",
+      "year": 31153,
+      "tau": 0.7,
+      "off_axis": "right",
+      "hume": "95–108",
+      "hue": "#c8d2de",
+      "accent2": "#e8c89c",
+      "pos": [
+        0.325,
+        0.487,
+        0.32
+      ],
+      "measure": "33em"
+    },
+    "noonblade": {
+      "archetype": "tactical-relay",
+      "font_voice": "mono",
+      "year": 32180,
+      "tau": 0.71,
+      "off_axis": "right",
+      "hume": "65–131",
+      "hue": "#f29c68",
+      "accent2": "#88c4e8",
+      "pos": [
+        -0.787,
+        -0.227,
+        0.336
+      ],
+      "measure": "42em"
+    },
+    "misha": {
+      "archetype": "lithic-stele",
+      "font_voice": "serif",
+      "year": 32641,
+      "tau": 0.72,
+      "off_axis": "center",
+      "hume": "88–118",
+      "hue": "#d8b88c",
+      "accent2": "#98b0c8",
+      "pos": [
+        0.656,
+        -0.158,
+        0.352
+      ],
+      "measure": "33em"
+    },
+    "beacon": {
+      "archetype": "observatory-dossier",
+      "font_voice": "mono",
+      "year": 33418,
+      "tau": 0.73,
+      "off_axis": "left",
+      "hume": "83–122",
+      "hue": "#f4c474",
+      "accent2": "#96c4d8",
+      "pos": [
+        -0.35,
+        0.466,
+        0.368
+      ],
+      "measure": "40em"
+    },
+    "vigil": {
+      "archetype": "hearing-transcript",
+      "font_voice": "editorial",
+      "year": 35820,
+      "tau": 0.74,
+      "off_axis": "left",
+      "hume": "95",
+      "hue": "#8cc0d8",
+      "accent2": "#d8c8ae",
+      "pos": [
+        -0.147,
+        -0.533,
+        0.384
+      ],
+      "measure": "38em"
+    },
+    "redbuoy": {
+      "archetype": "tactical-relay",
+      "font_voice": "mono",
+      "year": 36412,
+      "tau": 0.75,
+      "off_axis": "left",
+      "hume": "59.4–110",
+      "hue": "#7be2ee",
+      "accent2": "#f28e88",
+      "pos": [
+        0.575,
+        0.318,
+        0.4
+      ],
+      "measure": "43em"
+    },
+    "clock": {
+      "archetype": "dream-scatter",
+      "font_voice": "editorial",
+      "year": 40161,
+      "tau": 0.77,
+      "off_axis": "right",
+      "hume": "95",
+      "hue": "#7ed8d8",
+      "accent2": "#e8d294",
+      "pos": [
+        -0.911,
+        0.069,
+        0.432
+      ],
+      "measure": "31em"
+    },
+    "spelling": {
+      "archetype": "academic-folio",
+      "font_voice": "serif",
+      "year": 40353,
+      "tau": 0.85,
+      "off_axis": "center",
+      "hume": "104–120",
+      "hue": "#e4d2b4",
+      "accent2": "#a8c6e8",
+      "pos": [
+        0.497,
+        -0.456,
+        0.56
+      ],
+      "measure": "58em"
+    },
+    "last": {
+      "archetype": "oral-confession",
+      "font_voice": "serif",
+      "year": 40353,
+      "tau": 0.87,
+      "off_axis": "left",
+      "hume": "120–134.8",
+      "hue": "#f0bc80",
+      "accent2": "#9bc4ee",
+      "pos": [
+        0.028,
+        0.608,
+        0.592
+      ],
+      "measure": "31em"
+    },
+    "chart": {
+      "archetype": "oral-confession",
+      "font_voice": "serif",
+      "year": 2168,
+      "tau": 0.34,
+      "off_axis": "left",
+      "hume": "95",
+      "hue": "#8dbcd4",
+      "accent2": "#e4c99a",
+      "pos": [
+        -0.316,
+        -0.25,
+        -0.256
+      ],
+      "measure": "31em"
+    },
+    "lexicon": {
+      "archetype": "observatory-dossier",
+      "font_voice": "mono",
+      "year": 19842,
+      "tau": 0.54,
+      "off_axis": "left",
+      "hume": "98",
+      "hue": "#c9c2b2",
+      "accent2": "#cf5d54",
+      "pos": [
+        0.574,
+        0.023,
+        0.064
+      ],
+      "measure": "41em"
+    },
+    "surveyor": {
+      "archetype": "academic-folio",
+      "font_voice": "serif",
+      "year": 38910,
+      "tau": 0.76,
+      "off_axis": "split",
+      "hume": "82–128",
+      "hue": "#e4be76",
+      "accent2": "#9cb0c4",
+      "pos": [
+        -0.548,
+        0.353,
+        0.416
+      ],
+      "measure": "60em"
+    },
+    "bell": {
+      "archetype": "dream-scatter",
+      "font_voice": "editorial",
+      "year": 0,
+      "tau": 0.94,
+      "off_axis": "right",
+      "hume": "—",
+      "hue": "#e6c48a",
+      "accent2": "#c8ccd4",
+      "pos": [
+        0.143,
+        -0.626,
+        0.704
+      ],
+      "measure": "28em"
+    },
+    "hotel": {
+      "archetype": "dream-scatter",
+      "font_voice": "serif",
+      "year": 0,
+      "tau": 0.95,
+      "off_axis": "center",
+      "hume": "—",
+      "hue": "#e4c992",
+      "accent2": "#9ec8ff",
+      "pos": [
+        0.46,
+        0.521,
+        0.72
+      ],
+      "measure": "31em"
+    },
+    "airfield": {
+      "archetype": "aviation-log",
+      "font_voice": "sans",
+      "year": 0,
+      "tau": 0.96,
+      "off_axis": "left",
+      "hume": "—",
+      "hue": "#92d4ff",
+      "accent2": "#ff9e7c",
+      "pos": [
+        -0.79,
+        -0.142,
+        0.736
+      ],
+      "measure": "38em"
+    },
+    "curtain": {
+      "archetype": "theatre-playbill",
+      "font_voice": "serif",
+      "year": 0,
+      "tau": 0.97,
+      "off_axis": "center",
+      "hume": "—",
+      "hue": "#eb92a4",
+      "accent2": "#eed29c",
+      "pos": [
+        0.705,
+        -0.312,
+        0.752
+      ],
+      "measure": "34em"
+    },
+    "scissor": {
+      "archetype": "duel-broadsheet",
+      "font_voice": "sans",
+      "year": 0,
+      "tau": 0.98,
+      "off_axis": "left",
+      "hume": "—",
+      "hue": "#e8eff8",
+      "accent2": "#f0b892",
+      "pos": [
+        -0.25,
+        0.601,
+        0.768
+      ],
+      "measure": "36em"
+    }
+  }
+}

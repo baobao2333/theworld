@@ -1,0 +1,15 @@
+/* Work theme · noonblade (tactical-relay / mono) */
+.article.work[data-theme="noonblade"] {
+  --t-accent: #f29c68;
+  --t-accent-2: #88c4e8;
+  --t-edge-glow: rgba(242,156,104, 0.11);
+  --wash-x: 72%;
+  --wash-y: 22%;
+  --t-measure: 42em;
+}
+body:not(.dark) .article.work[data-theme="noonblade"] {
+  --t-accent: #944012;
+  --t-edge-glow: rgba(242,156,104, 0.07);
+}
+@media (min-width: 960px) { .article.work[data-theme="noonblade"] .prose { margin-left: 2%; } }
+[data-theme="noonblade"] .prose p::before { content: "→"; }

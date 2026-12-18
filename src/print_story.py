@@ -3,8 +3,12 @@
 from pathlib import Path
 from dataclasses import dataclass
 from functools import lru_cache
-import io, math, random, re, sys
-import fitz
+import io, math, os, random, re, sys
+try:
+    import fitz
+except ImportError:
+    print("提示：当前环境未安装 PyMuPDF (fitz)，已跳过 PDF 单行本重排。普通网站构建不受影响。")
+    sys.exit(0)
 from fontTools.ttLib import TTFont
 from fontTools.subset import Subsetter, Options
 
@@ -35,8 +39,22 @@ buffers={}
 fonts={}
 # Retain original glyph IDs in a CID-keyed CFF subset. Both rendering and Unicode text
 # extraction are verified against the source before the result is handed to readers.
+# Cross-platform font lookup (Linux Noto CJK TTC or Windows Noto VF TTF)
+def _load_cjk_face(key, f):
+    linux_path = Path('/usr/share/fonts/opentype/noto/Noto' + f + '.ttc')
+    if linux_path.is_file():
+        return TTFont(str(linux_path), fontNumber=2, recalcTimestamp=False, recalcBBoxes=False)
+    win_fonts = Path(os.environ.get('WINDIR', r'C:\Windows')) / 'Fonts'
+    vf = win_fonts / ('NotoSerifSC-VF.ttf' if 'Serif' in f else 'NotoSansSC-VF.ttf')
+    if vf.is_file():
+        from fontTools.varLib.instancer import instantiateVariableFont
+        tt = TTFont(str(vf), recalcTimestamp=False, recalcBBoxes=False)
+        wght = 700 if 'Bold' in f else 400
+        return instantiateVariableFont(tt, {'wght': wght}, inplace=False)
+    raise FileNotFoundError(f'Missing Noto CJK font for {key}: checked {linux_path} and {vf}')
+
 for key,f in FACES.items():
-    face=TTFont('/usr/share/fonts/opentype/noto/Noto'+f+'.ttc',fontNumber=2,recalcTimestamp=False,recalcBBoxes=False)
+    face=_load_cjk_face(key, f)
     special={'Display':('# ',),'Hei':('# ','> '),'Label':('! ',)}
     body=raw if key=='Song' else ''.join(p for p in data if p.startswith(special[key]))
     samples=body+book+credit+title+'0123456789 /·，。完七万日　大归乡　／'

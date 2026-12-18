@@ -1,0 +1,14 @@
+/* Work theme · redbuoy (tactical-relay / mono) */
+.article.work[data-theme="redbuoy"] {
+  --t-accent: #7be2ee;
+  --t-accent-2: #f28e88;
+  --t-edge-glow: rgba(123,226,238, 0.11);
+  --wash-x: 30%;
+  --wash-y: 18%;
+  --t-measure: 43em;
+}
+body:not(.dark) .article.work[data-theme="redbuoy"] {
+  --t-accent: #0c626e;
+  --t-edge-glow: rgba(123,226,238, 0.07);
+}
+[data-theme="redbuoy"] .prose p::before { content: "|"; font-size: 0.82em; opacity: 0.55; }

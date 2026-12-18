@@ -1,0 +1,70 @@
+/* ==========================================================================
+   Archetype 09 · theatre-playbill
+   剧场声部节目单：中轴绯红绒幕微光、聚光灯径向暗晕、罗马数字声部导引
+   ========================================================================== */
+
+[data-archetype="theatre-playbill"] {
+  --t-accent: #e59aa8;
+  --t-accent-2: #e8cfa0;
+  --t-edge-glow: rgba(168, 42, 68, 0.16);
+  --t-measure: 34em;
+  --wash-x: 50%;
+  --wash-y: 22%;
+}
+body:not(.dark) [data-archetype="theatre-playbill"] {
+  --t-accent: #8f2438;
+  --t-accent-2: #7a5824;
+  --t-edge-glow: rgba(143, 36, 56, 0.1);
+}
+
+[data-archetype="theatre-playbill"] .stage-center-head,
+[data-archetype="theatre-playbill"] .stage-folio {
+  text-align: center;
+  max-width: 44em;
+  margin: 0 auto;
+}
+[data-archetype="theatre-playbill"] .work-title {
+  font-family: var(--t-serif);
+  letter-spacing: 0.14em;
+}
+[data-archetype="theatre-playbill"] .prose {
+  font-family: var(--t-serif);
+  text-align: left;
+  max-width: 34em;
+  margin: 1.8em auto 0;
+  font-size: clamp(16px, 1.15vw, 18.5px);
+  line-height: 2.02;
+}
+[data-archetype="theatre-playbill"] .prose h2 {
+  text-align: center;
+  letter-spacing: 0.22em;
+  font-family: var(--t-serif);
+  color: var(--t-accent-2);
+}
+[data-archetype="theatre-playbill"] .pb-list {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.6em 1.2em;
+  margin: 1em 0 0.6em;
+}
+[data-archetype="theatre-playbill"] .st-stand {
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  color: var(--t-ink-faint);
+  cursor: pointer;
+}
+[data-archetype="theatre-playbill"] .st-stand em {
+  font-family: var(--t-serif);
+  font-style: normal;
+  color: var(--t-accent);
+  margin-right: 0.35em;
+}
+[data-archetype="theatre-playbill"] .st-stand[aria-pressed="true"] {
+  color: var(--t-ink);
+  border-bottom: 1px solid var(--t-accent);
+}
+[data-archetype="theatre-playbill"] .pb-note {
+  font-size: 0.8rem;
+  color: var(--t-ink-soft);
+}

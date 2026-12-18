@@ -1,0 +1,14 @@
+/* Work theme · delay (hearing-transcript / sans) */
+.article.work[data-theme="delay"] {
+  --t-accent: #9cb4cc;
+  --t-accent-2: #e8b484;
+  --t-edge-glow: rgba(156,180,204, 0.11);
+  --wash-x: 24%;
+  --wash-y: 26%;
+  --t-measure: 39em;
+}
+body:not(.dark) .article.work[data-theme="delay"] {
+  --t-accent: #33506c;
+  --t-edge-glow: rgba(156,180,204, 0.07);
+}
+[data-theme="delay"] .prose table td:first-child { font-family: var(--t-mono); color: var(--t-accent); }

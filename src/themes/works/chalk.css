@@ -1,0 +1,18 @@
+/* Work theme · chalk (scrapbook-collage / serif) */
+.article.work[data-theme="chalk"] {
+  --t-accent: #e8d4ad;
+  --t-accent-2: #e37e72;
+  --t-edge-glow: rgba(232,212,173, 0.11);
+  --wash-x: 28%;
+  --wash-y: 24%;
+  --t-measure: 34em;
+}
+body:not(.dark) .article.work[data-theme="chalk"] {
+  --t-accent: #9e382d;
+  --t-edge-glow: rgba(232,212,173, 0.07);
+}
+[data-theme="chalk"] .prose { position: relative; padding: 1.2em 1.2em 1.4em 2.2em; background-image: linear-gradient(to bottom, rgba(232,212,173,0.06) 1px, transparent 1px); background-size: 100% 35.6px; }
+[data-theme="chalk"] .prose::before { content: ""; position: absolute; left: 10px; top: 0; bottom: 0; width: 8px; background: repeating-linear-gradient(180deg, rgba(232,212,173,0.26) 0 1px, transparent 1px 10px, rgba(232,212,173,0.42) 10px 11px, transparent 11px 20px); pointer-events: none; }
+[data-theme="chalk"] .marginalia { color: #ef8a7e; border-left-color: rgba(239,138,126,0.62); }
+body:not(.dark) [data-theme="chalk"] .prose { background-image: linear-gradient(to bottom, rgba(140,104,58,0.09) 1px, transparent 1px); background-size: 100% 35.6px; }
+body:not(.dark) [data-theme="chalk"] .marginalia { color: #a82c22; }

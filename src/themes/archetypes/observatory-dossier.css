@@ -1,0 +1,232 @@
+/* ==========================================================================
+   Archetype 01 · observatory-dossier
+   机密观察站档案：冷蓝灰测绘纸晕、紧凑零横线抬头、悬浮纵置休谟标尺、涂黑批注与红戳
+   ========================================================================== */
+
+[data-archetype="observatory-dossier"] {
+  --t-accent: #8dc5df;
+  --t-accent-2: #b9dce9;
+  --t-accent-alert: #e06c7a;
+  --t-edge-glow: rgba(112, 168, 198, 0.12);
+  --t-measure: 40em;
+  --wash-x: 24%;
+  --wash-y: 16%;
+}
+body:not(.dark) [data-archetype="observatory-dossier"] {
+  --t-accent: #27586e;
+  --t-accent-2: #35677f;
+  --t-accent-alert: #9a2f3d;
+  --t-edge-glow: rgba(39, 88, 110, 0.09);
+}
+
+[data-archetype="observatory-dossier"] .dossier-head {
+  max-width: 52em;
+  padding-left: clamp(0px, 1.8vw, 18px);
+}
+
+[data-archetype="observatory-dossier"] .dossier-layout {
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr);
+  gap: 0 clamp(18px, 3vw, 42px);
+  align-items: start;
+}
+
+/* 左侧极细悬浮休谟标尺（无边框盒） */
+[data-archetype="observatory-dossier"] .hume-ruler {
+  position: sticky;
+  top: 86px;
+  padding-top: 0.4em;
+  opacity: 0.72;
+}
+[data-archetype="observatory-dossier"] .hr-title {
+  display: block;
+  writing-mode: vertical-rl;
+  letter-spacing: 0.18em;
+  font-size: 0.62rem;
+  color: var(--t-ink-faint);
+  margin-bottom: 0.8em;
+}
+[data-archetype="observatory-dossier"] .hr-track {
+  position: relative;
+  height: 210px;
+  width: 22px;
+  border-left: 1px solid color-mix(in srgb, var(--t-ink) 20%, transparent);
+}
+[data-archetype="observatory-dossier"] .hr-tick {
+  position: absolute;
+  left: 0;
+  width: 7px;
+  height: 1px;
+  background: color-mix(in srgb, var(--t-ink) 24%, transparent);
+}
+[data-archetype="observatory-dossier"] .hr-tick span {
+  position: absolute;
+  left: 11px;
+  top: -0.58em;
+  font-size: 0.6rem;
+  color: var(--t-ink-faint);
+}
+[data-archetype="observatory-dossier"] .hr-tick.hr-base {
+  width: 11px;
+  background: var(--t-accent);
+}
+[data-archetype="observatory-dossier"] .hr-amb-line {
+  position: absolute;
+  left: -3px;
+  width: 13px;
+  height: 1px;
+  border-top: 1px dashed color-mix(in srgb, var(--t-accent-2) 55%, transparent);
+}
+[data-archetype="observatory-dossier"] .hr-band {
+  position: absolute;
+  left: -2px;
+  width: 4px;
+  background: linear-gradient(180deg, transparent, var(--t-accent), transparent);
+  opacity: 0.8;
+}
+[data-archetype="observatory-dossier"] .hr-self {
+  position: absolute;
+  left: -4px;
+  width: 8px;
+  height: 2px;
+  background: var(--t-accent-alert);
+}
+[data-archetype="observatory-dossier"] .hr-self span {
+  position: absolute;
+  left: 13px;
+  top: -0.6em;
+  white-space: nowrap;
+  font-size: 0.58rem;
+  color: var(--t-accent-alert);
+}
+[data-archetype="observatory-dossier"] .hr-note {
+  display: block;
+  margin-top: 0.7em;
+  font-size: 0.6rem;
+  line-height: 1.45;
+  color: var(--t-ink-faint);
+}
+
+/* 档案细密水平坐标纸底纹（极其克制，仅在局部浮现并羽化） */
+[data-archetype="observatory-dossier"] .dossier-main {
+  position: relative;
+  min-width: 0;
+}
+[data-archetype="observatory-dossier"] .dossier-main::before {
+  content: "";
+  position: absolute;
+  inset: -12px -28px 0 -18px;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    linear-gradient(to bottom, color-mix(in srgb, var(--t-accent) 4.5%, transparent) 1px, transparent 1px);
+  background-size: 100% 34px;
+  -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.75) 0%, rgba(0, 0, 0, 0.25) 60%, transparent 100%);
+  mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.75) 0%, rgba(0, 0, 0, 0.25) 60%, transparent 100%);
+}
+
+[data-archetype="observatory-dossier"] .prose h2 {
+  font-family: var(--t-mono), var(--t-sans);
+  font-size: 0.86rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--t-accent);
+  margin: 2.4em 0 0.8em;
+}
+[data-archetype="observatory-dossier"] .prose h2::before {
+  content: "§ ";
+  opacity: 0.45;
+}
+
+/* 档案多版本 Offset 态：Offset 0 为旧铅封暗调，Offset 1 转向高对比应急修订感 */
+[data-archetype="observatory-dossier"] .offset-pane[data-offset-pane="1"] .dossier-main::before {
+  background-image:
+    linear-gradient(to bottom, color-mix(in srgb, var(--t-accent-alert) 5.5%, transparent) 1px, transparent 1px);
+}
+
+/* 插图画廊：流式错落，无直角硬框 */
+[data-archetype="observatory-dossier"] .exhibit-gallery {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  gap: 1.4em 2em;
+  align-items: end;
+  margin: 1em 0 1.8em;
+  max-width: 44em;
+}
+[data-archetype="observatory-dossier"] .exhibit-stack {
+  margin: 0.9em 0 1.6em;
+  max-width: 42em;
+}
+[data-archetype="observatory-dossier"] .offset-gate {
+  margin: 2.2em 0 1em;
+  padding: 0.9em 0 0.9em 1.1em !important;
+  border-left: 1.5px solid color-mix(in srgb, var(--t-accent-alert) 45%, transparent) !important;
+  max-width: 34em;
+}
+[data-archetype="observatory-dossier"] .gate-prompt {
+  font-size: 0.86rem;
+  color: var(--t-ink-soft);
+  margin-bottom: 0.6em;
+}
+[data-archetype="observatory-dossier"] .gate-btn {
+  font-family: var(--t-mono), var(--t-sans);
+  font-size: 0.78rem;
+  letter-spacing: 0.14em;
+  color: var(--t-accent);
+  border-bottom: 1px solid color-mix(in srgb, var(--t-accent) 55%, transparent);
+  padding: 0.15em 0;
+  cursor: pointer;
+}
+
+@media (max-width: 780px) {
+  [data-archetype="observatory-dossier"] .dossier-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.8em;
+  }
+  [data-archetype="observatory-dossier"] .hume-ruler {
+    display: flex;
+    align-items: center;
+    gap: 0.7em;
+    position: static;
+    order: 2;
+    margin-top: 0.4em;
+  }
+  [data-archetype="observatory-dossier"] .hr-title {
+    writing-mode: horizontal-tb;
+    margin: 0;
+    white-space: nowrap;
+  }
+  [data-archetype="observatory-dossier"] .hr-track {
+    height: 3px;
+    width: 110px;
+    border-left: 0;
+    background: color-mix(in srgb, var(--t-ink) 16%, transparent);
+  }
+  [data-archetype="observatory-dossier"] .hr-tick,
+  [data-archetype="observatory-dossier"] .hr-amb-line,
+  [data-archetype="observatory-dossier"] .hr-self {
+    display: none;
+  }
+  [data-archetype="observatory-dossier"] .hr-band {
+    top: 0 !important;
+    height: 3px !important;
+    left: 24%;
+    width: 42%;
+    background: linear-gradient(90deg, transparent, var(--t-accent), transparent);
+  }
+  [data-archetype="observatory-dossier"] .hr-note {
+    margin: 0;
+    font-size: 0.62rem;
+  }
+  [data-archetype="observatory-dossier"] .exhibit-gallery {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.9em;
+  }
+  /* 移动端档案图退到正文下方或紧凑比例，确保首屏立见正文！ */
+  [data-archetype="observatory-dossier"] .exhibit-stack .gallery-plate img,
+  [data-archetype="observatory-dossier"] .exhibit-gallery .ex-tall img {
+    max-height: 155px;
+    object-fit: cover;
+    object-position: center 35%;
+  }
+}

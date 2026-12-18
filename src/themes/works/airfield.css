@@ -1,0 +1,15 @@
+/* Work theme · airfield (aviation-log / sans) */
+.article.work[data-theme="airfield"] {
+  --t-accent: #92d4ff;
+  --t-accent-2: #ff9e7c;
+  --t-edge-glow: rgba(146,212,255, 0.11);
+  --wash-x: 76%;
+  --wash-y: 18%;
+  --t-measure: 38em;
+}
+body:not(.dark) .article.work[data-theme="airfield"] {
+  --t-accent: #1a5c88;
+  --t-edge-glow: rgba(146,212,255, 0.07);
+}
+[data-theme="airfield"] .skyline-hero .th-bg { max-height: 240px; object-fit: cover; }
+[data-theme="airfield"] .skyline-head { text-align: right; margin-bottom: 1.4em; }

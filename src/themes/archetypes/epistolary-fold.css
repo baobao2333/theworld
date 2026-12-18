@@ -1,0 +1,107 @@
+/* ==========================================================================
+   Archetype 04 · epistolary-fold
+   旧手写信笺与折痕墨渍：温润棉纸晕影、水平折痕柔光、邮戳微倾与抒情宋体
+   ========================================================================== */
+
+[data-archetype="epistolary-fold"] {
+  --t-accent: #e9c998;
+  --t-accent-2: #b9cde6;
+  --t-edge-glow: rgba(233, 201, 152, 0.1);
+  --t-measure: 33em;
+  --wash-x: 42%;
+  --wash-y: 30%;
+}
+body:not(.dark) [data-archetype="epistolary-fold"] {
+  --t-accent: #8c5a2b;
+  --t-accent-2: #35587a;
+  --t-edge-glow: rgba(140, 90, 43, 0.09);
+}
+
+[data-archetype="epistolary-fold"] .prose {
+  position: relative;
+  font-family: var(--t-serif);
+  font-size: clamp(16px, 1.18vw, 18.6px);
+  line-height: 2.08;
+  letter-spacing: 0.025em;
+  padding: clamp(18px, 3vw, 42px) clamp(12px, 3vw, 36px);
+  background:
+    linear-gradient(180deg, transparent 32.8%, color-mix(in srgb, var(--t-ink) 5%, transparent) 33.1%, transparent 33.6%),
+    linear-gradient(180deg, transparent 66.2%, color-mix(in srgb, var(--t-ink) 4%, transparent) 66.5%, transparent 67.1%),
+    radial-gradient(ellipse 90% 85% at 50% 45%, color-mix(in srgb, var(--t-accent) 6.5%, transparent), transparent 78%);
+}
+
+[data-archetype="epistolary-fold"] .prose p {
+  text-indent: 2em;
+}
+[data-archetype="epistolary-fold"] .prose blockquote p,
+[data-archetype="epistolary-fold"] .prose .letter-entry p {
+  text-indent: 0;
+}
+
+/* 信笺流（letters）：每封信自带微倾与日期邮戳 */
+[data-archetype="epistolary-fold"] .letter-stream {
+  display: flex;
+  flex-direction: column;
+  gap: 2.3em;
+  margin-top: 2em;
+}
+[data-archetype="epistolary-fold"] .letter-entry {
+  position: relative;
+  padding: 0.7em 0 0.7em 1.25em;
+  border-left: 1px solid color-mix(in srgb, var(--t-accent) 28%, transparent);
+  transform: rotate(-0.35deg);
+  transition: transform 0.45s var(--t-ease), border-color 0.35s var(--t-ease);
+}
+[data-archetype="epistolary-fold"] .letter-entry:nth-child(even) {
+  transform: rotate(0.32deg);
+  margin-left: clamp(0px, 3.2vw, 38px);
+}
+[data-archetype="epistolary-fold"] .letter-entry:hover {
+  transform: rotate(0deg) translateX(4px);
+  border-left-color: var(--t-accent);
+}
+[data-archetype="epistolary-fold"] .letter-meta {
+  display: flex;
+  gap: 1em;
+  font-family: var(--t-mono), var(--t-sans);
+  font-size: 0.7rem;
+  letter-spacing: 0.1em;
+  color: var(--t-accent);
+  margin-bottom: 0.38em;
+  opacity: 0.82;
+}
+[data-archetype="epistolary-fold"] .letter-ref {
+  display: inline-block;
+  margin-top: 0.4em;
+  font-size: 0.78rem;
+  color: var(--t-accent-2);
+  opacity: 0.82;
+}
+
+[data-archetype="epistolary-fold"] .envelope-wrap {
+  margin-top: 1.4em;
+}
+[data-archetype="epistolary-fold"] .envelope-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.9em;
+  font-family: var(--t-mono), var(--t-sans);
+  font-size: 0.78rem;
+  letter-spacing: 0.1em;
+  color: var(--t-accent);
+  padding: 0.6em 0;
+  cursor: pointer;
+}
+[data-archetype="epistolary-fold"] .crease-line {
+  width: 36px;
+  height: 1px;
+  background: var(--t-accent);
+  opacity: 0.55;
+}
+[data-archetype="epistolary-fold"] .env-act {
+  border-bottom: 1px solid color-mix(in srgb, var(--t-accent) 60%, transparent);
+}
+[data-archetype="epistolary-fold"] .letter-final p {
+  font-size: 1.1em;
+  color: var(--t-ink);
+}

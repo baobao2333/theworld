@@ -1,0 +1,139 @@
+/* ==========================================================================
+   Archetype 02 · academic-folio
+   学术论文与双栏注脚：宋体衬线、宽屏双栏排印、首字下沉、右侧悬注与清爽三线无框表
+   ========================================================================== */
+
+[data-archetype="academic-folio"] {
+  --t-accent: #d8c29d;
+  --t-accent-2: #9dbde0;
+  --t-edge-glow: rgba(216, 194, 157, 0.09);
+  --t-measure: 62em;
+  --wash-x: 52%;
+  --wash-y: 12%;
+}
+body:not(.dark) [data-archetype="academic-folio"] {
+  --t-accent: #735424;
+  --t-accent-2: #244f73;
+  --t-edge-glow: rgba(115, 84, 36, 0.07);
+}
+
+[data-archetype="academic-folio"] .dossier-head,
+[data-archetype="academic-folio"] .mirror-head,
+[data-archetype="academic-folio"] .meridian-top {
+  max-width: 58em;
+  margin-bottom: 1.5em;
+}
+
+[data-archetype="academic-folio"] .work-title {
+  font-family: var(--t-serif);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  max-width: 24em;
+}
+
+[data-archetype="academic-folio"] .dossier-layout {
+  display: block;
+}
+[data-archetype="academic-folio"] .hume-ruler {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6em 1.2em;
+  margin: 0.2em 0 1.4em;
+  opacity: 0.72;
+}
+[data-archetype="academic-folio"] .hr-title {
+  font-size: 0.66rem;
+  letter-spacing: 0.16em;
+  color: var(--t-accent);
+}
+[data-archetype="academic-folio"] .hr-track {
+  display: none;
+}
+[data-archetype="academic-folio"] .hr-note {
+  font-size: 0.68rem;
+  color: var(--t-ink-faint);
+}
+
+@media (min-width: 940px) {
+  [data-archetype="academic-folio"] .prose {
+    column-count: 2;
+    column-gap: clamp(32px, 4.2vw, 58px);
+    column-rule: 1px solid color-mix(in srgb, var(--t-accent) 14%, transparent);
+    text-align: justify;
+    font-size: 16.5px;
+    line-height: 1.9;
+  }
+  [data-archetype="academic-folio"] .prose h2,
+  [data-archetype="academic-folio"] .prose h3,
+  [data-archetype="academic-folio"] .prose .table-wrap,
+  [data-archetype="academic-folio"] .prose blockquote,
+  [data-archetype="academic-folio"] .prose .artifact-stamp {
+    column-span: all;
+  }
+}
+
+[data-archetype="academic-folio"] .prose > p:first-of-type::first-letter {
+  font-family: var(--t-serif);
+  font-size: 2.85em;
+  line-height: 0.92;
+  float: left;
+  padding: 0.08em 0.16em 0 0;
+  color: var(--t-accent);
+  font-weight: 600;
+}
+
+[data-archetype="academic-folio"] .prose h2 {
+  font-family: var(--t-serif);
+  font-weight: 600;
+  font-size: 1.15rem;
+  letter-spacing: 0.1em;
+  margin: 2em 0 0.7em;
+  color: var(--t-ink);
+  position: relative;
+  padding-left: 0.75em;
+}
+[data-archetype="academic-folio"] .prose h2::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.25em;
+  bottom: 0.25em;
+  width: 2px;
+  background: var(--t-accent);
+  opacity: 0.65;
+}
+
+[data-archetype="academic-folio"] .prose .table-wrap {
+  max-width: 100%;
+  margin: 1.6em 0;
+}
+[data-archetype="academic-folio"] .prose th {
+  font-family: var(--t-serif);
+  font-size: 0.82rem;
+  color: var(--t-accent);
+  border-bottom: 1px solid color-mix(in srgb, var(--t-accent) 34%, transparent);
+}
+[data-archetype="academic-folio"] .prose .marginalia {
+  break-inside: avoid;
+  font-family: var(--t-serif);
+  color: var(--t-ink-soft);
+}
+
+[data-archetype="academic-folio"] .exhibit-stack {
+  max-width: 58em;
+  margin: 1em 0 1.8em;
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.7fr);
+  gap: 1.4em 2.2em;
+  align-items: center;
+}
+@media (max-width: 780px) {
+  [data-archetype="academic-folio"] .exhibit-stack {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  [data-archetype="academic-folio"] .exhibit-stack img {
+    max-height: 160px;
+    object-fit: cover;
+  }
+}

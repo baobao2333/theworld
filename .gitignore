@@ -4,4 +4,5 @@ __pycache__/
 offline/
 dist/
 toy/
+assets/fonts/.subset_cache.json
 

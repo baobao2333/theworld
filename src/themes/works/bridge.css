@@ -1,0 +1,15 @@
+/* Work theme · bridge (aviation-log / sans) */
+.article.work[data-theme="bridge"] {
+  --t-accent: #82d4d8;
+  --t-accent-2: #e8c48c;
+  --t-edge-glow: rgba(130,212,216, 0.11);
+  --wash-x: 72%;
+  --wash-y: 22%;
+  --t-measure: 39em;
+}
+body:not(.dark) .article.work[data-theme="bridge"] {
+  --t-accent: #1c666a;
+  --t-edge-glow: rgba(130,212,216, 0.07);
+}
+@media (min-width: 960px) { .article.work[data-theme="bridge"] .prose { margin-left: 4%; } }
+[data-theme="bridge"] .prose dl { border-left: 1px dashed rgba(130,212,216,0.42); padding-left: 1em; }

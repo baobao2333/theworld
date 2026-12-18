@@ -1,0 +1,14 @@
+/* Work theme · morning (epistolary-fold / serif) */
+.article.work[data-theme="morning"] {
+  --t-accent: #e8cc98;
+  --t-accent-2: #98bede;
+  --t-edge-glow: rgba(232,204,152, 0.11);
+  --wash-x: 30%;
+  --wash-y: 22%;
+  --t-measure: 34em;
+}
+body:not(.dark) .article.work[data-theme="morning"] {
+  --t-accent: #7d5b22;
+  --t-edge-glow: rgba(232,204,152, 0.07);
+}
+[data-theme="morning"] .prose::after { content: ""; position: absolute; right: 12%; top: 22px; width: 68px; height: 68px; border-radius: 50%; border: 1.5px solid rgba(232,204,152,0.11); pointer-events: none; }

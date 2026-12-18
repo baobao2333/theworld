@@ -1,0 +1,15 @@
+/* Work theme · counter (scrapbook-collage / editorial) */
+.article.work[data-theme="counter"] {
+  --t-accent: #e8c690;
+  --t-accent-2: #98b8d8;
+  --t-edge-glow: rgba(232,198,144, 0.11);
+  --wash-x: 66%;
+  --wash-y: 28%;
+  --t-measure: 34em;
+}
+body:not(.dark) .article.work[data-theme="counter"] {
+  --t-accent: #7c541c;
+  --t-edge-glow: rgba(232,198,144, 0.07);
+}
+@media (min-width: 960px) { .article.work[data-theme="counter"] .prose { margin-left: 4%; } }
+[data-theme="counter"] .prose > p:last-of-type { color: var(--t-accent); }

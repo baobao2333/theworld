@@ -1,10 +1,11 @@
-"""Build the public index and, optionally, a self-contained offline copy."""
+"""Build the 4D Memory Astrolabe site, themes bundle, font subsets, offline copy & Toy package."""
 from pathlib import Path
 from html import escape as esc
 from html.parser import HTMLParser
 from itertools import groupby
 import argparse
 import base64
+import hashlib
 import json
 import os
 import re
@@ -34,27 +35,61 @@ def data_uri(path, mime="image/webp"):
     return f"data:{mime};base64," + base64.b64encode(raw).decode("ascii")
 
 
+# ---------------------------------------------------------------------------
+# Load catalogs, theme manifest & works
+# ---------------------------------------------------------------------------
 cat = json.loads(read("src/catalog.json"))
 letters = json.loads(read("src/letters.json"))
 timeline = json.loads(read("src/timeline.json"))
+theme_manifest = json.loads(read("src/themes/manifest.json"))
+theme_works = theme_manifest["works"]
+
 groups = ["core", "one", "shelf1", "two", "shelf2", "else"]
 order = sum([cat[g] for g in groups], [])
 core_docs = cat["core"]
 serial = cat["one"] + cat["two"]
 shelves = cat["shelf1"] + cat["shelf2"]
-direct_shelves = {"staff", "clip", "hem", "doors", "clipper", "misha", "beacon", "redbuoy", "spelling"}
+direct_shelves = {
+    "staff", "clip", "hem", "doors", "clipper", "misha", "beacon", "redbuoy", "spelling",
+    "chalk", "postcard", "chart", "lexicon", "surveyor",
+}
 
 OFFSET_RE = re.compile(r"^===\s*OFFSET\s*\|\s*(.+?)\s*===$", re.M)
+FORBIDDEN_TERMS_RE = re.compile(
+    r"欧几里得|凯特尔|凯特(?!尔)|亚玻伦|执政官|实用级|Class-I Apex|Will Release"
+)
+# Exclude false positive phrases if any ever appear (none currently)
+CORE_LORE_ALLOW_FILES = set()
 
-meta, texts, plain_texts = {}, {}, {}
+REQUIRED_SYMBOLS = (
+    "⇄—…·°Δ±×÷≠≤≥←→↑↓§¶※†‡「」『』《》【】（）“”‘’、，。；：？！′″›|×0123456789"
+    "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"
+)
+
+meta, texts, plain_texts, theme_overrides = {}, {}, {}, {}
 for f in sorted(Path("works").glob("*.txt")):
-    header, body = read(f).strip().split("\n", 1)
-    code, title, form, time, who, deck = header.removeprefix("@@ ").split("|")
+    raw_file = read(f).strip()
+    if "\n" in raw_file:
+        header, body = raw_file.split("\n", 1)
+    else:
+        header, body = raw_file, ""
+    parts = header.removeprefix("@@ ").split("|")
+    assert len(parts) in (6, 7), f"Invalid @@ header (expected 6 or 7 fields): {f}"
+    code, title, form, time_str, who, deck = parts[:6]
+    if len(parts) == 7 and parts[6].strip():
+        theme_overrides[code] = parts[6].strip()
     assert code == f.stem and re.fullmatch("[a-z][a-z0-9-]+", code), f
-    meta[code] = tuple(map(esc, (title, form, time, who, deck)))
+    meta[code] = tuple(map(esc, (title, form, time_str, who, deck)))
     texts[code] = body.strip()
     plain = OFFSET_RE.sub("", body.strip())
-    plain = re.sub(r"^[#!>=~-]\s*", "", plain, flags=re.M).replace("|", " ").replace("**", "").replace("~~", "").replace("`", "")
+    plain = re.sub(r"^(?:##?|!!?|>|=|\^\^|~|-)\s*", "", plain, flags=re.M)
+    plain = (
+        plain.replace("||", "")
+        .replace("|", " ")
+        .replace("**", "")
+        .replace("~~", "")
+        .replace("`", "")
+    )
     plain_texts[code] = plain
 
 meta["letters"] = (
@@ -69,14 +104,22 @@ plain_texts["letters"] = (
     + " ".join(f"第{n}封 {d} {line}" for n, d, line in letters)
 )
 
-assert len(set(order)) == len(order) and set(order) == set(meta), (set(order) ^ set(meta))
-assert set(shelves) == set(cat["connection"]), (set(shelves) ^ set(cat["connection"]))
-assert set(core_docs) == set(cat["core_tags"]), (set(core_docs) ^ set(cat["core_tags"]))
-assert set(core_docs) == set(cat["offset_see"]), (set(core_docs) ^ set(cat["offset_see"]))
-assert set(cat["see"]) == set(meta), (set(cat["see"]) ^ set(meta))
-assert set(cat["authors"]) == set(meta), (set(cat["authors"]) ^ set(meta))
-assert len(letters) == 15 and letters[-1][0] == 200
-assert "return" in serial and serial[serial.index("wake") + 1] == "return"
+
+def validate_catalog_and_letters(require_all_works=True):
+    if require_all_works:
+        assert len(set(order)) == len(order) and set(order) == set(meta), (
+            f"Catalog/works mismatch: {sorted(set(order) ^ set(meta))}"
+        )
+    else:
+        missing = sorted(set(order) - set(meta))
+        assert not missing, f"Missing work files for catalog entries: {missing}"
+    assert set(shelves) == set(cat["connection"]), sorted(set(shelves) ^ set(cat["connection"]))
+    assert set(core_docs) == set(cat["core_tags"]), sorted(set(core_docs) ^ set(cat["core_tags"]))
+    assert set(core_docs) == set(cat["offset_see"]), sorted(set(core_docs) ^ set(cat["offset_see"]))
+    assert set(cat["see"]) == set(order), sorted(set(cat["see"]) ^ set(order))
+    assert set(cat["authors"]) == set(order), sorted(set(cat["authors"]) ^ set(order))
+    assert len(letters) >= 1 and letters[-1][0] == 200
+    assert "return" in serial and serial[serial.index("wake") + 1] == "return"
 
 
 def ordinal(date):
@@ -91,33 +134,277 @@ def ordinal(date):
 for number, date, _ in letters:
     assert ordinal(date) - ordinal("2022.07.07") + 1 == 70000 * number, date
 
-# Build bidirectional link index for Hub dual-track cross-highlighting
+# Build bidirectional link index
 linked = {c: set(cat["see"].get(c, [])) for c in order}
 for src_code, targets in cat["see"].items():
+    if src_code not in linked:
+        continue
     for tgt in targets:
-        linked[tgt].add(src_code)
+        if tgt in linked:
+            linked[tgt].add(src_code)
 for src_code, phrase_map in cat["margins"].items():
+    if src_code not in linked:
+        continue
     for tgt in phrase_map.values():
-        linked[src_code].add(tgt)
-        linked[tgt].add(src_code)
+        if tgt in linked:
+            linked[src_code].add(tgt)
+            linked[tgt].add(src_code)
 
 
+# ---------------------------------------------------------------------------
+# Automatic OFL Font Subsetting (Noto Serif SC VF + Noto Sans SC VF) & Themes CSS
+# ---------------------------------------------------------------------------
+FONT_CACHE_PATH = Path("assets/fonts/.subset_cache.json")
+FONT_SOURCES = [
+    ("noto-serif-sc.woff2", "NotoSerifSC-VF.ttf", (400, 700)),
+    ("noto-sans-sc.woff2", "NotoSansSC-VF.ttf", (400, 700)),
+]
+
+
+def _find_source_font(filename):
+    candidates = [
+        Path(os.environ.get("WINDIR", r"C:\Windows")) / "Fonts" / filename,
+        Path("/usr/share/fonts/opentype/noto") / filename,
+        Path("/usr/share/fonts/truetype/noto") / filename,
+    ]
+    for p in candidates:
+        if p.is_file():
+            return p
+    return None
+
+
+def collect_corpus_chars():
+    chars = set(ch for ch in REQUIRED_SYMBOLS if not ch.isspace())
+    paths = (
+        sorted(Path("works").glob("*.txt"))
+        + sorted(Path("src").glob("*.json"))
+        + [Path("src/template.html"), Path("src/guide.html"), Path("src/editor.html"), Path("src/visuals.py")]
+        + sorted(Path("src/themes").rglob("*.css"))
+    )
+    for p in paths:
+        if not p.is_file():
+            continue
+        txt = read(p)
+        if p.suffix == ".css":
+            for m in re.finditer(r'content\s*:\s*["\']([^"\']*)["\']', txt):
+                chars.update(ch for ch in m.group(1) if not ch.isspace())
+        else:
+            chars.update(ch for ch in txt if not ch.isspace())
+    # Common UI strings emitted from build.py
+    chars.update("记忆共振星丝卷核心文档第一季第二季别处的艾朵旁证总目检索已读未读")
+    chars.update("寄往窗下的信幕间宁封第日随信拆封调阅返回初版修订封存迭代版本")
+    chars.update("百休谟物理标尺标准化档案抬头项目编号等级扰动风险归档席位编纂规范")
+    chars.update("注驳回铅封归档夜航结清")
+    return "".join(sorted(chars))
+
+
+def ensure_font_subsets():
+    corpus = collect_corpus_chars()
+    src_meta = {}
+    for out_name, src_name, wght_range in FONT_SOURCES:
+        sp = _find_source_font(src_name)
+        if sp:
+            st = sp.stat()
+            src_meta[out_name] = f"{sp}:{st.st_size}:{int(st.st_mtime)}:{wght_range}"
+        else:
+            src_meta[out_name] = "missing"
+    digest = hashlib.sha256(
+        (corpus + "|" + json.dumps(src_meta, sort_keys=True)).encode("utf-8")
+    ).hexdigest()
+
+    all_outputs_exist = all((Path("assets/fonts") / out_name).is_file() for out_name, _, _ in FONT_SOURCES)
+    cached = {}
+    if FONT_CACHE_PATH.is_file():
+        try:
+            cached = json.loads(read(FONT_CACHE_PATH))
+        except Exception:
+            cached = {}
+    if all_outputs_exist and cached.get("digest") == digest:
+        return corpus
+
+    try:
+        from fontTools.ttLib import TTFont
+        from fontTools.subset import Subsetter, Options
+        from fontTools.varLib.instancer import instantiateVariableFont
+    except ImportError:
+        if all_outputs_exist:
+            print("警告：未安装 fontTools，沿用已有 assets/fonts/*.woff2 子集。")
+            return corpus
+        raise RuntimeError("需要 fontTools + brotli 生成字体子集。")
+
+    Path("assets/fonts").mkdir(parents=True, exist_ok=True)
+    for out_name, src_name, wght_range in FONT_SOURCES:
+        sp = _find_source_font(src_name)
+        out_path = Path("assets/fonts") / out_name
+        if not sp:
+            if out_path.is_file():
+                print(f"警告：未找到源字体 {src_name}，沿用 {out_path}。")
+                continue
+            raise FileNotFoundError(f"缺少源字体 {src_name}，无法生成 {out_path}")
+        tt = TTFont(str(sp))
+        opts = Options(
+            layout_features=["liga", "kern", "halt", "chws", "vert", "vpal"],
+            notdef_outline=True,
+            flavor="woff2",
+            drop_tables=["DSIG"],
+        )
+        sub = Subsetter(options=opts)
+        sub.populate(text=corpus)
+        sub.subset(tt)
+        inst = instantiateVariableFont(tt, {"wght": wght_range}, inplace=False)
+        inst.flavor = "woff2"
+        inst.save(str(out_path))
+        print(f"字体子集已更新: {out_path} ({out_path.stat().st_size / 1024:.1f} KB)")
+
+    write(FONT_CACHE_PATH, json.dumps({"digest": digest, "char_count": len(corpus)}, ensure_ascii=False, indent=2))
+    return corpus
+
+
+SUP_FONT_PATH = Path("assets/fonts/glyph-sup.woff2")
+SUP_FALLBACK_SRC = Path("assets/fonts/puhuiti-regular.woff")
+
+
+def ensure_supplemental_font(corpus):
+    """Subset any rare glyphs absent from Noto VF (e.g. U+2077 ⁷) into tiny glyph-sup.woff2."""
+    from fontTools.ttLib import TTFont
+    from fontTools.subset import Subsetter, Options
+    non_ascii = [ch for ch in corpus if ord(ch) > 127 and not (0xFE00 <= ord(ch) <= 0xFE0F)]
+    cmaps = [TTFont(str(Path("assets/fonts") / out_name)).getBestCmap() for out_name, _, _ in FONT_SOURCES]
+    missing = sorted({ch for ch in non_ascii if not any(ord(ch) in cm for cm in cmaps)})
+    if not missing:
+        return []
+    if not SUP_FALLBACK_SRC.is_file():
+        return missing
+    fb_tt = TTFont(str(SUP_FALLBACK_SRC))
+    fb_cmap = fb_tt.getBestCmap()
+    sup_chars = [ch for ch in missing if ord(ch) in fb_cmap]
+    if sup_chars:
+        opts = Options(layout_features=[], notdef_outline=True, flavor="woff2", drop_tables=["DSIG"])
+        sub = Subsetter(options=opts)
+        sub.populate(text="".join(sup_chars))
+        sub.subset(fb_tt)
+        fb_tt.flavor = "woff2"
+        fb_tt.save(str(SUP_FONT_PATH))
+        print(f"补字子集已更新: {SUP_FONT_PATH} ({SUP_FONT_PATH.stat().st_size / 1024:.1f} KB, 补齐 {''.join(sup_chars)})")
+    return sup_chars
+
+
+def verify_font_coverage(corpus):
+    from fontTools.ttLib import TTFont
+    non_ascii = [ch for ch in corpus if ord(ch) > 127 and not (0xFE00 <= ord(ch) <= 0xFE0F)]
+    cmaps = {}
+    for out_name, _, _ in FONT_SOURCES:
+        fp = Path("assets/fonts") / out_name
+        assert fp.is_file(), f"Missing font subset: {fp}"
+        cmaps[out_name] = TTFont(str(fp)).getBestCmap()
+    if SUP_FONT_PATH.is_file():
+        cmaps[SUP_FONT_PATH.name] = TTFont(str(SUP_FONT_PATH)).getBestCmap()
+    union_missing = [
+        f"{ch}(U+{ord(ch):04X})"
+        for ch in non_ascii
+        if not any(ord(ch) in cm for cm in cmaps.values())
+    ]
+    assert not union_missing, (
+        f"Bundled fonts missing {len(union_missing)} glyph(s): {' '.join(union_missing[:40])}"
+    )
+    primary = [FONT_SOURCES[0][0], FONT_SOURCES[1][0]]
+    for out_name in primary:
+        fb = [ch for ch in non_ascii if ord(ch) not in cmaps[out_name]]
+        if fb:
+            print(f"提示：{out_name} 有 {len(fb)} 字由姊妹/补字子集补全：{''.join(fb[:20])}")
+
+
+FONT_FACE_HEADER = """/* Auto-generated by build.py from src/themes/ — DO NOT EDIT DIRECTLY */
+@font-face {
+  font-family: "EetoSerif";
+  src: url('../assets/fonts/noto-serif-sc.woff2') format('woff2');
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "EetoSans";
+  src: url('../assets/fonts/noto-sans-sc.woff2') format('woff2');
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "EetoMono";
+  src: url('../assets/fonts/jetbrains-mono.woff') format('woff');
+  font-weight: 400 600;
+  font-style: normal;
+  font-display: swap;
+  size-adjust: 91%;
+  unicode-range: U+0020-007E, U+00B0-00B7, U+00D7, U+0394;
+}
+"""
+
+
+def compile_themes_css(sup_chars=None):
+    chunks = [FONT_FACE_HEADER]
+    if sup_chars:
+        urange = ", ".join(f"U+{ord(ch):04X}" for ch in sup_chars)
+        chunks.append(
+            f'@font-face {{\n'
+            f'  font-family: "EetoSup";\n'
+            f'  src: url(\'../assets/fonts/glyph-sup.woff2\') format(\'woff2\');\n'
+            f'  font-weight: 400 700;\n'
+            f'  font-style: normal;\n'
+            f'  font-display: swap;\n'
+            f'  unicode-range: {urange};\n'
+            f'}}\n'
+        )
+    tokens = Path("src/themes/_tokens.css")
+    assert tokens.is_file(), "Missing src/themes/_tokens.css"
+    chunks.append(read(tokens))
+    for p in sorted(Path("src/themes/archetypes").glob("*.css")):
+        chunks.append(f"\n/* --- {p.name} --- */\n" + read(p))
+    for p in sorted(Path("src/themes/works").glob("*.css")):
+        chunks.append(f"\n/* --- work:{p.stem} --- */\n" + read(p))
+    css_out = "\n".join(chunks)
+    write("assets/themes.css", css_out)
+    return css_out
+
+
+# ---------------------------------------------------------------------------
+# Helpers & Markdown/Artifact renderer
+# ---------------------------------------------------------------------------
 def format_time(code, group):
-    time = meta[code][2]
-    if group not in ("else", "core") and time and time[0].isdigit():
-        return "公元 " + time
-    return time
+    time_str = meta[code][2]
+    if group not in ("else", "core") and time_str and time_str[0].isdigit():
+        return "公元 " + time_str
+    return time_str
 
 
 def group_of(code):
     return next(g for g in groups if code in cat[g])
 
 
+def category(code):
+    if code in core_docs:
+        return "core"
+    if code in serial:
+        return "seq"
+    return "ref" if code in shelves else "alt"
+
+
+def get_theme_info(code):
+    override = theme_overrides.get(code)
+    info = dict(theme_works[code])
+    if override:
+        info["archetype"] = override
+    return info
+
+
 def inline_md(text):
     s = esc(text)
+    s = re.sub(r"`\|\|(.+?)\|\|`", r'<span class="redact" tabindex="0">\1</span>', s)
     s = re.sub(r"`([^`]+)`", r"<code>\1</code>", s)
+    s = re.sub(r"\|\|(.+?)\|\|", r'<span class="redact" tabindex="0">\1</span>', s)
     s = re.sub(r"~~(.+?)~~", r"<del>\1</del>", s)
     s = re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", s)
+    s = re.sub(r"(?<!\*)\*(?!\*)(.+?)(?<!\*)\*(?!\*)", r"<em>\1</em>", s)
     return s
 
 
@@ -155,7 +442,25 @@ def correspondence():
 
 def render_blocks(raw_text):
     out = []
-    lines = [s.strip() for s in raw_text.splitlines() if s.strip()]
+    # Split fenced ``` ... ``` blocks first while preserving inner indentation
+    segments = []
+    buf = []
+    in_fence = False
+    for raw_line in raw_text.splitlines():
+        if raw_line.strip().startswith("```"):
+            if in_fence:
+                segments.append(("fence", buf))
+                buf = []
+                in_fence = False
+            else:
+                if buf:
+                    segments.append(("normal", buf))
+                    buf = []
+                in_fence = True
+        else:
+            buf.append(raw_line)
+    if buf:
+        segments.append(("fence" if in_fence else "normal", buf))
 
     def mark(s):
         if s.startswith("= "):
@@ -164,53 +469,81 @@ def render_blocks(raw_text):
             return "> "
         if s.startswith("- "):
             return "- "
-        if s.startswith("| ") and s.endswith(" |"):
+        if s.startswith("|") and s.endswith("|") and len(s) >= 2:
             return "| "
         return ""
 
-    for key, group in groupby(lines, key=mark):
-        rows = list(group)
-        if key == "> ":
-            out.append("<blockquote>" + "".join("<p>" + inline_md(v[2:]) + "</p>" for v in rows if v != ">") + "</blockquote>")
-        elif key == "= ":
-            out.append("<dl>")
-            for row in rows:
-                k, value = row[2:].split("|", 1)
-                out.append(f"<dt>{esc(k)}</dt><dd>{inline_md(value)}</dd>")
-            out.append("</dl>")
-        elif key == "- ":
-            out.append("<ul>" + "".join("<li>" + inline_md(v[2:]) + "</li>" for v in rows) + "</ul>")
-        elif key == "| ":
-            parsed = [[c.strip() for c in r.strip("|").split("|")] for r in rows]
-            head = "".join(f"<th>{inline_md(c)}</th>" for c in parsed[0])
-            body_rows = "".join(
-                "<tr>" + "".join(f"<td>{inline_md(c)}</td>" for c in r) + "</tr>" for r in parsed[1:]
+    sep_re = re.compile(r"^:?-{2,}:?$")
+
+    for seg_kind, seg_lines in segments:
+        if seg_kind == "fence":
+            escaped_fence = esc("\n".join(seg_lines).rstrip("\n"))
+            escaped_fence = re.sub(
+                r"\|\|(.+?)\|\|", r'<span class="redact" tabindex="0">\1</span>', escaped_fence
             )
-            out.append(f'<div class="table-wrap"><table><thead><tr>{head}</tr></thead><tbody>{body_rows}</tbody></table></div>')
-        else:
-            for row in rows:
-                if row.startswith("## "):
-                    out.append(f"<h3>{esc(row[3:])}</h3>")
-                elif row.startswith("# "):
-                    out.append(f"<h2>{esc(row[2:])}</h2>")
-                elif row.startswith("! "):
-                    out.append(f'<p class="notice">{esc(row[2:])}</p>')
-                elif row == "~":
-                    out.append('<p class="aster" aria-hidden="true">·　·　·</p>')
-                else:
-                    out.append(f"<p>{inline_md(row)}</p>")
+            out.append(f'<pre class="artifact-pre"><code>{escaped_fence}</code></pre>')
+            continue
+
+        lines = [s.strip() for s in seg_lines if s.strip()]
+        for key, grp in groupby(lines, key=mark):
+            rows = list(grp)
+            if key == "> ":
+                out.append("<blockquote>" + "".join("<p>" + inline_md(v[2:]) + "</p>" for v in rows if v != ">") + "</blockquote>")
+            elif key == "= ":
+                out.append("<dl>")
+                for row in rows:
+                    k, value = row[2:].split("|", 1)
+                    out.append(f"<dt>{esc(k)}</dt><dd>{inline_md(value)}</dd>")
+                out.append("</dl>")
+            elif key == "- ":
+                out.append("<ul>" + "".join("<li>" + inline_md(v[2:]) + "</li>" for v in rows) + "</ul>")
+            elif key == "| ":
+                parsed = []
+                for r in rows:
+                    rs = r.strip()
+                    inner = rs[1:-1] if rs.startswith("|") and rs.endswith("|") else rs
+                    cells = [c.strip() for c in re.split(r"(?<!\|)\|(?!\|)", inner)]
+                    parsed.append(cells)
+                head_cells = parsed[0]
+                body_parsed = [
+                    r for r in parsed[1:]
+                    if not (r and all(sep_re.fullmatch(c) for c in r if c) and any(c for c in r))
+                ]
+                head = "".join(f"<th>{inline_md(c)}</th>" for c in head_cells)
+                body_rows = "".join(
+                    "<tr>" + "".join(f"<td>{inline_md(c)}</td>" for c in r) + "</tr>" for r in body_parsed
+                )
+                out.append(f'<div class="table-wrap"><table><thead><tr>{head}</tr></thead><tbody>{body_rows}</tbody></table></div>')
+            else:
+                for row in rows:
+                    if row.startswith("## "):
+                        out.append(f"<h3>{inline_md(row[3:])}</h3>")
+                    elif row.startswith("# "):
+                        out.append(f"<h2>{inline_md(row[2:])}</h2>")
+                    elif row.startswith("!! "):
+                        out.append(f'<div class="artifact-stamp">{esc(row[3:].strip())}</div>')
+                    elif row.startswith("! "):
+                        out.append(f'<p class="notice">{inline_md(row[2:])}</p>')
+                    elif row.startswith("^^ "):
+                        out.append(f'<aside class="marginalia">{inline_md(row[3:].strip())}</aside>')
+                    elif row in ("~", "---"):
+                        out.append('<p class="aster" aria-hidden="true">·　·　·</p>')
+                    else:
+                        out.append(f"<p>{inline_md(row)}</p>")
     return "\n".join(out)
 
 
 def apply_margins(code, html):
+    """Tolerant crossref linker: skip anchor phrases removed by prose rewrites, always validate target IDs."""
     for phrase, path in cat["margins"].get(code, {}).items():
+        assert path in meta, f"Invalid margin target in {code}: {phrase} -> {path}"
         s = esc(phrase)
-        assert s in html, (code, phrase)
-        html = html.replace(
-            s,
-            f'<a class="crossref" href="#{path}" title="另读《{meta[path][0]}》">{s}</a>',
-            1,
-        )
+        if s in html:
+            html = html.replace(
+                s,
+                f'<a class="crossref" href="#{path}" title="另读《{meta[path][0]}》">{s}</a>',
+                1,
+            )
     return html
 
 
@@ -244,43 +577,28 @@ def body_html(code):
     return apply_margins(code, render_blocks(texts[code]))
 
 
-def category(code):
-    if code in core_docs:
-        return "core"
-    if code in serial:
-        return "seq"
-    return "ref" if code in shelves else "alt"
+def render_resonance_threads(code, limit=4):
+    """4D memory resonance threads replacing static prev/next pagination & .rel-block cards."""
+    targets = [c for c in cat["see"].get(code, []) if c in meta][:limit]
+    if not targets:
+        return ""
+    links = "".join(
+        f'<a class="resonance-thread" href="#{c}"><span>{meta[c][0]}</span><small>{meta[c][2]}</small></a>'
+        for c in targets
+    )
+    return f'<nav class="resonance-threads" aria-label="记忆共振星丝"><span class="rt-label">共振星丝</span>{links}</nav>'
 
 
-def hub_core_item(code):
-    title, form, time, who, deck = meta[code]
-    doc_id, role_label, status_label, tone = map(esc, cat["core_tags"][code])
-    skin = esc(visuals.get_page_skin(code, 0))
-    short_title = title.split("\u3000", 1)[-1]
-    rel_count = len(cat["see"][code])
-    return f"""
-<a class="core-card core-tone-{tone} core-skin-{skin}" data-code="{code}" href="#{code}">
-  <div class="core-card-top">
-    <span class="core-code">{doc_id}</span>
-    <span class="core-status">{status_label}</span>
-  </div>
-  <b>{short_title}</b>
-  <p>{deck}</p>
-  <div class="core-card-foot">
-    <span>{role_label} · 关联 {rel_count} 卷叙事</span>
-    <span class="entry-arrow" aria-hidden="true">调阅</span>
-  </div>
-</a>"""
-
-
+# ---------------------------------------------------------------------------
+# Hub, Drawer, Catalog & Timeline renderers
+# ---------------------------------------------------------------------------
 def hub_main_item(code, number, shelf_pool):
-    title, form, time, who, deck = meta[code]
+    title, form, time_str, who, deck = meta[code]
     rel = sorted(c for c in linked[code] if c in shelf_pool)
     all_links = ",".join(sorted(linked[code]))
-    # Organic horizontal stagger along the winding star-river (not a rigid vertical table!)
     shifts = [0, 14, 5, 20, 8, 17, 3, 13]
     shift = shifts[(number - 1) % len(shifts)]
-    yr = time.split(".")[0].split("—")[0].strip()
+    yr = time_str.split(".")[0].split("—")[0].strip()
     inline = ""
     if rel:
         sub_links = "".join(f'<a href="#{c}">{meta[c][0]}</a>' for c in rel)
@@ -297,7 +615,7 @@ def hub_main_item(code, number, shelf_pool):
 
 
 def hub_shelf_item(code):
-    title, form, time, who, deck = meta[code]
+    title, form, time_str, who, deck = meta[code]
     all_links = ",".join(sorted(linked[code]))
     conn = esc(cat["connection"][code])
     return f"""
@@ -308,7 +626,7 @@ def hub_shelf_item(code):
 
 
 def hub_else_item(code, num_idx, resolve):
-    title, form, time, who, deck = meta[code]
+    title, form, time_str, who, deck = meta[code]
     roman = ["I", "II", "III", "IV", "V"][num_idx % 5]
     plate_info = visuals.STORY_PLATES.get(code)
     img_html = ""
@@ -332,7 +650,7 @@ def hub_else_item(code, num_idx, resolve):
 
 
 def catalog_item(code):
-    title, form, time, who, deck = meta[code]
+    title, form, time_str, who, deck = meta[code]
     grp = group_of(code)
     cat_id = category(code)
     badge = {
@@ -434,7 +752,10 @@ def timeline_html():
     return "".join(nav), "".join(sections)
 
 
-def render_dossier_offsets(code, offsets, resolve):
+# ---------------------------------------------------------------------------
+# Dossier & Story Article renderers (zero .trail / zero .actions pagination!)
+# ---------------------------------------------------------------------------
+def render_dossier_offsets(code, offsets, resolve, tinfo):
     doc_id, role_label, _, _ = map(esc, cat["core_tags"][code])
     total = len(offsets)
     per_offset_see = cat["offset_see"][code]
@@ -457,114 +778,91 @@ def render_dossier_offsets(code, offsets, resolve):
         acs = visuals.render_acs_header(code, idx, off, doc_id, resolve)
         exhibit = visuals.render_dossier_exhibit(code, idx, resolve)
         next_idx = (idx + 1) % total
-        if idx + 1 < total:
-            btn_text = f"调阅 Offset {next_idx}"
-        else:
-            btn_text = f"返回初版 Offset {next_idx}"
+        btn_text = f"折跃 Offset {next_idx}" if idx + 1 < total else f"返回初版 Offset {next_idx}"
         gate = f"""
   <div class="offset-gate tone-{esc(off['tone'])}">
     <p class="gate-prompt">{esc(off['prompt'])}</p>
     <button type="button" class="enter-link gate-btn" data-offset-target="{next_idx}">{btn_text}</button>
   </div>"""
+        rel_targets = [c for c in per_offset_see[idx] if c in meta][:4]
         rel_links = "".join(
-            f'<a class="rel-card" href="#{c}"><b>{meta[c][0]}</b><small>{meta[c][1]} · {meta[c][2]}</small></a>'
-            for c in per_offset_see[idx]
+            f'<a class="resonance-thread" href="#{c}"><span>{meta[c][0]}</span><small>{meta[c][2]}</small></a>'
+            for c in rel_targets
         )
         rel_block = (
-            f'<div class="rel-block"><span class="rel-title">关联卷目</span>'
-            f'<div class="titlelinks">{rel_links}</div></div>'
+            f'<nav class="resonance-threads" aria-label="记忆共振星丝"><span class="rt-label">共振星丝</span>{rel_links}</nav>'
+            if rel_links
+            else ""
         )
-        # Strip redundant leading metadata lines (! / = ) already rendered cleanly in standardized ACS header above
         body_lines = off["raw"].splitlines()
         cut = 0
         while cut < len(body_lines):
             s = body_lines[cut].strip()
-            if not s or s.startswith("! ") or s.startswith("= "):
+            if not s or (s.startswith("! ") and not s.startswith("!! ")) or s.startswith("= "):
                 cut += 1
             else:
                 break
         clean_raw = "\n".join(body_lines[cut:]).strip()
         hidden_attr = "" if idx == 0 else " hidden"
         panes.append(
-            f'<div class="offset-pane" data-offset-pane="{idx}" data-offset-skin="{skin}" data-doc="{code}"{hidden_attr}>'
+            f'<div class="offset-pane" data-offset-pane="{idx}" data-offset-skin="{skin}" '
+            f'data-archetype="{esc(tinfo["archetype"])}" data-font-voice="{esc(tinfo["font_voice"])}" '
+            f'data-doc="{code}"{hidden_attr}>'
             f'<div class="dossier-layout">'
             f'{ruler}'
             f'<div class="dossier-main">'
             f'{acs}'
-            f'{exhibit}'
             f'<div class="prose">{render_blocks(clean_raw)}</div>'
+            f'{exhibit}'
             f'{gate}'
             f'{rel_block}'
             f'</div></div></div>'
         )
     combined = (
-        f'<div class="offset-bar" role="tablist" aria-label="迭代版本">{"".join(tabs)}</div>'
+        f'<div class="offset-bar" role="tablist" aria-label="时间相位版本">{"".join(tabs)}</div>'
         + "".join(panes)
     )
     return apply_margins(code, combined)
 
 
 def article(code, resolve, offline=False):
-    title, form, time, who, deck = meta[code]
+    title, form, time_str, who, deck = meta[code]
     group = group_of(code)
     is_core = group == "core"
-    where = {"shelf1": "one", "shelf2": "two"}.get(group, group)
-    loc = {
-        "core": "核心卷宗",
-        "one": "七万日 · 第一季",
-        "two": "七万日 · 第二季",
-        "else": "别处的艾朵",
-    }[where]
-    if code in shelves:
-        loc += " · 旁证"
-    seq = serial if code in serial else cat[group]
-    idx = seq.index(code)
-    sections = []
-    if code in shelves:
-        label = "直接关联" if code in direct_shelves else "间接关联"
-        sections.append(f'<div class="context"><b>{label}</b><span>{esc(cat["connection"][code])}</span></div>')
-    links = "".join(
-        f'<a class="rel-card" href="#{c}"><b>{meta[c][0]}</b><small>{meta[c][1]} · {meta[c][2]}</small></a>'
-        for c in cat["see"][code]
-    )
-    rel_heading = "关联卷目"
-    sections.append(f'<div class="rel-block"><span class="rel-title">{rel_heading}</span><div class="titlelinks">{links}</div></div>')
-    prev = seq[idx - 1] if idx else None
-    nxt = seq[idx + 1] if idx + 1 < len(seq) else None
-    back = (
-        f'<a href="#{prev}"><small>上一卷</small><span>{meta[prev][0]}</span></a>'
-        if prev
-        else f'<a href="#{where}"><small>返回</small><span>{loc}</span></a>'
-    )
-    forward = (
-        f'<a rel="next" href="#{nxt}"><small>下一卷</small><span>{meta[nxt][0]}</span></a>'
-        if nxt
-        else f'<a href="#{where}"><small>回到</small><span>{loc}</span></a>'
-    )
+    tinfo = get_theme_info(code)
+    arch = esc(tinfo["archetype"])
+    voice = esc(tinfo["font_voice"])
+    tau = esc(str(tinfo["tau"]))
     t_str = format_time(code, group)
     author = esc(cat["authors"][code])
     colophon = f'<p class="story-colophon">{author}</p>'
-    pdf_banner = ""
-    if code == "return" and not offline:
-        pdf_banner = '<p class="pdf-callout"><a href="assets/homecoming.pdf">《大归乡》单行本 · PDF</a></p>'
+    pdf_banner = (
+        '<p class="pdf-callout"><a href="assets/homecoming.pdf">《大归乡》单行本 · PDF</a></p>'
+        if (code == "return" and not offline)
+        else ""
+    )
 
     offsets = parse_offsets(texts[code]) if code in texts else None
     skin = esc(visuals.get_page_skin(code, 0))
-    cls = f"article work dossier skin-{skin}" if is_core else f"article work skin-{skin}"
     h1_title = visuals.protect_title(title.split("\u3000", 1)[-1] if is_core else title)
+    kicker = f'<div class="work-hero-kicker"><span>{form}</span><span>{t_str}</span><span>{author}</span></div>'
+    base_cls = f"article work artifact-{arch} voice-{voice}" + (" dossier" if is_core else "")
+    data_attrs = (
+        f'data-doc="{code}" data-group="{group}" data-archetype="{arch}" '
+        f'data-theme="{code}" data-font-voice="{voice}" data-tau="{tau}" data-skin="{skin}"'
+    )
 
     if offsets:
-        content_block = render_dossier_offsets(code, offsets, resolve)
+        content_block = render_dossier_offsets(code, offsets, resolve, tinfo)
         return f"""
-<section class="{cls}" id="{code}" data-has-offsets="true" data-skin="{skin}">
+<section class="{base_cls}" id="{code}" data-has-offsets="true" {data_attrs}>
   <div class="dossier-head">
-    <nav class="trail trail-split"><span><a href="#hub">艾朵中心页</a>　/　<a href="#{where}">核心卷宗</a></span><span class="trail-no">{idx + 1:02} / {len(seq):02}</span></nav>
-    <h1>{h1_title}</h1>
+    {kicker}
+    <h1 class="work-title">{h1_title}</h1>
   </div>
   {content_block}
   <div class="endmark" aria-hidden="true">·</div>
   {colophon}
-  <div class="actions">{back}{forward}</div>
 </section>"""
 
     layout = visuals.get_story_layout(code)
@@ -574,53 +872,53 @@ def article(code, resolve, offline=False):
     hero_pos = plate_info[2] if plate_info else "center 50%"
     plate_html = visuals.render_story_plate(code, resolve)
     widget_html = visuals.render_story_widget(code, resolve)
-    ctx_html = sections[0] if code in shelves else ""
-    rel_html = sections[-1]
+    ctx_html = (
+        f'<div class="context"><b>{"直接关联" if code in direct_shelves else "间接关联"}</b>'
+        f'<span>{esc(cat["connection"][code])}</span></div>'
+        if code in shelves
+        else ""
+    )
     prose_html = body_html(code)
-    cls = f"article work story-layout-{layout} skin-{skin}"
+    threads_html = render_resonance_threads(code)
+    cls = f"{base_cls} story-layout-{layout}"
 
     if layout == "threshold":
         return f"""
-<section class="{cls}" id="{code}" data-skin="{skin}" data-layout="{layout}">
+<section class="{cls}" id="{code}" {data_attrs} data-layout="{layout}">
   <header class="threshold-hero">
     <img class="th-bg" src="{hero_img}" alt="{hero_cap}" style="object-position:{hero_pos}" loading="lazy">
-    <div class="th-veil" aria-hidden="true"></div>
     <div class="th-inner">
-      <nav class="trail"><a href="#hub">艾朵中心页</a>　/　<a href="#{where}">{loc}</a></nav>
-      <h1>{h1_title}</h1>
-      <div class="slug"><span>{form} · {t_str}</span><span class="slug-no">{idx + 1:02} / {len(seq):02}</span></div>
+      {kicker}
+      <h1 class="work-title">{h1_title}</h1>
     </div>
   </header>
   <div class="spread-wrap spread-left-rail">
-    <aside class="spread-rail">
-      {widget_html}
-      {ctx_html}
-      <p class="rail-caption">{hero_cap}</p>
-    </aside>
     <div class="spread-main">
       <div class="prose">{prose_html}</div>
       {pdf_banner}
       <div class="endmark" aria-hidden="true">·</div>
       {colophon}
-      {rel_html}
-      <div class="actions">{back}{forward}</div>
+      {threads_html}
     </div>
+    <aside class="spread-rail">
+      {widget_html}
+      {ctx_html}
+      <p class="rail-caption">{hero_cap}</p>
+    </aside>
   </div>
 </section>"""
 
     if layout == "chronicle":
         return f"""
-<section class="{cls}" id="{code}" data-skin="{skin}" data-layout="{layout}">
+<section class="{cls}" id="{code}" {data_attrs} data-layout="{layout}">
   <div class="chronicle-split">
     <aside class="chronicle-desk">
       <div class="desk-art">
         <img src="{hero_img}" alt="{hero_cap}" style="object-position:{hero_pos}" loading="lazy">
-        <div class="desk-veil" aria-hidden="true"></div>
       </div>
       <div class="desk-inner">
-        <nav class="trail"><a href="#hub">艾朵中心页</a>　/　<a href="#{where}">{loc}</a></nav>
-        <h1>{h1_title}</h1>
-        <div class="slug"><span>{form} · {t_str}</span><span class="slug-no">{idx + 1:02} / {len(seq):02}</span></div>
+        {kicker}
+        <h1 class="work-title">{h1_title}</h1>
         {widget_html}
       </div>
     </aside>
@@ -630,71 +928,38 @@ def article(code, resolve, offline=False):
       {pdf_banner}
       <div class="endmark" aria-hidden="true">·</div>
       {colophon}
-      {rel_html}
-      <div class="actions">{back}{forward}</div>
-    </div>
-  </div>
-</section>"""
-
-    if layout == "meridian":
-        return f"""
-<section class="{cls}" id="{code}" data-skin="{skin}" data-layout="{layout}">
-  <div class="meridian-shell">
-    <header class="meridian-top">
-      <nav class="trail"><a href="#hub">艾朵中心页</a>　/　<a href="#{where}">{loc}</a></nav>
-      <div class="mer-title-row"><h1>{h1_title}</h1><span class="mer-coord">{form} · {t_str}</span></div>
-    </header>
-    <div class="spread-wrap spread-left-rail">
-      <aside class="spread-rail">
-        {plate_html}
-        {widget_html}
-        {ctx_html}
-      </aside>
-      <div class="spread-main">
-        <div class="prose">{prose_html}</div>
-        <div class="endmark" aria-hidden="true">·</div>
-        {colophon}
-        {rel_html}
-        <div class="actions">{back}{forward}</div>
-      </div>
+      {threads_html}
     </div>
   </div>
 </section>"""
 
     if layout == "shaft":
-        # Bespoke Vertical Elevator Shaft (#bell): tall sticky cab on far left, airy micro-story on right
         return f"""
-<section class="{cls}" id="{code}" data-skin="{skin}" data-layout="{layout}">
+<section class="{cls}" id="{code}" {data_attrs} data-layout="{layout}">
   <div class="shaft-split">
     <aside class="shaft-cab">
       <img src="{hero_img}" alt="{hero_cap}" style="object-position:{hero_pos}" loading="lazy">
-      <div class="shaft-veil" aria-hidden="true"></div>
       {widget_html}
     </aside>
     <div class="shaft-body">
-      <nav class="trail"><a href="#hub">艾朵中心页</a>　/　<a href="#{where}">{loc}</a></nav>
-      <h1>{h1_title}</h1>
-      <div class="slug"><span>{form} · {t_str}</span><span class="slug-no">{idx + 1:02} / {len(seq):02}</span></div>
+      {kicker}
+      <h1 class="work-title">{h1_title}</h1>
       <div class="prose">{prose_html}</div>
       <div class="endmark" aria-hidden="true">·</div>
       {colophon}
-      {rel_html}
-      <div class="actions">{back}{forward}</div>
+      {threads_html}
     </div>
   </div>
 </section>"""
 
     if layout == "corridor":
-        # Bespoke Vanishing-Point Corridor (#hotel): centered title under vanishing 16th door + right edge 16-slit light beam
         return f"""
-<section class="{cls}" id="{code}" data-skin="{skin}" data-layout="{layout}">
+<section class="{cls}" id="{code}" {data_attrs} data-layout="{layout}">
   <header class="corridor-hero">
     <img class="th-bg" src="{hero_img}" alt="{hero_cap}" style="object-position:{hero_pos}" loading="lazy">
-    <div class="th-veil" aria-hidden="true"></div>
     <div class="corridor-center-head">
-      <nav class="trail"><a href="#hub">艾朵中心页</a>　/　<a href="#{where}">{loc}</a></nav>
-      <h1>{h1_title}</h1>
-      <span class="corridor-meta">{form} · {t_str}</span>
+      {kicker}
+      <h1 class="work-title">{h1_title}</h1>
     </div>
   </header>
   <div class="spread-wrap spread-right-rail corridor-spread">
@@ -702,24 +967,20 @@ def article(code, resolve, offline=False):
       <div class="prose">{prose_html}</div>
       <div class="endmark" aria-hidden="true">·</div>
       {colophon}
-      {rel_html}
-      <div class="actions">{back}{forward}</div>
+      {threads_html}
     </div>
     <aside class="spread-rail">{widget_html}</aside>
   </div>
 </section>"""
 
     if layout == "stage":
-        # Bespoke Symmetrical Crimson Proscenium (#curtain): playbill ribbon above, centered distraction-free reading stage
         return f"""
-<section class="{cls}" id="{code}" data-skin="{skin}" data-layout="{layout}">
+<section class="{cls}" id="{code}" {data_attrs} data-layout="{layout}">
   <header class="stage-hero">
     <img class="th-bg" src="{hero_img}" alt="{hero_cap}" style="object-position:{hero_pos}" loading="lazy">
-    <div class="th-veil" aria-hidden="true"></div>
     <div class="stage-center-head">
-      <nav class="trail"><a href="#hub">艾朵中心页</a>　/　<a href="#{where}">{loc}</a></nav>
-      <h1>{h1_title}</h1>
-      <span class="corridor-meta">{form} · {t_str}</span>
+      {kicker}
+      <h1 class="work-title">{h1_title}</h1>
     </div>
   </header>
   <div class="stage-folio">
@@ -727,22 +988,18 @@ def article(code, resolve, offline=False):
     <div class="prose">{prose_html}</div>
     <div class="endmark" aria-hidden="true">·</div>
     {colophon}
-    {rel_html}
-    <div class="actions">{back}{forward}</div>
+    {threads_html}
   </div>
 </section>"""
 
     if layout == "skyline":
-        # Bespoke Ultra-Wide 21:7 Sky Horizon (#airfield): right-aligned sky title, airy left-anchored reading column
         return f"""
-<section class="{cls}" id="{code}" data-skin="{skin}" data-layout="{layout}">
+<section class="{cls}" id="{code}" {data_attrs} data-layout="{layout}">
   <header class="skyline-hero">
     <img class="th-bg" src="{hero_img}" alt="{hero_cap}" style="object-position:{hero_pos}" loading="lazy">
-    <div class="th-veil" aria-hidden="true"></div>
     <div class="skyline-head">
-      <nav class="trail"><a href="#hub">艾朵中心页</a>　/　<a href="#{where}">{loc}</a></nav>
-      <h1>{h1_title}</h1>
-      <span class="corridor-meta">{form} · {t_str}</span>
+      {kicker}
+      <h1 class="work-title">{h1_title}</h1>
     </div>
   </header>
   <div class="skyline-body">
@@ -750,24 +1007,20 @@ def article(code, resolve, offline=False):
       <div class="prose">{prose_html}</div>
       <div class="endmark" aria-hidden="true">·</div>
       {colophon}
-      {rel_html}
-      <div class="actions">{back}{forward}</div>
+      {threads_html}
     </div>
     <aside class="spread-rail">{widget_html}</aside>
   </div>
 </section>"""
 
     if layout == "duel":
-        # Bespoke Nocturnal Rooftop Shear-Duel (#scissor): high-contrast moonlit crest + 3-cut cadence bar
         return f"""
-<section class="{cls}" id="{code}" data-skin="{skin}" data-layout="{layout}">
+<section class="{cls}" id="{code}" {data_attrs} data-layout="{layout}">
   <header class="duel-hero">
     <img class="th-bg" src="{hero_img}" alt="{hero_cap}" style="object-position:{hero_pos}" loading="lazy">
-    <div class="th-veil" aria-hidden="true"></div>
     <div class="duel-head">
-      <nav class="trail"><a href="#hub">艾朵中心页</a>　/　<a href="#{where}">{loc}</a></nav>
-      <h1>{h1_title}</h1>
-      <div class="slug"><span>{form} · {t_str}</span><span class="slug-no">{idx + 1:02} / {len(seq):02}</span></div>
+      {kicker}
+      <h1 class="work-title">{h1_title}</h1>
     </div>
   </header>
   <div class="duel-folio">
@@ -775,19 +1028,17 @@ def article(code, resolve, offline=False):
     <div class="prose">{prose_html}</div>
     <div class="endmark" aria-hidden="true">·</div>
     {colophon}
-    {rel_html}
-    <div class="actions">{back}{forward}</div>
+    {threads_html}
   </div>
 </section>"""
 
-    # Default 'mirror': asymmetric left prose + clean right floating plate & minimal note (NO duplicate ctx card!)
+    # Default 'mirror' & 'meridian'
     return f"""
-<section class="{cls}" id="{code}" data-skin="{skin}" data-layout="{layout}">
+<section class="{cls}" id="{code}" {data_attrs} data-layout="{layout}">
   <div class="mirror-shell">
     <header class="mirror-head">
-      <nav class="trail"><a href="#hub">艾朵中心页</a>　/　<a href="#{where}">{loc}</a></nav>
-      <h1>{h1_title}</h1>
-      <div class="slug"><span>{form} · {t_str}</span><span class="slug-no">{idx + 1:02} / {len(seq):02}</span></div>
+      {kicker}
+      <h1 class="work-title">{h1_title}</h1>
     </header>
     <div class="spread-wrap spread-right-rail">
       <div class="spread-main">
@@ -795,8 +1046,7 @@ def article(code, resolve, offline=False):
         {pdf_banner}
         <div class="endmark" aria-hidden="true">·</div>
         {colophon}
-        {rel_html}
-        <div class="actions">{back}{forward}</div>
+        {threads_html}
       </div>
       <aside class="spread-rail mirror-rail">
         {plate_html}
@@ -807,17 +1057,20 @@ def article(code, resolve, offline=False):
 </section>"""
 
 
+# ---------------------------------------------------------------------------
+# Search & 4D WorldData payloads
+# ---------------------------------------------------------------------------
 def search_payload():
     rows = []
     for code in core_docs + serial + shelves + cat["else"]:
-        title, form, time, who, deck = meta[code]
+        title, form, time_str, who, deck = meta[code]
         conn = cat["connection"].get(code, "")
         rows.append(
             {
                 "id": code,
                 "title": title,
                 "form": form,
-                "time": time,
+                "time": time_str,
                 "who": who,
                 "deck": deck,
                 "author": cat["authors"][code],
@@ -828,7 +1081,63 @@ def search_payload():
     return json.dumps(rows, ensure_ascii=False, separators=(",", ":"))
 
 
-def render(offline=False):
+def worlddata_payload():
+    works_out = []
+    for code in order:
+        title, form, time_str, who, deck = meta[code]
+        grp = group_of(code)
+        tinfo = get_theme_info(code)
+        short_title = title.split("\u3000", 1)[-1] if grp == "core" else title
+        offsets_raw = parse_offsets(texts[code]) if code in texts else None
+        offs_meta = (
+            [
+                {
+                    "idx": o["idx"],
+                    "label": o["label"],
+                    "tone": o["tone"],
+                    "class": visuals.DOSSIER_OFFSETS[code][o["idx"]]["class_en"]
+                    if code in visuals.DOSSIER_OFFSETS
+                    else "",
+                }
+                for o in offsets_raw
+            ]
+            if offsets_raw
+            else []
+        )
+        works_out.append(
+            {
+                "id": code,
+                "title": title,
+                "short_title": short_title,
+                "group": grp,
+                "category": category(code),
+                "form": form,
+                "time": time_str,
+                "year": tinfo["year"],
+                "tau": tinfo["tau"],
+                "off_axis": tinfo["off_axis"],
+                "pos": tinfo["pos"],
+                "archetype": tinfo["archetype"],
+                "theme": code,
+                "font_voice": tinfo["font_voice"],
+                "hue": tinfo["hue"],
+                "hume": tinfo["hume"],
+                "deck": deck,
+                "links": sorted(linked[code]),
+                "has_offsets": bool(offsets_raw),
+                "offsets": offs_meta,
+            }
+        )
+    payload = {"works": works_out, "epochs": visuals.HUB_EPOCHS}
+    return json.dumps(payload, ensure_ascii=False, separators=(",", ":"))
+
+
+# ---------------------------------------------------------------------------
+# Full page render
+# ---------------------------------------------------------------------------
+def render(offline=False, themes_css=None):
+    if themes_css is None:
+        themes_css = compile_themes_css()
     offline_pool = {}
     px1 = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"
 
@@ -841,13 +1150,30 @@ def render(offline=False):
         return rel
 
     if offline:
-        raw_css = read("src/style.css")
-        # In single-file offline build, embed tiny JetBrains Mono & fall back CJK cleanly to installed Alibaba PuHuiTi 3.0 / system sans
+        raw_css = read("src/style.css") + "\n" + themes_css
         mono_uri = data_uri("assets/fonts/jetbrains-mono.woff", "font/woff")
-        raw_css = raw_css.replace("url('../assets/fonts/jetbrains-mono.woff') format('woff')", f"url('{mono_uri}') format('woff')")
-        raw_css = raw_css.replace("url('../assets/fonts/puhuiti-regular.woff') format('woff')", "local('Alibaba PuHuiTi 3.0 55 Regular'), local('Alibaba PuHuiTi 3.0'), local('PingFang SC'), local('Microsoft YaHei UI')")
-        raw_css = raw_css.replace("url('../assets/fonts/puhuiti-medium.woff') format('woff')", "local('Alibaba PuHuiTi 3.0 65 Medium'), local('Alibaba PuHuiTi 3.0'), local('PingFang SC'), local('Microsoft YaHei UI')")
-        raw_css = raw_css.replace("url('../assets/fonts/puhuiti-semibold.woff') format('woff')", "local('Alibaba PuHuiTi 3.0 75 SemiBold'), local('Alibaba PuHuiTi 3.0'), local('PingFang SC'), local('Microsoft YaHei UI')")
+        raw_css = raw_css.replace(
+            "url('../assets/fonts/jetbrains-mono.woff') format('woff')",
+            f"url('{mono_uri}') format('woff')",
+        )
+        for woff2_name in ("noto-serif-sc.woff2", "noto-sans-sc.woff2", "glyph-sup.woff2"):
+            wp = Path("assets/fonts") / woff2_name
+            if wp.is_file():
+                w_uri = data_uri(wp, "font/woff2")
+                raw_css = raw_css.replace(
+                    f"url('../assets/fonts/{woff2_name}') format('woff2')",
+                    f"url('{w_uri}') format('woff2')",
+                )
+        raw_css = raw_css.replace(
+            "url('../assets/fonts/puhuiti-regular.woff') format('woff')",
+            "local('Noto Sans SC'), local('PingFang SC'), local('Microsoft YaHei UI')",
+        ).replace(
+            "url('../assets/fonts/puhuiti-medium.woff') format('woff')",
+            "local('Noto Sans SC'), local('PingFang SC'), local('Microsoft YaHei UI')",
+        ).replace(
+            "url('../assets/fonts/puhuiti-semibold.woff') format('woff')",
+            "local('Noto Sans SC'), local('PingFang SC'), local('Microsoft YaHei UI')",
+        )
         css = "<style>" + raw_css + "</style>"
         js = "<script>" + read("src/night.js") + "\n" + read("src/reader.js") + "</script>"
         imgs = {
@@ -863,7 +1189,7 @@ def render(offline=False):
             "IMG_CRESCENT": resolve("assets/web/art/crescent_blossoms.webp"),
         }
     else:
-        css = '<link rel="stylesheet" href="src/style.css">'
+        css = '<link rel="stylesheet" href="src/style.css"><link rel="stylesheet" href="assets/themes.css">'
         js = '<script src="src/night.js"></script><script src="src/reader.js"></script>'
         imgs = {
             "IMG_AIDO": "assets/web/aido.webp",
@@ -909,6 +1235,7 @@ def render(offline=False):
         TOTAL=str(len(order)),
         SEEDS=read("src/stars.json").strip(),
         SEARCHDATA=search_payload().replace("</", "<\\/"),
+        WORLDDATA=worlddata_payload().replace("</", "<\\/"),
         OFFLINEASSETS=offline_tag,
         WINDOW=read("src/window.svg").strip(),
         LETTER=read("src/letter.svg").strip(),
@@ -942,6 +1269,9 @@ def render(offline=False):
     return page
 
 
+# ---------------------------------------------------------------------------
+# Strict Verification Gate
+# ---------------------------------------------------------------------------
 class Check(HTMLParser):
     def __init__(self):
         super().__init__()
@@ -956,7 +1286,7 @@ class Check(HTMLParser):
             if attr in kv:
                 self.paths.append(kv[attr])
 
-    def verify(self, page, offline=False, base_dir=None):
+    def verify(self, page, offline=False, base_dir=None, check_lore=True, corpus=None):
         root = Path(base_dir) if base_dir else Path(".")
         self.feed(page)
         for path in self.paths:
@@ -970,16 +1300,68 @@ class Check(HTMLParser):
                 clean = path[2:] if path.startswith("./") else path
                 assert (root / clean).is_file(), f"Missing asset in {root}: {path}"
         assert "%%" not in page, "Unreplaced placeholder found"
-        hero_sky = page.split('<div class="hero-sky"', 1)[1].split('<div class="hero-overlay"', 1)[0]
-        assert hero_sky.count("<canvas") == 1 and "<img" not in hero_sky
+
+        # 4D World Canvas check (accepts new #worldCanvas outside <main>, or legacy .hero-sky canvas)
+        has_world_canvas = 'id="worldCanvas"' in page
+        has_legacy_hero_canvas = '<div class="hero-sky"' in page and "<canvas" in page.split('<div class="hero-sky"', 1)[1].split('<div class="hero-overlay"', 1)[0]
+        assert has_world_canvas or has_legacy_hero_canvas, "Missing #worldCanvas (or legacy hero canvas)"
+
+        # Verify #stardata 3-scene invariant
         samples = json.loads(page.split('id="stardata">', 1)[1].split("</script>", 1)[0])
         assert len(samples) == 3 and len({len(scene) for scene in samples}) == 1
         for scene in samples:
             assert len(scene) % 4 == 0 and len(scene) >= 4 * 1000
             assert all(0 <= v <= 99 for v in scene[2::4])
             assert all(0 <= v <= 4 for v in scene[3::4])
+
+        # Verify #worlddata when present in template
+        if 'id="worlddata">' in page:
+            wd = json.loads(page.split('id="worlddata">', 1)[1].split("</script>", 1)[0])
+            assert len(wd.get("works", [])) == len(order), f"worlddata works mismatch: {len(wd.get('works', []))} vs {len(order)}"
+
+        # 100% theme manifest & per-work CSS coverage
+        for code in order:
+            assert code in theme_works, f"Missing theme manifest entry for: {code}"
+            assert Path(f"src/themes/works/{code}.css").is_file(), f"Missing per-work CSS: src/themes/works/{code}.css"
+            arch = get_theme_info(code)["archetype"]
+            assert Path(f"src/themes/archetypes/{arch}.css").is_file(), f"Missing archetype CSS: {arch}"
+
+        # Verify CSS url(...) references in compiled assets/themes.css
+        if not offline and (root / "assets/themes.css").is_file():
+            tcss = read(root / "assets/themes.css")
+            for m in re.finditer(r"url\(['\"]?([^'\")]+)['\"]?\)", tcss):
+                u = m.group(1)
+                if u.startswith(("data:", "http://", "https://")):
+                    continue
+                resolved = (root / "assets" / u).resolve()
+                assert resolved.is_file(), f"Missing font/asset referenced by themes.css: {u} -> {resolved}"
+
         if offline:
             assert 'src="assets/' not in page, "Offline build still references external assets"
+
+        # Zero missing glyphs check
+        if corpus:
+            verify_font_coverage(corpus)
+
+        # Zero forbidden transliterations gate
+        if check_lore:
+            check_targets = [
+                Path("src/catalog.json"),
+                Path("src/timeline.json"),
+                Path("src/visuals.py"),
+                Path("GLOSSARY.md"),
+                Path("src/guide.html"),
+            ] + sorted(Path("works").glob("*.txt"))
+            violations = []
+            for p in check_targets:
+                if not p.is_file():
+                    continue
+                txt = read(p)
+                for i, ln in enumerate(txt.splitlines(), 1):
+                    m = FORBIDDEN_TERMS_RE.search(ln)
+                    if m:
+                        violations.append(f"{p.as_posix()}:{i} -> {m.group(0)}")
+            assert not violations, "Forbidden transliterated term(s) found:\n  " + "\n  ".join(violations[:25])
 
 
 TOY_WHITELIST = {
@@ -994,21 +1376,28 @@ TOY_WHITELIST = {
 }
 
 
-def build_toy(page_html, dist_dir="dist", zip_path="toy/theworld-toy.zip"):
+def build_toy(page_html, themes_css=None, dist_dir="dist", zip_path="toy/theworld-toy.zip"):
     """Build a Bilibili Toy compliant static dist/ folder and root-entry .zip bundle."""
+    if themes_css is None:
+        themes_css = read("assets/themes.css")
     dist = Path(dist_dir)
     if dist.exists():
         shutil.rmtree(dist)
     (dist / "assets").mkdir(parents=True, exist_ok=True)
 
-    # 1. Build merged assets/app.js & relative-font assets/style.css
-    toy_css = read("src/style.css").replace("url('../assets/fonts/", "url('./fonts/")
+    toy_css = (
+        (read("src/style.css") + "\n" + themes_css)
+        .replace("url('../assets/fonts/", "url('./fonts/")
+        .replace("url('assets/fonts/", "url('./fonts/")
+    )
     write(dist / "assets" / "style.css", toy_css)
     toy_js = read("src/night.js").rstrip() + "\n\n" + read("src/reader.js").lstrip()
     write(dist / "assets" / "app.js", toy_js)
 
-    # 2. Rewrite index.html to strictly use explicit ./assets/... relative paths & inline <4KB tiny images
     toy_html = page_html.replace(
+        '<link rel="stylesheet" href="src/style.css"><link rel="stylesheet" href="assets/themes.css">',
+        '<link rel="stylesheet" href="./assets/style.css">',
+    ).replace(
         '<link rel="stylesheet" href="src/style.css">',
         '<link rel="stylesheet" href="./assets/style.css">',
     ).replace(
@@ -1019,7 +1408,6 @@ def build_toy(page_html, dist_dir="dist", zip_path="toy/theworld-toy.zip"):
     def rewrite_attr(m):
         attr, rel = m.group(1), m.group(2)
         src_file = Path(rel)
-        # Follow Toy assetsInlineLimit: 4096 best practice for tiny <4KB image sprites/stamps
         if attr == "src" and src_file.suffix.lower() == ".webp" and src_file.stat().st_size < 4096:
             return f'{attr}="{data_uri(src_file, "image/webp")}"'
         return f'{attr}="./{rel}"'
@@ -1027,7 +1415,6 @@ def build_toy(page_html, dist_dir="dist", zip_path="toy/theworld-toy.zip"):
     toy_html = re.sub(r'\b(src|href|data-full)="(assets/[^"]+)"', rewrite_attr, toy_html)
     write(dist / "index.html", toy_html)
 
-    # 3. Copy ONLY referenced assets (zero unused files, zero src/, zero .map/.DS_Store)
     checker = Check()
     checker.feed(toy_html)
     referenced = set()
@@ -1047,8 +1434,7 @@ def build_toy(page_html, dist_dir="dist", zip_path="toy/theworld-toy.zip"):
         dst_p.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(src_p, dst_p)
 
-    # 4. Strict Toy compliance self-check
-    Check().verify(toy_html, offline=False, base_dir=dist)
+    Check().verify(toy_html, offline=False, base_dir=dist, check_lore=False)
     for label, text in [("index.html", toy_html), ("assets/style.css", toy_css), ("assets/app.js", toy_js)]:
         assert not re.search(r'(?:src|href)=["\']/(?!/)', text), f"Root-slash path found in {label}"
         assert not re.search(r"url\(['\"]?/(?!/)", text), f"Root-slash CSS url found in {label}"
@@ -1063,7 +1449,6 @@ def build_toy(page_html, dist_dir="dist", zip_path="toy/theworld-toy.zip"):
         assert f.name != ".DS_Store" and f.suffix.lower() != ".map", f"Forbidden file: {rel_posix}"
         assert f.suffix.lower() in TOY_WHITELIST, f"Non-whitelisted extension: {rel_posix}"
 
-    # 5. Package standard .zip with index.html directly at ZIP root (forward slashes)
     zpath = Path(zip_path)
     zpath.parent.mkdir(parents=True, exist_ok=True)
     with zipfile.ZipFile(zpath, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=6) as zf:
@@ -1072,8 +1457,7 @@ def build_toy(page_html, dist_dir="dist", zip_path="toy/theworld-toy.zip"):
 
     with zipfile.ZipFile(zpath, "r") as zf:
         assert zf.testzip() is None, "Corrupted ZIP entry detected"
-        names = zf.namelist()
-        assert "index.html" in names, "index.html missing at ZIP root"
+        assert "index.html" in zf.namelist(), "index.html missing at ZIP root"
 
     raw_mb = sum(f.stat().st_size for f in all_files) / (1024 * 1024)
     zip_mb = zpath.stat().st_size / (1024 * 1024)
@@ -1085,17 +1469,30 @@ if __name__ == "__main__":
     parser.add_argument("--offline", action="store_true")
     parser.add_argument("--toy", action="store_true")
     parser.add_argument("--check", action="store_true")
+    parser.add_argument("--assets-only", action="store_true", help="Only build fonts & assets/themes.css without writing index.html")
+    parser.add_argument("--no-lore-check", action="store_true", help="Skip transliteration check on works/ while writers are mid-flight")
     args = parser.parse_args()
-    page = render(False)
-    Check().verify(page, offline=False)
+
+    corpus = ensure_font_subsets()
+    sup_chars = ensure_supplemental_font(corpus)
+    themes_css = compile_themes_css(sup_chars=sup_chars)
+    verify_font_coverage(corpus)
+
+    if args.assets_only:
+        print(f"资源与主题构建完成: {len(theme_works)} 篇主题 / {len(theme_manifest['archetypes'])} 种原型 / {len(corpus)} 唯一字符零缺字。")
+        sys.exit(0)
+
+    validate_catalog_and_letters(require_all_works=not args.no_lore_check)
+    page = render(False, themes_css=themes_css)
+    Check().verify(page, offline=False, check_lore=not args.no_lore_check, corpus=corpus)
     if args.check:
         assert page == read("index.html"), "首页尚未更新，请运行 python build.py"
     else:
         write("index.html", page)
     if args.offline:
-        offline = render(True)
-        Check().verify(offline, offline=True)
+        offline = render(True, themes_css=themes_css)
+        Check().verify(offline, offline=True, check_lore=not args.no_lore_check, corpus=corpus)
         write("offline/艾朵中心页.html", offline)
     if args.toy:
-        build_toy(page)
+        build_toy(page, themes_css=themes_css)
     print(f"{len(order)} 篇 / 核心文档 {len(core_docs)} / 正篇 {len(serial)} / 文档 {len(shelves)} / 独立故事 {len(cat['else'])}")

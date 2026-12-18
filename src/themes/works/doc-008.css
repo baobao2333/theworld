@@ -1,0 +1,16 @@
+/* Work theme · doc-008 (lithic-stele / serif) */
+.article.work[data-theme="doc-008"] {
+  --t-accent: #a6cce6;
+  --t-accent-2: #d8c49e;
+  --t-edge-glow: rgba(166,204,230, 0.11);
+  --wash-x: 50%;
+  --wash-y: 28%;
+  --t-measure: 34em;
+}
+body:not(.dark) .article.work[data-theme="doc-008"] {
+  --t-accent: #2d5570;
+  --t-edge-glow: rgba(166,204,230, 0.07);
+}
+[data-theme="doc-008"] .dossier-layout { display: block; max-width: 44em; margin: 0 auto; }
+[data-theme="doc-008"] .hume-ruler { display: flex; align-items: center; gap: 1em; margin: 0.4em 0 1.2em; }
+[data-theme="doc-008"] .hr-track { display: none; }

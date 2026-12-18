@@ -1,0 +1,82 @@
+/* ==========================================================================
+   Archetype 11 · duel-broadsheet
+   雨夜号外与动作切分卷：高对比斜切银锋光线、动势错位节拍与锐利墨韵
+   ========================================================================== */
+
+[data-archetype="duel-broadsheet"] {
+  --t-accent: #e0e8f5;
+  --t-accent-2: #e6b87a;
+  --t-accent-alert: #d87a8c;
+  --t-edge-glow: rgba(210, 224, 248, 0.11);
+  --t-measure: 38em;
+  --wash-x: 40%;
+  --wash-y: 26%;
+}
+body:not(.dark) [data-archetype="duel-broadsheet"] {
+  --t-accent: #1d2638;
+  --t-accent-2: #8a561a;
+  --t-accent-alert: #8f2a42;
+  --t-edge-glow: rgba(29, 38, 56, 0.09);
+}
+
+[data-archetype="duel-broadsheet"]::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 360px;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(
+    118deg,
+    transparent 38%,
+    color-mix(in srgb, var(--t-accent) 9%, transparent) 38.4%,
+    transparent 39.2%
+  );
+  -webkit-mask-image: linear-gradient(180deg, #000 10%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 10%, transparent 100%);
+}
+
+[data-archetype="duel-broadsheet"] .work-title {
+  font-family: var(--t-serif);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+}
+[data-archetype="duel-broadsheet"] .prose {
+  font-family: var(--t-sans);
+  font-size: clamp(15.5px, 1.12vw, 18px);
+  line-height: 1.92;
+}
+[data-archetype="duel-broadsheet"] .prose > p:nth-of-type(3n + 2) {
+  margin-left: clamp(0px, 2.8vw, 34px);
+}
+[data-archetype="duel-broadsheet"] .prose blockquote {
+  font-family: var(--t-serif);
+  font-size: 1.05em;
+  border-left: 2px solid var(--t-accent);
+  color: var(--t-ink);
+}
+[data-archetype="duel-broadsheet"] .sc-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5em 1.4em;
+  margin-bottom: 0.6em;
+}
+[data-archetype="duel-broadsheet"] .sc-cut {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.4em;
+  font-size: 0.8rem;
+  color: var(--t-ink-faint);
+  cursor: pointer;
+}
+[data-archetype="duel-broadsheet"] .sc-cut em {
+  font-family: var(--t-mono), var(--t-sans);
+  font-style: normal;
+  color: var(--t-accent-2);
+}
+[data-archetype="duel-broadsheet"] .sc-cut[aria-pressed="true"] {
+  color: var(--t-ink);
+  border-bottom: 1px solid var(--t-accent);
+}

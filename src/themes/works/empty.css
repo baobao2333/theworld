@@ -1,0 +1,15 @@
+/* Work theme · empty (scrapbook-collage / editorial) */
+.article.work[data-theme="empty"] {
+  --t-accent: #d8b896;
+  --t-accent-2: #98b0c4;
+  --t-edge-glow: rgba(216,184,150, 0.11);
+  --wash-x: 26%;
+  --wash-y: 28%;
+  --t-measure: 35em;
+}
+body:not(.dark) .article.work[data-theme="empty"] {
+  --t-accent: #7a522c;
+  --t-edge-glow: rgba(216,184,150, 0.07);
+}
+@media (min-width: 960px) { .article.work[data-theme="empty"] .prose { margin-left: 2%; } }
+[data-theme="empty"] .prose dl { border-top: 1px dashed rgba(216,184,150,0.28); padding-top: 0.8em; }

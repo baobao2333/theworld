@@ -1,0 +1,15 @@
+/* Work theme · doc-007 (observatory-dossier / sans) */
+.article.work[data-theme="doc-007"] {
+  --t-accent: #f0b174;
+  --t-accent-2: #8db4c8;
+  --t-edge-glow: rgba(240,177,116, 0.11);
+  --wash-x: 22%;
+  --wash-y: 22%;
+  --t-measure: 39em;
+}
+body:not(.dark) .article.work[data-theme="doc-007"] {
+  --t-accent: #8d4e16;
+  --t-edge-glow: rgba(240,177,116, 0.07);
+}
+[data-theme="doc-007"] .offset-pane[data-offset-pane="1"] { --t-accent: #f4d68c; --t-accent-2: #9ad8cc; }
+[data-theme="doc-007"] .offset-pane[data-offset-pane="1"]::after { content: ""; position: absolute; left: 8%; top: 14%; width: 220px; height: 220px; z-index: -1; pointer-events: none; background: radial-gradient(circle, rgba(244,214,140,0.12), transparent 68%); }

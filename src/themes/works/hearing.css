@@ -1,0 +1,14 @@
+/* Work theme · hearing (hearing-transcript / sans) */
+.article.work[data-theme="hearing"] {
+  --t-accent: #c4d0e6;
+  --t-accent-2: #e8bc88;
+  --t-edge-glow: rgba(196,208,230, 0.11);
+  --wash-x: 24%;
+  --wash-y: 24%;
+  --t-measure: 39em;
+}
+body:not(.dark) .article.work[data-theme="hearing"] {
+  --t-accent: #3a4c6e;
+  --t-edge-glow: rgba(196,208,230, 0.07);
+}
+[data-theme="hearing"] .prose blockquote { border-left-color: rgba(232,188,136,0.58); }

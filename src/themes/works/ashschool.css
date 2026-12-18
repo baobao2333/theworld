@@ -1,0 +1,14 @@
+/* Work theme · ashschool (tactical-relay / mono) */
+.article.work[data-theme="ashschool"] {
+  --t-accent: #f0aa72;
+  --t-accent-2: #e8d29c;
+  --t-edge-glow: rgba(240,170,114, 0.11);
+  --wash-x: 34%;
+  --wash-y: 28%;
+  --t-measure: 40em;
+}
+body:not(.dark) .article.work[data-theme="ashschool"] {
+  --t-accent: #8c4416;
+  --t-edge-glow: rgba(240,170,114, 0.07);
+}
+[data-theme="ashschool"]::after { opacity: 0.65; }

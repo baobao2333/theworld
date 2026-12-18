@@ -1,0 +1,68 @@
+/* ==========================================================================
+   Archetype 07 · lithic-stele
+   古石刻与残碑铭文：玄武岩冷晕、轻微阴刻浮雕文字光影、碑裂遮罩与舒朗铭文行距
+   ========================================================================== */
+
+[data-archetype="lithic-stele"] {
+  --t-accent: #c8cfd8;
+  --t-accent-2: #d8c29d;
+  --t-edge-glow: rgba(180, 192, 206, 0.08);
+  --t-measure: 31em;
+  --wash-x: 50%;
+  --wash-y: 38%;
+}
+body:not(.dark) [data-archetype="lithic-stele"] {
+  --t-accent: #464e58;
+  --t-accent-2: #765c34;
+  --t-edge-glow: rgba(70, 78, 88, 0.08);
+}
+
+[data-archetype="lithic-stele"] .work-title {
+  font-family: var(--t-serif);
+  letter-spacing: 0.14em;
+  font-weight: 500;
+}
+
+[data-archetype="lithic-stele"] .prose {
+  font-family: var(--t-serif);
+  font-size: clamp(16px, 1.2vw, 19px);
+  line-height: 2.15;
+  letter-spacing: 0.05em;
+  text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.42), 0 1px 0 rgba(255, 255, 255, 0.06);
+  position: relative;
+  padding: clamp(12px, 2vw, 28px) 0;
+}
+body:not(.dark) [data-archetype="lithic-stele"] .prose {
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.6), 0 -0.5px 0 rgba(0, 0, 0, 0.14);
+}
+
+[data-archetype="lithic-stele"] .prose::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: min(140px, 40%);
+  height: 1px;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--t-accent) 45%, transparent), transparent);
+}
+[data-archetype="lithic-stele"] .prose h2 {
+  font-family: var(--t-serif);
+  font-size: 1rem;
+  letter-spacing: 0.22em;
+  color: var(--t-accent-2);
+  margin: 2.6em 0 1em;
+}
+[data-archetype="lithic-stele"] .prose blockquote {
+  border-left-width: 1px;
+  border-left-color: color-mix(in srgb, var(--t-accent) 34%, transparent);
+  letter-spacing: 0.07em;
+}
+[data-archetype="lithic-stele"] .stone-slab {
+  position: relative;
+  padding: 1.2em 0 1.2em 1em;
+  border-left: 1px solid color-mix(in srgb, var(--t-accent) 30%, transparent);
+  cursor: pointer;
+}
+[data-archetype="lithic-stele"] .stone-slab:hover .ck-status {
+  color: var(--t-ink);
+}

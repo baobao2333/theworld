@@ -1,0 +1,16 @@
+/* Work theme · doc-003 (academic-folio / serif) */
+.article.work[data-theme="doc-003"] {
+  --t-accent: #89d4d4;
+  --t-accent-2: #d8c298;
+  --t-edge-glow: rgba(137,212,212, 0.11);
+  --wash-x: 50%;
+  --wash-y: 14%;
+  --t-measure: 60em;
+}
+body:not(.dark) .article.work[data-theme="doc-003"] {
+  --t-accent: #1f6869;
+  --t-edge-glow: rgba(137,212,212, 0.07);
+}
+[data-theme="doc-003"] .offset-pane[data-offset-pane="1"] { --t-accent: #e07b82; --t-accent-2: #c9b59c; }
+[data-theme="doc-003"] .offset-pane[data-offset-pane="1"] .work-title { text-decoration: line-through rgba(224,123,130,0.45) 1.5px; }
+body:not(.dark) [data-theme="doc-003"] .offset-pane[data-offset-pane="1"] { --t-accent: #9a2f39; }

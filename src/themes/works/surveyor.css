@@ -1,0 +1,15 @@
+/* Work theme · surveyor (academic-folio / serif) */
+.article.work[data-theme="surveyor"] {
+  --t-accent: #e4be76;
+  --t-accent-2: #9cb0c4;
+  --t-edge-glow: rgba(228,190,118, 0.11);
+  --wash-x: 26%;
+  --wash-y: 22%;
+  --t-measure: 60em;
+}
+body:not(.dark) .article.work[data-theme="surveyor"] {
+  --t-accent: #825818;
+  --t-edge-glow: rgba(228,190,118, 0.07);
+}
+[data-theme="surveyor"]::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: linear-gradient(90deg, rgba(228,190,118,0.065), transparent 45%, rgba(156,176,196,0.055) 100%); }
+[data-theme="surveyor"] .artifact-stamp { --t-stamp-color: #d8a254; --stamp-rot: -1.8deg; }
