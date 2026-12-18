@@ -26,8 +26,8 @@ body:not(.dark) [data-archetype="observatory-dossier"] {
 
 [data-archetype="observatory-dossier"] .dossier-layout {
   display: grid;
-  grid-template-columns: 76px minmax(0, 1fr);
-  gap: 0 clamp(18px, 3vw, 42px);
+  grid-template-columns: 88px minmax(0, 1fr);
+  gap: 0 clamp(20px, 3vw, 44px);
   align-items: start;
 }
 
@@ -36,15 +36,17 @@ body:not(.dark) [data-archetype="observatory-dossier"] {
   position: sticky;
   top: 86px;
   padding-top: 0.4em;
-  opacity: 0.72;
+  opacity: 0.76;
 }
 [data-archetype="observatory-dossier"] .hr-title {
   display: block;
   writing-mode: vertical-rl;
+  white-space: nowrap;
   letter-spacing: 0.18em;
   font-size: 0.62rem;
   color: var(--t-ink-faint);
   margin-bottom: 0.8em;
+  line-height: 1.4;
 }
 [data-archetype="observatory-dossier"] .hr-track {
   position: relative;

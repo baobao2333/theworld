@@ -12,4 +12,4 @@ body:not(.dark) .article.work[data-theme="rain"] {
   --t-edge-glow: rgba(155,196,230, 0.07);
 }
 @media (min-width: 960px) { .article.work[data-theme="rain"] .prose { margin-left: 2%; } }
-[data-theme="rain"]::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: repeating-linear-gradient(102deg, transparent 0 42px, rgba(155,196,230,0.03) 42px 43px); }
+.article.work[data-theme="rain"]::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: repeating-linear-gradient(102deg, transparent 0 42px, rgba(155,196,230,0.03) 42px 43px); }

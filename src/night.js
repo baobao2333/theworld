@@ -658,7 +658,7 @@ window.Aido = (function () {
     // 6. Compute projected 62-node 4D positions & phase visibility
     const projMap = new Map();
     const entryFade = smoothstep(0.0, 0.26, camZ);
-    const activeFocus = hoveredId || focusedDomId || (atAtlas ? '' : activeId);
+    const activeFocus = atAtlas ? (hoveredId || focusedDomId) : '';
     const focusNode = findFocusNode(activeFocus);
     const focusLinks = focusNode ? new Set(focusNode.links || []) : null;
 
@@ -671,18 +671,19 @@ window.Aido = (function () {
       else phaseVis = Math.max(0.17, phaseVis);
 
       // Entry view shows quiet inviting constellations in outer ring while keeping Aido portrait majestic
-      let vis = atAtlas ? mix(n.group === 'core' ? 0.34 : 0.22, phaseVis, entryFade) : 0.14;
+      let vis = atAtlas ? mix(n.group === 'core' ? 0.34 : 0.22, phaseVis, entryFade) : 0.08;
       const isSrc = n.id === activeFocus;
       const isLinked = focusLinks && focusLinks.has(n.id);
       const isHit = !searchFilter || searchFilter.has(n.id);
 
-      if (searchFilter) {
-        vis = isHit ? 1.0 : 0.07;
-      } else if (activeFocus) {
-        vis = (isSrc || isLinked) ? 1.0 : vis * 0.42;
-      }
-      if (!atAtlas && (n.id === activeId || (findFocusNode(activeId)?.links || []).includes(n.id))) {
-        vis = Math.max(vis, 0.34);
+      if (atAtlas) {
+        if (searchFilter) {
+          vis = isHit ? 1.0 : 0.07;
+        } else if (activeFocus) {
+          vis = (isSrc || isLinked) ? 1.0 : vis * 0.42;
+        }
+      } else {
+        vis = 0.08;
       }
 
       projMap.set(n.id, { sx: pr.sx, sy: pr.sy, depthK: pr.depthK, vis, isSrc, isLinked, isHit, node: n });
@@ -690,19 +691,20 @@ window.Aido = (function () {
 
     // 7. Native Canvas Semantic Resonance Threads (ALWAYS active on desktop & mobile!)
     ctx.globalCompositeOperation = lightMode ? 'source-over' : 'lighter';
-    const baseLineAlpha = atAtlas ? (lightMode ? 0.08 : 0.075) * mix(0.35, 1, entryFade) * dim : 0.04;
+    const baseLineAlpha = atAtlas ? (lightMode ? 0.08 : 0.075) * mix(0.35, 1, entryFade) * dim : (lightMode ? 0.03 : 0.035);
     for (let i = 0; i < linksList.length; i++) {
       const e = linksList[i];
       const pa = projMap.get(e.a), pb = projMap.get(e.b);
       if (!pa || !pb) continue;
-      const touchesFocus = activeFocus && (e.a === activeFocus || e.b === activeFocus);
-      const bothMatch = searchFilter && pa.isHit && pb.isHit;
+      const touchesFocus = atAtlas && activeFocus && (e.a === activeFocus || e.b === activeFocus);
+      const bothMatch = atAtlas && searchFilter && pa.isHit && pb.isHit;
       let aLine = baseLineAlpha;
       if (touchesFocus) aLine = lightMode ? 0.56 : 0.62;
       else if (bothMatch) aLine = lightMode ? 0.36 : 0.4;
-      else if (searchFilter) aLine = 0.015;
-      else aLine *= Math.min(pa.vis, pb.vis) * 1.45;
-      if (aLine < 0.018) continue;
+      else if (atAtlas && searchFilter) aLine = 0.015;
+      else aLine *= Math.min(pa.vis, pb.vis) * (atAtlas ? 1.45 : 1.0);
+      if (!atAtlas) aLine = Math.min(aLine, 0.055);
+      if (aLine < 0.012) continue;
 
       const mx = (pa.sx + pb.sx) * 0.5;
       const my = (pa.sy + pb.sy) * 0.5 - Math.hypot(pb.sx - pa.sx, pb.sy - pa.sy) * 0.14;
@@ -712,14 +714,14 @@ window.Aido = (function () {
         : (e.core
           ? (lightMode ? `rgba(158,64,104,${(aLine * 1.2).toFixed(3)})` : `rgba(242,183,218,${(aLine * 1.25).toFixed(3)})`)
           : (lightMode ? `rgba(48,96,136,${aLine.toFixed(3)})` : `rgba(159,209,250,${aLine.toFixed(3)})`));
-      ctx.lineWidth = touchesFocus ? 1.25 : 0.75;
+      ctx.lineWidth = touchesFocus ? 1.25 : 0.7;
       ctx.beginPath();
       ctx.moveTo(pa.sx, pa.sy);
       ctx.quadraticCurveTo(mx, my, pb.sx, pb.sy);
       ctx.stroke();
 
-      // Traveling luminous spark along active resonance threads
-      if (touchesFocus && !still && !lightMode) {
+      // Traveling luminous spark along active resonance threads (atlas mode only!)
+      if (atAtlas && touchesFocus && !still && !lightMode) {
         const u = (t * 0.38 + i * 0.21) % 1;
         const inv = 1 - u;
         const sx = inv * inv * pa.sx + 2 * inv * u * mx + u * u * pb.sx;
@@ -750,9 +752,11 @@ window.Aido = (function () {
       if (!p) continue;
       const isRead = readSet.has(n.id);
       const tint = p.isSrc ? 4 : n.group === 'core' ? 2 : n.group === 'else' ? 4 : isRead ? 4 : 1;
-      const size = (n.group === 'core' ? 15 : n.tier === 'primary' ? 13 : 9.5) * mix(0.85, 1.32, p.vis) * (p.isSrc ? 1.5 : 1);
-      stamp(p.sx, p.sy, size * 2.2, p.vis * (p.isSrc ? 0.45 : 0.24) * (lightMode ? 0.4 : 1), tint);
-      stamp(p.sx, p.sy, size, p.vis * (lightMode ? 0.72 : 0.95), p.isSrc ? 0 : tint);
+      const size = (n.group === 'core' ? 15 : n.tier === 'primary' ? 13 : 9.5) * mix(0.82, 1.28, p.vis) * (p.isSrc ? 1.45 : 1) * (atAtlas ? 1 : 0.65);
+      const haloA = atAtlas ? p.vis * (p.isSrc ? 0.45 : 0.24) * (lightMode ? 0.4 : 1) : 0.04;
+      const coreA = atAtlas ? p.vis * (lightMode ? 0.72 : 0.95) : 0.14;
+      stamp(p.sx, p.sy, size * 2.2, haloA, tint);
+      stamp(p.sx, p.sy, size, coreA, p.isSrc ? 0 : tint);
       if (isRead && atAtlas && p.vis > 0.25 && !lightMode) {
         ctx.strokeStyle = `rgba(231,199,140,${(p.vis * 0.34).toFixed(3)})`;
         ctx.lineWidth = 0.8;
@@ -837,7 +841,7 @@ window.Aido = (function () {
     }
     atlasNodesEl.style.opacity = '1';
 
-    const maxLabels = small ? 9 : 18;
+    const maxLabels = small ? 6 : 14;
     const focusId = hoveredId || focusedDomId;
     const focusSet = focusId ? new Set(findFocusNode(focusId)?.links || []) : null;
 
@@ -865,23 +869,27 @@ window.Aido = (function () {
 
     const occupied = [];
     let labelCount = 0;
-    const padX = small ? 18 : 26;
-    const padYTop = small ? 58 : 66;
-    const padYBot = small ? 116 : 104;
+    const padX = small ? 16 : 26;
+    const padYTop = small ? 62 : 70;
+    const padYBot = small ? 128 : 110;
+    const maxLblW = small ? 178 : 240;
 
     for (let i = 0; i < ranked.length; i++) {
       const { n, p } = ranked[i];
       const mandatory = n.id === focusId || (searchFilter && p.isHit && labelCount < 14);
       const showLblAllowed = (camZ > 0.14 || mandatory) &&
         p.sy > padYTop && p.sy < h - padYBot && p.sx > padX && p.sx < w - padX &&
-        (mandatory || (focusSet && focusSet.has(n.id) && labelCount < maxLabels + 8) || (labelCount < maxLabels && p.vis > 0.34));
+        (mandatory || (focusSet && focusSet.has(n.id) && labelCount < maxLabels + 6) || (labelCount < maxLabels && p.vis > 0.42));
 
       let showLabel = false;
+      const lbl = n.displayTitle;
+      const estW = Math.min(maxLblW, Math.max(54, lbl.length * (n.tier === 'primary' ? 15 : 13.5) + 22));
+      const estHalf = estW * 0.5;
+      const renderX = showLblAllowed ? clamp(p.sx, estHalf + padX, Math.max(estHalf + padX, w - estHalf - padX)) : p.sx;
+
       if (showLblAllowed) {
-        const lbl = n.displayTitle;
-        const estW = Math.min(200, lbl.length * (n.tier === 'primary' ? 15 : 13) + 22);
-        const estH = 38;
-        const x0 = p.sx - estW * 0.5, x1 = p.sx + estW * 0.5;
+        const estH = lbl.length > (small ? 11 : 15) ? 54 : 38;
+        const x0 = renderX - estHalf, x1 = renderX + estHalf;
         const y0 = p.sy - 12, y1 = p.sy + estH;
         let collides = false;
         if (n.id !== focusId) {
@@ -900,7 +908,7 @@ window.Aido = (function () {
       const dom = n._el;
       if (!dom) continue;
       const scale = clamp(0.84 + p.vis * 0.22 + (n.id === focusId ? 0.1 : 0), 0.72, 1.18);
-      dom.style.transform = `translate3d(${p.sx.toFixed(1)}px,${p.sy.toFixed(1)}px,0) translate(-50%,-10px) scale(${scale.toFixed(3)})`;
+      dom.style.transform = `translate3d(${renderX.toFixed(1)}px,${p.sy.toFixed(1)}px,0) translate(-50%,-10px) scale(${scale.toFixed(3)})`;
       dom.style.opacity = clamp(p.vis * (showLabel ? 1 : 0.85), 0, 1).toFixed(2);
       dom.classList.toggle('show-label', showLabel);
       dom.classList.toggle('show-meta', showLabel && (n.id === focusId || p.vis > 0.62 || n.group === 'core'));
@@ -1028,7 +1036,10 @@ window.Aido = (function () {
       dot.setAttribute('aria-hidden', 'true');
       const meta = document.createElement('span');
       meta.className = 'wn-meta';
-      meta.textContent = n.group === 'core' ? (n.short_title || n.title).split(' ')[0] : (n.year ? String(n.year) : (n.time || '时间之外'));
+      const coreCode = n.doc_id || (/^doc-/i.test(n.id) ? n.id.replace(/^doc-/i, 'EETO-') : '');
+      meta.textContent = n.group === 'core'
+        ? (coreCode || n.id).toUpperCase()
+        : (n.year ? String(n.year) : (n.time || '时间之外'));
       const ttl = document.createElement('span');
       ttl.className = 'wn-title';
       ttl.textContent = n.displayTitle;

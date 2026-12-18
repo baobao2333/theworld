@@ -11,5 +11,5 @@ body:not(.dark) .article.work[data-theme="seamwar"] {
   --t-accent: #8a5c14;
   --t-edge-glow: rgba(242,204,132, 0.07);
 }
-[data-theme="seamwar"]::after { background: linear-gradient(90deg, rgba(242,204,132,0.12), rgba(255,255,255,0.22) 50%, rgba(152,212,244,0.12)); height: 2px; top: 18%; }
+.article.work[data-theme="seamwar"]::after { background: linear-gradient(90deg, rgba(242,204,132,0.12), rgba(255,255,255,0.22) 50%, rgba(152,212,244,0.12)); height: 2px; top: 18%; }
 [data-theme="seamwar"] .prose { max-width: 36em; margin: 0 auto; }

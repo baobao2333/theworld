@@ -1,17 +1,61 @@
-/* Work theme · doc-001 (observatory-dossier / sans) */
+/* Work theme · doc-001 (2089 温润棉纸铅封病历卷 vs 40353 重启夜微光) */
 .article.work[data-theme="doc-001"] {
-  --t-accent: #9fb2ca;
+  --t-accent: #c7bba8;
   --t-accent-2: #e6b8cf;
-  --t-edge-glow: rgba(159,178,202, 0.11);
-  --wash-x: 20%;
+  --t-edge-glow: rgba(199, 187, 168, 0.11);
+  --wash-x: 22%;
   --wash-y: 18%;
-  --t-measure: 39em;
+  --t-measure: 37em;
 }
 body:not(.dark) .article.work[data-theme="doc-001"] {
-  --t-accent: #374f6c;
-  --t-edge-glow: rgba(159,178,202, 0.07);
+  --t-accent: #5e503f;
+  --t-edge-glow: rgba(94, 80, 63, 0.08);
 }
-[data-theme="doc-001"] .offset-pane[data-offset-pane="0"] { --t-accent: #9aa7ba; filter: saturate(0.86); }
-[data-theme="doc-001"] .offset-pane[data-offset-pane="1"] { --t-accent: #f0b5d8; --t-accent-2: #a4cff7; --t-accent-alert: #e9a374; }
-[data-theme="doc-001"] .offset-pane[data-offset-pane="1"]::after { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: -1; background: radial-gradient(ellipse 46% 36% at 72% 24%, rgba(240,181,216,0.09), transparent 72%); }
-body:not(.dark) [data-theme="doc-001"] .offset-pane[data-offset-pane="1"] { --t-accent: #8c3762; --t-accent-2: #24527a; }
+
+/* 2089 棉纸封存档：衬线病历标题 + 左侧装订线针孔肌理，与 doc-004 强烈拉开距离 */
+.article.work[data-theme="doc-001"] .work-title {
+  font-family: var(--t-serif);
+  font-weight: 500;
+  letter-spacing: 0.05em;
+  max-width: 19em;
+}
+.article.work[data-theme="doc-001"] .dossier-main::before {
+  background-image:
+    radial-gradient(circle 1.5px at 2px 14px, rgba(199, 187, 168, 0.28) 98%, transparent 100%);
+  background-size: 100% 38px;
+  background-repeat: repeat-y;
+}
+.article.work[data-theme="doc-001"] .prose {
+  font-family: var(--t-serif);
+  line-height: 2.02;
+}
+.article.work[data-theme="doc-001"] .prose h2 {
+  font-family: var(--t-serif);
+  letter-spacing: 0.14em;
+  color: var(--t-accent);
+}
+.article.work[data-theme="doc-001"] .offset-pane[data-offset-pane="0"] {
+  --t-accent: #c2b6a4;
+  filter: saturate(0.86);
+}
+.article.work[data-theme="doc-001"] .offset-pane[data-offset-pane="0"] .artifact-stamp {
+  --t-stamp-color: #c79a8c;
+  --stamp-rot: -2.6deg;
+}
+.article.work[data-theme="doc-001"] .offset-pane[data-offset-pane="1"] {
+  --t-accent: #f0b5d8;
+  --t-accent-2: #a4cff7;
+  --t-accent-alert: #e9a374;
+}
+.article.work[data-theme="doc-001"] .offset-pane[data-offset-pane="1"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+  background: radial-gradient(ellipse 46% 36% at 72% 24%, rgba(240, 181, 216, 0.11), transparent 72%);
+}
+body:not(.dark) .article.work[data-theme="doc-001"] .offset-pane[data-offset-pane="1"] {
+  --t-accent: #8c3762;
+  --t-accent-2: #24527a;
+}

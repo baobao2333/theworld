@@ -118,6 +118,27 @@ a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visibl
 }
 ::selection { background: rgba(231, 199, 140, 0.28); color: inherit; }
 [hidden], main > section { display: none !important; }
+main > section:focus, main > section:focus-visible { outline: none !important; }
+html[data-world-mode="reading"] body.dark main::before,
+html[data-world-mode="index"] body.dark main::before,
+html[data-world-mode="timeline"] body.dark main::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(ellipse 72% 84% at 50% 48%, rgba(5, 7, 20, 0.72) 0%, rgba(5, 7, 20, 0.40) 62%, rgba(5, 7, 20, 0.12) 100%);
+}
+html[data-world-mode="reading"] body:not(.dark) main::before,
+html[data-world-mode="index"] body:not(.dark) main::before,
+html[data-world-mode="timeline"] body:not(.dark) main::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(ellipse 72% 84% at 50% 48%, rgba(243, 238, 226, 0.78) 0%, rgba(243, 238, 226, 0.48) 64%, rgba(243, 238, 226, 0.14) 100%);
+}
 main > section.current { display: block !important; outline: none; }
 
 /* ==========================================================================
@@ -367,6 +388,14 @@ body:not(.dark) #prefs {
 }
 #wsQuery::placeholder { color: rgba(214, 218, 236, 0.44); }
 #wsQuery:focus { outline: none; }
+#wsQuery::-webkit-search-cancel-button,
+#wsQuery::-webkit-search-decoration,
+#query::-webkit-search-cancel-button,
+#query::-webkit-search-decoration {
+  -webkit-appearance: none;
+  appearance: none;
+  display: none;
+}
 #wsClear, .ws-close { font: 400 12px var(--mono); letter-spacing: 0.14em; color: rgba(226, 228, 242, 0.62); }
 #wsClear { font-size: 20px; padding: 0 4px; }
 #wsClear:hover, .ws-close:hover { color: var(--gold); }
@@ -606,16 +635,10 @@ body:not(.dark) .world-node {
 .world-node .wn-dot {
   width: 6px;
   height: 6px;
-  border-radius: 50%;
   margin-bottom: 6px;
-  background: currentColor;
-  box-shadow: 0 0 10px currentColor;
-  opacity: 0.7;
-  transition: transform 0.3s var(--ease), opacity 0.3s;
+  opacity: 0;
+  pointer-events: none;
 }
-.world-node[data-group="core"] .wn-dot { width: 7px; height: 7px; color: var(--rose); }
-.world-node[data-group="else"] .wn-dot { width: 4px; height: 11px; border-radius: 1px; color: var(--gold); }
-.world-node.is-seen .wn-dot { color: var(--gold); box-shadow: 0 0 12px var(--gold), 0 0 2px #fff; opacity: 0.95; }
 .world-node .wn-meta {
   font: 400 9.5px/1.2 var(--mono);
   letter-spacing: 0.16em;
@@ -626,9 +649,11 @@ body:not(.dark) .world-node {
   transition: opacity 0.28s var(--ease), transform 0.28s var(--ease);
 }
 .world-node .wn-title {
-  font: 500 13.5px/1.3 var(--serif);
+  font: 500 13.5px/1.32 var(--serif);
   letter-spacing: 0.08em;
-  white-space: nowrap;
+  max-width: 240px;
+  white-space: normal;
+  text-wrap: balance;
   opacity: 0;
   transition: opacity 0.28s var(--ease), letter-spacing 0.32s var(--ease);
 }
@@ -656,7 +681,6 @@ body:not(.dark) .world-node.is-lit, body:not(.dark) .world-node:hover { color: #
   opacity: 1;
   max-height: 68px;
 }
-.world-node.is-source .wn-dot, .world-node:hover .wn-dot { transform: scale(1.65); opacity: 1; }
 .world-node.is-dimmed { pointer-events: none; }
 
 /* Entry Overlay (Monumental stillness over Aido's 4000-pt silhouette) */
@@ -1132,13 +1156,16 @@ main > section.article.current.is-entering {
   .tl-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .folio-grid { grid-template-columns: 1fr; }
 }
-@media (max-width: 560px) {
+@media (max-width: 640px) {
   .world-hud { padding: calc(12px + var(--sat)) max(14px, var(--sar)) 8px max(14px, var(--sal)); gap: 10px; }
-  .tools { gap: 11px; }
-  .tools button, .tools .hud-link { font-size: 11px; letter-spacing: 0.1em; }
-  #searchTrigger { font-size: 11px; }
+  .world-hud .tools .hud-link, #warpRandom, #drawerBtn, #motion { display: none; }
+  .tools { gap: 14px; }
+  .tools button, .tools .hud-link { font-size: 11.5px; letter-spacing: 0.12em; }
+  #searchTrigger { font-size: 11.5px; }
   .word { font-size: 11.5px; letter-spacing: 0.2em; gap: 7px; }
   .word svg { width: 20px; height: 17px; }
+  .world-node .wn-title { max-width: 178px; font-size: 12.5px; }
+  .world-node[data-tier="primary"] .wn-title { font-size: 14px; }
   .hero-overlay { padding-bottom: calc(148px + var(--sab)); }
   .hero-overlay h1 { font-size: clamp(28px, 8.6vw, 40px); letter-spacing: 0.24em; text-indent: 0.24em; margin-bottom: 18px; }
   .hero-actions { gap: 22px; }

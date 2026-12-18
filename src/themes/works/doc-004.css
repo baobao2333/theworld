@@ -1,18 +1,84 @@
-/* Work theme · doc-004 (observatory-dossier / sans) */
+/* Work theme · doc-004 (31017 实时收容失效急电告警态 & 双重力白缝裂隙法典) */
 .article.work[data-theme="doc-004"] {
-  --t-accent: #f092a0;
-  --t-accent-2: #a6d2f8;
-  --t-edge-glow: rgba(240,146,160, 0.11);
+  --t-accent: #f27c8e;
+  --t-accent-2: #8ecaf8;
+  --t-accent-alert: #ff6b7a;
+  --t-edge-glow: rgba(242, 124, 142, 0.14);
   --wash-x: 50%;
-  --wash-y: 40%;
-  --t-measure: 42em;
+  --wash-y: 36%;
+  --t-measure: 44em;
 }
 body:not(.dark) .article.work[data-theme="doc-004"] {
-  --t-accent: #9c2f44;
-  --t-edge-glow: rgba(240,146,160, 0.07);
+  --t-accent: #9c2438;
+  --t-accent-2: #1f5580;
+  --t-edge-glow: rgba(156, 36, 56, 0.09);
 }
-[data-theme="doc-004"]::after { content: ""; position: absolute; left: 4%; right: 4%; top: 38%; height: 1px; z-index: -1; pointer-events: none; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.34) 22%, rgba(255,255,255,0.45) 50%, rgba(255,255,255,0.34) 78%, transparent); }
-[data-theme="doc-004"] .seam-frame { position: relative; overflow: hidden; margin: 1em 0; }
-[data-theme="doc-004"] .seam-hairline { position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.78), transparent); }
-[data-theme="doc-004"] .seam-bar { display: flex; justify-content: space-between; font-family: var(--t-mono); font-size: 0.68rem; letter-spacing: 0.12em; color: var(--t-ink-faint); }
-body:not(.dark) [data-theme="doc-004"]::after { background: linear-gradient(90deg, transparent, rgba(156,47,68,0.28) 50%, transparent); }
+
+/* 等宽警示抬头与水平白缝裂隙光带 */
+.article.work[data-theme="doc-004"] .work-title {
+  font-family: var(--t-sans);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  max-width: 18em;
+}
+.article.work[data-theme="doc-004"] .dossier-head {
+  position: relative;
+  padding-left: 14px;
+  border-left: 2.5px solid var(--t-accent-alert);
+}
+.article.work[data-theme="doc-004"]::after {
+  content: "";
+  position: absolute;
+  left: 3%;
+  right: 3%;
+  top: 26%;
+  height: 1.5px;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(242, 124, 142, 0.35) 18%,
+    rgba(255, 255, 255, 0.52) 50%,
+    rgba(142, 202, 248, 0.35) 82%,
+    transparent
+  );
+  box-shadow: 0 0 18px rgba(255, 255, 255, 0.16);
+}
+.article.work[data-theme="doc-004"] .prose {
+  font-family: var(--t-mono), var(--t-sans);
+  font-size: clamp(14.5px, 1.05vw, 16px);
+  line-height: 1.84;
+}
+.article.work[data-theme="doc-004"] .folio-acs {
+  border-left-color: var(--t-accent-alert) !important;
+  background: linear-gradient(90deg, rgba(242, 124, 142, 0.08), transparent 72%) !important;
+}
+.article.work[data-theme="doc-004"] .offset-pane[data-offset-pane="1"] .prose {
+  font-family: var(--t-sans);
+  font-size: clamp(15.5px, 1.1vw, 17.5px);
+}
+.article.work[data-theme="doc-004"] .seam-frame {
+  position: relative;
+  overflow: hidden;
+  margin: 1em 0;
+}
+.article.work[data-theme="doc-004"] .seam-hairline {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.85), transparent);
+}
+.article.work[data-theme="doc-004"] .seam-bar {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--t-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.12em;
+  color: var(--t-ink-faint);
+}
+body:not(.dark) .article.work[data-theme="doc-004"]::after {
+  background: linear-gradient(90deg, transparent, rgba(156, 36, 56, 0.28) 50%, rgba(31, 85, 128, 0.28) 80%, transparent);
+}

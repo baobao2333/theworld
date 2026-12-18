@@ -11,4 +11,4 @@ body:not(.dark) .article.work[data-theme="ashschool"] {
   --t-accent: #8c4416;
   --t-edge-glow: rgba(240,170,114, 0.07);
 }
-[data-theme="ashschool"]::after { opacity: 0.65; }
+.article.work[data-theme="ashschool"]::after { opacity: 0.65; }

@@ -347,11 +347,12 @@ body:not(.dark) .redact {
   user-select: none;
 }
 
-/* ---------- 羽化插图：彻底消灭 #cfc8ba 直角硬边贴纸框 ---------- */
+/* ---------- 羽化插图：双轴渐变交集遮罩，彻底消除 90° 硬边与 #cfc8ba 贴纸框 ---------- */
 .article.work figure,
 .article.work .ex-paper,
 .article.work .gallery-plate,
-.article.work .ex-plate {
+.article.work .ex-plate,
+.article.work .plate-btn {
   background: transparent !important;
   border: 0 !important;
   box-shadow: none !important;
@@ -361,6 +362,7 @@ body:not(.dark) .redact {
 .article.work .ex-paper img,
 .article.work .gallery-plate img,
 .article.work .ex-plate img,
+.article.work .plate-btn img,
 .article.work .seam-frame img,
 .article.work .th-bg,
 .article.work .desk-art img,
@@ -371,14 +373,22 @@ body:not(.dark) .redact {
   border: 0;
   border-radius: 0;
   box-shadow: none;
-  -webkit-mask-image: radial-gradient(ellipse 92% 88% at 50% 48%, #000 62%, rgba(0, 0, 0, 0.52) 84%, transparent 100%);
-  mask-image: radial-gradient(ellipse 92% 88% at 50% 48%, #000 62%, rgba(0, 0, 0, 0.52) 84%, transparent 100%);
+  -webkit-mask-image:
+    linear-gradient(to right, transparent 0%, #000 10%, #000 90%, transparent 100%),
+    linear-gradient(to bottom, transparent 0%, #000 12%, #000 84%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(to right, transparent 0%, #000 10%, #000 90%, transparent 100%),
+    linear-gradient(to bottom, transparent 0%, #000 12%, #000 84%, transparent 100%);
+  mask-composite: intersect;
 }
 
 .article.work .ex-paper .ex-frame img,
 .article.work .plate-object img {
-  -webkit-mask-image: radial-gradient(ellipse 84% 84% at 50% 50%, #000 54%, transparent 98%);
-  mask-image: radial-gradient(ellipse 84% 84% at 50% 50%, #000 54%, transparent 98%);
+  -webkit-mask-image: radial-gradient(ellipse 49% 49% at 50% 50%, #000 44%, rgba(0, 0, 0, 0.45) 74%, transparent 100%);
+  -webkit-mask-composite: source-over;
+  mask-image: radial-gradient(ellipse 49% 49% at 50% 50%, #000 44%, rgba(0, 0, 0, 0.45) 74%, transparent 100%);
+  mask-composite: add;
   mix-blend-mode: lighten;
 }
 body:not(.dark) .article.work .ex-paper .ex-frame img,
@@ -593,6 +603,7 @@ body:not(.dark) .article.work .plate-object img {
   letter-spacing: 0.03em;
   color: var(--t-ink);
   margin: 0 0 0.4em;
+  text-wrap: balance;
 }
 
 .work-subtitle {
@@ -695,6 +706,9 @@ body:not(.dark) .article.work .plate-object img {
   font-family: var(--t-mono), var(--t-sans);
   font-size: 0.64rem;
   color: var(--t-ink-faint);
+}
+.hume-ruler .hr-title {
+  white-space: nowrap;
 }
 
 /* ---------- Reduced motion ---------- */

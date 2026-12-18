@@ -73,17 +73,18 @@ body:not(.dark) [data-archetype="academic-folio"] {
   }
 }
 
-[data-archetype="academic-folio"] .prose > p:first-of-type::first-letter {
+.article.work[data-archetype="academic-folio"] .prose > h2 + p:not(.notice)::first-letter,
+.article.work[data-archetype="academic-folio"] .prose > p:first-child:not(.notice)::first-letter {
   font-family: var(--t-serif);
-  font-size: 2.85em;
-  line-height: 0.92;
+  font-size: 2.65em;
+  line-height: 0.9;
   float: left;
   padding: 0.08em 0.16em 0 0;
   color: var(--t-accent);
   font-weight: 600;
 }
 
-[data-archetype="academic-folio"] .prose h2 {
+.article.work[data-archetype="academic-folio"] .prose h2 {
   font-family: var(--t-serif);
   font-weight: 600;
   font-size: 1.15rem;
@@ -91,7 +92,7 @@ body:not(.dark) [data-archetype="academic-folio"] {
   margin: 2em 0 0.7em;
   color: var(--t-ink);
   position: relative;
-  padding-left: 0.75em;
+  padding-left: 0.9em;
 }
 [data-archetype="academic-folio"] .prose h2::before {
   content: "";

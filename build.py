@@ -845,7 +845,7 @@ def article(code, resolve, offline=False):
     offsets = parse_offsets(texts[code]) if code in texts else None
     skin = esc(visuals.get_page_skin(code, 0))
     h1_title = visuals.protect_title(title.split("\u3000", 1)[-1] if is_core else title)
-    kicker = f'<div class="work-hero-kicker"><span>{form}</span><span>{t_str}</span><span>{author}</span></div>'
+    kicker = f'<div class="work-hero-kicker"><span>{form}</span><span>{t_str}</span><span>{who}</span></div>'
     base_cls = f"article work artifact-{arch} voice-{voice}" + (" dossier" if is_core else "")
     data_attrs = (
         f'data-doc="{code}" data-group="{group}" data-archetype="{arch}" '
@@ -1081,13 +1081,45 @@ def search_payload():
     return json.dumps(rows, ensure_ascii=False, separators=(",", ":"))
 
 
+CORE_SHORT_TITLES = {
+    "doc-001": "梦境实体“艾朵”",
+    "doc-002": "科技人格“宁”",
+    "doc-003": "共享梦路协议",
+    "doc-004": "XK-31017 大归乡",
+    "doc-005": "40237 校订令评估",
+    "doc-006": "代办实体 AI DO",
+    "doc-007": "铁骸灯塔 #70003",
+    "doc-008": "下一站网阵列",
+    "doc-009": "活扣领结悬案",
+    "doc-010": "典籍锁冻结协议",
+    "doc-011": "扭曲者断代考",
+    "doc-012": "西垣周四收音机",
+}
+
+PHASE_EPOCHS = [
+    {"tau": 0.06, "short": "1998", "year": "1998", "label": "序章 · 两个愿望", "title": "两个愿望", "span": "1998 — 2021", "major": True},
+    {"tau": 0.16, "short": "2022", "year": "2022", "label": "窗外的人", "title": "请把窗打开", "span": "2022 — 2046", "major": True},
+    {"tau": 0.26, "short": "2056", "year": "2056", "label": "两个包包", "title": "明早九点", "span": "2056 — 2063", "major": False},
+    {"tau": 0.35, "short": "2076", "year": "2076", "label": "第五十三站", "title": "第五十三站", "span": "2075 — 2088", "major": False},
+    {"tau": 0.43, "short": "2089", "year": "2089", "label": "日蚀深渊", "title": "封存与长眠", "span": "2089 — 2214", "major": True},
+    {"tau": 0.58, "short": "19842", "year": "19842", "label": "典籍锁", "title": "典籍锁核定", "span": "2214 — 25979", "major": False},
+    {"tau": 0.72, "short": "31017", "year": "31017", "label": "白缝双岸", "title": "大归乡", "span": "30891 — 38910", "major": True},
+    {"tau": 0.84, "short": "40353", "year": "40353", "label": "从里面开门", "title": "从里面开门", "span": "40161 — 40353", "major": True},
+    {"tau": 0.95, "short": "别处", "year": "∞", "label": "时间之外", "title": "别处的艾朵", "span": "∞", "major": True},
+]
+
+
 def worlddata_payload():
     works_out = []
     for code in order:
         title, form, time_str, who, deck = meta[code]
         grp = group_of(code)
         tinfo = get_theme_info(code)
-        short_title = title.split("\u3000", 1)[-1] if grp == "core" else title
+        doc_id = cat["core_tags"][code][0] if grp == "core" else ""
+        if grp == "core":
+            short_title = CORE_SHORT_TITLES.get(code, title.split("\u3000", 1)[-1])
+        else:
+            short_title = title if len(title) <= 11 else title[:10] + "…"
         offsets_raw = parse_offsets(texts[code]) if code in texts else None
         offs_meta = (
             [
@@ -1107,6 +1139,7 @@ def worlddata_payload():
         works_out.append(
             {
                 "id": code,
+                "doc_id": doc_id,
                 "title": title,
                 "short_title": short_title,
                 "group": grp,
@@ -1128,7 +1161,7 @@ def worlddata_payload():
                 "offsets": offs_meta,
             }
         )
-    payload = {"works": works_out, "epochs": visuals.HUB_EPOCHS}
+    payload = {"works": works_out, "epochs": PHASE_EPOCHS}
     return json.dumps(payload, ensure_ascii=False, separators=(",", ":"))
 
 

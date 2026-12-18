@@ -61,9 +61,14 @@
     { tau: 0.95, short: '别处', label: '时间之外', span: '∞', major: true },
   ];
 
-  const epochs = (rawWorldData && Array.isArray(rawWorldData.epochs) && rawWorldData.epochs.length >= 4)
+  const hasValidEpochs = rawWorldData
+    && Array.isArray(rawWorldData.epochs)
+    && rawWorldData.epochs.length >= 4
+    && rawWorldData.epochs.every(e => e && typeof e.tau === 'number' && isFinite(e.tau));
+
+  const epochs = hasValidEpochs
     ? rawWorldData.epochs.map(e => ({
-        tau: clamp(Number(e.tau) || 0, 0, 1),
+        tau: clamp(e.tau, 0, 1),
         short: e.short || e.year || '',
         label: e.label || e.title || '',
         span: e.span || e.short || '',
@@ -118,11 +123,12 @@
         const rawPos = Array.isArray(w.pos) && w.pos.length === 3 ? w.pos : null;
         return {
           id: w.id,
+          doc_id: w.doc_id || (/^doc-/i.test(w.id) ? w.id.replace(/^doc-/i, 'EETO-') : ''),
           title: w.title || w.id,
           short_title: w.short_title || '',
-          displayTitle: (grp === 'core' && w.title && w.title.includes('\u3000'))
+          displayTitle: w.short_title || ((grp === 'core' && w.title && w.title.includes('\u3000'))
             ? w.title.split('\u3000').slice(1).join(' ')
-            : (w.short_title || w.title || w.id),
+            : (w.title || w.id)),
           group: grp,
           category: w.category || '',
           form: w.form || '',
@@ -150,6 +156,7 @@
         const secEl = id(rec.id);
         return {
           id: rec.id,
+          doc_id: /^doc-/i.test(rec.id) ? rec.id.replace(/^doc-/i, 'EETO-') : '',
           title: rec.title,
           short_title: rec.title.includes('\u3000') ? rec.title.split('\u3000')[1] : rec.title,
           displayTitle: (grp === 'core' && rec.title.includes('\u3000')) ? rec.title.split('\u3000')[1] : rec.title,
