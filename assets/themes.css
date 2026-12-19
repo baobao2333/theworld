@@ -6401,7 +6401,8 @@ body:not(.dark) .article.work[data-theme="window"] .spread-main {
   margin-top: 2.4em;
   max-width: 320px;
 }
-.article.work[data-theme="window"] .interactive-window {
+.article.work[data-theme="window"] .interactive-window,
+.article.work[data-theme="window"] .rail-caption {
   display: none;
 }
 @media (min-width: 1120px) {

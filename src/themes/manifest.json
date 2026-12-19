@@ -212,7 +212,7 @@
       "font_voice": "serif",
       "year": 2022,
       "tau": 0.08,
-      "off_axis": "right",
+      "off_axis": "left",
       "hume": "95",
       "hue": "#f2c4dc",
       "accent2": "#9cd4ff",
