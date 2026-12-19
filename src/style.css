@@ -44,6 +44,10 @@
   --edge: clamp(18px, 4.4vw, 60px);
   --ease: cubic-bezier(0.19, 1, 0.22, 1);
   --ease-warp: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-arrive: cubic-bezier(0.16, 1, 0.30, 1);
+  --ease-depart: cubic-bezier(0.40, 0, 0.64, 1);
+  --ease-morph: cubic-bezier(0.45, 0, 0.20, 1);
+  --ease-breathe: cubic-bezier(0.37, 0, 0.63, 1);
   color-scheme: dark;
 }
 
@@ -104,6 +108,10 @@ html:not([data-world-mode="atlas"]) body:not(.dark) {
 }
 html.menu-open, html.drawer-open, html.lb-open, html.ws-open, html.slips-open {
   overflow: hidden;
+}
+html.is-routing {
+  scroll-behavior: auto !important;
+  overflow-y: hidden;
 }
 
 a { color: inherit; text-decoration: none; }
@@ -448,37 +456,42 @@ body:not(.dark) #prefs {
 .ws-hit.is-secret .ws-hit-head b { color: #ffe7b8; }
 .ws-hit.is-secret .ws-hit-head small { color: #f2b7da; }
 
-/* Restrained once-per-session SCP-grade white-seam anomaly flash (pure GPU transform+opacity, 320ms!) */
-@keyframes seamGlitchFlash {
-  0% { opacity: 0; transform: translate3d(0, 0, 0) scaleY(1); }
-  14% { opacity: 0.96; transform: translate3d(-4px, -2px, 0) scaleY(1.02); }
-  36% { opacity: 0.72; transform: translate3d(5px, 2px, 0) scaleY(0.98); }
-  62% { opacity: 0.92; transform: translate3d(-2px, 1px, 0) scaleY(1.01); }
-  100% { opacity: 0; transform: translate3d(0, 0, 0) scaleY(1); }
+/* Restrained 680ms local silver-white exposure along XK-31017 seam (replaces full-screen flash!) */
+@keyframes seamBandReveal {
+  0% { opacity: 0; transform: translate3d(0, -50%, 0) scaleY(0.35); }
+  22% { opacity: 0.92; transform: translate3d(0, -50%, 0) scaleY(1.0); }
+  62% { opacity: 0.56; transform: translate3d(0, -50%, 0) scaleY(0.75); }
+  100% { opacity: 0; transform: translate3d(0, -50%, 0) scaleY(0.35); }
 }
-.seam-glitch-veil {
-  position: fixed;
-  inset: 0;
-  z-index: 80;
+@keyframes seamNudgeTop {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  28% { transform: translate3d(0, -2px, 0); }
+}
+@keyframes seamNudgeBot {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  28% { transform: translate3d(0, 2px, 0); }
+}
+.artifact-seamhorizon { position: relative; }
+.seam-pulse-band {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 42px;
+  z-index: 4;
   pointer-events: none;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 24px;
-  background: linear-gradient(180deg, rgba(6, 10, 26, 0.35) 0%, rgba(255, 255, 255, 0.92) 48%, rgba(255, 255, 255, 0.92) 52%, rgba(28, 8, 18, 0.42) 100%);
-  color: #090b14;
-  font: 500 clamp(12.5px, 1.5vw, 15px)/1.5 var(--mono);
-  letter-spacing: 0.16em;
-  text-align: center;
-  animation: seamGlitchFlash 0.31s steps(2, end) forwards;
+  background: linear-gradient(180deg, rgba(228, 241, 244, 0) 0%, rgba(228, 241, 244, 0.16) 44%, rgba(255, 255, 255, 0.85) 50%, rgba(228, 241, 244, 0.16) 56%, rgba(228, 241, 244, 0) 100%);
+  animation: seamBandReveal 0.68s var(--ease-morph) forwards;
 }
+.artifact-seamhorizon.is-seam-pulsing > :first-child { animation: seamNudgeTop 0.68s var(--ease-morph); }
+.artifact-seamhorizon.is-seam-pulsing > :last-of-type { animation: seamNudgeBot 0.68s var(--ease-morph); }
 .seam-glitch-note {
   margin: 12px 0;
   padding: 8px 14px;
-  font: 400 12.5px/1.6 var(--mono);
-  letter-spacing: 0.12em;
-  color: var(--rose);
-  opacity: 0.9;
+  font: 400 12px/1.6 var(--mono);
+  letter-spacing: 0.1em;
+  color: var(--moon);
+  opacity: 0.88;
 }
 .cat-secret-card {
   display: block;
@@ -492,14 +505,14 @@ body:not(.dark) #prefs {
 .cat-secret-card b { font: 500 19px var(--serif); color: #ffe9be; }
 body:not(.dark) .cat-secret-card b { color: #7a4f16; }
 
-/* Zero-overhead frosted glass reveal state for meta-narrative fragments [data-frag] */
+/* Keep parent fragment header legible (zero double opacity multiplication!) */
 [data-frag] { transition: opacity 0.45s var(--ease); }
 [data-frag].is-veiled {
   position: relative;
-  opacity: 0.34;
+  opacity: 1;
   cursor: pointer;
 }
-[data-frag].is-veiled:hover { opacity: 0.62; }
+[data-frag].is-veiled:hover { opacity: 1; }
 [data-frag].is-revealed, [data-frag].is-peeking { opacity: 1; }
 .revisit-echo {
   margin: 22px 0;
@@ -729,7 +742,7 @@ body::after {
   pointer-events: none;
   background: radial-gradient(ellipse 84% 52% at 50% 94%, rgba(244, 206, 138, 0.14), rgba(226, 174, 136, 0.05) 48%, transparent 78%);
   opacity: 0;
-  transition: opacity 1.15s var(--ease);
+  transition: opacity 1.15s var(--ease-breathe);
 }
 body.is-dawn-unlatched::after {
   opacity: 1;
@@ -1163,39 +1176,39 @@ html.prologue-active .world-hint {
 }
 
 @keyframes worldEmerge {
-  from { opacity: 0; transform: translate3d(0, 14px, 0) scale(0.974); }
+  from { opacity: 0; transform: translate3d(0, 10px, 0) scale(0.976); }
   to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
 }
 @keyframes worldZoomIn {
-  from { opacity: 0; transform: scale(0.91); }
+  from { opacity: 0; transform: scale(0.955); }
   to { opacity: 1; transform: scale(1); }
 }
 @keyframes pageZoomOutToAtlas {
   from { opacity: 1; transform: scale(1); }
-  to { opacity: 0; transform: scale(0.93); }
+  to { opacity: 0; transform: scale(0.962); }
 }
 @keyframes pagePeerIn {
-  from { opacity: 0; transform: scale(1.028); }
-  to { opacity: 1; transform: scale(1); }
+  from { opacity: 0; transform: translate3d(0, 6px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
 }
 @keyframes pagePeerOut {
   from { opacity: 1; transform: scale(1); }
-  to { opacity: 0; transform: scale(0.962); }
+  to { opacity: 0; transform: scale(0.978); }
 }
 @keyframes phaseDissolve {
-  from { opacity: 0; transform: translate3d(0, 10px, 0); }
+  from { opacity: 0; transform: translate3d(0, 4px, 0); }
   to { opacity: 1; transform: translate3d(0, 0, 0); }
 }
 main > section.current.is-entering {
-  animation: worldEmerge 0.46s var(--ease-warp) both;
+  animation: worldEmerge 0.42s var(--ease-arrive) both;
 }
 main > section.current.is-entering-zoom {
-  transform-origin: var(--zoom-ox, 50%) var(--zoom-oy, 46%);
-  animation: worldZoomIn 0.40s var(--ease-warp) both;
+  transform-origin: var(--zoom-ox, 50%) var(--zoom-oy, 46vh);
+  animation: worldZoomIn 0.42s var(--ease-arrive) both;
 }
 main > section.current.is-entering-peer {
-  transform-origin: 50% 38vh;
-  animation: pagePeerIn 0.28s var(--ease) both;
+  transform-origin: 50% var(--enter-oy, 38vh);
+  animation: pagePeerIn 0.28s var(--ease-arrive) both;
 }
 main > section.is-leaving-to-atlas {
   display: block !important;
@@ -1205,8 +1218,8 @@ main > section.is-leaving-to-atlas {
   width: 100%;
   z-index: 4;
   pointer-events: none !important;
-  transform-origin: 50% 44vh;
-  animation: pageZoomOutToAtlas 0.34s var(--ease-warp) forwards;
+  transform-origin: 50% var(--exit-oy, 44vh);
+  animation: pageZoomOutToAtlas 0.36s var(--ease-depart) forwards;
 }
 main > section.is-leaving-peer {
   display: block !important;
@@ -1216,11 +1229,13 @@ main > section.is-leaving-peer {
   width: 100%;
   z-index: 4;
   pointer-events: none !important;
-  transform-origin: 50% 38vh;
-  animation: pagePeerOut 0.25s var(--ease) forwards;
+  transform-origin: 50% var(--exit-oy, 38vh);
+  animation: pagePeerOut 0.25s var(--ease-depart) forwards;
 }
+.offset-pane { transition: opacity 0.14s var(--ease-morph); }
+.offset-pane.is-fading-out { opacity: 0 !important; pointer-events: none; }
 .offset-pane.is-shifting {
-  animation: phaseDissolve 0.48s var(--ease) both;
+  animation: phaseDissolve 0.26s var(--ease-morph) both;
 }
 :where(.pencil-thread-link) {
   display: inline-block;

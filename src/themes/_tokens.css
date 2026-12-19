@@ -19,6 +19,10 @@
   --t-measure: 38em;
   --t-radius: 0px;
   --t-ease: cubic-bezier(0.19, 1, 0.22, 1);
+  --ease-arrive: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-depart: cubic-bezier(0.4, 0, 0.64, 1);
+  --ease-morph: cubic-bezier(0.45, 0, 0.2, 1);
+  --ease-breathe: cubic-bezier(0.37, 0, 0.63, 1);
 }
 
 body:not(.dark) {
@@ -383,6 +387,7 @@ body:not(.dark) .redact {
 
 .article.work .ex-paper .ex-frame img,
 .article.work .plate-object img,
+.article.work img[data-art-kind="cutout"],
 .article.work img[src*="crops/"],
 .article.work img[data-offimg*="crops/"] {
   -webkit-mask-image: none;
@@ -852,6 +857,7 @@ body:not(.dark) .redact {
   border-radius: 0;
   padding: 0 !important;
 }
+.article.work img[data-art-kind="cutout"],
 .article.work img[src*="crops/"],
 .article.work img[data-offimg*="crops/"] {
   display: block;
@@ -877,6 +883,7 @@ body:not(.dark) .redact {
   width: 100%;
   cursor: zoom-in;
 }
+.article.work .exhibit-gallery .ex-tall img[data-art-kind="cutout"],
 .article.work .exhibit-gallery .ex-tall img[src*="crops/"],
 .article.work .exhibit-gallery .ex-tall img[data-offimg*="crops/"] {
   max-width: min(240px, 100%);
@@ -887,24 +894,28 @@ body:not(.dark) .redact {
   text-align: center;
   margin-top: 0.65em;
 }
-/* 宽幅字母印记（doc-006 aido_stamp）与长竖幅月牙杖（staff_only）按真实宽高比舒展 */
+/* 宽幅字母印记（doc-006 aido_stamp）与长竖幅月牙杖（staff_only）按真实宽高比舒展（含 data-cutout-name 兼容 Toy 内联 Data URI） */
+.article.work img[data-cutout-name="aido_stamp"],
 .article.work img[src*="aido_stamp"],
 .article.work img[data-offimg*="aido_stamp"] {
   max-width: min(250px, 100%);
   max-height: 52px;
 }
+.article.work img[data-cutout-name="staff_only"],
 .article.work img[src*="staff_only"],
 .article.work img[data-offimg*="staff_only"] {
   max-width: min(132px, 100%);
   max-height: 400px;
   margin: 0 auto;
 }
+.article.work .mini-paper img[data-art-kind="cutout"],
 .article.work .mini-paper img[src*="crops/"],
 .article.work .mini-paper img[data-offimg*="crops/"] {
   margin: 0 auto 0.55em;
   max-width: 180px;
   max-height: 160px;
 }
+.article.work .plate-object img[data-art-kind="cutout"],
 .article.work .plate-object img[src*="crops/"],
 .article.work .plate-object img[data-offimg*="crops/"] {
   margin: 0 auto;
@@ -947,11 +958,13 @@ body:not(.dark) .redact {
   text-align: left;
   margin: 0;
 }
+.article.work .exhibit-gallery .ex-right > .ex-soft .ex-frame img[data-cutout-name="flowers_only"],
 .article.work .exhibit-gallery .ex-right > .ex-soft .ex-frame img[src*="flowers_only"],
 .article.work .exhibit-gallery .ex-right > .ex-soft .ex-frame img[data-offimg*="flowers_only"] {
   max-width: 108px;
   max-height: 118px;
 }
+.article.work .exhibit-gallery .ex-right > .ex-soft .ex-frame img[data-cutout-name="rabbit_only"],
 .article.work .exhibit-gallery .ex-right > .ex-soft .ex-frame img[src*="rabbit_only"],
 .article.work .exhibit-gallery .ex-right > .ex-soft .ex-frame img[data-offimg*="rabbit_only"] {
   max-width: 132px;

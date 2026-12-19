@@ -109,6 +109,8 @@ DOSSIER_OFFSETS = {
             "disruption": ("1 级", "Dark", "Dark", "muted"),
             "risk": ("1 级", "Notice", "Notice", "muted"),
             "stamp": "31017.09.04 14:00",
+            "hue": "#BBCED8",
+            "tau": 0.70,
             "hume_band": (94, 96, "例行年检 · 95.0 Hm · 浮子 +0.02 m"),
         },
         {
@@ -121,6 +123,8 @@ DOSSIER_OFFSETS = {
             "disruption": ("2 级", "Vlam", "Vlam", "active"),
             "risk": ("1 级", "Notice", "Notice", "active"),
             "stamp": "31017.09.05 22:18",
+            "hue": "#A7C4D3",
+            "tau": 0.71,
             "hume_band": (93, 96, "EDI 重号故障 #AUT-0001 · 94.2 Hm"),
         },
         {
@@ -133,6 +137,8 @@ DOSSIER_OFFSETS = {
             "disruption": ("3 级", "Keneq", "Keneq", "warn"),
             "risk": ("2 级", "Caution", "Caution", "warn"),
             "stamp": "31017.09.06 00:12",
+            "hue": "#9DAABB",
+            "tau": 0.715,
             "hume_band": (86, 98, "水下 -11.8 ℃ · 基准失锁 88.4 Hm"),
         },
         {
@@ -145,6 +151,8 @@ DOSSIER_OFFSETS = {
             "disruption": ("4 级", "Ekhi", "Ekhi", "alert"),
             "risk": ("4 级", "Danger", "Danger", "alert"),
             "stamp": "31017.09.06 04:40",
+            "hue": "#C18B97",
+            "tau": 0.718,
             "hume_band": (70, 108, "引力反号 -1.00g · 72.6 Hm"),
         },
         {
@@ -157,6 +165,8 @@ DOSSIER_OFFSETS = {
             "disruption": ("5 级", "Amida", "Amida", "alert"),
             "risk": ("5 级", "Critical", "Critical", "alert"),
             "stamp": "31017.09.06 05:45",
+            "hue": "#E4F1F4",
+            "tau": 0.72,
             "hume_band": (64, 118, "95 Hm 单一基准撕裂震荡"),
         },
         {
@@ -169,6 +179,8 @@ DOSSIER_OFFSETS = {
             "disruption": ("4 级", "Ekhi", "Ekhi", "warn"),
             "risk": ("3 级", "Warning", "Warning", "warn"),
             "stamp": "31018.01.19 暂行",
+            "hue": "#86B8C7",
+            "tau": 0.73,
             "hume_band": (60, 135, "裂隙稳态四月 · 双岸通航界册"),
         },
         {
@@ -181,6 +193,8 @@ DOSSIER_OFFSETS = {
             "disruption": ("5 级", "Amida", "Amida", "alert"),
             "risk": ("4 级", "Danger", "Danger", "alert"),
             "stamp": "40353.03 总编",
+            "hue": "#9FCAC5",
+            "tau": 0.84,
             "hume_band": (60, 135, "60–135 Hm 高魔梯度 · 常规 85–120"),
         },
         {
@@ -193,6 +207,8 @@ DOSSIER_OFFSETS = {
             "disruption": ("4 级", "Ekhi", "Ekhi", "alert"),
             "risk": ("4 级", "Danger", "Danger", "alert"),
             "stamp": "00:59:53 末秒缓存",
+            "hue": "#858A99",
+            "tau": 0.716,
             "hume_band": (72, 112, "拉闸前 0.8 s · #AUT-0001 内存快照"),
         },
     ],
@@ -964,13 +980,13 @@ def render_dossier_exhibit(code, idx, resolve):
 <div class="exhibit-gallery ex-neutralized">
   <figure class="ex-plate ex-paper ex-tall">
     <button type="button" class="plate-btn" data-full="assets/human.png" data-caption="图档 001-甲：EETO-001 生前外貌档案（2003 — 2089）">
-      <img src="{h_src}" alt="EETO-001 人类时期原画标本" loading="lazy">
+      <img src="{h_src}" data-art-kind="cutout" data-cutout-name="human_bust" alt="EETO-001 人类时期原画标本" loading="lazy">
     </button>
     <figcaption>生前外貌档案 · 2089 年封存</figcaption>
   </figure>
   <div class="ex-right">
     <figure class="ex-plate ex-paper ex-soft">
-      <div class="ex-frame"><img src="{r_src}" alt="EETO-001-B 伴生亚实体标本" loading="lazy"></div>
+      <div class="ex-frame"><img src="{r_src}" data-art-kind="cutout" data-cutout-name="rabbit_only" alt="EETO-001-B 伴生亚实体标本" loading="lazy"></div>
       <figcaption>伴生亚实体 EETO-001-B</figcaption>
     </figure>
     <div class="archival-note">
@@ -992,13 +1008,13 @@ def render_dossier_exhibit(code, idx, resolve):
 <div class="exhibit-gallery ex-archlich">
   <figure class="ex-plate ex-paper ex-tall">
     <button type="button" class="plate-btn" data-full="assets/lich.png" data-caption="图档 001-乙：EETO-001 ARCHLICH 重构态实录（40353.03）">
-      <img src="{l_src}" alt="EETO-001 ARCHLICH 重构态原画标本" loading="lazy">
+      <img src="{l_src}" data-art-kind="cutout" data-cutout-name="lich_bust" alt="EETO-001 ARCHLICH 重构态原画标本" loading="lazy">
     </button>
     <figcaption>公元 40353 重构态实录</figcaption>
   </figure>
   <div class="ex-right">
     <figure class="ex-plate ex-paper ex-soft">
-      <div class="ex-frame"><img src="{f_src}" alt="右鬓三朵白瓣红心花饰" loading="lazy"></div>
+      <div class="ex-frame"><img src="{f_src}" data-art-kind="cutout" data-cutout-name="flowers_only" alt="右鬓三朵白瓣红心花饰" loading="lazy"></div>
       <figcaption>右鬓白瓣红心花饰</figcaption>
     </figure>
     <div class="archival-note note-rose">
@@ -1122,7 +1138,7 @@ def render_dossier_exhibit(code, idx, resolve):
   </figure>
   <div class="exhibit-gallery ex-aido">
     <figure class="ex-plate ex-paper ex-soft">
-      <div class="ex-frame"><img src="{stamp}" alt="宽字距衬线体 AIDO 辅印" loading="lazy"></div>
+      <div class="ex-frame"><img src="{stamp}" data-art-kind="cutout" data-cutout-name="aido_stamp" alt="宽字距衬线体 AIDO 辅印" loading="lazy"></div>
       <figcaption>边角实采之“AIDO”落款</figcaption>
     </figure>
     <div class="archival-note aido-widget" data-aido-mode="raw">
@@ -1148,7 +1164,7 @@ def render_dossier_exhibit(code, idx, resolve):
   </div>
   <div class="exhibit-gallery ex-aido">
     <figure class="ex-plate ex-paper ex-soft">
-      <div class="ex-frame"><img src="{stamp}" alt="协约登记之 AIDO 辅印" loading="lazy"></div>
+      <div class="ex-frame"><img src="{stamp}" data-art-kind="cutout" data-cutout-name="aido_stamp" alt="协约登记之 AIDO 辅印" loading="lazy"></div>
       <figcaption>公元 2051 协约登记辅印</figcaption>
     </figure>
     <div class="archival-note aido-widget" data-aido-mode="pact">
@@ -1233,7 +1249,7 @@ def render_dossier_exhibit(code, idx, resolve):
         return f"""
 <div class="exhibit-gallery ex-archlich">
   <figure class="ex-plate ex-paper ex-soft">
-    <div class="ex-frame"><img src="{r_src}" alt="伴生亚实体 EETO-001-B 与酒红领结原件" loading="lazy"></div>
+    <div class="ex-frame"><img src="{r_src}" data-art-kind="cutout" data-cutout-name="rabbit_only" alt="伴生亚实体 EETO-001-B 与酒红领结原件" loading="lazy"></div>
     <figcaption>物证 EVD-001R-RIBBON 溯源比对</figcaption>
   </figure>
   <div class="archival-note note-rose">
@@ -1420,7 +1436,7 @@ def render_story_widget(code, resolve):
         rabbit = resolve("assets/web/crops/rabbit_only.webp")
         return f"""
 <div class="margin-folio">
-  <div class="ex-paper mini-paper"><img src="{rabbit}" alt="沉睡的白兔" loading="lazy"></div>
+  <div class="ex-paper mini-paper"><img src="{rabbit}" data-art-kind="cutout" data-cutout-name="rabbit_only" alt="沉睡的白兔" loading="lazy"></div>
   <span class="ui-tag">2087.10 · 第七万格</span>
   <p>窗沿向下挪低了两指。</p>
 </div>"""
@@ -1459,7 +1475,7 @@ def render_story_widget(code, resolve):
   <span class="ui-tag">北榆第七层城基下</span>
   <p class="ck-status">石面微凉，寂静无声。</p>
   <div class="ck-reveal" hidden>
-    <div class="ex-paper mini-paper"><img src="{flowers}" alt="右鬓三朵白瓣红心花" loading="lazy"></div>
+    <div class="ex-paper mini-paper"><img src="{flowers}" data-art-kind="cutout" data-cutout-name="flowers_only" alt="右鬓三朵白瓣红心花" loading="lazy"></div>
     <p>内壁回敲了三下。</p>
   </div>
 </div>"""
@@ -1685,11 +1701,16 @@ def render_story_plate(code, resolve, extra_cls=""):
     src = resolve(rel)
     is_crop = rel.startswith("assets/web/crops/")
     full_ref = "assets/human.png" if rel.endswith("staff_only.webp") else rel
+    cutout_attrs = (
+        f' data-art-kind="cutout" data-cutout-name="{esc(rel.rsplit("/", 1)[-1].removesuffix(".webp"))}"'
+        if is_crop
+        else ""
+    )
     cls = f"gallery-plate {'ex-paper plate-object ' if is_crop else ''}{extra_cls}".strip()
     return (
         f'<figure class="{cls}">'
         f'<button type="button" class="plate-btn" data-full="{esc(full_ref)}" data-caption="{esc(cap)}" aria-label="查看原图">'
-        f'<img src="{src}" alt="{esc(cap)}" style="object-position:{pos}" loading="lazy">'
+        f'<img src="{src}"{cutout_attrs} alt="{esc(cap)}" style="object-position:{pos}" loading="lazy">'
         f'</button>'
         f'<figcaption>{esc(cap)}</figcaption>'
         f'</figure>'
@@ -1792,7 +1813,7 @@ def render_bespoke_artifact(code, idx=0):
   </div>
   {floorplan}
 </div>"""
-        else:
+        elif idx == 1:
             return """
 <div class="artifact-panel artifact-casechart">
   <span class="casechart-cap">40353 重构态恒定带：120 ± 3 Hm</span>
@@ -1803,6 +1824,22 @@ def render_bespoke_artifact(code, idx=0):
     <text x="18" y="88" fill="#cad2e2" font-size="8.5" font-family="monospace">2003</text>
     <text x="128" y="88" fill="#cad2e2" font-size="8.5" font-family="monospace">2089</text>
     <text x="210" y="88" fill="#cad2e2" font-size="8.5" font-family="monospace">40353</text>
+  </svg>
+</div>"""
+        else:
+            return """
+<div class="artifact-panel artifact-casechart">
+  <span class="casechart-cap">2089.12.15 — 12.28 双探头对照曲线（表层 KC-BY-SURF 虚线 95.0 Hm vs 内壁 KC-BY-SUB02 实线 108.0 Hm）</span>
+  <svg viewBox="0 0 380 98" fill="none" aria-label="双探头休谟对照：表层探头 95.0 Hm 与内壁副探头恒定 108.0 Hm 及 23:39:12 轻叩脉冲">
+    <line x1="20" y1="64" x2="360" y2="64" stroke="#8ec8d8" stroke-opacity=".55" stroke-dasharray="4 4" stroke-width="1.3"/>
+    <path d="M24 28 L294 28 L298 14 L302 31 L306 28 L356 28" stroke="#e09a72" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="298" cy="14" r="3" fill="#f2c97a"/>
+    <text x="28" y="21" fill="#e09a72" font-size="7.8" font-family="monospace">KC-BY-SUB02 · 108.0 Hm</text>
+    <text x="28" y="58" fill="#8ec8d8" font-size="7.8" font-family="monospace">KC-BY-SURF · 95.0 Hm</text>
+    <text x="238" y="11" fill="#f2c97a" font-size="7.5" font-family="monospace">23:39:12 · 28 dB</text>
+    <text x="18" y="88" fill="#b8b2a6" font-size="8" font-family="monospace">12.15</text>
+    <text x="148" y="88" fill="#b8b2a6" font-size="8" font-family="monospace">12.21</text>
+    <text x="282" y="88" fill="#f2c97a" font-size="8" font-family="monospace">12.28 23:39</text>
   </svg>
 </div>"""
 

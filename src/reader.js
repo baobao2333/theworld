@@ -46,18 +46,29 @@
   const SECRET_KEY = 'aido.secret1081';
   const CLUES_KEY = 'aido.clues';
   const FRAGS_KEY = 'aido.fragments';
+  const UNLATCHED_KEY = 'aido.unlatched';
   const DEFAULT_PASSCODES = ['包包', '底稿', '零号', '为什么', '留稿', '窗', '未上锁', '空载波', '第七万零一日', '1081', '1081.4', '1081.4khz'];
   let secretUnlocked = false;
+  let memoryAwakened = false;
   let visitedDoc002Off1 = false;
   let discoveredClues = new Set();
   let discoveredFrags = new Set();
   try {
     secretUnlocked = localStorage.getItem(SECRET_KEY) === '1';
+    memoryAwakened = localStorage.getItem(UNLATCHED_KEY) === '1';
     const rawClues = JSON.parse(localStorage.getItem(CLUES_KEY) || '[]');
     if (Array.isArray(rawClues)) discoveredClues = new Set(rawClues);
     const rawFrags = JSON.parse(localStorage.getItem(FRAGS_KEY) || '[]');
     if (Array.isArray(rawFrags)) discoveredFrags = new Set(rawFrags.map(String));
   } catch (_) {}
+
+  function awakenMemory() {
+    if (!memoryAwakened) {
+      memoryAwakened = true;
+      try { localStorage.setItem(UNLATCHED_KEY, '1'); } catch (_) {}
+    }
+    if (scene && scene.setMemoryAwakened) scene.setMemoryAwakened(true);
+  }
 
   function recordClue(cid) {
     if (!cid || discoveredClues.has(cid)) return;
@@ -132,11 +143,38 @@
     });
   }
 
-  if (offlineAssets) {
-    list('img[data-offimg]').forEach(img => {
+  function hydrateImages(container) {
+    if (!offlineAssets || !container) return;
+    container.querySelectorAll('img[data-offimg]').forEach(img => {
+      if (img.dataset.offHydrated === '1') return;
       const dataUrl = offlineAssets[img.dataset.offimg];
-      if (dataUrl) img.src = dataUrl;
+      if (dataUrl) {
+        img.src = dataUrl;
+        img.dataset.offHydrated = '1';
+      }
     });
+  }
+  // Hydrate only landing/hub images at boot; reading articles hydrate lazily on first entry!
+  hydrateImages(id('hub'));
+
+  // Exact valid offset map (visible panes + <template data-hidden-offset="N">)
+  const availableOffsets = new Map();
+  pages.forEach(p => {
+    const valid = new Set();
+    p.querySelectorAll('[data-offset-pane]').forEach(el => {
+      const n = Number(el.dataset.offsetPane);
+      if (Number.isSafeInteger(n) && n >= 0) valid.add(n);
+    });
+    p.querySelectorAll('template[data-hidden-offset]').forEach(tm => {
+      const n = Number(tm.dataset.hiddenOffset);
+      if (Number.isSafeInteger(n) && n >= 0) valid.add(n);
+    });
+    if (valid.size) availableOffsets.set(p.id, valid);
+  });
+
+  function isHiddenOffset(pageId, idx) {
+    const p = id(pageId);
+    return !!(p && p.querySelector('template[data-hidden-offset="' + idx + '"]'));
   }
 
   // Default 9 temporal phase milestones (4th dimension tau in [0, 1])
@@ -485,7 +523,7 @@
   }
 
   function rememberPosition() {
-    try { history.replaceState({ y: window.scrollY }, '', location.href); } catch (_) {}
+    try { history.replaceState(Object.assign({}, history.state || {}, { y: window.scrollY }), '', location.href); } catch (_) {}
   }
 
   function appearance() {
@@ -838,145 +876,266 @@
     }
   }
 
-  function setOffset(page, idx, updateHash, scrollTop, replaceHistory) {
-    const panes = Array.from(page.querySelectorAll('[data-offset-pane]'));
-    if (!panes.length) return;
-    const safe = Math.max(0, Math.min(panes.length - 1, Number(idx) || 0));
-    panes.forEach(p => {
-      const active = Number(p.dataset.offsetPane) === safe;
-      p.hidden = !active;
-      if (active) {
-        p.classList.remove('is-shifting');
-        requestAnimationFrame(() => p.classList.add('is-shifting'));
-      }
+  function mountOffsetPane(page, safeIdx) {
+    // Unmount any previously mounted hidden template panes when leaving them
+    page.querySelectorAll('[data-mounted-from-template="true"]').forEach(el => {
+      if (Number(el.dataset.offsetPane) !== safeIdx) el.remove();
     });
-    page.querySelectorAll('.offset-tab').forEach(tab => {
-      const tIdx = Number(tab.dataset.offsetTarget);
-      const isActive = tIdx === safe;
-      // Reveal hidden URL-only offset tab quietly when directly addressed
-      if (isActive && (tab.hidden || tab.dataset.offsetHidden === 'true')) {
-        tab.hidden = false;
-        tab.classList.add('is-unsealed');
+    let target = page.querySelector('[data-offset-pane="' + safeIdx + '"]');
+    if (!target) {
+      const tmpl = page.querySelector('template[data-hidden-offset="' + safeIdx + '"]');
+      if (tmpl && tmpl.content) {
+        const frag = tmpl.content.cloneNode(true);
+        target = frag.querySelector('[data-offset-pane]');
+        if (target) {
+          target.dataset.mountedFromTemplate = 'true';
+          target.dataset.offsetHidden = 'true';
+          tmpl.parentNode.insertBefore(frag, tmpl);
+          hydrateImages(target);
+        }
       }
-      tab.setAttribute('aria-selected', String(isActive));
-      if (isActive && tab.dataset.unlocked !== 'true') {
-        tab.dataset.unlocked = 'true';
-        const lbl = tab.querySelector('.off-lbl');
-        if (lbl && tab.dataset.labelOpen) lbl.textContent = tab.dataset.labelOpen;
-      }
-    });
-    applyPageSkin(page);
-
-    // Shift living cosmos 4th dimension tau to match Offset historical era
-    const wn = worldNodeMap.get(page.id);
-    if (wn && wn.offsets && wn.offsets[safe] && typeof wn.offsets[safe].tau === 'number' && scene) {
-      scene.setTau(wn.offsets[safe].tau, true);
     }
-    if (scene && scene.setAudioScene) {
-      scene.setAudioScene(currentMode, page.id, safe);
-    }
+    return target;
+  }
 
-    // Unreliable document silent text mutation (#doc-002 Off 1 -> Off 0)
-    if (page.id === 'doc-002') {
-      if (safe === 1) visitedDoc002Off1 = true;
-      else if (safe === 0 && visitedDoc002Off1) {
-        page.querySelectorAll('.unreliable-mut').forEach(el => {
-          if (el.dataset.mut) el.textContent = el.dataset.mut;
-        });
-        recordFragment('2');
+  let offsetSwapToken = 0;
+  function setOffset(page, idx, updateHash, scrollOpts, replaceHistory) {
+    const validSet = availableOffsets.get(page.id);
+    if (!validSet || !validSet.size) return 0;
+    const rawNum = Number(idx);
+    const safe = (Number.isSafeInteger(rawNum) && validSet.has(rawNum)) ? rawNum : 0;
+    const wasMounted = page.querySelector('[data-offset-pane]:not([hidden])');
+    const prevIdx = wasMounted ? Number(wasMounted.dataset.offsetPane) : -1;
+    const isHiddenSlice = isHiddenOffset(page.id, safe);
+
+    const applySwap = () => {
+      mountOffsetPane(page, safe);
+      const panes = Array.from(page.querySelectorAll('[data-offset-pane]'));
+      let activePane = null;
+      panes.forEach(p => {
+        const active = Number(p.dataset.offsetPane) === safe;
+        p.hidden = !active;
+        p.classList.remove('is-fading-out');
+        if (active) {
+          activePane = p;
+          p.classList.remove('is-shifting');
+          requestAnimationFrame(() => p.classList.add('is-shifting'));
+        }
+      });
+
+      // Update public tabs & roving tabindex (never permanently mutate hidden tabs!)
+      const tabs = Array.from(page.querySelectorAll('.offset-tab'));
+      tabs.forEach(tab => {
+        const tIdx = Number(tab.dataset.offsetTarget);
+        const isActive = tIdx === safe;
+        tab.setAttribute('aria-selected', String(isActive));
+        tab.tabIndex = isActive ? 0 : (safe === tIdx ? 0 : -1);
+        if (isActive && tab.dataset.unlocked !== 'true') {
+          tab.dataset.unlocked = 'true';
+          const lbl = tab.querySelector('.off-lbl');
+          if (lbl && tab.dataset.labelOpen) lbl.textContent = tab.dataset.labelOpen;
+        }
+      });
+      // If active tab is a hidden slice without a visible tab, ensure first tab stays keyboard reachable
+      if (tabs.length && !tabs.some(t => t.tabIndex === 0)) tabs[0].tabIndex = 0;
+      page.classList.toggle('is-unsealed-view', isHiddenSlice);
+      page.dataset.activeOffset = String(safe);
+
+      hydrateImages(activePane || page);
+      applyPageSkin(page);
+
+      if (page.id === 'doc-001' && safe === 2) awakenMemory();
+
+      // Unreliable document silent text mutation (#doc-002 Off 1 -> Off 0)
+      if (page.id === 'doc-002') {
+        if (safe === 1) visitedDoc002Off1 = true;
+        else if (safe === 0 && visitedDoc002Off1) {
+          page.querySelectorAll('.unreliable-mut').forEach(el => {
+            if (el.dataset.mut) el.textContent = el.dataset.mut;
+          });
+          recordFragment('2');
+        }
       }
+
+      if (page.id === 'doc-004') armSeamAnomaly(page, activePane);
+
+      // Anchor Y compensation for smooth zero-jump tab switches
+      if (scrollOpts === 'anchor' && scrollAnchorEl && prevAnchorTop !== null) {
+        const nextTop = scrollAnchorEl.getBoundingClientRect().top;
+        const delta = nextTop - prevAnchorTop;
+        if (Math.abs(delta) > 1) {
+          const targetY = Math.max(0, Math.min(Math.max(0, root.scrollHeight - window.innerHeight), window.scrollY + delta));
+          window.scrollTo({ top: targetY, left: 0, behavior: 'instant' });
+        }
+      } else if (scrollOpts === 'top' || scrollOpts === true) {
+        window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+        root.scrollTop = 0;
+      }
+
+      return activePane;
+    };
+
+    const scrollAnchorEl = page.querySelector('.offset-bar, .dossier-head') || null;
+    const prevAnchorTop = (scrollOpts === 'anchor' && scrollAnchorEl) ? scrollAnchorEl.getBoundingClientRect().top : null;
+
+    if (scrollOpts === 'anchor' && wasMounted && prevIdx !== safe && !(scene && scene.paused())) {
+      const tok = ++offsetSwapToken;
+      wasMounted.classList.add('is-fading-out');
+      setTimeout(() => {
+        if (tok !== offsetSwapToken) return;
+        applySwap();
+        const wn = worldNodeMap.get(page.id);
+        if (wn && wn.offsets && wn.offsets[safe] && typeof wn.offsets[safe].tau === 'number' && scene) {
+          scene.setTau(wn.offsets[safe].tau, true);
+        }
+        if (scene && scene.setAudioScene) scene.setAudioScene(currentMode, page.id, safe);
+        window.dispatchEvent(new CustomEvent('aido:world', { detail: { mode: currentMode, doc: page.id, offset: safe, tau: scene ? scene.getTau() : 0 } }));
+      }, 135);
+    } else {
+      offsetSwapToken++;
+      applySwap();
+      if (updateHash) {
+        const targetHash = '#' + page.id + (safe > 0 ? '/offset/' + safe : '');
+        if (location.hash !== targetHash) {
+          try {
+            if (replaceHistory) history.replaceState(Object.assign({}, history.state || {}), '', targetHash);
+            else history.pushState({}, '', targetHash);
+          } catch (_) { location.hash = targetHash; }
+        }
+      }
+      if (updateHash) {
+        const wn = worldNodeMap.get(page.id);
+        if (wn && wn.offsets && wn.offsets[safe] && typeof wn.offsets[safe].tau === 'number' && scene) {
+          scene.setTau(wn.offsets[safe].tau, true);
+        }
+        if (scene && scene.setAudioScene) scene.setAudioScene(currentMode, page.id, safe);
+        window.dispatchEvent(new CustomEvent('aido:world', { detail: { mode: currentMode, doc: page.id, offset: safe, tau: scene ? scene.getTau() : 0 } }));
+      }
+      return safe;
     }
 
     if (updateHash) {
-      bootSearchOffset = null;
       const targetHash = '#' + page.id + (safe > 0 ? '/offset/' + safe : '');
+      lastRouteKey = targetHash;
       if (location.hash !== targetHash) {
         try {
-          if (replaceHistory) history.replaceState({}, '', targetHash);
+          if (replaceHistory) history.replaceState(Object.assign({}, history.state || {}), '', targetHash);
           else history.pushState({}, '', targetHash);
         } catch (_) { location.hash = targetHash; }
       }
     }
-    if (scrollTop) {
-      window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
-      root.scrollTop = 0;
-    }
-    window.dispatchEvent(new CustomEvent('aido:world', { detail: { mode: currentMode, doc: page.id, offset: safe, tau: scene ? scene.getTau() : 0 } }));
+    return safe;
   }
 
-  let bootSearchOffset = (() => {
+  // Pure side-effect-free URL parser (priority: path > hashQuery > urlSearch > 0; rejects invalid high-priority values!)
+  function parseOffsetURL(href) {
     try {
-      const q = new URLSearchParams(location.search || '').get('offset');
-      return (q !== null && /^\d+$/.test(q)) ? Number(q) : null;
-    } catch (_) { return null; }
-  })();
+      const url = new URL(href, location.href);
+      const rawHash = url.hash.slice(1).replace(/^\/+/, '');
+      const q = rawHash.indexOf('?');
+      const path = q < 0 ? rawHash : rawHash.slice(0, q);
+      const hashParams = new URLSearchParams(q < 0 ? '' : rawHash.slice(q + 1));
 
-  function resolveRoute(hash) {
-    const rawHash = (hash || '').replace(/^#?\/+|^#/, '');
-    const qIdx = rawHash.indexOf('?');
-    const pathPart = qIdx >= 0 ? rawHash.slice(0, qIdx) : rawHash;
-    const hashQuery = qIdx >= 0 ? rawHash.slice(qIdx + 1) : '';
-    const parts = pathPart.split('/').filter(Boolean);
-    const clean = parts[0] || 'hub';
+      if (!path) return { pageId: 'hub', offset: 0, hasExplicitPathOffset: false, hadOuterOffset: url.searchParams.has('offset') };
+      const cleanFirst = path.split('/')[0] || 'hub';
+      const match = path.match(/^([a-z][a-z0-9-]*)(?:\/offset\/(\d+)|\/(\d+))?$/i);
+      if (!match) return { pageId: cleanFirst, offset: 0, hasExplicitPathOffset: false, hadOuterOffset: url.searchParams.has('offset') };
 
-    let offsetIdx = 0;
-    if (parts.length >= 3 && /^offset$/i.test(parts[1]) && /^\d+$/.test(parts[2])) {
-      offsetIdx = Number(parts[2]);
-    } else if (parts.length >= 2 && /^\d+$/.test(parts[1])) {
-      offsetIdx = Number(parts[1]);
-    } else {
-      let qVal = null;
-      try { qVal = new URLSearchParams(hashQuery).get('offset'); } catch (_) {}
-      if (qVal !== null && /^\d+$/.test(qVal)) {
-        offsetIdx = Number(qVal);
-      } else if (bootSearchOffset !== null && !current) {
-        offsetIdx = bootSearchOffset;
-        bootSearchOffset = null;
-      }
+      const pageId = match[1];
+      const pathOff = match[2] !== undefined ? match[2] : match[3];
+      const hasHashQ = hashParams.has('offset');
+      const rawOff = pathOff !== undefined ? pathOff : (hasHashQ ? hashParams.get('offset') : url.searchParams.get('offset'));
+      const n = (rawOff !== null && /^\d+$/.test(rawOff)) ? Number(rawOff) : 0;
+      const validSet = availableOffsets.get(pageId);
+      const valid = Number.isSafeInteger(n) && validSet && validSet.has(n);
+      return { pageId, offset: valid ? n : 0, hasExplicitPathOffset: pathOff !== undefined, hadOuterOffset: url.searchParams.has('offset') };
+    } catch (_) {
+      return { pageId: 'hub', offset: 0, hasExplicitPathOffset: false, hadOuterOffset: false };
     }
+  }
+
+  let initialSearchConsumed = false;
+  function resolveRoute(hash, isBootOrHistory) {
+    const raw = (hash || '').replace(/^#?\/+|^#/, '');
+    const baseNoHash = location.href.split('#')[0];
+    const hrefForParse = (isBootOrHistory && !initialSearchConsumed)
+      ? location.href
+      : (baseNoHash.split('?')[0] + (raw ? '#' + raw : ''));
+    const parsed = parseOffsetURL(hrefForParse);
+    if (isBootOrHistory && parsed.hadOuterOffset && !initialSearchConsumed) {
+      initialSearchConsumed = true;
+      try {
+        const cleanUrl = new URL(location.href);
+        cleanUrl.searchParams.delete('offset');
+        const nextHref = cleanUrl.pathname + cleanUrl.search + (parsed.pageId && parsed.pageId !== 'hub' ? ('#' + parsed.pageId + (parsed.offset > 0 ? '/offset/' + parsed.offset : '')) : cleanUrl.hash);
+        history.replaceState(Object.assign({}, history.state || {}), '', nextHref);
+      } catch (_) {}
+    }
+    const clean = parsed.pageId || 'hub';
     if (zoneAnchors[clean]) return { pageId: 'hub', zone: zoneAnchors[clean], subId: '', offsetIdx: 0 };
     if (clean === 'submit') return { pageId: 'guide', zone: '', subId: 'submit', offsetIdx: 0 };
     if (clean === 'folio') return { pageId: 'canon', zone: '', subId: 'folio', offsetIdx: 0 };
     if (clean.startsWith('era-')) return { pageId: 'timeline', zone: '', subId: clean, offsetIdx: 0 };
-    if (routes.has(clean)) return { pageId: clean, zone: '', subId: '', offsetIdx };
+    if (routes.has(clean)) return { pageId: clean, zone: '', subId: '', offsetIdx: parsed.offset };
     return { pageId: 'hub', zone: 'entry', subId: '', offsetIdx: 0 };
   }
 
-  let transitionTimer = 0;
+  let leaveTimer = 0;
   let enterTimer = 0;
   let enteringPageEl = null;
   let leavingPageEl = null;
+  let lastRouteKey = '';
 
-  function clearPageTransition() {
-    if (transitionTimer) { clearTimeout(transitionTimer); transitionTimer = 0; }
+  function clearEnterTransition() {
     if (enterTimer) { clearTimeout(enterTimer); enterTimer = 0; }
     if (enteringPageEl) {
       enteringPageEl.classList.remove('is-entering', 'is-entering-zoom', 'is-entering-peer');
       enteringPageEl = null;
     }
+    if (!leavingPageEl) root.classList.remove('is-routing');
+  }
+
+  function clearLeaveTransition() {
+    if (leaveTimer) { clearTimeout(leaveTimer); leaveTimer = 0; }
     if (leavingPageEl) {
       leavingPageEl.classList.remove('is-leaving-to-atlas', 'is-leaving-peer', 'current');
       leavingPageEl.style.top = '';
+      leavingPageEl.style.removeProperty('--exit-oy');
+      if ('inert' in leavingPageEl) leavingPageEl.inert = false;
       leavingPageEl = null;
     }
+    if (!enteringPageEl) root.classList.remove('is-routing');
+  }
+
+  function clearPageTransition() {
+    clearEnterTransition();
+    clearLeaveTransition();
   }
 
   function navigateTo(hash, opts) {
     rememberPosition();
+    let pushed = false;
     if (location.hash !== hash) {
-      try { history.pushState({}, '', hash); } catch (_) { location.hash = hash; }
+      try { history.pushState({}, '', hash); pushed = true; }
+      catch (_) { location.hash = hash; return; } // hashchange handles fallback commit once!
     }
-    jump(hash.slice(1), opts && opts.y, !(opts && opts.instant), !!(opts && opts.fromSearch), !(opts && opts.noAnim), opts && opts.origin);
+    lastRouteKey = location.hash;
+    commitRoute(hash.slice(1), opts && opts.y, !(opts && opts.instant), !!(opts && opts.fromSearch), !(opts && opts.noAnim), opts && opts.origin, false);
+    void pushed;
   }
 
-  function jump(where, y, smooth, searchJump, animateEnter, zoomOrigin) {
+  function jump(where, y, smooth, searchJump, animateEnter, zoomOrigin, isBootOrHistory) {
+    commitRoute(where, y, smooth, searchJump, animateEnter, zoomOrigin, !!isBootOrHistory);
+  }
+
+  function commitRoute(where, y, smooth, searchJump, animateEnter, zoomOrigin, isBootOrHistory) {
     if (toc && !toc.hidden) toggleMenu(false);
     if (drawer && !drawer.hidden) toggleDrawer(false);
     if (paperDesk && !paperDesk.hidden) toggleSlips(false);
     if (ws && !ws.hidden) toggleWorldSearch(false);
     settings(false);
 
-    const { pageId, zone, subId, offsetIdx } = resolveRoute(where);
+    const { pageId, zone, subId, offsetIdx } = resolveRoute(where, isBootOrHistory);
     const home = pageId === 'hub';
     const isWork = !home && id(pageId) && id(pageId).classList.contains('work');
     const nextMode = home ? 'atlas' : (pageId === 'catalog' ? 'index' : (pageId === 'timeline' ? 'timeline' : 'reading'));
@@ -987,27 +1146,44 @@
     const page = id(current);
     const prevPage = previous ? id(previous) : null;
     const allowMotion = !!animateEnter && !!previous && previous !== current && !(scene && scene.paused());
+    const targetY = typeof y === 'number' ? y : 0;
 
     locked = true;
     clearPageTransition();
     const prevScrollY = window.scrollY || 0;
 
+    // Disconnect seam observer whenever switching pages
+    if (seamObs) { seamObs.disconnect(); seamObs = null; }
+
     root.classList.toggle('at-home', home);
     root.dataset.worldMode = nextMode;
     body.dataset.worldMode = nextMode;
+    if (allowMotion) root.classList.add('is-routing');
 
     if (prevPage && prevPage !== page) {
       prevPage.classList.remove('is-entering', 'is-entering-zoom', 'is-entering-peer');
       if (allowMotion && !home && prevMode !== 'atlas') {
+        const exitOy = prevScrollY + window.innerHeight * 0.38;
         prevPage.style.top = (-prevScrollY) + 'px';
+        prevPage.style.setProperty('--exit-oy', Math.round(exitOy) + 'px');
+        if ('inert' in prevPage) prevPage.inert = true;
         prevPage.classList.add('is-leaving-peer');
         leavingPageEl = prevPage;
-        transitionTimer = setTimeout(clearPageTransition, 265);
+        const onEnd = () => { prevPage.removeEventListener('animationend', onEnd); prevPage.removeEventListener('animationcancel', onEnd); clearLeaveTransition(); };
+        prevPage.addEventListener('animationend', onEnd, { once: true });
+        prevPage.addEventListener('animationcancel', onEnd, { once: true });
+        leaveTimer = setTimeout(clearLeaveTransition, 320);
       } else if (allowMotion && home && prevMode !== 'atlas') {
+        const exitOy = prevScrollY + window.innerHeight * 0.44;
         prevPage.style.top = (-prevScrollY) + 'px';
+        prevPage.style.setProperty('--exit-oy', Math.round(exitOy) + 'px');
+        if ('inert' in prevPage) prevPage.inert = true;
         prevPage.classList.add('is-leaving-to-atlas');
         leavingPageEl = prevPage;
-        transitionTimer = setTimeout(clearPageTransition, 355);
+        const onEnd = () => { prevPage.removeEventListener('animationend', onEnd); prevPage.removeEventListener('animationcancel', onEnd); clearLeaveTransition(); };
+        prevPage.addEventListener('animationend', onEnd, { once: true });
+        prevPage.addEventListener('animationcancel', onEnd, { once: true });
+        leaveTimer = setTimeout(clearLeaveTransition, 420);
       } else {
         prevPage.classList.remove('current');
       }
@@ -1018,50 +1194,59 @@
     page.classList.add('current');
     page.classList.remove('is-entering', 'is-entering-zoom', 'is-entering-peer', 'is-leaving-to-atlas', 'is-leaving-peer');
     page.style.top = '';
+    if ('inert' in page) page.inert = false;
+
+    hydrateImages(page);
+
+    let safeOffset = 0;
+    if (page.dataset.hasOffsets) {
+      safeOffset = setOffset(page, offsetIdx, false, false, false);
+    } else {
+      applyPageSkin(page);
+    }
+    const isHiddenEntry = isWork && isHiddenOffset(page.id, safeOffset);
 
     if (allowMotion && !home) {
       enteringPageEl = page;
+      const rect = page.getBoundingClientRect();
       if (prevMode === 'atlas') {
-        const ox = zoomOrigin && isFinite(zoomOrigin.ox) ? zoomOrigin.ox : window.innerWidth * 0.5;
-        const oy = zoomOrigin && isFinite(zoomOrigin.oy) ? zoomOrigin.oy : window.innerHeight * 0.46;
+        const ox = (zoomOrigin && isFinite(zoomOrigin.ox) ? zoomOrigin.ox : window.innerWidth * 0.5) - rect.left;
+        const oy = targetY + (zoomOrigin && isFinite(zoomOrigin.oy) ? zoomOrigin.oy : window.innerHeight * 0.46);
         page.style.setProperty('--zoom-ox', Math.round(ox) + 'px');
         page.style.setProperty('--zoom-oy', Math.round(oy) + 'px');
         page.classList.add('is-entering-zoom');
-        enterTimer = setTimeout(() => {
-          page.classList.remove('is-entering-zoom');
-          if (enteringPageEl === page) enteringPageEl = null;
-        }, 440);
+        const onInEnd = () => { page.removeEventListener('animationend', onInEnd); page.removeEventListener('animationcancel', onInEnd); clearEnterTransition(); };
+        page.addEventListener('animationend', onInEnd, { once: true });
+        page.addEventListener('animationcancel', onInEnd, { once: true });
+        enterTimer = setTimeout(clearEnterTransition, 480);
       } else {
+        page.style.setProperty('--enter-oy', Math.round(targetY + window.innerHeight * 0.38) + 'px');
         page.classList.add('is-entering-peer');
-        enterTimer = setTimeout(() => {
-          page.classList.remove('is-entering-peer');
-          if (enteringPageEl === page) enteringPageEl = null;
-        }, 310);
+        const onInEnd = () => { page.removeEventListener('animationend', onInEnd); page.removeEventListener('animationcancel', onInEnd); clearEnterTransition(); };
+        page.addEventListener('animationend', onInEnd, { once: true });
+        page.addEventListener('animationcancel', onInEnd, { once: true });
+        enterTimer = setTimeout(clearEnterTransition, 340);
       }
     }
-
-    if (page.dataset.hasOffsets) setOffset(page, offsetIdx, false, false, false);
-    applyPageSkin(page);
 
     const h1 = page.querySelector('h1');
     document.title = home ? '艾朵中心页' : ((h1 ? h1.textContent.trim() : current) + ' · 艾朵中心页');
     if (current !== 'unlisted-1081') body.classList.remove('is-dawn-unlatched');
 
-    // Sync HUD active link
     list('.tools .hud-link').forEach(a => {
       a.classList.toggle('is-active', a.hash.slice(1) === current);
     });
 
-    if (isWork) {
+    // NEVER let hidden URL-only offset overwrite state.last, Toy sync, or read counts!
+    if (isWork && !isHiddenEntry) {
       state.last = current;
-      state.y = y || 0;
+      state.y = targetY;
       save(true);
     }
     syncReadMarks();
     syncSlipsUI();
     if (current === 'catalog') runSearch();
 
-    // Narrative trick: reveal revisit echoes & fragment veil state on entry
     if (isWork) {
       page.querySelectorAll('[data-revisit-after]').forEach(el => {
         const reqs = (el.dataset.revisitAfter || '').split(',').map(s => s.trim()).filter(Boolean);
@@ -1072,13 +1257,12 @@
         }
       });
       if (page.id === 'unlisted-1081') syncFragmentVeils(page);
-      if (page.id === 'doc-004') armSeamAnomaly(page);
     }
 
-    // Update 4D Camera smoothly!
+    // Single consolidated camera & audio commit!
     if (scene) {
       scene.setMode(nextMode);
-      if (scene.setAudioScene) scene.setAudioScene(nextMode, current, page.dataset.hasOffsets ? offsetIdx : 0);
+      if (scene.setAudioScene) scene.setAudioScene(nextMode, current, safeOffset);
       if (home) {
         scene.setActiveId('');
         if (prevMode === 'reading' && zone === 'entry' && previous && previous !== 'hub') {
@@ -1087,9 +1271,6 @@
           scene.focusZone(zone);
         }
       } else if (isWork) {
-        if (prevMode === 'reading' && previous && previous !== current) {
-          scene.triggerWarpPulse(previous, current);
-        }
         scene.setActiveId(current);
         scene.focusNode(current, true);
       } else {
@@ -1125,7 +1306,7 @@
       refreshScrollCache();
       measure();
     });
-    window.dispatchEvent(new CustomEvent('aido:world', { detail: { mode: nextMode, doc: current, tau: scene ? scene.getTau() : 0 } }));
+    window.dispatchEvent(new CustomEvent('aido:world', { detail: { mode: nextMode, doc: current, offset: safeOffset, tau: scene ? scene.getTau() : 0 } }));
   }
 
   // Cached scrollHeight + rAF-throttled GPU scaleX #progress (ZERO layout thrash / ZERO :root writes!)
@@ -1296,12 +1477,13 @@
     if (pick) navigateTo('#' + pick.id);
   }
 
-  // Restrained once-per-session anomaly flash when scrolling past XK-31017 white seam in #doc-004
+  // Restrained 680ms local silver-white exposure along XK-31017 seam (only watches ACTIVE slice!)
   let seamObs = null;
-  function armSeamAnomaly(page) {
+  function armSeamAnomaly(page, activePane) {
     if (seamObs) { seamObs.disconnect(); seamObs = null; }
     try { if (sessionStorage.getItem('aido.seamGlitch') === '1') return; } catch (_) {}
-    const target = page && page.querySelector('.artifact-seamhorizon');
+    const scope = activePane || (page && page.querySelector('[data-offset-pane]:not([hidden])')) || page;
+    const target = scope && scope.querySelector('.artifact-seamhorizon');
     if (!target || !('IntersectionObserver' in window)) return;
     seamObs = new IntersectionObserver(entries => {
       if (!entries.some(ent => ent.isIntersecting)) return;
@@ -1309,19 +1491,21 @@
       seamObs = null;
       try { sessionStorage.setItem('aido.seamGlitch', '1'); } catch (_) {}
       const msg = '【31017.09.06 · 0.00g 剪切面串扰 // 海港第三泊位 ⇄ 冰港第三泊位 同刻并列】';
-      if (scene && scene.paused()) {
-        const note = document.createElement('p');
-        note.className = 'seam-glitch-note';
-        note.textContent = msg;
-        target.insertAdjacentElement('afterend', note);
-        return;
-      }
-      const veil = document.createElement('div');
-      veil.className = 'seam-glitch-veil';
-      veil.setAttribute('role', 'status');
-      veil.textContent = msg;
-      body.appendChild(veil);
-      setTimeout(() => { if (veil.parentNode) veil.parentNode.removeChild(veil); }, 340);
+      const note = document.createElement('p');
+      note.className = 'seam-glitch-note';
+      note.setAttribute('role', 'status');
+      note.textContent = msg;
+      target.insertAdjacentElement('afterend', note);
+      if (scene && scene.paused()) return;
+      const band = document.createElement('span');
+      band.className = 'seam-pulse-band';
+      band.setAttribute('aria-hidden', 'true');
+      target.classList.add('is-seam-pulsing');
+      target.appendChild(band);
+      setTimeout(() => {
+        if (band.parentNode) band.parentNode.removeChild(band);
+        target.classList.remove('is-seam-pulsing');
+      }, 720);
     }, { threshold: 0.45 });
     seamObs.observe(target);
   }
@@ -1406,6 +1590,7 @@
         if (open) {
           note.textContent = '窗已推开半寸 · 自 2022.07.07 至今第 ' + getElapsedDays().toLocaleString('en-US') + ' 日，风还在吹。';
           note.hidden = false;
+          awakenMemory();
           if (scene && scene.triggerDawnChord) scene.triggerDawnChord();
         } else {
           note.hidden = true;
@@ -1422,11 +1607,15 @@
       return;
     }
 
-    // Dossier Offset switcher
+    // Dossier Offset switcher (anchor-compensated smooth swap for tabs; top for bottom .gate-btn!)
     const offBtn = e.target.closest('[data-offset-target]');
     if (offBtn) {
       const page = offBtn.closest('section.article');
-      if (page) setOffset(page, Number(offBtn.dataset.offsetTarget), true, true, false);
+      if (page) {
+        rememberPosition();
+        const isGate = !!offBtn.closest('.offset-gate') || offBtn.classList.contains('gate-btn');
+        setOffset(page, Number(offBtn.dataset.offsetTarget), true, isGate ? 'top' : 'anchor', false);
+      }
       return;
     }
 
@@ -1783,10 +1972,36 @@
     }
   });
 
+  // Roving tabindex arrow-key navigation across .offset-bar tabs
+  document.addEventListener('keydown', e => {
+    const tab = e.target && e.target.closest && e.target.closest('.offset-bar .offset-tab');
+    if (!tab) return;
+    if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) return;
+    const bar = tab.closest('.offset-bar');
+    const tabs = Array.from(bar.querySelectorAll('.offset-tab')).filter(t => !t.hidden);
+    if (tabs.length < 2) return;
+    const i = tabs.indexOf(tab);
+    let next = i;
+    if (e.key === 'ArrowRight') next = (i + 1) % tabs.length;
+    else if (e.key === 'ArrowLeft') next = (i + tabs.length - 1) % tabs.length;
+    else if (e.key === 'Home') next = 0;
+    else if (e.key === 'End') next = tabs.length - 1;
+    e.preventDefault();
+    tabs[next].focus();
+    tabs[next].click();
+  });
+
   if (wsInput) wsInput.addEventListener('input', runWorldSearch);
   if (queryInput) queryInput.addEventListener('input', runSearch);
-  window.addEventListener('popstate', e => jump(location.hash.slice(1), e.state && typeof e.state.y === 'number' ? e.state.y : undefined, false, false, false));
-  window.addEventListener('hashchange', () => jump(location.hash.slice(1), undefined, false, false, true));
+  window.addEventListener('popstate', e => {
+    lastRouteKey = location.hash;
+    commitRoute(location.hash.slice(1), e.state && typeof e.state.y === 'number' ? e.state.y : undefined, false, false, false, null, true);
+  });
+  window.addEventListener('hashchange', () => {
+    if (location.hash === lastRouteKey) return;
+    lastRouteKey = location.hash;
+    commitRoute(location.hash.slice(1), undefined, false, false, true, null, true);
+  });
   window.addEventListener('scroll', onScroll, { passive: true });
   window.addEventListener('resize', () => { if (currentMode !== 'atlas') refreshScrollCache(); }, { passive: true });
   window.addEventListener('pagehide', () => save(false));
@@ -1885,32 +2100,38 @@
     if (box) applyRadioFreq(box, parseFloat(slider.value), true);
   });
 
+  // Scoped non-passive wheel strictly on .artifact-radio (never blocks global page scroll!)
   const radioWheelAccum = new WeakMap();
-  document.addEventListener('wheel', e => {
-    const box = e.target && e.target.closest && e.target.closest('.artifact-radio');
-    if (!box || Math.abs(e.deltaY) < 4) return;
-    const cur = parseFloat(box.dataset.freq || '1078.0');
-    const prevAcc = radioWheelAccum.get(box) || 0;
-    const acc = prevAcc + e.deltaY;
-    if (Math.abs(acc) < 28) {
-      if ((cur > 1076.0 && e.deltaY < 0) || (cur < 1083.0 && e.deltaY > 0)) e.preventDefault();
-      radioWheelAccum.set(box, acc);
-      return;
-    }
-    radioWheelAccum.set(box, 0);
-    const step = acc > 0 ? 0.1 : -0.1;
-    const next = Math.round(clamp(cur + step, 1076.0, 1083.0) * 10) / 10;
-    if (next !== cur) {
-      e.preventDefault();
-      applyRadioFreq(box, next, true);
-    }
-  }, { passive: false });
-
-  // Sync initial magic-eye state for every radio artifact
   list('.artifact-radio').forEach(box => {
-    const initF = parseFloat(box.dataset.freq || '1078.0');
-    if (isFinite(initF)) applyRadioFreq(box, initF, false);
+    box.addEventListener('wheel', e => {
+      if (e.ctrlKey || e.metaKey || Math.abs(e.deltaY) < 4) return;
+      const cur = parseFloat(box.dataset.freq || '1078.0');
+      // Release wheel cleanly at min/max bounds so normal scrolling never traps
+      if ((e.deltaY < 0 && cur <= 1076.0) || (e.deltaY > 0 && cur >= 1083.0)) return;
+      const prevAcc = radioWheelAccum.get(box) || 0;
+      const acc = prevAcc + e.deltaY;
+      if (Math.abs(acc) < 28) {
+        e.preventDefault();
+        radioWheelAccum.set(box, acc);
+        return;
+      }
+      radioWheelAccum.set(box, 0);
+      const step = acc > 0 ? 0.1 : -0.1;
+      const next = Math.round(clamp(cur + step, 1076.0, 1083.0) * 10) / 10;
+      if (next !== cur) {
+        e.preventDefault();
+        applyRadioFreq(box, next, true);
+      }
+    }, { passive: false });
   });
+
+  // Sync initial magic-eye state ONLY on active radio pane (don't let hidden pane clobber audio state!)
+  const initRadioPage = id('doc-012');
+  const activeRadioBox = initRadioPage && (initRadioPage.querySelector('[data-offset-pane]:not([hidden]) .artifact-radio') || initRadioPage.querySelector('.artifact-radio'));
+  if (activeRadioBox) {
+    const initF = parseFloat(activeRadioBox.dataset.freq || '1078.0');
+    if (isFinite(initF)) applyRadioFreq(activeRadioBox, initF, false);
+  }
 
   // Tab-blur meta-narrative title whisper (director/writer voice)
   let savedTitle = document.title;
@@ -1948,14 +2169,15 @@
     if (secretUnlocked && scene.setSecretUnlocked) scene.setSecretUnlocked(true);
   }
   if (secretUnlocked) revealSecretLinks();
+  if (memoryAwakened && scene && scene.setMemoryAwakened) scene.setMemoryAwakened(true);
   syncSlipsUI();
   initPhaseThread();
   initToyBridge();
   initLiveEphemeris();
   appearance();
   const initialRaw = (location.hash || '').replace(/^#?\/+|^#/, '');
-  jump(location.hash.slice(1), history.state ? history.state.y : undefined, false, false, false);
-  if ((!initialRaw || initialRaw === 'hub') && scene && scene.startPrologue && !scene.paused()) {
+  commitRoute(location.hash.slice(1), history.state ? history.state.y : undefined, false, false, false, null, true);
+  if ((!initialRaw || initialRaw === 'hub') && !location.search.includes('offset=') && scene && scene.startPrologue && !scene.paused()) {
     scene.startPrologue();
   }
 })();

@@ -35,22 +35,27 @@ window.Aido = (function () {
   let canvasLeft = 0, canvasTop = 0;
   let raf = 0, lastTs = 0, t = 0;
   let frameMsEma = 16.6, qualityScale = 1.0;
-  let still = reduced.matches, suspended = false, lightMode = false;
+  let sysReduced = reduced.matches;
+  let userStill = false;
+  try {
+    userStill = localStorage.getItem('aido.still') === 'yes';
+  } catch (_) {}
+  let still = sysReduced || userStill, suspended = false, lightMode = false;
   let mode = 'atlas'; // 'atlas' | 'reading' | 'index' | 'timeline'
   let gravityForced = false;
   let userHasMoved = false;
   let readingSleepReady = false;
   let readingFramesLeft = 0;
-
-  try {
-    if (!still) still = localStorage.getItem('aido.still') === 'yes';
-  } catch (_) {}
+  let atlasExitSnap = null;
+  let atlasExitFade = 0;
+  let resizeRaf = 0;
+  let memAwakened = false;
 
   // 4D Camera state & targets
   let camX = 0, camY = 0, camZ = 0, tau = 0.06;
   let tgtX = 0, tgtY = 0, tgtZ = 0, tgtTau = 0.06;
   let velX = 0, velY = 0;
-  let savedCam = { x: 0, y: 0, z: 0.42, tau: 0.14 };
+  let savedCam = { x: 0, y: 0, z: 0, tx: 0, ty: 0, tz: 0, tau: 0.06 };
 
   // Ambient reading tint state
   let ambientDim = 1, tgtAmbientDim = 1;
@@ -88,6 +93,9 @@ window.Aido = (function () {
   let nebulaHovered = false;
   let nebulaGlow = 0;
   let diveBoost = 0;
+  // Smooth nebula cloud hover morph blend (0=portrait, 1=window, 2=letter)
+  let hoverCloudTarget = -1;
+  let hoverCloudWeight = 0;
 
   // One-shot cold-open prologue: lone star -> Zoom-Out -> Aido nebula -> UI layers
   const PROLOGUE_DUR = 2.9;
@@ -135,17 +143,49 @@ window.Aido = (function () {
     dustLetter: null,
   };
 
-  // 6-Space Procedural Web Audio Engine (off by default, zero MP3 bloat, soft limiter + ~1.8s equal-power crossfade)
-  let audio = null, compressor = null, masterGain = null, bus = null, audible = false;
-  let pinkNoiseBuf = null;
-  let activeVoice = null;
+  // Album-Grade 6-Space Procedural Web Audio Engine (D-A-F#-E motif, zero MP3 bloat)
+  // Topology: Room/UI -> Dry + Dual-Delay Reverb (89/127ms) -> Master Mix -> HPF 24Hz -> LPF 6800Hz -> Comp(-20dB,3:1) -> Soft Limiter -> Master Gain
+  let audio = null, masterMix = null, hpfNode = null, lpfNode = null, compressor = null, limiter = null, masterGain = null, reverbSend = null, reverbWet = null;
+  let pinkNoiseBuf = null, radioNoiseBuf = null;
+  let activeRoom = null;
+  let fadingRooms = [];
+  let audioSources = new Set();
+  let enabled = false, audioOpSeq = 0, schedulerTimer = 0, nextBeatTime = 0, beatStep = 0;
   let curAudioMode = 'atlas', curAudioDoc = '', curAudioOffset = 0;
-  let curSpaceKey = 'atlas';
+  let desiredSceneKey = 'atlas', activeSceneKey = '';
   let curRadioFreq = 1078.0, curRadioLocked = false;
-  let bgMuted = false;
+  const LOOKAHEAD = 0.15;
+  const WAKE_MS = 40;
+  const MAX_SOURCES = 24;
+  const FADE_SEC = 2.0;
+  const FADE_IN_CURVE = new Float32Array(128);
+  const FADE_OUT_CURVE = new Float32Array(128);
+  for (let i = 0; i < 128; i++) {
+    const u = i / 127;
+    FADE_IN_CURVE[i] = Math.sin(u * Math.PI * 0.5);
+    FADE_OUT_CURVE[i] = Math.cos(u * Math.PI * 0.5);
+  }
 
-  function makePinkNoise(ctxRef) {
-    const len = Math.floor(ctxRef.sampleRate * 2.5);
+  function trackSource(src) {
+    if (!src) return src;
+    if (audioSources.size >= MAX_SOURCES) {
+      const oldest = audioSources.values().next().value;
+      if (oldest) {
+        try { oldest.stop(); } catch (_) {}
+        try { oldest.disconnect(); } catch (_) {}
+        audioSources.delete(oldest);
+      }
+    }
+    audioSources.add(src);
+    src.onended = () => {
+      try { src.disconnect(); } catch (_) {}
+      audioSources.delete(src);
+    };
+    return src;
+  }
+
+  function makeCrossfadedPinkNoise(ctxRef, seconds) {
+    const len = Math.floor(ctxRef.sampleRate * seconds);
     const buf = ctxRef.createBuffer(1, len, ctxRef.sampleRate);
     const out = buf.getChannelData(0);
     let b0 = 0, b1 = 0, b2 = 0;
@@ -156,320 +196,478 @@ window.Aido = (function () {
       b2 = 0.950 * b2 + white * 0.048;
       out[i] = Math.max(-0.9, Math.min(0.9, (b0 + b1 + b2 + white * 0.06) * 1.4));
     }
+    const xf = Math.min(Math.floor(len * 0.12), Math.floor(ctxRef.sampleRate * 0.18));
+    for (let i = 0; i < xf; i++) {
+      const u = i / xf;
+      out[i] = out[i] * u + out[len - xf + i] * (1 - u);
+    }
     return buf;
   }
 
-  function resolveAudioSpace(m, docId, offIdx) {
+  function makeSoftClipCurve() {
+    const n = 256;
+    const curve = new Float32Array(n);
+    for (let i = 0; i < n; i++) {
+      const x = (i / (n - 1)) * 2 - 1;
+      curve[i] = Math.tanh(x * 1.25) / Math.tanh(1.25);
+    }
+    return curve;
+  }
+
+  function resolveAudioRoom(m, docId, offIdx) {
     if (m === 'atlas') return 'atlas';
     if (docId === 'doc-001') return offIdx === 2 ? 'doc-001-sub' : 'doc-001';
-    if (docId === 'doc-004') return 'doc-004:' + Math.max(0, Math.min(7, offIdx || 0));
+    if (docId === 'doc-004') return 'doc-004';
     if (docId === 'doc-012') return 'doc-012';
     if (docId === 'window' || docId === 'chalk' || docId === 'postcard') return 'warm-daily';
     if (docId === 'unlisted-1081') return 'unlisted-1081';
     return 'calm';
   }
 
-  function chime(note, lag = 0, strength = 0.07, dest = null) {
-    if (!audible || !audio || audio.state !== 'running') return;
-    const target = dest || bus;
-    if (!target) return;
-    const now = audio.currentTime + lag;
-    for (const partial of [1, 2, 3.003]) {
-      const osc = audio.createOscillator(), g = audio.createGain();
-      const vol = strength / (partial * partial);
-      osc.frequency.value = note * partial;
-      g.gain.setValueAtTime(0.00001, now);
-      g.gain.exponentialRampToValueAtTime(vol, now + 0.05);
-      g.gain.exponentialRampToValueAtTime(0.00001, now + 3.0 / partial);
-      osc.connect(g);
-      g.connect(target);
-      osc.start(now);
-      osc.stop(now + 3.2);
-    }
+  function resolveSceneLabel(m, docId, offIdx) {
+    const room = resolveAudioRoom(m, docId, offIdx);
+    return room === 'doc-004' ? ('doc-004:' + Math.max(0, Math.min(7, offIdx || 0))) : room;
   }
 
-  function softTone(dest, freq, dur, vol, type = 'sine', attack = 0.06) {
+  function ensureAudioGraph() {
+    if (audio) return true;
+    const Synth = window.AudioContext || window.webkitAudioContext;
+    if (!Synth) return false;
+    audio = new Synth();
+    masterMix = audio.createGain();
+    masterMix.gain.value = 1.0;
+
+    hpfNode = audio.createBiquadFilter();
+    hpfNode.type = 'highpass'; hpfNode.frequency.value = 24; hpfNode.Q.value = 0.707;
+    lpfNode = audio.createBiquadFilter();
+    lpfNode.type = 'lowpass'; lpfNode.frequency.value = 6800; lpfNode.Q.value = 0.707;
+
+    compressor = audio.createDynamicsCompressor();
+    compressor.threshold.value = -20; compressor.knee.value = 15; compressor.ratio.value = 3;
+    compressor.attack.value = 0.018; compressor.release.value = 0.26;
+
+    limiter = audio.createWaveShaper();
+    limiter.curve = makeSoftClipCurve();
+    limiter.oversample = 'none';
+
+    masterGain = audio.createGain();
+    masterGain.gain.value = 0.36;
+
+    // Shared dual short-delay reverb send (89ms / 127ms, LP 3200Hz, fb 0.25)
+    reverbSend = audio.createGain(); reverbSend.gain.value = 1.0;
+    reverbWet = audio.createGain(); reverbWet.gain.value = 0.08;
+    const rvLp = audio.createBiquadFilter(); rvLp.type = 'lowpass'; rvLp.frequency.value = 3200;
+    const d1 = audio.createDelay(0.25); d1.delayTime.value = 0.089;
+    const d2 = audio.createDelay(0.25); d2.delayTime.value = 0.127;
+    const fb1 = audio.createGain(); fb1.gain.value = 0.24;
+    const fb2 = audio.createGain(); fb2.gain.value = 0.22;
+    reverbSend.connect(d1); reverbSend.connect(d2);
+    d1.connect(rvLp); d2.connect(rvLp);
+    d1.connect(fb1); fb1.connect(d2);
+    d2.connect(fb2); fb2.connect(d1);
+    rvLp.connect(reverbWet);
+    reverbWet.connect(masterMix);
+
+    masterMix.connect(hpfNode);
+    hpfNode.connect(lpfNode);
+    lpfNode.connect(compressor);
+    compressor.connect(limiter);
+    limiter.connect(masterGain);
+    masterGain.connect(audio.destination);
+
+    pinkNoiseBuf = makeCrossfadedPinkNoise(audio, 2.5);
+    radioNoiseBuf = makeCrossfadedPinkNoise(audio, 1.6);
+    return true;
+  }
+
+  function scheduleTone(dest, at, freq, dur, vol, type = 'sine', attack = 0.05) {
     if (!audio || audio.state !== 'running' || !dest) return;
-    const now = audio.currentTime;
     const osc = audio.createOscillator();
     const g = audio.createGain();
     osc.type = type;
-    osc.frequency.value = freq;
-    g.gain.setValueAtTime(0.00001, now);
-    g.gain.linearRampToValueAtTime(vol, now + attack);
-    g.gain.exponentialRampToValueAtTime(0.00001, now + dur);
-    osc.connect(g);
-    g.connect(dest);
-    osc.start(now);
-    osc.stop(now + dur + 0.05);
+    osc.frequency.setValueAtTime(freq, at);
+    g.gain.setValueAtTime(0.00001, at);
+    g.gain.linearRampToValueAtTime(vol, at + attack);
+    g.gain.exponentialRampToValueAtTime(0.00001, at + dur);
+    osc.connect(g); g.connect(dest);
+    trackSource(osc);
+    osc.start(at);
+    osc.stop(at + dur + 0.06);
   }
 
-  function stopVoice(v, immediate) {
-    if (!v) return;
-    v.dead = true;
-    v.timers.forEach(tm => clearInterval(tm));
-    v.timers.length = 0;
-    const finish = () => {
-      v.nodes.forEach(nd => {
-        try { if (typeof nd.stop === 'function') nd.stop(); } catch (_) {}
-        try { nd.disconnect(); } catch (_) {}
-      });
-      v.nodes.length = 0;
-      try { v.gain.disconnect(); } catch (_) {}
-    };
-    if (immediate || !audio || audio.state !== 'running') {
-      finish();
-    } else {
-      try {
-        v.gain.gain.cancelScheduledValues(audio.currentTime);
-        v.gain.gain.setTargetAtTime(0.0001, audio.currentTime, 0.42);
-      } catch (_) {}
-      setTimeout(finish, 1900);
+  function chime(note, lag = 0, strength = 0.052, dest = null) {
+    if (!enabled || !audio || audio.state !== 'running') return;
+    const target = dest || masterMix;
+    if (!target) return;
+    const now = Math.max(audio.currentTime, audio.currentTime + lag);
+    for (const partial of [1, 2, 3.003]) {
+      scheduleTone(target, now, note * partial, 2.9 / partial, strength / (partial * partial), 'sine', 0.035);
     }
   }
 
-  function buildVoice(spaceKey) {
-    if (!audio || !compressor) return null;
+  function addHarmonicDrone(room, freq, type, vol, lpFreq, withHarmonics) {
+    const o = audio.createOscillator();
+    const g = audio.createGain();
+    o.type = type;
+    o.frequency.value = freq;
+    g.gain.value = vol;
+    if (lpFreq) {
+      const f = audio.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = lpFreq;
+      o.connect(f); f.connect(g); room.nodes.push(f);
+    } else {
+      o.connect(g);
+    }
+    g.connect(room.bus);
+    trackSource(o);
+    o.start(audio.currentTime);
+    room.nodes.push(o, g);
+    if (withHarmonics) {
+      const h2 = audio.createOscillator(), g2 = audio.createGain();
+      h2.type = 'sine'; h2.frequency.value = freq * 2; g2.gain.value = vol * 0.22;
+      h2.connect(g2); g2.connect(room.bus); trackSource(h2); h2.start(audio.currentTime);
+      const h3 = audio.createOscillator(), g3 = audio.createGain();
+      h3.type = 'sine'; h3.frequency.value = freq * 3; g3.gain.value = vol * 0.09;
+      h3.connect(g3); g3.connect(room.bus); trackSource(h3); h3.start(audio.currentTime);
+      room.nodes.push(h2, g2, h3, g3);
+    }
+    return { o, g };
+  }
+
+  function addLoopNoise(room, buf, filterType, freq, q, vol) {
+    const src = audio.createBufferSource();
+    src.buffer = buf; src.loop = true;
+    const f = audio.createBiquadFilter();
+    f.type = filterType; f.frequency.value = freq; f.Q.value = q;
+    const g = audio.createGain(); g.gain.value = vol;
+    src.connect(f); f.connect(g); g.connect(room.bus);
+    trackSource(src);
+    src.start(audio.currentTime);
+    room.nodes.push(src, f, g);
+    return { src, f, g };
+  }
+
+  function destroyRoom(room) {
+    if (!room || room.destroyed) return;
+    room.destroyed = true;
+    if (room.killTimer) { clearTimeout(room.killTimer); room.killTimer = 0; }
+    room.nodes.forEach(nd => {
+      try { if (typeof nd.stop === 'function') nd.stop(); } catch (_) {}
+      try { nd.disconnect(); } catch (_) {}
+      audioSources.delete(nd);
+    });
+    room.nodes.length = 0;
+    try { room.bus.disconnect(); } catch (_) {}
+    try { room.xfade.disconnect(); } catch (_) {}
+  }
+
+  function fadeOutRoom(room, durSec) {
+    if (!room || room.destroyed) return;
+    if (room.killTimer) { clearTimeout(room.killTimer); room.killTimer = 0; }
+    const now = audio ? audio.currentTime : 0;
+    try {
+      room.xfade.gain.cancelScheduledValues(now);
+      if (audio && audio.state === 'running' && durSec >= 0.4) {
+        room.xfade.gain.setValueCurveAtTime(FADE_OUT_CURVE, now, durSec);
+      } else if (audio && audio.state === 'running') {
+        const cur = Math.max(0.0001, room.xfade.gain.value || 0.0001);
+        room.xfade.gain.setValueAtTime(cur, now);
+        room.xfade.gain.linearRampToValueAtTime(0.0001, now + durSec);
+      }
+    } catch (_) {
+      try {
+        room.xfade.gain.setValueAtTime(Math.max(0.0001, room.xfade.gain.value || 0.5), now);
+        room.xfade.gain.linearRampToValueAtTime(0.0001, now + durSec);
+      } catch (__) {}
+    }
+    room.fadeEnd = now + durSec;
+    room.killTimer = setTimeout(() => {
+      destroyRoom(room);
+      fadingRooms = fadingRooms.filter(r => r !== room);
+    }, Math.ceil(durSec * 1000) + 120);
+  }
+
+  function buildRoom(roomKey) {
+    if (!audio || !masterMix) return null;
     const now = audio.currentTime;
-    const v = { key: spaceKey, gain: audio.createGain(), nodes: [], timers: [], dead: false, updateTau: null, updateRadio: null };
-    v.gain.gain.setValueAtTime(0.0001, now);
-    v.gain.connect(compressor);
+    const room = { key: roomKey, bus: audio.createGain(), xfade: audio.createGain(), nodes: [], fadeEnd: 0, killTimer: 0, destroyed: false, updateTau: null, updateRadio: null, updateDoc004: null, bpm: 54 };
+    room.bus.gain.value = 1.0;
+    room.xfade.gain.setValueAtTime(0.0001, now);
+    room.bus.connect(room.xfade);
+    room.xfade.connect(masterMix);
+    if (reverbSend) room.xfade.connect(reverbSend);
 
-    const addOsc = (freq, type, vol, lpFreq) => {
-      const o = audio.createOscillator();
-      const g = audio.createGain();
-      o.type = type;
-      o.frequency.value = freq;
-      g.gain.value = vol;
-      if (lpFreq) {
-        const f = audio.createBiquadFilter();
-        f.type = 'lowpass';
-        f.frequency.value = lpFreq;
-        o.connect(f); f.connect(g);
-        v.nodes.push(f);
-      } else {
-        o.connect(g);
-      }
-      g.connect(v.gain);
-      o.start(now);
-      v.nodes.push(o, g);
-      return { o, g };
-    };
-
-    const addNoise = (filterType, freq, q, vol) => {
-      if (!pinkNoiseBuf) pinkNoiseBuf = makePinkNoise(audio);
-      const src = audio.createBufferSource();
-      src.buffer = pinkNoiseBuf;
-      src.loop = true;
-      const f = audio.createBiquadFilter();
-      f.type = filterType;
-      f.frequency.value = freq;
-      f.Q.value = q;
-      const g = audio.createGain();
-      g.gain.value = vol;
-      src.connect(f); f.connect(g); g.connect(v.gain);
-      src.start(now);
-      v.nodes.push(src, f, g);
-      return { src, f, g };
-    };
-
-    if (spaceKey === 'atlas' || spaceKey === 'calm') {
-      const scale = spaceKey === 'atlas' ? 1.0 : 0.48;
-      const p1 = addOsc(146.83, 'triangle', 0.032 * scale, 280 + tau * 420);
-      const p2 = addOsc(220.0, 'sine', 0.022 * scale, 480);
-      const flt = audio.createBiquadFilter();
-      flt.type = 'lowpass';
-      flt.frequency.value = 300 + tau * 420;
-      p1.g.disconnect(); p1.g.connect(flt); flt.connect(v.gain);
-      v.nodes.push(flt);
-      v.updateTau = tv => {
-        try { flt.frequency.setTargetAtTime(280 + clamp(tv, 0, 1) * 440, audio.currentTime, 0.25); } catch (_) {}
+    if (roomKey === 'atlas' || roomKey === 'calm') {
+      room.bpm = 48;
+      const sc = roomKey === 'atlas' ? 1.0 : 0.45;
+      const d = addHarmonicDrone(room, 146.83, 'triangle', 0.030 * sc, 280 + tau * 420, false);
+      addHarmonicDrone(room, 220.0, 'sine', 0.020 * sc, 480, false);
+      const flt = room.nodes.find(nd => nd.type === 'lowpass');
+      room.updateTau = tv => {
+        if (flt && audio) try { flt.frequency.setTargetAtTime(280 + clamp(tv, 0, 1) * 440, audio.currentTime, 0.25); } catch (_) {}
       };
-      const notes = [293.66, 329.63, 440.0, 493.88, 587.33, 659.26];
-      const tm = setInterval(() => {
-        if (v.dead || bgMuted || !audible) return;
-        const n = notes[Math.floor(Math.random() * notes.length)];
-        chime(n, 0, 0.024 * scale, v.gain);
-      }, 4200);
-      v.timers.push(tm);
-    } else if (spaceKey === 'doc-001') {
-      // Night attic: gentle felt-piano / music-box lullaby + distant ocean surf
-      const surf = addNoise('bandpass', 240, 0.9, 0.038);
-      let sStep = 0;
-      const surfTm = setInterval(() => {
-        if (v.dead) return;
-        sStep++;
-        try { surf.f.frequency.setTargetAtTime(190 + Math.sin(sStep * 0.55) * 70, audio.currentTime, 1.4); } catch (_) {}
-      }, 2400);
-      const motif = [293.66, 440.0, 369.99, 329.63, 293.66, 329.63, 369.99];
-      let mIdx = 0;
-      const playNote = () => {
-        if (v.dead || bgMuted || !audible) return;
-        const f = motif[mIdx % motif.length];
-        mIdx++;
-        softTone(v.gain, f, 2.8, 0.042, 'sine', 0.04);
-        softTone(v.gain, f * 2, 1.4, 0.008, 'sine', 0.03);
+      void d;
+    } else if (roomKey === 'doc-001') {
+      room.bpm = 54;
+      const surf = addLoopNoise(room, pinkNoiseBuf, 'bandpass', 240, 0.9, 0.034);
+      room.surf = surf;
+    } else if (roomKey === 'doc-001-sub') {
+      room.bpm = 40;
+      addHarmonicDrone(room, 55.0, 'sine', 0.068, 260, true);
+      addHarmonicDrone(room, 110.0, 'triangle', 0.015, 220, false);
+    } else if (roomKey === 'doc-004') {
+      // Single persistent 8-slice mixer room (continuous parameter morphing, ZERO node rebuild!)
+      room.bpm = 60;
+      const wash = addLoopNoise(room, pinkNoiseBuf, 'lowpass', 240, 0.7, 0.032);
+      const subA = addHarmonicDrone(room, 61.74, 'sine', 0.0001, 240, true); // B1
+      const subB = addHarmonicDrone(room, 62.54, 'sine', 0.0001, 240, false);
+      const lowD = addHarmonicDrone(room, 73.42, 'sine', 0.0001, 320, true); // D2
+      const airA = addHarmonicDrone(room, 440.0, 'sine', 0.0001, 0, false);
+      const airE = addHarmonicDrone(room, 659.26, 'sine', 0.0001, 0, false);
+      const airB = addHarmonicDrone(room, 987.77, 'sine', 0.0001, 0, false);
+      const off7Hum = addHarmonicDrone(room, 49.0, 'sine', 0.0001, 220, true);
+      room.sliceIdx = curAudioOffset;
+      room.updateDoc004 = oi => {
+        room.sliceIdx = Math.max(0, Math.min(7, Number(oi) || 0));
+        if (!audio || audio.state !== 'running') return;
+        const n = audio.currentTime;
+        const set = (p, v, tc = 0.25) => { try { p.setTargetAtTime(v, n, tc); } catch (_) {} };
+        // Harbor wash
+        set(wash.g.gain, room.sliceIdx <= 1 ? 0.032 : room.sliceIdx <= 3 ? 0.022 : room.sliceIdx === 4 ? 0.008 : room.sliceIdx <= 6 ? 0.012 : 0.0001, 0.3);
+        set(wash.f.frequency, room.sliceIdx <= 1 ? 240 : room.sliceIdx <= 3 ? 190 : 1400, 0.3);
+        // Beating B1 tension (02–03)
+        set(subA.g.gain, room.sliceIdx === 2 ? 0.038 : room.sliceIdx === 3 ? 0.052 : 0.0001, 0.35);
+        set(subB.g.gain, room.sliceIdx === 2 ? 0.028 : room.sliceIdx === 3 ? 0.044 : 0.0001, 0.35);
+        set(subB.o.frequency, room.sliceIdx === 3 ? 63.74 : 62.54, 0.45);
+        // Weightless 0.00g glass shimmer (04 fades bass out in 800ms!)
+        set(lowD.g.gain, (room.sliceIdx === 5 || room.sliceIdx === 6) ? 0.044 : 0.0001, room.sliceIdx === 4 ? 0.26 : 0.45);
+        set(airA.g.gain, room.sliceIdx === 4 ? 0.024 : room.sliceIdx === 5 ? 0.008 : room.sliceIdx === 6 ? 0.012 : 0.0001, 0.35);
+        set(airE.g.gain, room.sliceIdx === 4 ? 0.020 : room.sliceIdx === 6 ? 0.009 : 0.0001, 0.35);
+        set(airB.g.gain, room.sliceIdx === 4 ? 0.012 : 0.0001, 0.35);
+        set(off7Hum.g.gain, room.sliceIdx === 7 ? 0.032 : 0.0001, 0.28);
+        if (reverbWet) set(reverbWet.gain, room.sliceIdx === 4 ? 0.14 : 0.08, 0.35);
       };
-      playNote();
-      v.timers.push(surfTm, setInterval(playNote, 2600));
-    } else if (spaceKey === 'doc-001-sub') {
-      // Hidden Offset 2: deep sealed stone chamber resonance + rare 28 dB knock
-      addOsc(55.0, 'sine', 0.075);
-      addOsc(110.0, 'triangle', 0.018, 220);
-      const pulseTm = setInterval(() => {
-        if (v.dead || bgMuted || !audible) return;
-        softTone(v.gain, 82.4, 0.45, 0.024, 'sine', 0.02);
-      }, 6500);
-      v.timers.push(pulseTm);
-    } else if (spaceKey.startsWith('doc-004:')) {
-      const oi = Number(spaceKey.split(':')[1] || 0);
-      if (oi <= 1) {
-        addNoise('lowpass', 240, 0.7, 0.034);
-        const bell = () => {
-          if (v.dead || bgMuted || !audible) return;
-          chime(329.63, 0, 0.028, v.gain);
-          chime(493.88, 0.25, 0.016, v.gain);
-        };
-        bell();
-        v.timers.push(setInterval(bell, 5600));
-      } else if (oi <= 3) {
-        addOsc(62.0, 'sine', 0.055);
-        addOsc(65.4, 'sine', 0.038);
-        addOsc(311.13, 'triangle', 0.014, 520);
-        addNoise('bandpass', 180, 1.6, 0.028);
-      } else if (oi === 4) {
-        // 0.00g white-seam weightless glass harmonics
-        addOsc(440.0, 'sine', 0.022);
-        addOsc(659.26, 'sine', 0.018);
-        addOsc(987.77, 'sine', 0.011);
-        addNoise('highpass', 1800, 0.7, 0.009);
-      } else if (oi <= 6) {
-        // Post-seam iron-cyan resolved deep chord
-        addOsc(73.42, 'sine', 0.048);
-        addOsc(110.0, 'triangle', 0.026, 360);
-        addOsc(174.61, 'sine', 0.020);
-        addOsc(329.63, 'sine', 0.015);
-      } else {
-        // Hidden Offset 7: 05:59 blackout lonely 1 Hz mechanical stopwatch tick
-        addOsc(49.0, 'sine', 0.018);
-        let odd = false;
-        const tickFn = () => {
-          if (v.dead || bgMuted || !audible) return;
-          odd = !odd;
-          softTone(v.gain, odd ? 1820 : 1480, 0.024, 0.042, 'triangle', 0.002);
-        };
-        tickFn();
-        v.timers.push(setInterval(tickFn, 1000));
-      }
-    } else if (spaceKey === 'doc-012') {
-      // Shortwave tuner bed + warm dual-fifth chord blooming at 1081.4 kHz
-      const hiss = addNoise('bandpass', 1100, 1.6, 0.042);
-      const c1 = addOsc(329.63, 'sine', 0.0001);
-      const c2 = addOsc(493.88, 'sine', 0.0001);
-      const c3 = addOsc(739.99, 'sine', 0.0001);
-      v.updateRadio = (freq, locked) => {
+      room.updateDoc004(curAudioOffset);
+    } else if (roomKey === 'doc-012') {
+      room.bpm = 52;
+      const hiss = addLoopNoise(room, radioNoiseBuf, 'bandpass', 1100, 1.5, 0.042);
+      const c1 = addHarmonicDrone(room, 329.63, 'sine', 0.0001, 0, false); // E4
+      const c2 = addHarmonicDrone(room, 493.88, 'sine', 0.0001, 0, false); // B4
+      const c3 = addHarmonicDrone(room, 739.99, 'sine', 0.0001, 0, false); // F#5
+      room.updateRadio = (freq, locked) => {
+        if (!audio || audio.state !== 'running') return;
+        const n = audio.currentTime;
+        const delta = Math.abs(freq - 1081.4);
+        const clarity = Math.exp(-Math.pow(delta / 0.42, 2));
         try {
-          const dist = Math.min(1, Math.abs(freq - 1081.4) / 1.8);
-          const clarity = locked ? 1.0 : Math.max(0, 1 - dist * 1.15);
-          hiss.g.gain.setTargetAtTime(locked ? 0.007 : (0.016 + dist * 0.036), audio.currentTime, 0.14);
-          hiss.f.frequency.setTargetAtTime(760 + dist * 880, audio.currentTime, 0.12);
-          c1.g.gain.setTargetAtTime(0.0001 + clarity * 0.040, audio.currentTime, 0.18);
-          c2.g.gain.setTargetAtTime(0.0001 + clarity * 0.028, audio.currentTime, 0.18);
-          c3.g.gain.setTargetAtTime(0.0001 + clarity * 0.012, audio.currentTime, 0.18);
+          // Retains ~10% physical hiss even when locked for authentic radio texture
+          hiss.g.gain.setTargetAtTime(locked ? 0.008 : (0.008 + (1 - clarity) * 0.042), n, 0.14);
+          hiss.f.frequency.setTargetAtTime(780 + (1 - clarity) * 820, n, 0.14);
+          c1.g.gain.setTargetAtTime(0.0001 + clarity * 0.038, n, 0.18);
+          c2.g.gain.setTargetAtTime(0.0001 + clarity * 0.026, n, 0.18);
+          c3.g.gain.setTargetAtTime(0.0001 + clarity * 0.012, n, 0.18);
         } catch (_) {}
       };
-      v.updateRadio(curRadioFreq, curRadioLocked);
-    } else if (spaceKey === 'warm-daily') {
-      // Window / chalk / postcard: warm electric piano dyads + summer night breeze
-      addNoise('bandpass', 480, 0.8, 0.018);
-      const chords = [[369.99, 466.16], [329.63, 493.88], [293.66, 440.0], [329.63, 415.30]];
-      let ci = 0;
-      const playDyad = () => {
-        if (v.dead || bgMuted || !audible) return;
-        const pair = chords[ci % chords.length];
-        ci++;
-        softTone(v.gain, pair[0], 3.4, 0.028, 'sine', 0.08);
-        softTone(v.gain, pair[1], 3.1, 0.022, 'triangle', 0.12);
-      };
-      playDyad();
-      v.timers.push(setInterval(playDyad, 4600));
-    } else if (spaceKey === 'unlisted-1081') {
-      // Reprise of EETO-001 motif over warm 1081.4 harmonic hum
-      addOsc(220.0, 'sine', 0.018);
-      addOsc(329.63, 'sine', 0.014);
-      addNoise('bandpass', 620, 1.2, 0.010);
-      const motif = [293.66, 440.0, 369.99, 329.63];
-      let mi = 0;
-      const play = () => {
-        if (v.dead || bgMuted || !audible) return;
-        softTone(v.gain, motif[mi % motif.length], 3.2, 0.032, 'sine', 0.06);
-        mi++;
-      };
-      play();
-      v.timers.push(setInterval(play, 3600));
+      room.updateRadio(curRadioFreq, curRadioLocked);
+    } else if (roomKey === 'warm-daily') {
+      room.bpm = 62;
+      addLoopNoise(room, pinkNoiseBuf, 'bandpass', 480, 0.8, 0.016);
+    } else if (roomKey === 'unlisted-1081') {
+      room.bpm = 48;
+      addHarmonicDrone(room, 220.0, 'sine', 0.018, 0, false);
+      addHarmonicDrone(room, 329.63, 'sine', 0.014, 0, false);
+      addLoopNoise(room, pinkNoiseBuf, 'bandpass', 620, 1.2, 0.009);
     }
 
-    try { v.gain.gain.setTargetAtTime(1.0, now, 0.52); } catch (_) {}
-    return v;
+    try {
+      room.xfade.gain.setValueCurveAtTime(FADE_IN_CURVE, now, FADE_SEC);
+    } catch (_) {
+      try {
+        room.xfade.gain.setValueAtTime(0.0001, now);
+        room.xfade.gain.linearRampToValueAtTime(1.0, now + FADE_SEC);
+      } catch (__) {}
+    }
+    return room;
+  }
+
+  function scheduleNoteAt(at) {
+    if (!activeRoom || activeRoom.destroyed || !audio || audio.state !== 'running') return;
+    const key = activeRoom.key;
+    const step = beatStep++;
+    if (key === 'atlas' || key === 'calm') {
+      if (step % 4 === 0) {
+        const sc = key === 'atlas' ? 1.0 : 0.45;
+        const seq = [293.66, 440.0, 369.99, 329.63, 493.88, 587.33]; // D-A-F#-E motif
+        const f = seq[(step >> 2) % seq.length];
+        scheduleTone(activeRoom.bus, at, f, 3.0, 0.022 * sc, 'sine', 0.04);
+      }
+    } else if (key === 'doc-001') {
+      if (step % 2 === 0) {
+        const motif = [293.66, 440.0, 369.99, 329.63, 293.66, 329.63, 369.99];
+        const f = motif[(step >> 1) % motif.length];
+        scheduleTone(activeRoom.bus, at, f, 2.7, 0.036, 'sine', 0.04);
+        scheduleTone(activeRoom.bus, at, f * 2, 1.3, 0.007, 'sine', 0.03);
+      }
+      if (activeRoom.surf && step % 4 === 0) {
+        try { activeRoom.surf.f.frequency.setTargetAtTime(195 + Math.sin(step * 0.45) * 65, at, 1.2); } catch (_) {}
+      }
+    } else if (key === 'doc-001-sub') {
+      if (step % 6 === 0) scheduleTone(activeRoom.bus, at, 82.41, 0.42, 0.020, 'sine', 0.02);
+    } else if (key === 'doc-004') {
+      const oi = activeRoom.sliceIdx || 0;
+      if (oi <= 1 && step % 5 === 0) {
+        scheduleTone(activeRoom.bus, at, 329.63, 2.2, 0.022, 'sine', 0.03);
+        scheduleTone(activeRoom.bus, at + 0.25, 493.88, 1.9, 0.013, 'sine', 0.03);
+      } else if (oi === 7) {
+        // Precise AudioContext.currentTime 1 Hz mechanical stopwatch tick!
+        scheduleTone(activeRoom.bus, at, step % 2 === 0 ? 1820 : 1480, 0.022, 0.038, 'triangle', 0.002);
+      } else if ((oi === 5 || oi === 6) && step % 6 === 0) {
+        scheduleTone(activeRoom.bus, at, 174.61, 3.2, 0.014, 'sine', 0.12);
+        scheduleTone(activeRoom.bus, at, 329.63, 3.2, 0.011, 'sine', 0.14);
+      }
+    } else if (key === 'doc-012') {
+      if (curRadioLocked && step % 4 === 0) {
+        const frag = [293.66, 440.0];
+        scheduleTone(activeRoom.bus, at, frag[(step >> 2) % 2], 2.4, 0.012, 'sine', 0.08);
+      }
+    } else if (key === 'warm-daily') {
+      if (step % 4 === 0) {
+        const chords = [[392.0, 493.88], [369.99, 440.0], [329.63, 392.0], [293.66, 440.0]];
+        const pair = chords[(step >> 2) % chords.length];
+        scheduleTone(activeRoom.bus, at, pair[0], 3.1, 0.024, 'sine', 0.08);
+        scheduleTone(activeRoom.bus, at, pair[1], 2.8, 0.018, 'triangle', 0.12);
+      }
+    } else if (key === 'unlisted-1081') {
+      if (step % 3 === 0) {
+        const motif = [293.66, 440.0, 369.99, 329.63];
+        scheduleTone(activeRoom.bus, at, motif[(step / 3) % motif.length], 3.0, 0.028, 'sine', 0.06);
+      }
+    }
+  }
+
+  function runScheduler() {
+    schedulerTimer = 0;
+    if (!enabled || document.hidden || !audio || audio.state !== 'running') return;
+    const now = audio.currentTime;
+    if (nextBeatTime < now - 0.05) nextBeatTime = now + 0.02;
+    const stepDur = activeRoom ? (60 / (activeRoom.bpm || 54)) : 1.0;
+    while (nextBeatTime < now + LOOKAHEAD) {
+      scheduleNoteAt(nextBeatTime);
+      nextBeatTime += stepDur;
+    }
+    schedulerTimer = setTimeout(runScheduler, WAKE_MS);
+  }
+
+  function stopScheduler() {
+    if (schedulerTimer) { clearTimeout(schedulerTimer); schedulerTimer = 0; }
   }
 
   function transitionAudioSpace(force) {
-    const nextKey = resolveAudioSpace(curAudioMode, curAudioDoc, curAudioOffset);
-    if (!force && nextKey === curSpaceKey && activeVoice) return;
-    curSpaceKey = nextKey;
-    if (!audible || !audio || audio.state !== 'running') return;
-    if (activeVoice) {
-      stopVoice(activeVoice, false);
-      activeVoice = null;
+    const nextRoomKey = resolveAudioRoom(curAudioMode, curAudioDoc, curAudioOffset);
+    desiredSceneKey = resolveSceneLabel(curAudioMode, curAudioDoc, curAudioOffset);
+    if (!enabled || !audio || audio.state !== 'running' || document.hidden) return;
+
+    // Same room (e.g. doc-004 slice 00..07 or window/chalk/postcard): smooth parameter morph, ZERO node rebuild!
+    if (!force && activeRoom && activeRoom.key === nextRoomKey && !activeRoom.destroyed) {
+      activeSceneKey = desiredSceneKey;
+      if (activeRoom.updateDoc004) activeRoom.updateDoc004(curAudioOffset);
+      if (activeRoom.updateTau) activeRoom.updateTau(tau);
+      if (activeRoom.updateRadio) activeRoom.updateRadio(curRadioFreq, curRadioLocked);
+      return;
     }
-    activeVoice = buildVoice(nextKey);
+
+    // Cap to <=2 rooms during rapid transitions
+    if (fadingRooms.length > 0) {
+      fadingRooms.forEach(r => fadeOutRoom(r, 0.05));
+      fadingRooms = [];
+    }
+    if (activeRoom) {
+      const old = activeRoom;
+      activeRoom = null;
+      fadingRooms.push(old);
+      fadeOutRoom(old, FADE_SEC);
+    }
+    activeSceneKey = desiredSceneKey;
+    beatStep = 0;
+    if (reverbWet && nextRoomKey !== 'doc-004') {
+      try { reverbWet.gain.setTargetAtTime(0.08, audio.currentTime, 0.3); } catch (_) {}
+    }
+    activeRoom = buildRoom(nextRoomKey);
+    nextBeatTime = audio.currentTime + 0.04;
+    stopScheduler();
+    runScheduler();
   }
 
   function silence() {
-    audible = false;
-    bgMuted = false;
-    if (activeVoice) { stopVoice(activeVoice, true); activeVoice = null; }
-    if (audio && audio.state === 'running') audio.suspend().catch(() => {});
+    const seq = ++audioOpSeq;
+    enabled = false;
+    stopScheduler();
+    if (audio && audio.state === 'running' && masterGain) {
+      try {
+        masterGain.gain.cancelScheduledValues(audio.currentTime);
+        masterGain.gain.setTargetAtTime(0.0001, audio.currentTime, 0.015);
+      } catch (_) {}
+    }
+    fadingRooms.forEach(r => destroyRoom(r));
+    fadingRooms = [];
+    if (activeRoom) { destroyRoom(activeRoom); activeRoom = null; }
+    audioSources.forEach(s => { try { s.stop(); } catch (_) {} try { s.disconnect(); } catch (_) {} });
+    audioSources.clear();
+    setTimeout(() => {
+      if (seq === audioOpSeq && audio && audio.state === 'running') {
+        audio.suspend().catch(() => {});
+      }
+    }, 60);
     const btn = el('song');
     if (btn) {
       btn.setAttribute('aria-pressed', 'false');
       btn.setAttribute('aria-label', '开启星光音效');
     }
   }
+
+  async function resumeAudioIfEnabled() {
+    if (!enabled || document.hidden || !audio) return;
+    const seq = ++audioOpSeq;
+    try {
+      await audio.resume();
+      if (seq !== audioOpSeq || !enabled || document.hidden) return;
+      masterGain.gain.setTargetAtTime(0.36, audio.currentTime, 0.14);
+      transitionAudioSpace(!activeRoom);
+    } catch (_) {}
+  }
+
+  function suspendAudioForBackground() {
+    const seq = ++audioOpSeq;
+    stopScheduler();
+    if (audio && audio.state === 'running' && masterGain) {
+      try { masterGain.gain.setTargetAtTime(0.0001, audio.currentTime, 0.04); } catch (_) {}
+      setTimeout(() => {
+        if (seq === audioOpSeq && audio && audio.state === 'running' && document.hidden) {
+          audio.suspend().catch(() => {});
+        }
+      }, 120);
+    }
+  }
+
   const songBtn = el('song');
   if (songBtn) {
     if (!window.AudioContext && !window.webkitAudioContext) songBtn.hidden = true;
     songBtn.addEventListener('click', async () => {
-      if (audible) { silence(); return; }
+      if (enabled) { silence(); return; }
+      const seq = ++audioOpSeq;
       try {
-        if (!audio) {
-          const Synth = window.AudioContext || window.webkitAudioContext;
-          audio = new Synth();
-          compressor = audio.createDynamicsCompressor();
-          compressor.threshold.value = -18;
-          compressor.knee.value = 18;
-          compressor.ratio.value = 4;
-          compressor.attack.value = 0.02;
-          compressor.release.value = 0.25;
-          masterGain = audio.createGain();
-          masterGain.gain.value = 0.42;
-          bus = audio.createGain();
-          bus.gain.value = 0.52;
-          bus.connect(compressor);
-          compressor.connect(masterGain);
-          masterGain.connect(audio.destination);
-        }
+        if (!ensureAudioGraph()) { songBtn.hidden = true; return; }
         await audio.resume();
-        audible = true;
-        bgMuted = false;
-        masterGain.gain.setTargetAtTime(0.42, audio.currentTime, 0.12);
+        if (seq !== audioOpSeq) return;
+        enabled = true;
+        masterGain.gain.setTargetAtTime(0.36, audio.currentTime, 0.08);
         songBtn.setAttribute('aria-pressed', 'true');
         songBtn.setAttribute('aria-label', '关闭星光音效');
-        [293.66, 440, 587.33, 659.26].forEach((f, i) => chime(f, i * 0.14, 0.045));
+        [293.66, 440, 587.33, 659.26].forEach((f, i) => chime(f, i * 0.14, 0.036));
         transitionAudioSpace(true);
       } catch (_) {
-        silence();
-        songBtn.hidden = true;
+        // Transient rejection (e.g. autoplay policy): stay retryable, NEVER hide #song!
+        enabled = false;
+        songBtn.setAttribute('aria-pressed', 'false');
       }
     });
   }
@@ -838,11 +1036,16 @@ window.Aido = (function () {
     w = Math.max(1, window.innerWidth);
     h = Math.max(1, window.innerHeight);
     small = w <= 760 || w < h * 0.85;
-    dpr = Math.min(window.devicePixelRatio || 1, small ? 1.5 : 1.5);
-    canvas.width = Math.ceil(w * dpr);
-    canvas.height = Math.ceil(h * dpr);
-    canvas.style.width = w + 'px';
-    canvas.style.height = h + 'px';
+    const budget = 9000000;
+    dpr = Math.min(window.devicePixelRatio || 1, 1.5, Math.sqrt(budget / Math.max(1, w * h)));
+    const nextW = Math.ceil(w * dpr);
+    const nextH = Math.ceil(h * dpr);
+    if (canvas.width !== nextW || canvas.height !== nextH) {
+      canvas.width = nextW;
+      canvas.height = nextH;
+      canvas.style.width = w + 'px';
+      canvas.style.height = h + 'px';
+    }
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     updateCanvasRect();
   }
@@ -1045,20 +1248,24 @@ window.Aido = (function () {
 
   function applyPrologueChrome(uiReveal) {
     const o = String(Math.round(uiReveal * 1000) / 1000);
-    const ty = Math.round((1 - uiReveal) * 140) / 10;
+    const ty = Math.round((1 - uiReveal) * 100) / 10;
+    const lockInert = uiReveal <= 0.6;
     if (heroOverlayEl) {
       heroOverlayEl.style.opacity = o;
       heroOverlayEl.style.transform = `translate3d(0,${ty}px,0)`;
-      heroOverlayEl.style.pointerEvents = uiReveal > 0.6 ? '' : 'none';
-      heroOverlayEl.classList.toggle('is-dismissed', uiReveal <= 0.6);
+      heroOverlayEl.style.pointerEvents = lockInert ? 'none' : '';
+      heroOverlayEl.classList.toggle('is-dismissed', lockInert);
+      if ('inert' in heroOverlayEl) heroOverlayEl.inert = lockInert;
     }
     if (hudEl) {
       hudEl.style.opacity = o;
       hudEl.style.transform = `translate3d(0,${(-ty * 0.6).toFixed(1)}px,0)`;
+      if ('inert' in hudEl) hudEl.inert = lockInert;
     }
     if (phaseThreadEl) {
       phaseThreadEl.style.opacity = o;
       phaseThreadEl.style.transform = `translateX(-50%) translate3d(0,${ty}px,0)`;
+      if ('inert' in phaseThreadEl) phaseThreadEl.inert = lockInert;
     }
     if (ephemerisEl) ephemerisEl.style.opacity = o;
     if (worldHintEl) worldHintEl.style.opacity = o;
@@ -1071,9 +1278,10 @@ window.Aido = (function () {
       heroOverlayEl.style.transform = '';
       heroOverlayEl.style.pointerEvents = '';
       heroOverlayEl.classList.remove('is-dismissed');
+      if ('inert' in heroOverlayEl) heroOverlayEl.inert = false;
     }
-    if (hudEl) { hudEl.style.opacity = ''; hudEl.style.transform = ''; }
-    if (phaseThreadEl) { phaseThreadEl.style.opacity = ''; phaseThreadEl.style.transform = ''; }
+    if (hudEl) { hudEl.style.opacity = ''; hudEl.style.transform = ''; if ('inert' in hudEl) hudEl.inert = false; }
+    if (phaseThreadEl) { phaseThreadEl.style.opacity = ''; phaseThreadEl.style.transform = ''; if ('inert' in phaseThreadEl) phaseThreadEl.inert = false; }
     if (ephemerisEl) ephemerisEl.style.opacity = '';
     if (worldHintEl) worldHintEl.style.opacity = '';
     heroLastOp = -1;
@@ -1081,14 +1289,16 @@ window.Aido = (function () {
     heroLastPe = '__dirty__';
   }
 
-  function finishPrologue() {
+  function finishPrologue(skipPaint) {
     if (!prologueActive && prologueDone) return;
     prologueActive = false;
     prologueDone = true;
     prologueT = PROLOGUE_DUR;
     clearPrologueChrome();
-    paint();
-    wake();
+    if (!skipPaint) {
+      paint();
+      wake();
+    }
   }
 
   function easeOutExpo(x) {
@@ -1136,6 +1346,12 @@ window.Aido = (function () {
     const atAtlas = mode === 'atlas';
     if (!atAtlas) {
       paintCalmBackground();
+      if (atlasExitSnap && atlasExitFade > 0.015) {
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.globalAlpha = atlasExitFade;
+        ctx.drawImage(atlasExitSnap, 0, 0, w, h);
+        ctx.globalAlpha = 1;
+      }
       return;
     }
 
@@ -1198,20 +1414,19 @@ window.Aido = (function () {
     // Single additive batch pass for all stars, motes, silhouette & threads!
     ctx.globalCompositeOperation = lightMode ? 'source-over' : 'lighter';
 
-    // 2. Deep-field 3D parallax stars (bokeh depth-of-field on far layer; radial Zoom-Out in prologue)
+    // 2. Deep-field 3D parallax stars (bokeh depth-of-field; seamless 350ms end convergence in prologue!)
     const bgCount = Math.round(bgStars.length * qualityScale);
     const bgPrologueScale = pOn ? mix(3.2, 1.0, zEased) : 1.0;
     const bgPrologueAlpha = pOn ? smoothstep(0.50, 1.55, pt) : 1.0;
+    const bgConverge = pOn ? smoothstep(2.55, 2.90, pt) : 1.0;
     if (bgPrologueAlpha > 0.01) {
       for (let i = 0; i < bgCount; i++) {
         const s = bgStars[i];
         const scaleZ = (0.45 + s.z * 0.55 * mix(0.85, 1.25, camZ)) * bgPrologueScale;
-        const sx = pOn
-          ? w * 0.5 + s.x * w * 0.52 * scaleZ
-          : ((w * 0.5 + (s.x - camX * s.z * 0.34) * w * 0.52 * scaleZ + px * 14 * s.z) % w + w) % w;
-        const sy = pOn
-          ? h * 0.46 + s.y * h * 0.56 * scaleZ
-          : ((h * 0.5 + (s.y - camY * s.z * 0.34) * h * 0.56 * scaleZ + py * 10 * s.z) % h + h) % h;
+        const normX = ((w * 0.5 + (s.x - camX * s.z * 0.34) * w * 0.52 * scaleZ + px * 10 * s.z) % w + w) % w;
+        const normY = ((h * 0.5 + (s.y - camY * s.z * 0.34) * h * 0.56 * scaleZ + py * 8 * s.z) % h + h) % h;
+        const sx = pOn ? mix(w * 0.5 + s.x * w * 0.52 * scaleZ, normX, bgConverge) : normX;
+        const sy = pOn ? mix(h * 0.46 + s.y * h * 0.56 * scaleZ, normY, bgConverge) : normY;
         const tw = still ? 0.9 : (0.74 + 0.26 * Math.sin(t * 0.68 + s.phase));
         stamp(sx, sy, s.size, s.alpha * tw * ambientDim * bgPrologueAlpha * (lightMode ? 0.4 : 0.95), s.tint, s.bokeh ? 1 : 0);
       }
@@ -1247,8 +1462,8 @@ window.Aido = (function () {
       ? Math.min(w * 0.96, h * 0.62) * mix(1, 1.08, smoothstep(0.1, 0.5, camZ))
       : Math.min(780, Math.min(w * 0.52, h * 0.74)) * mix(1, 1.08, smoothstep(0.1, 0.5, camZ));
     lastSpan = span;
-    const baseCx = w * 0.5 + px * 7 - camX * 140;
-    const baseCy = h * (small ? 0.42 : 0.45) + py * 5 + (still ? 0 : Math.sin(t * 0.7) * 2.5) - camY * 100;
+    const baseCx = w * 0.5 + px * 5 - camX * 140;
+    const baseCy = h * (small ? 0.42 : 0.45) + py * 4 + (still ? 0 : Math.sin(t * 0.7) * 2.5) - camY * 100;
 
     // Beat 1 & early Beat 2: lone warm-white star breathing in pure black void
     if (pOn && pt < 1.65) {
@@ -1259,10 +1474,10 @@ window.Aido = (function () {
       stamp(baseCx, baseCy, 22 * soloScale * breath, soloFade * 1.0, 0, 0);
     }
 
-    // Gentle rose-gold nebula portal bloom when hovering Aido's core silhouette
+    // Gentle rose-gold nebula portal bloom when hovering Aido's core silhouette (warmer if memory awakened!)
     if (!pOn && nebulaGlow > 0.015 && heroStrength > 0.25) {
-      stamp(baseCx, baseCy - span * 0.03, span * 0.52, nebulaGlow * 0.20 * heroStrength * (lightMode ? 0.45 : 1), 2, 1);
-      stamp(baseCx, baseCy - span * 0.02, span * 0.34, nebulaGlow * 0.24 * heroStrength * (lightMode ? 0.45 : 1), 4, 2);
+      stamp(baseCx, baseCy - span * 0.03, span * 0.52, nebulaGlow * (memAwakened ? 0.25 : 0.19) * heroStrength * (lightMode ? 0.45 : 1), memAwakened ? 4 : 2, 1);
+      stamp(baseCx, baseCy - span * 0.02, span * 0.34, nebulaGlow * (memAwakened ? 0.26 : 0.20) * heroStrength * (lightMode ? 0.45 : 1), 4, 2);
     }
 
     // Real-time Sanctuary Ellipse tightly protecting Aido's head, ears, hair & torso!
@@ -1284,8 +1499,11 @@ window.Aido = (function () {
       else if (tau < 0.72) { cA = 2; cB = 2; morph = 0; }
       else if (tau < 0.86) { cA = 2; cB = 0; morph = smoothstep(0.72, 0.86, tau); }
       else { cA = 0; cB = 0; morph = 0; }
-      if (hoveredId === 'window' || hoveredId === 'doors') { cA = 1; cB = 1; morph = 0; }
-      else if (hoveredId === 'letters' || hoveredId === 'pocket') { cA = 2; cB = 2; morph = 0; }
+      if (hoverCloudTarget >= 0 && hoverCloudWeight > 0.02) {
+        cA = morph > 0.5 ? cB : cA;
+        cB = hoverCloudTarget;
+        morph = hoverCloudWeight;
+      }
 
       const count = Math.round(totalPoints * (small ? 0.68 : 0.90) * qualityScale);
       const g = still ? 0.86 : gather;
@@ -1319,7 +1537,7 @@ window.Aido = (function () {
 
         const phi = p.phase + t * p.speed;
         const wave = Math.sin(phi), orbit = Math.cos(phi);
-        const parallax = (p.isIris ? 4 : 10) * (p.depth - 0.5);
+        const parallax = (p.isIris ? 2 : 6) * (p.depth - 0.5);
         const wobble = span * (p.tier <= 1 ? 0.0014 : 0.004) * (1 - 0.85 * g);
 
         let x = baseCx + span * (u + baseSpread * (p.dx * cos - p.dy * sin)) + (still ? 0 : wave * wobble) + px * parallax;
@@ -1383,6 +1601,7 @@ window.Aido = (function () {
     }
 
     // 5. Shimmering 200-letter curved dust stream arc (tau ~ 0.34..0.88)
+    ctx.globalAlpha = 1;
     const dustVis = smoothstep(0.32, 0.45, tau) * (1 - smoothstep(0.84, 0.93, tau)) * smoothstep(0.14, 0.34, camZ);
     if (dustVis > 0.02) {
       for (let i = 0; i < dustArcPts.length; i++) {
@@ -1445,6 +1664,8 @@ window.Aido = (function () {
     lastProjList = projList;
 
     // 7. Dual-Layer Endpoint-Faded Silk Resonance Threads (detouring gracefully around Sanctuary!)
+    ctx.globalAlpha = 1;
+    let sparkCount = 0;
     for (let i = 0; i < linksList.length; i++) {
       const e = linksList[i];
       const pa = projMap.get(e.a), pb = projMap.get(e.b);
@@ -1479,10 +1700,10 @@ window.Aido = (function () {
       grad.addColorStop(0.86, `rgba(${rgb},${(peakA * 0.96).toFixed(3)})`);
       grad.addColorStop(1.0, `rgba(${rgb},0)`);
 
-      // Layer 1: subtle chromatic outer glow
-      ctx.globalAlpha = 0.24;
+      // Layer 1: subtle chromatic outer glow (softened 2.0px / 0.14)
+      ctx.globalAlpha = 0.14;
       ctx.strokeStyle = grad;
-      ctx.lineWidth = 2.6;
+      ctx.lineWidth = 2.0;
       ctx.beginPath();
       ctx.moveTo(pa.sx, pa.sy);
       ctx.quadraticCurveTo(ctrl.mx, ctrl.my, pb.sx, pb.sy);
@@ -1497,17 +1718,19 @@ window.Aido = (function () {
       ctx.quadraticCurveTo(ctrl.mx, ctrl.my, pb.sx, pb.sy);
       ctx.stroke();
 
-      // Slow breathing comet spark along active silk thread
-      if (touchesFocus && !still && !lightMode) {
+      // At most 2 moving light sparks on active focus links (zero sparks during multi-match search!)
+      if (touchesFocus && !searchFilter && sparkCount < 2 && !still && !lightMode) {
+        sparkCount++;
         const u = (t * 0.24 + i * 0.27) % 1;
         const inv = 1 - u;
         const sx = inv * inv * pa.sx + 2 * inv * u * ctrl.mx + u * u * pb.sx;
         const sy = inv * inv * pa.sy + 2 * inv * u * ctrl.my + u * u * pb.sy;
-        stamp(sx, sy, 13, Math.sin(u * Math.PI) * 0.78, 4, 2);
+        stamp(sx, sy, 12, Math.sin(u * Math.PI) * 0.68, 4, 2);
       }
     }
 
     // 8. Warp pulse arc
+    ctx.globalAlpha = 1;
     if (warpPulse && !still) {
       const p = (t - warpPulse.t0) / warpPulse.dur;
       if (p >= 0 && p <= 1) {
@@ -1522,14 +1745,15 @@ window.Aido = (function () {
       }
     }
 
-    // 9. High-craft multi-spectral star nodes (sharp pinpoint + diffraction spikes on hero/core/active!)
+    // 9. High-craft multi-spectral star nodes (diffraction spike reserved ONLY for focus & core 12!)
+    ctx.globalAlpha = 1;
     for (let i = 0; i < projList.length; i++) {
       const p = projList[i];
       const n = p.node;
       const isRead = readSet.has(n.id);
       const isPrimary = n.group === 'core' || n.tier === 'primary';
       const tint = p.isSrc ? 4 : n.group === 'core' ? 2 : n.group === 'else' ? 4 : isRead ? 4 : 1;
-      const useSpike = p.isSrc || p.isLinked || isPrimary || isRead;
+      const useSpike = p.isSrc || n.group === 'core';
       const size = (p.isSrc ? 28 : n.group === 'core' ? 22 : isPrimary ? 19 : 13) * mix(0.84, 1.24, p.vis);
       stamp(p.sx, p.sy, size * 1.15, p.vis * (p.isSrc ? 1.0 : 0.90) * (lightMode ? 0.72 : 1), p.isSrc ? 4 : tint, useSpike ? 2 : 0);
       if (isRead && p.vis > 0.28 && !lightMode) {
@@ -1543,6 +1767,7 @@ window.Aido = (function () {
     }
 
     // 10. Occasional delicate shooting meteor
+    ctx.globalAlpha = 1;
     if (!still && !lightMode && meteor) {
       const prog = (t - meteor.t0) / meteor.dur;
       if (prog >= 0 && prog <= 1) {
@@ -1828,7 +2053,7 @@ window.Aido = (function () {
       t += dt;
       if (prologueActive) {
         prologueT += dt;
-        if (prologueT >= PROLOGUE_DUR) finishPrologue();
+        if (prologueT >= PROLOGUE_DUR) finishPrologue(true);
       }
       if (!lightMode && !prologueActive && t > nextMeteor && !meteor) {
         meteor = { x: w * (0.14 + rand() * 0.68), y: h * (0.06 + rand() * 0.28), vx: 210 + rand() * 140, vy: 82 + rand() * 68, t0: t, dur: 0.9 + rand() * 0.4 };
@@ -1847,6 +2072,15 @@ window.Aido = (function () {
     const cLerp = still ? 1 : (1 - Math.exp(-dt * (diveBoost > 0.05 ? 11.5 : 7.8)));
     if (diveBoost > 0) diveBoost = Math.max(0, diveBoost - dt * 2.4);
     nebulaGlow = mix(nebulaGlow, (nebulaHovered && mode === 'atlas' && !prologueActive) ? 1 : 0, still ? 1 : (1 - Math.exp(-dt * 5.5)));
+    const wantCloud = (hoveredId === 'window' || hoveredId === 'doors') ? 1 : (hoveredId === 'letters' || hoveredId === 'pocket') ? 2 : -1;
+    if (wantCloud >= 0) {
+      hoverCloudTarget = wantCloud;
+      hoverCloudWeight = mix(hoverCloudWeight, 1, still ? 1 : (1 - Math.exp(-dt * 9.5)));
+    } else {
+      hoverCloudWeight = mix(hoverCloudWeight, 0, still ? 1 : (1 - Math.exp(-dt * 9.5)));
+      if (hoverCloudWeight < 0.01) hoverCloudTarget = -1;
+    }
+    if (atlasExitFade > 0) atlasExitFade = Math.max(0, atlasExitFade - dt * 5.6);
     const prevTau = tau;
     camX = mix(camX, tgtX, cLerp);
     camY = mix(camY, tgtY, cLerp);
@@ -1856,7 +2090,7 @@ window.Aido = (function () {
     docHue = mix(docHue, tgtDocHue, still ? 1 : (1 - Math.exp(-dt * 6.0)));
 
     if (Math.abs(tau - prevTau) > 0.0008 && cb.phaseChange) cb.phaseChange(tau);
-    if (activeVoice && activeVoice.updateTau && Math.abs(tau - prevTau) > 0.004) activeVoice.updateTau(tau);
+    if (activeRoom && activeRoom.updateTau && Math.abs(tau - prevTau) > 0.004) activeRoom.updateTau(tau);
 
     if (mode === 'atlas') {
       const targetG = (pressed || gazeGather) ? 1 : 0.36;
@@ -1876,8 +2110,13 @@ window.Aido = (function () {
 
     if (mode !== 'atlas') {
       readingFramesLeft = Math.max(0, readingFramesLeft - 1);
-      const settled = Math.abs(tau - tgtTau) < 0.003 && Math.abs(docHue - tgtDocHue) < 1 && readingFramesLeft === 0;
+      const settled = Math.abs(tau - tgtTau) < 0.003 && Math.abs(docHue - tgtDocHue) < 1 && atlasExitFade <= 0.01 && readingFramesLeft === 0;
       if (still || settled) {
+        tau = tgtTau;
+        docHue = tgtDocHue;
+        atlasExitFade = 0;
+        cachedSkyTau = -99;
+        paint();
         readingSleepReady = true;
         return; // STOP rAF cleanly! 0.0 ms/frame during article scroll!
       }
@@ -1992,6 +2231,8 @@ window.Aido = (function () {
     if (activePointers.size === 2) {
       clearTimeout(holdTimer);
       pressed = false;
+      skipTap = true;
+      dragMoved = true;
       const pts = Array.from(activePointers.values());
       lastPinchDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
       dragging = false;
@@ -2187,41 +2428,61 @@ window.Aido = (function () {
       wake();
     }
   }
+  function resetGesture() {
+    clearTimeout(holdTimer);
+    clearTimeout(gazeTimer);
+    pressed = false;
+    dragging = false;
+    dragMoved = false;
+    skipTap = false;
+    pressId = -1;
+    lastPinchDist = 0;
+    gazeGather = false;
+    activePointers.clear();
+    velX = velY = 0;
+    const hb = hubEl();
+    if (hb) hb.classList.remove('is-dragging');
+  }
   window.addEventListener('pointerup', endPointer, { passive: true });
-  window.addEventListener('pointercancel', endPointer, { passive: true });
-  window.addEventListener('blur', () => { clearTimeout(holdTimer); pressed = false; dragging = false; activePointers.clear(); });
+  window.addEventListener('pointercancel', () => { resetGesture(); }, { passive: true });
+  window.addEventListener('blur', resetGesture);
   document.addEventListener('pointerleave', () => {
     clearTimeout(gazeTimer);
     gazeGather = false;
     aimX = 0; aimY = 0; mouseX = -1e4; mouseY = -1e4;
   }, { passive: true });
 
-  // Wheel zoom (z) / Shift+wheel time phase (tau)
-  window.addEventListener('wheel', e => {
-    if (prologueActive) { finishPrologue(); return; }
-    if (mode !== 'atlas' || suspended) return;
-    if (e.target && e.target.closest && e.target.closest('#worldSearch, #drawer, #toc, #prefs')) return;
-    e.preventDefault();
-    markGesture();
-    if (e.shiftKey || (Math.abs(e.deltaX) > Math.abs(e.deltaY) * 1.15 && Math.abs(e.deltaX) > 6)) {
-      const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
-      tgtTau = clamp(tgtTau + delta * 0.00055, 0, 1);
-    } else {
-      const zoomStep = -e.deltaY * 0.00072;
-      const nextZ = clamp(tgtZ + zoomStep, 0, 1.05);
-      if (zoomStep > 0 && nextZ > 0.16 && tgtZ < nextZ) {
-        const cx = (e.clientX - canvasLeft - w * 0.5) / Math.max(1, worldScale());
-        const cy = (e.clientY - canvasTop - h * 0.48) / Math.max(1, worldScale());
-        tgtX = clamp(tgtX + cx * zoomStep * 0.30, -1.35, 1.35);
-        tgtY = clamp(tgtY + cy * zoomStep * 0.30, -0.88, 0.88);
+  // Scoped non-passive wheel ONLY on #hub (reading pages remain 100% passive smooth!)
+  const hubWheelTarget = hubEl();
+  if (hubWheelTarget) {
+    hubWheelTarget.addEventListener('wheel', e => {
+      if (e.ctrlKey || e.metaKey) return;
+      if (prologueActive) { finishPrologue(); return; }
+      if (mode !== 'atlas' || suspended) return;
+      if (e.target && e.target.closest && e.target.closest('#worldSearch, #drawer, #toc, #prefs')) return;
+      e.preventDefault();
+      markGesture();
+      if (e.shiftKey || (Math.abs(e.deltaX) > Math.abs(e.deltaY) * 1.15 && Math.abs(e.deltaX) > 6)) {
+        const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+        tgtTau = clamp(tgtTau + delta * 0.00055, 0, 1);
+      } else {
+        const zoomStep = -e.deltaY * 0.00072;
+        const nextZ = clamp(tgtZ + zoomStep, 0, 1.05);
+        if (zoomStep > 0 && nextZ > 0.16 && tgtZ < nextZ) {
+          const cx = (e.clientX - canvasLeft - w * 0.5) / Math.max(1, worldScale());
+          const cy = (e.clientY - canvasTop - h * 0.48) / Math.max(1, worldScale());
+          tgtX = clamp(tgtX + cx * zoomStep * 0.30, -1.35, 1.35);
+          tgtY = clamp(tgtY + cy * zoomStep * 0.30, -0.88, 0.88);
+        }
+        tgtZ = nextZ;
+        if (tgtZ > 0.18 && tgtTau < 0.12 && tau < 0.12) tgtTau = 0.14;
       }
-      tgtZ = nextZ;
-      if (tgtZ > 0.18 && tgtTau < 0.12 && tau < 0.12) tgtTau = 0.14;
-    }
-    wake();
-  }, { passive: false });
+      wake();
+    }, { passive: false });
+  }
 
   function applyMotion() {
+    still = sysReduced || userStill;
     root.classList.toggle('still', still);
     const btn = el('motion');
     if (btn) {
@@ -2229,6 +2490,7 @@ window.Aido = (function () {
       btn.title = still ? '开启动画' : '暂停动画';
       btn.setAttribute('aria-label', btn.title);
     }
+    if (still && prologueActive) finishPrologue(true);
     if (still) { pressed = false; gazeGather = false; rippleTime = -10; echoTime = -10; px = py = 0; }
     lastTs = 0;
     paint();
@@ -2237,34 +2499,38 @@ window.Aido = (function () {
   const motionBtn = el('motion');
   if (motionBtn) {
     motionBtn.addEventListener('click', () => {
-      still = !still;
-      try { localStorage.setItem('aido.still', still ? 'yes' : 'no'); } catch (_) {}
+      userStill = !userStill;
+      try { localStorage.setItem('aido.still', userStill ? 'yes' : 'no'); } catch (_) {}
       applyMotion();
     });
   }
-  const onReduce = () => { still = reduced.matches; applyMotion(); };
+  const onReduce = () => { sysReduced = reduced.matches; applyMotion(); };
   if (reduced.addEventListener) reduced.addEventListener('change', onReduce);
   else if (reduced.addListener) reduced.addListener(onReduce);
 
-  window.addEventListener('resize', () => { size(); cachedSkyTau = -99; paint(); wake(); });
+  window.addEventListener('resize', () => {
+    if (resizeRaf) return;
+    resizeRaf = requestAnimationFrame(() => {
+      resizeRaf = 0;
+      size();
+      cachedSkyTau = -99;
+      paint();
+      wake();
+    });
+  }, { passive: true });
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) {
-      pressed = false;
-      dragging = false;
-      if (audible && audio && masterGain) {
-        bgMuted = true;
-        try { masterGain.gain.setTargetAtTime(0.0001, audio.currentTime, 0.12); } catch (_) {}
-      }
+      resetGesture();
+      if (raf) { cancelAnimationFrame(raf); raf = 0; }
+      suspendAudioForBackground();
     } else {
-      if (audible && audio && masterGain) {
-        bgMuted = false;
-        audio.resume().catch(() => {});
-        try { masterGain.gain.setTargetAtTime(0.42, audio.currentTime, 0.35); } catch (_) {}
-      }
+      lastTs = 0;
+      resumeAudioIfEnabled();
+      wake();
     }
-    lastTs = 0;
-    wake();
   });
+  window.addEventListener('pagehide', () => { resetGesture(); if (raf) { cancelAnimationFrame(raf); raf = 0; } suspendAudioForBackground(); });
+  window.addEventListener('pageshow', () => { lastTs = 0; resumeAudioIfEnabled(); wake(); });
 
   cacheEchoEls();
   size();
@@ -2296,20 +2562,37 @@ window.Aido = (function () {
     },
     setCallbacks(handlers) { Object.assign(cb, handlers || {}); },
     setMode(nextMode) {
+      const prev = mode;
+      if (prev === 'atlas' && nextMode !== 'atlas') {
+        savedCam = { x: camX, y: camY, z: camZ, tx: tgtX, ty: tgtY, tz: tgtZ, tau: tgtTau };
+        if (!still && canvas && canvas.width > 0 && canvas.height > 0) {
+          try {
+            if (!atlasExitSnap) atlasExitSnap = document.createElement('canvas');
+            if (atlasExitSnap.width !== canvas.width || atlasExitSnap.height !== canvas.height) {
+              atlasExitSnap.width = canvas.width;
+              atlasExitSnap.height = canvas.height;
+            }
+            const sc = atlasExitSnap.getContext('2d');
+            sc.clearRect(0, 0, atlasExitSnap.width, atlasExitSnap.height);
+            sc.drawImage(canvas, 0, 0);
+            atlasExitFade = 1.0;
+          } catch (_) { atlasExitFade = 0; }
+        }
+      }
       mode = nextMode;
       cachedSkyMode = '';
       tgtAmbientDim = nextMode === 'atlas' ? 1.0 : nextMode === 'reading' ? 0.30 : 0.36;
       if (nextMode !== 'atlas') {
-        if (prologueActive) finishPrologue();
-        clearTimeout(gazeTimer);
-        gazeGather = false;
-        pressed = false;
+        if (prologueActive) finishPrologue(true);
+        resetGesture();
         hoveredId = '';
         nebulaHovered = false;
         if (dustEchoEl) dustEchoEl.hidden = true;
         readingSleepReady = false;
-        readingFramesLeft = still ? 0 : 22;
-        if (still) { ambientDim = tgtAmbientDim; paint(); return; }
+        readingFramesLeft = still ? 0 : 18;
+        if (still) { ambientDim = tgtAmbientDim; atlasExitFade = 0; paint(); return; }
+      } else {
+        atlasExitFade = 0;
       }
       wake();
     },
@@ -2380,7 +2663,6 @@ window.Aido = (function () {
     focusNode(id, dive = false) {
       const n = findFocusNode(id);
       if (!n) return;
-      if (mode === 'atlas') savedCam = { x: tgtX, y: tgtY, z: Math.max(0.38, tgtZ), tau: tgtTau };
       tgtX = clamp(n.wx * 0.92, -1.35, 1.35);
       tgtY = clamp(n.wy * 0.92, -0.88, 0.88);
       tgtZ = dive ? 1.04 : 0.56;
@@ -2391,12 +2673,12 @@ window.Aido = (function () {
     },
     restoreFromReading(fromZoomOut = false) {
       if (fromZoomOut && !still) {
-        camZ = Math.max(camZ, 0.86);
+        camZ = Math.max(camZ, 0.82);
         diveBoost = 0.85;
       }
-      tgtX = savedCam.x;
-      tgtY = savedCam.y;
-      tgtZ = Math.max(0.24, savedCam.z);
+      tgtX = typeof savedCam.tx === 'number' ? savedCam.tx : savedCam.x;
+      tgtY = typeof savedCam.ty === 'number' ? savedCam.ty : savedCam.y;
+      tgtZ = typeof savedCam.tz === 'number' ? savedCam.tz : savedCam.z;
       tgtTau = savedCam.tau;
       gravityForced = false;
       if (still) { camX = tgtX; camY = tgtY; camZ = tgtZ; tau = tgtTau; cachedSkyTau = -99; paint(); }
@@ -2426,6 +2708,12 @@ window.Aido = (function () {
       wake();
     },
     setActiveId(id) { activeId = id || ''; },
+    setMemoryAwakened(on) {
+      memAwakened = !!on;
+      NEBULA_PORTAL.deck = memAwakened ? '窗栓是从里面拨开的 · 风还在吹' : '轻点星云 · 推入核心封存档';
+      whisperLastKey = '';
+      if (mode === 'atlas') wake();
+    },
     nudgeCamera(dx, dy) {
       markGesture();
       tgtX = clamp(tgtX + dx, -1.45, 1.45);
@@ -2436,7 +2724,7 @@ window.Aido = (function () {
     activate(on) { if (on) this.setMode('atlas'); wake(); },
     suspend(b) {
       suspended = !!b;
-      if (suspended) { pressed = false; dragging = false; }
+      if (suspended) resetGesture();
       lastTs = 0;
       wake();
     },
@@ -2450,36 +2738,71 @@ window.Aido = (function () {
     setRadioTune(freq, isLocked) {
       curRadioFreq = Number(freq) || 1078.0;
       curRadioLocked = !!isLocked;
-      if (activeVoice && activeVoice.updateRadio) activeVoice.updateRadio(curRadioFreq, curRadioLocked);
+      if (activeRoom && activeRoom.updateRadio) activeRoom.updateRadio(curRadioFreq, curRadioLocked);
     },
     triggerDawnChord() {
-      if (!audible || !audio || audio.state !== 'running') return;
-      [293.66, 440.0, 659.26, 739.99, 987.77].forEach((f, i) => softTone(bus, f, 4.2, 0.028, 'sine', 0.14 + i * 0.12));
+      if (!enabled || !audio || audio.state !== 'running' || !masterMix) return;
+      const now = audio.currentTime;
+      try {
+        // 0ms: 35ms copper latch mechanical click
+        if (radioNoiseBuf) {
+          const clk = audio.createBufferSource();
+          clk.buffer = radioNoiseBuf;
+          const cf = audio.createBiquadFilter(); cf.type = 'bandpass'; cf.frequency.value = 1650; cf.Q.value = 2.4;
+          const cg = audio.createGain();
+          cg.gain.setValueAtTime(0.0001, now);
+          cg.gain.linearRampToValueAtTime(0.028, now + 0.005);
+          cg.gain.exponentialRampToValueAtTime(0.0001, now + 0.035);
+          clk.connect(cf); cf.connect(cg); cg.connect(masterMix);
+          trackSource(clk);
+          clk.start(now, 0.1, 0.04);
+        }
+        // Staged Dadd9 dawn chord sweeping lowpass 420 -> 1600Hz peaking ~1150ms, decaying 4200ms
+        const filt = audio.createBiquadFilter();
+        filt.type = 'lowpass';
+        filt.frequency.setValueAtTime(420, now + 0.12);
+        filt.frequency.linearRampToValueAtTime(1600, now + 1.15);
+        filt.frequency.exponentialRampToValueAtTime(520, now + 4.3);
+        const cg2 = audio.createGain(); cg2.gain.value = 1.0;
+        filt.connect(cg2); cg2.connect(masterMix);
+        if (reverbSend) cg2.connect(reverbSend);
+        const layers = [
+          [146.83, 0.12, 0.030, 'triangle'], // D3
+          [220.00, 0.12, 0.024, 'sine'],     // A3
+          [369.99, 0.32, 0.026, 'sine'],     // F#4
+          [329.63, 0.32, 0.022, 'triangle'], // E4
+          [493.88, 0.65, 0.020, 'sine'],     // B4
+        ];
+        layers.forEach(([freq, lag, vol, type]) => {
+          scheduleTone(filt, now + lag, freq, 4.2 - lag, vol, type, 0.24);
+        });
+      } catch (_) {}
     },
     audioState() {
       return {
-        enabled: audible,
-        space: curSpaceKey,
+        enabled,
+        running: !!(audio && audio.state === 'running'),
+        space: desiredSceneKey,
+        activeSpace: activeSceneKey,
         docId: curAudioDoc,
         offsetIdx: curAudioOffset,
         radioLocked: curRadioLocked,
+        activeSources: audioSources.size,
+        roomCount: (activeRoom ? 1 : 0) + fadingRooms.length,
       };
     },
     radioCue(freq, isLocked) {
-      if (!audible || !audio || audio.state !== 'running') return;
+      if (!enabled || !audio || audio.state !== 'running' || !masterMix) return;
       const now = audio.currentTime;
       try {
         if (isLocked) {
-          chime(329.63, 0, 0.032);
-          chime(493.88, 0.09, 0.026);
+          chime(329.63, 0, 0.026);
+          chime(493.88, 0.09, 0.020);
           return;
         }
-        const len = Math.floor(audio.sampleRate * 0.075);
-        const buf = audio.createBuffer(1, len, audio.sampleRate);
-        const data = buf.getChannelData(0);
-        for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * 0.45;
+        if (!radioNoiseBuf) return;
         const src = audio.createBufferSource();
-        src.buffer = buf;
+        src.buffer = radioNoiseBuf;
         const flt = audio.createBiquadFilter();
         flt.type = 'bandpass';
         const dist = Math.min(1, Math.abs(freq - 1081.4) / 2.2);
@@ -2487,13 +2810,11 @@ window.Aido = (function () {
         flt.Q.value = 1.8;
         const g = audio.createGain();
         g.gain.setValueAtTime(0.0001, now);
-        g.gain.linearRampToValueAtTime(0.018 * (0.45 + dist * 0.55), now + 0.015);
-        g.gain.exponentialRampToValueAtTime(0.0001, now + 0.075);
-        src.connect(flt);
-        flt.connect(g);
-        g.connect(bus);
-        src.start(now);
-        src.stop(now + 0.08);
+        g.gain.linearRampToValueAtTime(0.014 * (0.45 + dist * 0.55), now + 0.012);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + 0.068);
+        src.connect(flt); flt.connect(g); g.connect(masterMix);
+        trackSource(src);
+        src.start(now, Math.random() * 0.8, 0.072);
       } catch (_) {}
     },
     // Read-only diagnostics for automated hit-test, sanctuary & overlap audits
