@@ -382,9 +382,11 @@ body:not(.dark) .redact {
 }
 
 .article.work .ex-paper .ex-frame img,
-.article.work .plate-object img {
-  -webkit-mask-image: radial-gradient(ellipse 49% 49% at 50% 50%, #000 46%, rgba(0, 0, 0, 0.45) 75%, transparent 100%);
-  mask-image: radial-gradient(ellipse 49% 49% at 50% 50%, #000 46%, rgba(0, 0, 0, 0.45) 75%, transparent 100%);
+.article.work .plate-object img,
+.article.work img[src*="crops/"],
+.article.work img[data-offimg*="crops/"] {
+  -webkit-mask-image: none;
+  mask-image: none;
 }
 
 .article.work figcaption,
@@ -825,29 +827,105 @@ body:not(.dark) .redact {
   margin-bottom: 1.4em;
 }
 
-/* 2. 约束白底物件小图（消灭 pocket 800px 巨型刺眼白块，转为温润微缩纪念章） */
+/* 2. 真透明 Alpha 抠像展品与工整展板排版（彻底废除白底圆盘假羽化贴纸！） */
 .article.work .mini-paper,
 .article.work .plate-object,
 .article.work .ex-paper .ex-frame {
-  max-width: 176px !important;
-  margin: 0.6em 0;
-  background: radial-gradient(circle at 50% 50%, rgba(242, 236, 224, 0.85) 38%, rgba(242, 236, 224, 0.16) 66%, transparent 78%) !important;
-  border-radius: 50%;
-  padding: 10px !important;
+  max-width: none !important;
+  margin: 0;
+  background: transparent !important;
+  border-radius: 0;
+  padding: 0 !important;
 }
-.article.work img[src*="crops/"] {
-  max-width: 156px;
-  max-height: 156px;
+.article.work img[src*="crops/"],
+.article.work img[data-offimg*="crops/"] {
+  display: block;
   width: auto !important;
   height: auto !important;
+  max-width: 196px;
+  max-height: 196px;
   object-fit: contain;
-  margin: 0 auto;
-  -webkit-mask-image: radial-gradient(circle at 50% 50%, #fff 54%, rgba(255, 255, 255, 0) 94%);
-  mask-image: radial-gradient(circle at 50% 50%, #fff 54%, rgba(255, 255, 255, 0) 94%);
+  margin: 0;
+  background: transparent;
+  -webkit-mask-image: none !important;
+  mask-image: none !important;
 }
-.article.work .ex-gallery .ex-tall img[src*="crops/"] {
-  max-width: 290px;
+/* 人物半身像（doc-001 Off 0 human_bust / Off 1 lich_bust）：端正立幅、完整比例、绝不缩成右下角落贴纸 */
+.article.work .exhibit-gallery .ex-tall {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 0;
+}
+.article.work .exhibit-gallery .ex-tall .plate-btn {
+  display: block;
+  width: 100%;
+  cursor: zoom-in;
+}
+.article.work .exhibit-gallery .ex-tall img[src*="crops/"],
+.article.work .exhibit-gallery .ex-tall img[data-offimg*="crops/"] {
+  max-width: min(240px, 100%);
   max-height: 320px;
+  margin: 0 auto;
+}
+.article.work .exhibit-gallery .ex-tall figcaption {
+  text-align: center;
+  margin-top: 0.65em;
+}
+/* 宽幅字母印记（doc-006 aido_stamp）与长竖幅月牙杖（staff_only）按真实宽高比舒展 */
+.article.work img[src*="aido_stamp"],
+.article.work img[data-offimg*="aido_stamp"] {
+  max-width: min(250px, 100%);
+  max-height: 52px;
+}
+.article.work img[src*="staff_only"],
+.article.work img[data-offimg*="staff_only"] {
+  max-width: min(132px, 100%);
+  max-height: 400px;
+  margin: 0 auto;
+}
+.article.work .mini-paper img[src*="crops/"],
+.article.work .mini-paper img[data-offimg*="crops/"] {
+  margin: 0 auto 0.55em;
+  max-width: 180px;
+  max-height: 160px;
+}
+.article.work .plate-object img[src*="crops/"],
+.article.work .plate-object img[data-offimg*="crops/"] {
+  margin: 0 auto;
+}
+.article.work .plate-object figcaption {
+  text-align: center;
+}
+/* doc-001 / doc-006 / doc-009 展板右栏工整垂直节奏 */
+.article.work .exhibit-gallery .ex-right {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1.35em;
+  min-width: 0;
+}
+.article.work .exhibit-gallery .ex-soft {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  margin: 0;
+}
+.article.work .exhibit-gallery .ex-soft .ex-frame img[src*="flowers_only"],
+.article.work .exhibit-gallery .ex-soft .ex-frame img[data-offimg*="flowers_only"] {
+  max-width: 148px;
+  max-height: 148px;
+}
+.article.work .exhibit-gallery .ex-soft .ex-frame img[src*="rabbit_only"],
+.article.work .exhibit-gallery .ex-soft .ex-frame img[data-offimg*="rabbit_only"] {
+  max-width: 184px;
+  max-height: 120px;
+}
+.article.work .exhibit-gallery .ex-soft figcaption {
+  margin-top: 0.5em;
+}
+.article.work .exhibit-gallery .archival-note {
+  margin: 0;
 }
 
 /* 3. 全新专属设定原画 Banner（四边羽化直铺首屏，零 blur） & 极淡氛围底图 */
