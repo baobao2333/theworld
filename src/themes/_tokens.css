@@ -487,6 +487,21 @@ body:not(.dark) .redact {
   font-size: 0.72rem;
   color: var(--t-accent);
 }
+.offset-tab.is-hidden-slice {
+  color: #e6b468;
+  border-bottom: 1px dashed rgba(230, 180, 104, 0.55);
+}
+.offset-tab.is-hidden-slice .off-num {
+  color: #f2c97a;
+}
+.offset-audit-gap {
+  margin: -0.45em 0 1.45em;
+  font-family: var(--t-mono), var(--t-sans);
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  color: var(--t-ink-faint);
+  opacity: 0.68;
+}
 
 /* ---------- 记忆共振星丝（彻底替代 .trail 面包屑 / .actions 上下翻页底栏） ---------- */
 .resonance-threads {

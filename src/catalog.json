@@ -184,7 +184,8 @@
   "offset_see": {
     "doc-001": [
       ["window", "ice", "staff", "pocket", "doc-006", "doc-011"],
-      ["summer", "wake", "return", "spelling", "counter", "last", "seamwar", "doc-006", "doc-009", "doc-011"]
+      ["summer", "wake", "return", "spelling", "counter", "last", "seamwar", "doc-006", "doc-009", "doc-011"],
+      ["window", "pocket", "doc-002", "doc-008"]
     ],
     "doc-002": [
       ["morning", "electric", "delay", "will"],
@@ -195,8 +196,14 @@
       ["hearing", "ashschool", "port", "doc-004"]
     ],
     "doc-004": [
+      ["bridge", "work", "electric"],
+      ["port", "electric"],
+      ["port", "bridge"],
+      ["port", "ashschool"],
       ["port"],
-      ["port", "clipper", "noonblade", "return", "misha", "seamwar", "doc-007"]
+      ["port", "clipper", "hearing"],
+      ["port", "clipper", "noonblade", "return", "misha", "seamwar", "doc-007"],
+      ["port", "doc-002", "doc-008"]
     ],
     "doc-005": [
       ["noonblade", "misha", "vigil", "clock", "doc-007"],
@@ -216,7 +223,8 @@
     ],
     "doc-009": [
       ["pocket", "return", "doc-001", "doc-005", "doc-006"],
-      ["counter", "return", "seamwar", "spelling", "spider", "doc-001", "doc-005", "doc-006", "doc-007", "doc-008", "doc-010", "doc-011"]
+      ["counter", "return", "seamwar", "spelling", "spider", "doc-001", "doc-005", "doc-006", "doc-007", "doc-008", "doc-010", "doc-011"],
+      ["doc-001", "doc-002", "counter", "return"]
     ],
     "doc-010": [
       ["work", "bridge", "ashschool", "electric", "doc-003"],

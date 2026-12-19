@@ -521,6 +521,21 @@ body:not(.dark) .redact {
   font-size: 0.72rem;
   color: var(--t-accent);
 }
+.offset-tab.is-hidden-slice {
+  color: #e6b468;
+  border-bottom: 1px dashed rgba(230, 180, 104, 0.55);
+}
+.offset-tab.is-hidden-slice .off-num {
+  color: #f2c97a;
+}
+.offset-audit-gap {
+  margin: -0.45em 0 1.45em;
+  font-family: var(--t-mono), var(--t-sans);
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  color: var(--t-ink-faint);
+  opacity: 0.68;
+}
 
 /* ---------- 记忆共振星丝（彻底替代 .trail 面包屑 / .actions 上下翻页底栏） ---------- */
 .resonance-threads {
@@ -2967,6 +2982,22 @@ body:not(.dark) .article.work[data-theme="doc-001"] {
   line-height: 2.02;
   max-width: 48em;
 }
+/* 隐藏 Offset 2：2089.12.28 副探头未挂载冷峻石室底单 */
+.article.work[data-theme="doc-001"] .offset-pane[data-offset-pane="2"] {
+  --t-accent: #e09a72;
+  --t-accent-2: #8ec8d8;
+  --t-accent-alert: #d86e68;
+  position: relative;
+  padding: clamp(28px, 3.6vw, 48px) clamp(18px, 3.4vw, 42px);
+  border-left: 2px dashed rgba(224, 154, 114, 0.5);
+  background: linear-gradient(180deg, rgba(26, 20, 18, 0.42), rgba(10, 12, 20, 0.16) 72%, transparent);
+}
+.article.work[data-theme="doc-001"] .offset-pane[data-offset-pane="2"] .prose {
+  font-family: var(--t-mono), var(--t-sans);
+  font-size: 14.8px;
+  line-height: 1.92;
+  max-width: 48em;
+}
 .article.work[data-theme="doc-001"] .artifact-casechart,
 .article.work[data-theme="doc-001"] .artifact-floorplan {
   padding: 0.9em 1.1em;
@@ -3107,7 +3138,7 @@ body:not(.dark) .article.work[data-theme="doc-003"] .offset-pane[data-offset-pan
 
 
 /* --- work:doc-004 --- */
-/* Work theme · doc-004 (31017 大归乡 · 全宽上下水平裂隙双轨急电，零 box-shadow) */
+/* Work theme · doc-004 (31017 大归乡 · 深井 8 帧静态切片演进胶片轨 + 渐进色调 + 白缝双轨急电) */
 .article.work[data-theme="doc-004"] {
   --t-accent: #f27c8e;
   --t-accent-2: #8ecaf8;
@@ -3139,7 +3170,141 @@ body:not(.dark) .article.work[data-theme="doc-004"] {
   border-left: 3px solid var(--t-accent-alert);
 }
 
-/* 全宽双重力白缝裂隙横幅（纯渐变光带，零 box-shadow） */
+/* 缩微胶片/修订刻度轨 00 · 01 · 02 · 03 · 04 · 05 · 06（隐藏 07 仅 URL 解封时显现） */
+.article.work[data-theme="doc-004"] .offset-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 0.35em 1.05em;
+  padding: 0.55em 0 0.7em;
+  border-bottom: 1px solid color-mix(in srgb, var(--t-ink) 14%, transparent);
+}
+.article.work[data-theme="doc-004"] .offset-bar .offset-tab {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.4em;
+  padding: 0.25em 0.15em;
+}
+.article.work[data-theme="doc-004"] .offset-bar .off-num {
+  font-family: var(--t-mono), var(--t-sans);
+  font-size: 0.86rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+}
+.article.work[data-theme="doc-004"] .offset-bar .off-lbl {
+  font-size: 0.7rem;
+  opacity: 0.65;
+  max-width: 9.5em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.article.work[data-theme="doc-004"] .offset-bar .offset-tab[aria-selected="true"] .off-lbl {
+  opacity: 1;
+}
+
+/* 深井 8 帧静态切片色调递进（纯色值与微渐变，零 filter / 零 box-shadow） */
+.article.work[data-theme="doc-004"] .offset-pane {
+  padding: clamp(18px, 2.6vw, 32px) clamp(14px, 2.4vw, 28px);
+  position: relative;
+}
+.article.work[data-theme="doc-004"] .offset-pane[data-offset-pane="0"] {
+  --t-accent: #b8b3a8;
+  --t-accent-2: #8fa3a8;
+  --t-accent-alert: #9a9082;
+  background: linear-gradient(180deg, rgba(164, 158, 146, 0.07), transparent 46%);
+}
+.article.work[data-theme="doc-004"] .offset-pane[data-offset-pane="1"] {
+  --t-accent: #e0b26a;
+  --t-accent-2: #98b4c4;
+  --t-accent-alert: #d89844;
+  background: linear-gradient(180deg, rgba(224, 178, 106, 0.075), transparent 46%);
+}
+.article.work[data-theme="doc-004"] .offset-pane[data-offset-pane="2"] {
+  --t-accent: #7ecad8;
+  --t-accent-2: #a8d8f0;
+  --t-accent-alert: #5ca8c4;
+  background: linear-gradient(180deg, rgba(102, 188, 214, 0.08), transparent 48%);
+}
+.article.work[data-theme="doc-004"] .offset-pane[data-offset-pane="3"] {
+  --t-accent: #eb6a72;
+  --t-accent-2: #9abce8;
+  --t-accent-alert: #ef5262;
+  background: linear-gradient(180deg, rgba(188, 52, 66, 0.11), transparent 52%);
+}
+.article.work[data-theme="doc-004"] .offset-pane[data-offset-pane="4"] {
+  --t-accent: #f27c8e;
+  --t-accent-2: #8ecaf8;
+  --t-accent-alert: #ff6b7a;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.055), rgba(132, 34, 48, 0.06) 24%, transparent 62%);
+}
+.article.work[data-theme="doc-004"] .offset-pane[data-offset-pane="5"] {
+  --t-accent: #78b8c0;
+  --t-accent-2: #c8d6dc;
+  --t-accent-alert: #68a4b2;
+  background: linear-gradient(180deg, rgba(46, 104, 118, 0.11), transparent 52%);
+}
+.article.work[data-theme="doc-004"] .offset-pane[data-offset-pane="6"] {
+  --t-accent: #e6c280;
+  --t-accent-2: #a4b8f0;
+  --t-accent-alert: #e47c94;
+  background: linear-gradient(180deg, rgba(64, 52, 116, 0.16), rgba(18, 32, 64, 0.08) 42%, transparent 72%);
+}
+.article.work[data-theme="doc-004"] .offset-pane[data-offset-pane="7"] {
+  --t-accent: #f2b454;
+  --t-accent-2: #d8a248;
+  --t-accent-alert: #f29448;
+  background: linear-gradient(180deg, rgba(242, 180, 84, 0.095), rgba(22, 16, 8, 0.24) 48%, transparent 80%);
+  border-left: 2px dashed rgba(242, 180, 84, 0.55);
+}
+body:not(.dark) .article.work[data-theme="doc-004"] .offset-pane[data-offset-pane="0"] { --t-accent: #5c564c; }
+body:not(.dark) .article.work[data-theme="doc-004"] .offset-pane[data-offset-pane="1"] { --t-accent: #8c5f18; }
+body:not(.dark) .article.work[data-theme="doc-004"] .offset-pane[data-offset-pane="2"] { --t-accent: #186272; }
+body:not(.dark) .article.work[data-theme="doc-004"] .offset-pane[data-offset-pane="3"] { --t-accent: #9c2432; }
+body:not(.dark) .article.work[data-theme="doc-004"] .offset-pane[data-offset-pane="5"] { --t-accent: #245a64; }
+body:not(.dark) .article.work[data-theme="doc-004"] .offset-pane[data-offset-pane="6"] { --t-accent: #5c4490; }
+body:not(.dark) .article.work[data-theme="doc-004"] .offset-pane[data-offset-pane="7"] { --t-accent: #8c5412; }
+
+/* 单行冻结切片遥测条（Offset 0–3, 5–7） */
+.article.work[data-theme="doc-004"] .doc004-slice-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45em 1.25em;
+  margin: 0.6em 0 1.4em;
+  padding: 0.55em 0.95em;
+  font-family: var(--t-mono), var(--t-sans);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  border-left: 2px solid var(--t-accent);
+  background: color-mix(in srgb, var(--t-accent) 7%, transparent);
+}
+.article.work[data-theme="doc-004"] .dsb-no {
+  font-weight: 600;
+  color: var(--t-accent);
+}
+.article.work[data-theme="doc-004"] .dsb-ts,
+.article.work[data-theme="doc-004"] .dsb-note {
+  color: var(--t-ink-soft);
+}
+.article.work[data-theme="doc-004"] .dsb-hm,
+.article.work[data-theme="doc-004"] .dsb-g {
+  color: var(--t-ink);
+}
+.article.work[data-theme="doc-004"] .dsb-meter {
+  flex: 1 1 100px;
+  max-width: 180px;
+  height: 2px;
+  background: color-mix(in srgb, var(--t-ink) 12%, transparent);
+  margin-left: auto;
+}
+.article.work[data-theme="doc-004"] .dsb-meter i {
+  display: block;
+  height: 100%;
+  background: var(--t-accent);
+}
+
+/* 全宽双重力白缝裂隙横幅（Offset 4 · 纯渐变光带，零 box-shadow） */
 .article.work[data-theme="doc-004"] .artifact-seamhorizon {
   margin: 1.2em 0 2.2em;
   display: grid;
@@ -3180,8 +3345,8 @@ body:not(.dark) .article.work[data-theme="doc-004"] .sh-upper { color: #7e1c2c; 
 body:not(.dark) .article.work[data-theme="doc-004"] .sh-lower { color: #194b72; }
 
 .article.work[data-theme="doc-004"] .folio-acs {
-  border-left-color: var(--t-accent-alert) !important;
-  background: linear-gradient(90deg, rgba(242, 124, 142, 0.08), transparent 72%) !important;
+  border-left-color: var(--t-accent) !important;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--t-accent) 9%, transparent), transparent 72%) !important;
 }
 .article.work[data-theme="doc-004"] .prose {
   font-family: var(--t-mono), var(--t-sans);
@@ -3190,9 +3355,16 @@ body:not(.dark) .article.work[data-theme="doc-004"] .sh-lower { color: #194b72; 
 }
 @media (min-width: 980px) {
   .article.work[data-theme="doc-004"] .prose {
-    max-width: none; column-count: 2;
+    max-width: none;
+    column-count: 2;
     column-gap: clamp(32px, 4vw, 60px);
     column-rule: 1px solid rgba(255, 255, 255, 0.1);
+  }
+  .article.work[data-theme="doc-004"] .offset-pane[data-offset-pane="0"] .prose,
+  .article.work[data-theme="doc-004"] .offset-pane[data-offset-pane="1"] .prose,
+  .article.work[data-theme="doc-004"] .offset-pane[data-offset-pane="7"] .prose {
+    column-count: 1;
+    max-width: 48em;
   }
   .article.work[data-theme="doc-004"] .prose h2,
   .article.work[data-theme="doc-004"] .prose blockquote,
@@ -3201,7 +3373,7 @@ body:not(.dark) .article.work[data-theme="doc-004"] .sh-lower { color: #194b72; 
     column-span: all;
   }
 }
-.article.work[data-theme="doc-004"] .offset-pane[data-offset-pane="1"] .prose {
+.article.work[data-theme="doc-004"] .offset-pane[data-offset-pane="6"] .prose {
   font-family: var(--t-sans);
   font-size: clamp(15.5px, 1.08vw, 17.2px);
 }
@@ -3420,22 +3592,42 @@ body:not(.dark) .article.work[data-theme="doc-008"] .artifact-sonar {
 
 
 /* --- work:doc-009 --- */
-/* Work theme · doc-009 (observatory-dossier / sans) */
+/* Work theme · doc-009 (observatory-dossier / sans — 含隐藏 Offset 2 门廊盲区张力底带) */
 .article.work[data-theme="doc-009"] {
   --t-accent: #e68ca4;
   --t-accent-2: #c8b8d8;
-  --t-edge-glow: rgba(230,140,164, 0.11);
+  --t-edge-glow: rgba(230, 140, 164, 0.11);
   --wash-x: 26%;
   --wash-y: 20%;
-  --t-measure: 43em;
+  --t-measure: 44em;
 }
 body:not(.dark) .article.work[data-theme="doc-009"] {
   --t-accent: #8c2844;
-  --t-edge-glow: rgba(230,140,164, 0.07);
+  --t-edge-glow: rgba(230, 140, 164, 0.07);
 }
-@media (min-width: 960px) { .article.work[data-theme="doc-009"] .prose { margin-left: 1%; } }
-[data-theme="doc-009"] .dossier-main::before { background-image: repeating-linear-gradient(180deg, transparent 0 38px, rgba(230,140,164,0.04) 38px 39px); }
-[data-theme="doc-009"] .artifact-stamp { --t-stamp-color: #e68ca4; --stamp-rot: -3.2deg; }
+@media (min-width: 960px) {
+  .article.work[data-theme="doc-009"] .prose { margin-left: 1%; }
+}
+.article.work[data-theme="doc-009"] .dossier-main::before {
+  background-image: repeating-linear-gradient(180deg, transparent 0 38px, rgba(230, 140, 164, 0.04) 38px 39px);
+}
+.article.work[data-theme="doc-009"] .artifact-stamp {
+  --t-stamp-color: #e68ca4;
+  --stamp-rot: -3.2deg;
+}
+.article.work[data-theme="doc-009"] .offset-pane[data-offset-pane="2"] {
+  --t-accent: #d8a2b4;
+  --t-accent-2: #f2c88c;
+  padding: clamp(24px, 3vw, 42px) clamp(16px, 3vw, 36px);
+  border-left: 2px dashed rgba(242, 200, 140, 0.48);
+  background: linear-gradient(180deg, rgba(28, 18, 28, 0.42), rgba(10, 12, 20, 0.14) 72%, transparent);
+}
+.article.work[data-theme="doc-009"] .offset-pane[data-offset-pane="2"] .prose {
+  font-family: var(--t-mono), var(--t-sans);
+  font-size: 14.8px;
+  line-height: 1.92;
+  max-width: 48em;
+}
 
 
 /* --- work:doc-010 --- */

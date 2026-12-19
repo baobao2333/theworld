@@ -824,7 +824,7 @@
     const wn = worldNodeMap.get(page.id);
     const offMeta = wn && wn.offsets && wn.offsets[Number(offsetIdx)];
     const targetTau = (offMeta && typeof offMeta.tau === 'number') ? offMeta.tau : (wn ? wn.tau : 0.3);
-    const gravitySplit = page.id === 'doc-004' && offsetIdx === '1';
+    const gravitySplit = page.id === 'doc-004' && offsetIdx === '4';
 
     if (scene && scene.setDocAtmosphere) {
       scene.setDocAtmosphere({
@@ -853,6 +853,11 @@
     page.querySelectorAll('.offset-tab').forEach(tab => {
       const tIdx = Number(tab.dataset.offsetTarget);
       const isActive = tIdx === safe;
+      // Reveal hidden URL-only offset tab quietly when directly addressed
+      if (isActive && (tab.hidden || tab.dataset.offsetHidden === 'true')) {
+        tab.hidden = false;
+        tab.classList.add('is-unsealed');
+      }
       tab.setAttribute('aria-selected', String(isActive));
       if (isActive && tab.dataset.unlocked !== 'true') {
         tab.dataset.unlocked = 'true';
@@ -867,6 +872,9 @@
     if (wn && wn.offsets && wn.offsets[safe] && typeof wn.offsets[safe].tau === 'number' && scene) {
       scene.setTau(wn.offsets[safe].tau, true);
     }
+    if (scene && scene.setAudioScene) {
+      scene.setAudioScene(currentMode, page.id, safe);
+    }
 
     // Unreliable document silent text mutation (#doc-002 Off 1 -> Off 0)
     if (page.id === 'doc-002') {
@@ -880,7 +888,8 @@
     }
 
     if (updateHash) {
-      const targetHash = '#' + page.id + (safe > 0 ? '/' + safe : '');
+      bootSearchOffset = null;
+      const targetHash = '#' + page.id + (safe > 0 ? '/offset/' + safe : '');
       if (location.hash !== targetHash) {
         try {
           if (replaceHistory) history.replaceState({}, '', targetHash);
@@ -895,11 +904,36 @@
     window.dispatchEvent(new CustomEvent('aido:world', { detail: { mode: currentMode, doc: page.id, offset: safe, tau: scene ? scene.getTau() : 0 } }));
   }
 
+  let bootSearchOffset = (() => {
+    try {
+      const q = new URLSearchParams(location.search || '').get('offset');
+      return (q !== null && /^\d+$/.test(q)) ? Number(q) : null;
+    } catch (_) { return null; }
+  })();
+
   function resolveRoute(hash) {
-    const raw = (hash || 'hub').replace(/^#?\/+|^#/, '');
-    const parts = raw.split('/');
+    const rawHash = (hash || '').replace(/^#?\/+|^#/, '');
+    const qIdx = rawHash.indexOf('?');
+    const pathPart = qIdx >= 0 ? rawHash.slice(0, qIdx) : rawHash;
+    const hashQuery = qIdx >= 0 ? rawHash.slice(qIdx + 1) : '';
+    const parts = pathPart.split('/').filter(Boolean);
     const clean = parts[0] || 'hub';
-    const offsetIdx = parts.length > 1 && /^\d+$/.test(parts[1]) ? Number(parts[1]) : 0;
+
+    let offsetIdx = 0;
+    if (parts.length >= 3 && /^offset$/i.test(parts[1]) && /^\d+$/.test(parts[2])) {
+      offsetIdx = Number(parts[2]);
+    } else if (parts.length >= 2 && /^\d+$/.test(parts[1])) {
+      offsetIdx = Number(parts[1]);
+    } else {
+      let qVal = null;
+      try { qVal = new URLSearchParams(hashQuery).get('offset'); } catch (_) {}
+      if (qVal !== null && /^\d+$/.test(qVal)) {
+        offsetIdx = Number(qVal);
+      } else if (bootSearchOffset !== null && !current) {
+        offsetIdx = bootSearchOffset;
+        bootSearchOffset = null;
+      }
+    }
     if (zoneAnchors[clean]) return { pageId: 'hub', zone: zoneAnchors[clean], subId: '', offsetIdx: 0 };
     if (clean === 'submit') return { pageId: 'guide', zone: '', subId: 'submit', offsetIdx: 0 };
     if (clean === 'folio') return { pageId: 'canon', zone: '', subId: 'folio', offsetIdx: 0 };
@@ -1044,6 +1078,7 @@
     // Update 4D Camera smoothly!
     if (scene) {
       scene.setMode(nextMode);
+      if (scene.setAudioScene) scene.setAudioScene(nextMode, current, page.dataset.hasOffsets ? offsetIdx : 0);
       if (home) {
         scene.setActiveId('');
         if (prevMode === 'reading' && zone === 'entry' && previous && previous !== 'hub') {
@@ -1371,6 +1406,7 @@
         if (open) {
           note.textContent = '窗已推开半寸 · 自 2022.07.07 至今第 ' + getElapsedDays().toLocaleString('en-US') + ' 日，风还在吹。';
           note.hidden = false;
+          if (scene && scene.triggerDawnChord) scene.triggerDawnChord();
         } else {
           note.hidden = true;
         }
@@ -1824,6 +1860,9 @@
       }
     }
 
+    if (scene && scene.setRadioTune) {
+      scene.setRadioTune(freq, isLocked);
+    }
     if (emitAudio && scene && scene.radioCue) {
       const nowMs = Date.now();
       if ((isLocked && !prevLocked) || nowMs - lastRadioCueAt >= 68) {

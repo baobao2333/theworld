@@ -30,6 +30,19 @@ DOSSIER_OFFSETS = {
             "hume_band": (60, 135, "非拘禁协作监测 · 自身恒定 120 Hm"),
             "hume_self": (120, "自稳 120"),
         },
+        {
+            "skin": "reopen",
+            "level": 5,
+            "level_zh": "最高机密",
+            "level_en": "Top Secret",
+            "class_en": "Pending",
+            "class_zh": "Pending",
+            "disruption": ("2 级", "Vlam", "Vlam", "alert"),
+            "risk": ("1 级", "Notice", "Notice", "active"),
+            "stamp": "2089.12 副探头",
+            "hume_band": (95, 112, "表层 95.0 · 内腔副探头 108.0 Hm"),
+            "hume_self": (108, "内腔 108"),
+        },
     ],
     "doc-002": [
         {
@@ -87,6 +100,54 @@ DOSSIER_OFFSETS = {
     ],
     "doc-004": [
         {
+            "skin": "archive",
+            "level": 1,
+            "level_zh": "公开",
+            "level_en": "Unrestricted",
+            "class_en": "Safe",
+            "class_zh": "Safe",
+            "disruption": ("1 级", "Dark", "Dark", "muted"),
+            "risk": ("1 级", "Notice", "Notice", "muted"),
+            "stamp": "31017.09.04 14:00",
+            "hume_band": (94, 96, "例行年检 · 95.0 Hm · 浮子 +0.02 m"),
+        },
+        {
+            "skin": "terminal",
+            "level": 2,
+            "level_zh": "受限",
+            "level_en": "Restricted",
+            "class_en": "Safe",
+            "class_zh": "Safe",
+            "disruption": ("2 级", "Vlam", "Vlam", "active"),
+            "risk": ("1 级", "Notice", "Notice", "active"),
+            "stamp": "31017.09.05 22:18",
+            "hume_band": (93, 96, "EDI 重号故障 #AUT-0001 · 94.2 Hm"),
+        },
+        {
+            "skin": "transit",
+            "level": 3,
+            "level_zh": "机密",
+            "level_en": "Confidential",
+            "class_en": "Euclid",
+            "class_zh": "Euclid",
+            "disruption": ("3 级", "Keneq", "Keneq", "warn"),
+            "risk": ("2 级", "Caution", "Caution", "warn"),
+            "stamp": "31017.09.06 00:12",
+            "hume_band": (86, 98, "水下 -11.8 ℃ · 基准失锁 88.4 Hm"),
+        },
+        {
+            "skin": "reopen",
+            "level": 4,
+            "level_zh": "绝密",
+            "level_en": "Secret",
+            "class_en": "Keter",
+            "class_zh": "Keter",
+            "disruption": ("4 级", "Ekhi", "Ekhi", "alert"),
+            "risk": ("4 级", "Danger", "Danger", "alert"),
+            "stamp": "31017.09.06 04:40",
+            "hume_band": (70, 108, "引力反号 -1.00g · 72.6 Hm"),
+        },
+        {
             "skin": "collapse",
             "level": 4,
             "level_zh": "绝密",
@@ -95,8 +156,20 @@ DOSSIER_OFFSETS = {
             "class_zh": "Pending",
             "disruption": ("5 级", "Amida", "Amida", "alert"),
             "risk": ("5 级", "Critical", "Critical", "alert"),
-            "stamp": "31017.09.06 实时",
+            "stamp": "31017.09.06 05:45",
             "hume_band": (64, 118, "95 Hm 单一基准撕裂震荡"),
+        },
+        {
+            "skin": "starlab",
+            "level": 4,
+            "level_zh": "绝密",
+            "level_en": "Secret",
+            "class_en": "Keter",
+            "class_zh": "Keter",
+            "disruption": ("4 级", "Ekhi", "Ekhi", "warn"),
+            "risk": ("3 级", "Warning", "Warning", "warn"),
+            "stamp": "31018.01.19 暂行",
+            "hume_band": (60, 135, "裂隙稳态四月 · 双岸通航界册"),
         },
         {
             "skin": "highmagic",
@@ -109,6 +182,18 @@ DOSSIER_OFFSETS = {
             "risk": ("4 级", "Danger", "Danger", "alert"),
             "stamp": "40353.03 总编",
             "hume_band": (60, 135, "60–135 Hm 高魔梯度 · 常规 85–120"),
+        },
+        {
+            "skin": "terminal",
+            "level": 5,
+            "level_zh": "最高机密",
+            "level_en": "Top Secret",
+            "class_en": "Pending",
+            "class_zh": "Pending",
+            "disruption": ("4 级", "Ekhi", "Ekhi", "alert"),
+            "risk": ("4 级", "Danger", "Danger", "alert"),
+            "stamp": "00:59:53 末秒缓存",
+            "hume_band": (72, 112, "拉闸前 0.8 s · #AUT-0001 内存快照"),
         },
     ],
     "doc-005": [
@@ -248,6 +333,19 @@ DOSSIER_OFFSETS = {
             "stamp": "40353.03.26 增补",
             "hume_band": (60, 135, "五大假说并列 · 104–107 Hm 频谱开放"),
             "hume_self": (106, "频谱 106"),
+        },
+        {
+            "skin": "archlich",
+            "level": 5,
+            "level_zh": "最高机密",
+            "level_en": "Top Secret",
+            "class_en": "Explained",
+            "class_zh": "Explained",
+            "disruption": ("1 级", "Dark", "Dark", "active"),
+            "risk": ("1 级", "Notice", "Notice", "active"),
+            "stamp": "40353.03 底带",
+            "hume_band": (106, 122, "06:09 106.8 · 06:18 120.1 Hm"),
+            "hume_self": (120, "特征 120"),
         },
     ],
     "doc-010": [
@@ -963,7 +1061,7 @@ def render_dossier_exhibit(code, idx, resolve):
   </div>
 </div>"""
 
-    if code == "doc-004" and idx == 0:
+    if code == "doc-004" and idx == 4:
         img = resolve("assets/web/plates/homecoming.webp")
         return f"""
 <div class="seam-exhibit">
@@ -977,7 +1075,7 @@ def render_dossier_exhibit(code, idx, resolve):
   </div>
 </div>"""
 
-    if code == "doc-004" and idx == 1:
+    if code == "doc-004" and idx == 6:
         img = resolve("assets/web/plates/homecoming.webp")
         return f"""
 <div class="exhibit-stack">
@@ -1728,7 +1826,8 @@ def render_bespoke_artifact(code, idx=0):
 </div>"""
 
     if code == "doc-004":
-        return """
+        if idx == 4:
+            return """
 <div class="artifact-panel artifact-seamhorizon" aria-hidden="true">
   <div class="sh-upper"><span>+1.00g</span><span>海港第三泊位 · 降雨倾盆</span><span>XK-31017 // UPPER</span></div>
   <div class="sh-cut"><span>0.00g 白缝剪切面</span></div>
@@ -1740,6 +1839,25 @@ def render_bespoke_artifact(code, idx=0):
     <text x="132" y="16" fill="rgba(242,154,164,.75)" font-size="8.5" font-family="monospace">水压 ↓ +1.00g</text>
     <text x="334" y="42" fill="rgba(142,202,248,.75)" font-size="8.5" font-family="monospace">倒悬锚索 ↑ -1.00g</text>
   </svg>
+</div>"""
+        slice_telemetry = {
+            0: ("00", "31017.09.04 14:00", "95.0 Hm", "+1.00g", "浮子 +0.02 m · 常规", 8),
+            1: ("01", "31017.09.05 22:18", "94.2 Hm", "+1.00g", "重号队列 #AUT-0001", 22),
+            2: ("02", "31017.09.06 00:12", "88.4 Hm", "±0.004g", "水下 -11.8 ℃ · 失锁", 44),
+            3: ("03", "31017.09.06 04:40", "72.6 Hm", "-1.00g", "重锤反坠 · 人工接泊", 68),
+            5: ("05", "31018.01.19 暂行", "60–135 Hm", "±1.00g", "双岸通航时窗生效", 86),
+            6: ("06", "40353.03 总编", "60–135 Hm", "双轨稳态", "高魔三公理定稿", 100),
+            7: ("07", "31017.09.06 00:59:53", "72–112 Hm", "缓存冻结", "拉闸前 0.8 s · 未挂载", 56),
+        }
+        s_no, s_ts, s_hm, s_g, s_note, s_pct = slice_telemetry.get(idx, (f"{idx:02d}", "", "—", "—", "", 50))
+        return f"""
+<div class="doc004-slice-bar slice-{s_no}" aria-label="深井静态切片遥测条">
+  <span class="dsb-no">SLICE {s_no}</span>
+  <span class="dsb-ts">{esc(s_ts)}</span>
+  <span class="dsb-hm">{esc(s_hm)}</span>
+  <span class="dsb-g">{esc(s_g)}</span>
+  <span class="dsb-note">{esc(s_note)}</span>
+  <span class="dsb-meter" aria-hidden="true"><i style="width:{s_pct}%"></i></span>
 </div>"""
 
     if code == "doc-012":

@@ -201,7 +201,7 @@ def collect_corpus_chars():
     chars.update("百休谟物理标尺标准化档案抬头项目编号等级扰动风险归档席位编纂规范")
     chars.update("注驳回铅封归档夜航结清")
     chars.update("留稿人铅笔压痕官方印窗栓已锁被划掉三遍底下重重写着未上锁一百零八次完美对照组都洗掉坏脾气唯独第没舍得删掉那句无聊事劳驾放在开头三百米红线不是怕她失控过路船太吵把刚睡着人吵醒翻遍六十二卷写给我自己档案凡人陪不了四万年退到画框外头刚刚好原图里走廊本来没有天空贴图也没有这扇窗是我嫌墙里头太闷私自凿开留透气缝轻点凑近辨认证物来源返回星海重读窗重听")
-    chars.update("零号删改底稿未编目翻阅零号底稿在第一扇窗之前与最后一页之后试音余痕透光检视中角注卷末物证附记原件第二页背面检出无墨钝铅笔压痕四字被横线划去三次旁侧压印三字底账残行组自动归并已剔除句式检出未署名保留锁清洗跳过浮标检修底单禁入半径内声压上限下调至相当于室内翻书声批注栏无签名编目缺号备查原始接触人卷宗检索结果条原槽位已由经办人自行注销本地未提交记录实心碰撞体已移除新增木窗搭扣初始状态铜搭扣微调滚轮远海低频雾笛回声载波平稳本底沙沙声隐约传来铁锅与豆浆桶碰撞窗已推开半寸至今风还在吹跳过主干队列按原样封板同笔早期改动见于这游戏没有窗同类低权重词项拦截残迹未抹除周四磁带尾音")
+    chars.update("零号删改底稿未编目翻阅零号底稿在第一扇窗之前与最后一页之后试音余痕透光检视中角注卷末物证附记原件第二页背面检出无墨钝铅笔压痕四字被横线划去三次旁侧压印三字底账残行组自动归并已剔除句式检出未署名保留锁清洗跳过浮标检修底单禁入半径内声压上限下调至相当于室内翻书声批注栏无签名编目缺号备查原始接触人卷宗检索结果条原槽位已由经办人自行注销本地未提交记录实心碰撞体已移除新增木窗搭扣初始状态铜搭扣微调滚轮远海低频雾笛回声载波平稳本底沙沙声隐约传来铁锅与豆浆桶碰撞窗已推开半寸至今风还在吹跳过主干队列按原样封板同笔早期改动见于这游戏没有窗同类低权重词项拦截残迹未抹除周四磁带尾音馆藏归档切片份公开挂载号原始底单未挂载公开索引断电缓存浮子常规重号队列水下失锁重锤反坠人工接泊双岸通航时窗生效高魔三公理定稿拉闸前内存快照缓存冻结双轨稳态例行年检基准失锁通报引力反号封港令白缝析出夜班卷双岸通航暂行册高魔公理总编去重断电末秒缓存副探头底带门廊盲区张力切换")
     return "".join(sorted(chars))
 
 
@@ -566,12 +566,16 @@ def parse_offsets(raw_text):
     for i, m in enumerate(matches):
         parts = [p.strip() for p in m.group(1).split("|")]
         assert len(parts) == 5, f"Expected 5 fields in OFFSET header: {m.group(1)}"
+        raw_lbl = parts[0]
+        is_hidden = "[HIDDEN]" in raw_lbl
+        clean_lbl = raw_lbl.replace("[HIDDEN]", "").strip()
         start = m.end()
         end = matches[i + 1].start() if i + 1 < len(matches) else len(raw_text)
         out.append(
             {
                 "idx": i,
-                "label": parts[0],
+                "label": clean_lbl,
+                "hidden": is_hidden,
                 "status": parts[1],
                 "tone": parts[2],
                 "custodian": parts[3],
@@ -860,27 +864,49 @@ def render_dossier_offsets(code, offsets, resolve, tinfo):
     doc_id, role_label, _, _ = map(esc, cat["core_tags"][code])
     total = len(offsets)
     per_offset_see = cat["offset_see"][code]
-    assert len(per_offset_see) == total, f"offset_see length mismatch for {code}"
+    assert len(per_offset_see) == total, f"offset_see length mismatch for {code}: {len(per_offset_see)} vs {total}"
+    public_idxs = [o["idx"] for o in offsets if not o.get("hidden")]
+    hidden_idxs = [o["idx"] for o in offsets if o.get("hidden")]
+    is_deep_well = len(public_idxs) >= 5
     tabs = []
     panes = []
     for off in offsets:
         idx = off["idx"]
+        is_hidden = bool(off.get("hidden"))
         sel = "true" if idx == 0 else "false"
         open_lbl = esc(off["label"])
-        sealed_lbl = "修订封存" if idx > 0 else open_lbl
+        if is_hidden:
+            sealed_lbl = f"{open_lbl} · 未挂载"
+            tab_cls = "offset-tab is-hidden-slice"
+            tab_hide_attr = ' data-offset-hidden="true" hidden'
+            num_txt = f"{idx:02d}" if is_deep_well else f"Offset {idx}"
+        else:
+            sealed_lbl = ("修订封存" if idx > 0 and not is_deep_well else open_lbl)
+            tab_cls = "offset-tab"
+            tab_hide_attr = ""
+            num_txt = f"{idx:02d}" if is_deep_well else f"Offset {idx}"
         skin = esc(visuals.get_page_skin(code, idx))
         tabs.append(
-            f'<button type="button" class="offset-tab" role="tab" aria-selected="{sel}" '
+            f'<button type="button" class="{tab_cls}" role="tab" aria-selected="{sel}" '
             f'data-offset-target="{idx}" data-label-open="{open_lbl}" data-label-sealed="{sealed_lbl}" '
-            f'data-unlocked="{"true" if idx == 0 else "false"}">'
-            f'<span class="off-num">Offset {idx}</span><span class="off-lbl">{sealed_lbl}</span></button>'
+            f'data-unlocked="{"true" if (idx == 0 or is_hidden) else "false"}"{tab_hide_attr}>'
+            f'<span class="off-num">{num_txt}</span><span class="off-lbl">{sealed_lbl}</span></button>'
         )
         ruler = "" if code in ("doc-008", "doc-004", "doc-002", "doc-001") else visuals.render_hume_ruler(code, idx)
         acs = visuals.render_acs_header(code, idx, off, doc_id, resolve)
         bespoke = visuals.render_bespoke_artifact(code, idx)
         exhibit = visuals.render_dossier_exhibit(code, idx, resolve)
-        next_idx = (idx + 1) % total
-        btn_text = f"折跃 Offset {next_idx}" if idx + 1 < total else f"返回初版 Offset {next_idx}"
+        # Never spoil hidden slices via bottom .offset-gate buttons — cycle only public slices!
+        if is_hidden or not public_idxs:
+            next_idx = 0
+            btn_text = "返回初版 Offset 0"
+        else:
+            pos_in_pub = public_idxs.index(idx)
+            next_idx = public_idxs[(pos_in_pub + 1) % len(public_idxs)]
+            btn_text = (
+                f"切换切片 {next_idx:02d}" if (is_deep_well and next_idx > 0)
+                else (f"折跃 Offset {next_idx}" if pos_in_pub + 1 < len(public_idxs) else "返回初版 Offset 0")
+            )
         gate = f"""
   <div class="offset-gate tone-{esc(off['tone'])}">
     <p class="gate-prompt">{esc(off['prompt'])}</p>
@@ -908,6 +934,7 @@ def render_dossier_offsets(code, offsets, resolve, tinfo):
         hidden_attr = "" if idx == 0 else " hidden"
         bespoke_attr = ' data-bespoke="true"' if bespoke else ""
         pane_extra_cls = " paper-ivory" if (code == "doc-001" and idx == 0) else ""
+        pane_hidden_attr = ' data-offset-hidden="true"' if is_hidden else ""
         banner_html = ""
         if idx == 0 and code in visuals.DOSSIER_BANNERS and code != "doc-004":
             brel, bcap, bpos = visuals.DOSSIER_BANNERS[code]
@@ -932,7 +959,7 @@ def render_dossier_offsets(code, offsets, resolve, tinfo):
         panes.append(
             f'<div class="offset-pane{pane_extra_cls}" data-offset-pane="{idx}" data-offset-skin="{skin}" '
             f'data-archetype="{esc(tinfo["archetype"])}" data-font-voice="{esc(tinfo["font_voice"])}" '
-            f'data-doc="{code}"{bespoke_attr}{hidden_attr}>'
+            f'data-doc="{code}"{bespoke_attr}{pane_hidden_attr}{hidden_attr}>'
             f'<div class="dossier-layout{" has-bespoke" if bespoke else ""}">'
             f'{ruler}'
             f'<div class="dossier-main">'
@@ -946,8 +973,18 @@ def render_dossier_offsets(code, offsets, resolve, tinfo):
             f'{rel_block}'
             f'</div></div></div>'
         )
+    audit_gap = ""
+    if hidden_idxs and public_idxs:
+        pub_span = f"0–{public_idxs[-1]}"
+        h_label = "断电缓存" if code == "doc-004" else "原始底单"
+        h_nums = " / ".join(str(i) for i in hidden_idxs)
+        audit_gap = (
+            f'<p class="offset-audit-gap">馆藏归档切片：{total} 份'
+            f'（公开挂载：Offset {pub_span} · 第 {h_nums} 号{h_label}未挂载公开索引）</p>'
+        )
     combined = (
         f'<div class="offset-bar" role="tablist" aria-label="时间相位版本">{"".join(tabs)}</div>'
+        + audit_gap
         + "".join(panes)
     )
     return apply_margins(code, combined)
@@ -1373,6 +1410,7 @@ def worlddata_payload():
                 {
                     "idx": o["idx"],
                     "label": o["label"],
+                    "hidden": bool(o.get("hidden")),
                     "tone": o["tone"],
                     "class": visuals.DOSSIER_OFFSETS[code][o["idx"]]["class_en"]
                     if code in visuals.DOSSIER_OFFSETS

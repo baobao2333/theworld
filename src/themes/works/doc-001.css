@@ -77,6 +77,22 @@ body:not(.dark) .article.work[data-theme="doc-001"] {
   line-height: 2.02;
   max-width: 48em;
 }
+/* 隐藏 Offset 2：2089.12.28 副探头未挂载冷峻石室底单 */
+.article.work[data-theme="doc-001"] .offset-pane[data-offset-pane="2"] {
+  --t-accent: #e09a72;
+  --t-accent-2: #8ec8d8;
+  --t-accent-alert: #d86e68;
+  position: relative;
+  padding: clamp(28px, 3.6vw, 48px) clamp(18px, 3.4vw, 42px);
+  border-left: 2px dashed rgba(224, 154, 114, 0.5);
+  background: linear-gradient(180deg, rgba(26, 20, 18, 0.42), rgba(10, 12, 20, 0.16) 72%, transparent);
+}
+.article.work[data-theme="doc-001"] .offset-pane[data-offset-pane="2"] .prose {
+  font-family: var(--t-mono), var(--t-sans);
+  font-size: 14.8px;
+  line-height: 1.92;
+  max-width: 48em;
+}
 .article.work[data-theme="doc-001"] .artifact-casechart,
 .article.work[data-theme="doc-001"] .artifact-floorplan {
   padding: 0.9em 1.1em;

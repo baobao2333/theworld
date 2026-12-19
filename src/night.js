@@ -135,10 +135,44 @@ window.Aido = (function () {
     dustLetter: null,
   };
 
-  // Optional Web Audio pentatonic chimes (off by default)
-  let audio = null, bus = null, audible = false;
-  function chime(note, lag = 0, strength = 0.07) {
+  // 6-Space Procedural Web Audio Engine (off by default, zero MP3 bloat, soft limiter + ~1.8s equal-power crossfade)
+  let audio = null, compressor = null, masterGain = null, bus = null, audible = false;
+  let pinkNoiseBuf = null;
+  let activeVoice = null;
+  let curAudioMode = 'atlas', curAudioDoc = '', curAudioOffset = 0;
+  let curSpaceKey = 'atlas';
+  let curRadioFreq = 1078.0, curRadioLocked = false;
+  let bgMuted = false;
+
+  function makePinkNoise(ctxRef) {
+    const len = Math.floor(ctxRef.sampleRate * 2.5);
+    const buf = ctxRef.createBuffer(1, len, ctxRef.sampleRate);
+    const out = buf.getChannelData(0);
+    let b0 = 0, b1 = 0, b2 = 0;
+    for (let i = 0; i < len; i++) {
+      const white = Math.random() * 2 - 1;
+      b0 = 0.997 * b0 + white * 0.029;
+      b1 = 0.985 * b1 + white * 0.032;
+      b2 = 0.950 * b2 + white * 0.048;
+      out[i] = Math.max(-0.9, Math.min(0.9, (b0 + b1 + b2 + white * 0.06) * 1.4));
+    }
+    return buf;
+  }
+
+  function resolveAudioSpace(m, docId, offIdx) {
+    if (m === 'atlas') return 'atlas';
+    if (docId === 'doc-001') return offIdx === 2 ? 'doc-001-sub' : 'doc-001';
+    if (docId === 'doc-004') return 'doc-004:' + Math.max(0, Math.min(7, offIdx || 0));
+    if (docId === 'doc-012') return 'doc-012';
+    if (docId === 'window' || docId === 'chalk' || docId === 'postcard') return 'warm-daily';
+    if (docId === 'unlisted-1081') return 'unlisted-1081';
+    return 'calm';
+  }
+
+  function chime(note, lag = 0, strength = 0.07, dest = null) {
     if (!audible || !audio || audio.state !== 'running') return;
+    const target = dest || bus;
+    if (!target) return;
     const now = audio.currentTime + lag;
     for (const partial of [1, 2, 3.003]) {
       const osc = audio.createOscillator(), g = audio.createGain();
@@ -148,13 +182,253 @@ window.Aido = (function () {
       g.gain.exponentialRampToValueAtTime(vol, now + 0.05);
       g.gain.exponentialRampToValueAtTime(0.00001, now + 3.0 / partial);
       osc.connect(g);
-      g.connect(bus);
+      g.connect(target);
       osc.start(now);
       osc.stop(now + 3.2);
     }
   }
+
+  function softTone(dest, freq, dur, vol, type = 'sine', attack = 0.06) {
+    if (!audio || audio.state !== 'running' || !dest) return;
+    const now = audio.currentTime;
+    const osc = audio.createOscillator();
+    const g = audio.createGain();
+    osc.type = type;
+    osc.frequency.value = freq;
+    g.gain.setValueAtTime(0.00001, now);
+    g.gain.linearRampToValueAtTime(vol, now + attack);
+    g.gain.exponentialRampToValueAtTime(0.00001, now + dur);
+    osc.connect(g);
+    g.connect(dest);
+    osc.start(now);
+    osc.stop(now + dur + 0.05);
+  }
+
+  function stopVoice(v, immediate) {
+    if (!v) return;
+    v.dead = true;
+    v.timers.forEach(tm => clearInterval(tm));
+    v.timers.length = 0;
+    const finish = () => {
+      v.nodes.forEach(nd => {
+        try { if (typeof nd.stop === 'function') nd.stop(); } catch (_) {}
+        try { nd.disconnect(); } catch (_) {}
+      });
+      v.nodes.length = 0;
+      try { v.gain.disconnect(); } catch (_) {}
+    };
+    if (immediate || !audio || audio.state !== 'running') {
+      finish();
+    } else {
+      try {
+        v.gain.gain.cancelScheduledValues(audio.currentTime);
+        v.gain.gain.setTargetAtTime(0.0001, audio.currentTime, 0.42);
+      } catch (_) {}
+      setTimeout(finish, 1900);
+    }
+  }
+
+  function buildVoice(spaceKey) {
+    if (!audio || !compressor) return null;
+    const now = audio.currentTime;
+    const v = { key: spaceKey, gain: audio.createGain(), nodes: [], timers: [], dead: false, updateTau: null, updateRadio: null };
+    v.gain.gain.setValueAtTime(0.0001, now);
+    v.gain.connect(compressor);
+
+    const addOsc = (freq, type, vol, lpFreq) => {
+      const o = audio.createOscillator();
+      const g = audio.createGain();
+      o.type = type;
+      o.frequency.value = freq;
+      g.gain.value = vol;
+      if (lpFreq) {
+        const f = audio.createBiquadFilter();
+        f.type = 'lowpass';
+        f.frequency.value = lpFreq;
+        o.connect(f); f.connect(g);
+        v.nodes.push(f);
+      } else {
+        o.connect(g);
+      }
+      g.connect(v.gain);
+      o.start(now);
+      v.nodes.push(o, g);
+      return { o, g };
+    };
+
+    const addNoise = (filterType, freq, q, vol) => {
+      if (!pinkNoiseBuf) pinkNoiseBuf = makePinkNoise(audio);
+      const src = audio.createBufferSource();
+      src.buffer = pinkNoiseBuf;
+      src.loop = true;
+      const f = audio.createBiquadFilter();
+      f.type = filterType;
+      f.frequency.value = freq;
+      f.Q.value = q;
+      const g = audio.createGain();
+      g.gain.value = vol;
+      src.connect(f); f.connect(g); g.connect(v.gain);
+      src.start(now);
+      v.nodes.push(src, f, g);
+      return { src, f, g };
+    };
+
+    if (spaceKey === 'atlas' || spaceKey === 'calm') {
+      const scale = spaceKey === 'atlas' ? 1.0 : 0.48;
+      const p1 = addOsc(146.83, 'triangle', 0.032 * scale, 280 + tau * 420);
+      const p2 = addOsc(220.0, 'sine', 0.022 * scale, 480);
+      const flt = audio.createBiquadFilter();
+      flt.type = 'lowpass';
+      flt.frequency.value = 300 + tau * 420;
+      p1.g.disconnect(); p1.g.connect(flt); flt.connect(v.gain);
+      v.nodes.push(flt);
+      v.updateTau = tv => {
+        try { flt.frequency.setTargetAtTime(280 + clamp(tv, 0, 1) * 440, audio.currentTime, 0.25); } catch (_) {}
+      };
+      const notes = [293.66, 329.63, 440.0, 493.88, 587.33, 659.26];
+      const tm = setInterval(() => {
+        if (v.dead || bgMuted || !audible) return;
+        const n = notes[Math.floor(Math.random() * notes.length)];
+        chime(n, 0, 0.024 * scale, v.gain);
+      }, 4200);
+      v.timers.push(tm);
+    } else if (spaceKey === 'doc-001') {
+      // Night attic: gentle felt-piano / music-box lullaby + distant ocean surf
+      const surf = addNoise('bandpass', 240, 0.9, 0.038);
+      let sStep = 0;
+      const surfTm = setInterval(() => {
+        if (v.dead) return;
+        sStep++;
+        try { surf.f.frequency.setTargetAtTime(190 + Math.sin(sStep * 0.55) * 70, audio.currentTime, 1.4); } catch (_) {}
+      }, 2400);
+      const motif = [293.66, 440.0, 369.99, 329.63, 293.66, 329.63, 369.99];
+      let mIdx = 0;
+      const playNote = () => {
+        if (v.dead || bgMuted || !audible) return;
+        const f = motif[mIdx % motif.length];
+        mIdx++;
+        softTone(v.gain, f, 2.8, 0.042, 'sine', 0.04);
+        softTone(v.gain, f * 2, 1.4, 0.008, 'sine', 0.03);
+      };
+      playNote();
+      v.timers.push(surfTm, setInterval(playNote, 2600));
+    } else if (spaceKey === 'doc-001-sub') {
+      // Hidden Offset 2: deep sealed stone chamber resonance + rare 28 dB knock
+      addOsc(55.0, 'sine', 0.075);
+      addOsc(110.0, 'triangle', 0.018, 220);
+      const pulseTm = setInterval(() => {
+        if (v.dead || bgMuted || !audible) return;
+        softTone(v.gain, 82.4, 0.45, 0.024, 'sine', 0.02);
+      }, 6500);
+      v.timers.push(pulseTm);
+    } else if (spaceKey.startsWith('doc-004:')) {
+      const oi = Number(spaceKey.split(':')[1] || 0);
+      if (oi <= 1) {
+        addNoise('lowpass', 240, 0.7, 0.034);
+        const bell = () => {
+          if (v.dead || bgMuted || !audible) return;
+          chime(329.63, 0, 0.028, v.gain);
+          chime(493.88, 0.25, 0.016, v.gain);
+        };
+        bell();
+        v.timers.push(setInterval(bell, 5600));
+      } else if (oi <= 3) {
+        addOsc(62.0, 'sine', 0.055);
+        addOsc(65.4, 'sine', 0.038);
+        addOsc(311.13, 'triangle', 0.014, 520);
+        addNoise('bandpass', 180, 1.6, 0.028);
+      } else if (oi === 4) {
+        // 0.00g white-seam weightless glass harmonics
+        addOsc(440.0, 'sine', 0.022);
+        addOsc(659.26, 'sine', 0.018);
+        addOsc(987.77, 'sine', 0.011);
+        addNoise('highpass', 1800, 0.7, 0.009);
+      } else if (oi <= 6) {
+        // Post-seam iron-cyan resolved deep chord
+        addOsc(73.42, 'sine', 0.048);
+        addOsc(110.0, 'triangle', 0.026, 360);
+        addOsc(174.61, 'sine', 0.020);
+        addOsc(329.63, 'sine', 0.015);
+      } else {
+        // Hidden Offset 7: 05:59 blackout lonely 1 Hz mechanical stopwatch tick
+        addOsc(49.0, 'sine', 0.018);
+        let odd = false;
+        const tickFn = () => {
+          if (v.dead || bgMuted || !audible) return;
+          odd = !odd;
+          softTone(v.gain, odd ? 1820 : 1480, 0.024, 0.042, 'triangle', 0.002);
+        };
+        tickFn();
+        v.timers.push(setInterval(tickFn, 1000));
+      }
+    } else if (spaceKey === 'doc-012') {
+      // Shortwave tuner bed + warm dual-fifth chord blooming at 1081.4 kHz
+      const hiss = addNoise('bandpass', 1100, 1.6, 0.042);
+      const c1 = addOsc(329.63, 'sine', 0.0001);
+      const c2 = addOsc(493.88, 'sine', 0.0001);
+      const c3 = addOsc(739.99, 'sine', 0.0001);
+      v.updateRadio = (freq, locked) => {
+        try {
+          const dist = Math.min(1, Math.abs(freq - 1081.4) / 1.8);
+          const clarity = locked ? 1.0 : Math.max(0, 1 - dist * 1.15);
+          hiss.g.gain.setTargetAtTime(locked ? 0.007 : (0.016 + dist * 0.036), audio.currentTime, 0.14);
+          hiss.f.frequency.setTargetAtTime(760 + dist * 880, audio.currentTime, 0.12);
+          c1.g.gain.setTargetAtTime(0.0001 + clarity * 0.040, audio.currentTime, 0.18);
+          c2.g.gain.setTargetAtTime(0.0001 + clarity * 0.028, audio.currentTime, 0.18);
+          c3.g.gain.setTargetAtTime(0.0001 + clarity * 0.012, audio.currentTime, 0.18);
+        } catch (_) {}
+      };
+      v.updateRadio(curRadioFreq, curRadioLocked);
+    } else if (spaceKey === 'warm-daily') {
+      // Window / chalk / postcard: warm electric piano dyads + summer night breeze
+      addNoise('bandpass', 480, 0.8, 0.018);
+      const chords = [[369.99, 466.16], [329.63, 493.88], [293.66, 440.0], [329.63, 415.30]];
+      let ci = 0;
+      const playDyad = () => {
+        if (v.dead || bgMuted || !audible) return;
+        const pair = chords[ci % chords.length];
+        ci++;
+        softTone(v.gain, pair[0], 3.4, 0.028, 'sine', 0.08);
+        softTone(v.gain, pair[1], 3.1, 0.022, 'triangle', 0.12);
+      };
+      playDyad();
+      v.timers.push(setInterval(playDyad, 4600));
+    } else if (spaceKey === 'unlisted-1081') {
+      // Reprise of EETO-001 motif over warm 1081.4 harmonic hum
+      addOsc(220.0, 'sine', 0.018);
+      addOsc(329.63, 'sine', 0.014);
+      addNoise('bandpass', 620, 1.2, 0.010);
+      const motif = [293.66, 440.0, 369.99, 329.63];
+      let mi = 0;
+      const play = () => {
+        if (v.dead || bgMuted || !audible) return;
+        softTone(v.gain, motif[mi % motif.length], 3.2, 0.032, 'sine', 0.06);
+        mi++;
+      };
+      play();
+      v.timers.push(setInterval(play, 3600));
+    }
+
+    try { v.gain.gain.setTargetAtTime(1.0, now, 0.52); } catch (_) {}
+    return v;
+  }
+
+  function transitionAudioSpace(force) {
+    const nextKey = resolveAudioSpace(curAudioMode, curAudioDoc, curAudioOffset);
+    if (!force && nextKey === curSpaceKey && activeVoice) return;
+    curSpaceKey = nextKey;
+    if (!audible || !audio || audio.state !== 'running') return;
+    if (activeVoice) {
+      stopVoice(activeVoice, false);
+      activeVoice = null;
+    }
+    activeVoice = buildVoice(nextKey);
+  }
+
   function silence() {
     audible = false;
+    bgMuted = false;
+    if (activeVoice) { stopVoice(activeVoice, true); activeVoice = null; }
     if (audio && audio.state === 'running') audio.suspend().catch(() => {});
     const btn = el('song');
     if (btn) {
@@ -171,15 +445,28 @@ window.Aido = (function () {
         if (!audio) {
           const Synth = window.AudioContext || window.webkitAudioContext;
           audio = new Synth();
+          compressor = audio.createDynamicsCompressor();
+          compressor.threshold.value = -18;
+          compressor.knee.value = 18;
+          compressor.ratio.value = 4;
+          compressor.attack.value = 0.02;
+          compressor.release.value = 0.25;
+          masterGain = audio.createGain();
+          masterGain.gain.value = 0.42;
           bus = audio.createGain();
-          bus.gain.value = 0.46;
-          bus.connect(audio.destination);
+          bus.gain.value = 0.52;
+          bus.connect(compressor);
+          compressor.connect(masterGain);
+          masterGain.connect(audio.destination);
         }
         await audio.resume();
         audible = true;
+        bgMuted = false;
+        masterGain.gain.setTargetAtTime(0.42, audio.currentTime, 0.12);
         songBtn.setAttribute('aria-pressed', 'true');
         songBtn.setAttribute('aria-label', '关闭星光音效');
-        [293.66, 440, 587.33, 659.26].forEach((f, i) => chime(f, i * 0.14, 0.06));
+        [293.66, 440, 587.33, 659.26].forEach((f, i) => chime(f, i * 0.14, 0.045));
+        transitionAudioSpace(true);
       } catch (_) {
         silence();
         songBtn.hidden = true;
@@ -779,13 +1066,19 @@ window.Aido = (function () {
 
   function clearPrologueChrome() {
     root.classList.remove('prologue-active');
+    if (heroOverlayEl) {
+      heroOverlayEl.style.opacity = '';
+      heroOverlayEl.style.transform = '';
+      heroOverlayEl.style.pointerEvents = '';
+      heroOverlayEl.classList.remove('is-dismissed');
+    }
     if (hudEl) { hudEl.style.opacity = ''; hudEl.style.transform = ''; }
     if (phaseThreadEl) { phaseThreadEl.style.opacity = ''; phaseThreadEl.style.transform = ''; }
     if (ephemerisEl) ephemerisEl.style.opacity = '';
     if (worldHintEl) worldHintEl.style.opacity = '';
     heroLastOp = -1;
     heroLastTy = -999;
-    heroLastPe = '';
+    heroLastPe = '__dirty__';
   }
 
   function finishPrologue() {
@@ -1563,6 +1856,7 @@ window.Aido = (function () {
     docHue = mix(docHue, tgtDocHue, still ? 1 : (1 - Math.exp(-dt * 6.0)));
 
     if (Math.abs(tau - prevTau) > 0.0008 && cb.phaseChange) cb.phaseChange(tau);
+    if (activeVoice && activeVoice.updateTau && Math.abs(tau - prevTau) > 0.004) activeVoice.updateTau(tau);
 
     if (mode === 'atlas') {
       const targetG = (pressed || gazeGather) ? 1 : 0.36;
@@ -1954,7 +2248,20 @@ window.Aido = (function () {
 
   window.addEventListener('resize', () => { size(); cachedSkyTau = -99; paint(); wake(); });
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden) { pressed = false; dragging = false; if (audible) silence(); }
+    if (document.hidden) {
+      pressed = false;
+      dragging = false;
+      if (audible && audio && masterGain) {
+        bgMuted = true;
+        try { masterGain.gain.setTargetAtTime(0.0001, audio.currentTime, 0.12); } catch (_) {}
+      }
+    } else {
+      if (audible && audio && masterGain) {
+        bgMuted = false;
+        audio.resume().catch(() => {});
+        try { masterGain.gain.setTargetAtTime(0.42, audio.currentTime, 0.35); } catch (_) {}
+      }
+    }
     lastTs = 0;
     wake();
   });
@@ -2134,6 +2441,30 @@ window.Aido = (function () {
       wake();
     },
     paused() { return still; },
+    setAudioScene(m, docId, offIdx) {
+      curAudioMode = m || 'atlas';
+      curAudioDoc = docId || '';
+      curAudioOffset = Math.max(0, Number(offIdx) || 0);
+      transitionAudioSpace(false);
+    },
+    setRadioTune(freq, isLocked) {
+      curRadioFreq = Number(freq) || 1078.0;
+      curRadioLocked = !!isLocked;
+      if (activeVoice && activeVoice.updateRadio) activeVoice.updateRadio(curRadioFreq, curRadioLocked);
+    },
+    triggerDawnChord() {
+      if (!audible || !audio || audio.state !== 'running') return;
+      [293.66, 440.0, 659.26, 739.99, 987.77].forEach((f, i) => softTone(bus, f, 4.2, 0.028, 'sine', 0.14 + i * 0.12));
+    },
+    audioState() {
+      return {
+        enabled: audible,
+        space: curSpaceKey,
+        docId: curAudioDoc,
+        offsetIdx: curAudioOffset,
+        radioLocked: curRadioLocked,
+      };
+    },
     radioCue(freq, isLocked) {
       if (!audible || !audio || audio.state !== 'running') return;
       const now = audio.currentTime;
