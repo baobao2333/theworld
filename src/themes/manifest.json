@@ -1070,6 +1070,22 @@
         0.16
       ],
       "measure": "46em"
+    },
+    "halfstep": {
+      "archetype": "oral-confession",
+      "font_voice": "serif",
+      "year": 2024,
+      "tau": 0.088,
+      "off_axis": "center",
+      "hume": "95 Hm",
+      "hue": "#f0cf92",
+      "accent2": "#a8cbe8",
+      "pos": [
+        -0.25,
+        0.14,
+        -0.66
+      ],
+      "measure": "44em"
     }
   }
 }

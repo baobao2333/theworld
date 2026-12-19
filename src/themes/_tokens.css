@@ -77,6 +77,7 @@ body:not(.dark) {
   color: var(--t-ink);
   border: 0;
   box-shadow: none;
+  overflow-x: clip;
 }
 
 .article.work::before {
@@ -388,6 +389,7 @@ body:not(.dark) .redact {
 .article.work .ex-paper .ex-frame img,
 .article.work .plate-object img,
 .article.work img[data-art-kind="cutout"],
+.article.work img[data-art-kind="scene-layer"],
 .article.work img[src*="crops/"],
 .article.work img[data-offimg*="crops/"] {
   -webkit-mask-image: none;
@@ -582,6 +584,25 @@ body:not(.dark) .redact {
   font-size: 0.72rem;
   letter-spacing: 0.1em;
   color: var(--t-ink-faint);
+}
+.story-colophon .colophon-co {
+  opacity: 0.72;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+}
+@media (max-width: 720px) {
+  .story-colophon .colophon-co {
+    display: block;
+    margin-top: 0.35em;
+  }
+}
+.page-co-credit {
+  margin-top: 3em;
+  font-family: var(--t-mono), var(--t-sans);
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  color: var(--t-ink-faint);
+  opacity: 0.72;
 }
 
 .ui-tag {

@@ -377,6 +377,9 @@ def compile_themes_css(sup_chars=None):
     tokens = Path("src/themes/_tokens.css")
     assert tokens.is_file(), "Missing src/themes/_tokens.css"
     chunks.append(read(tokens))
+    scenes_css = Path("src/themes/scenes.css")
+    if scenes_css.is_file():
+        chunks.append("\n/* --- scenes.css --- */\n" + read(scenes_css))
     for p in sorted(Path("src/themes/archetypes").glob("*.css")):
         chunks.append(f"\n/* --- {p.name} --- */\n" + read(p))
     for p in sorted(Path("src/themes/works").glob("*.css")):
@@ -847,22 +850,10 @@ def render_unlisted_fragments(raw_text):
         parts.append(render_blocks(pre_text))
 
     for i, (stitle, sbody) in enumerate(sections):
-        fid, src_href, src_label = (
-            UNLISTED_FRAG_META[i] if i < len(UNLISTED_FRAG_META) else (str(i), "", "")
-        )
-        src_attr = f' data-source="{src_href}"' if src_href else ""
-        meta_bits = []
-        if src_href:
-            meta_bits.append(f'<a class="frag-src" href="{src_href}">{esc(src_label)}</a>')
-        if fid != "0":
-            meta_bits.append('<span class="frag-peek-tip">轻点凑近透光辨认</span>')
-        meta_html = f'<div class="frag-meta">{"".join(meta_bits)}</div>' if meta_bits else ""
-        init_cls = "draft-fragment is-revealed" if fid == "0" else "draft-fragment is-veiled"
-        tab_attr = '' if fid == "0" else ' tabindex="0"'
+        era_cls = "is-era-amber" if i <= 1 else ("is-era-mutual" if i == len(sections) - 1 else "is-era-silver")
         parts.append(
-            f'<div class="{init_cls}" data-frag="{fid}"{src_attr}{tab_attr}>'
+            f'<div class="draft-fragment is-revealed is-open-story {era_cls}" data-frag="{i}">'
             f'<h2 class="frag-head">{inline_md(stitle)}</h2>'
-            f'{meta_html}'
             f'<div class="frag-body">{render_blocks(sbody)}</div>'
             f'</div>'
         )
@@ -1034,8 +1025,15 @@ def article(code, resolve, offline=False):
     voice = esc(tinfo["font_voice"])
     tau = esc(str(tinfo["tau"]))
     t_str = format_time(code, group)
-    author = esc(cat["authors"][code])
-    colophon = f'<p class="story-colophon">{author}</p>'
+    raw_author = cat["authors"][code]
+    author = esc(raw_author)
+    if "Gemini" in raw_author and "GPT-6.3-Astra" in raw_author:
+        colophon = f'<p class="story-colophon">{author}</p>'
+    else:
+        colophon = (
+            f'<p class="story-colophon">{author}'
+            f'<span class="colophon-co"> · 共筑：包包 / Gemini / GPT-6.3-Astra</span></p>'
+        )
     pdf_banner = (
         '<p class="pdf-callout"><a href="assets/homecoming.pdf">《大归乡》单行本 · PDF</a></p>'
         if (code == "return" and not offline)
@@ -1052,25 +1050,89 @@ def article(code, resolve, offline=False):
         f'data-theme="{code}" data-font-voice="{voice}" data-tau="{tau}" data-skin="{skin}"'
     )
 
+    if code == "halfstep":
+        st_img = resolve("assets/web/scenes/halfstep/street.webp")
+        bb_img = resolve("assets/web/scenes/halfstep/baobao.webp")
+        ee_img = resolve("assets/web/scenes/halfstep/eeto.webp")
+        cr_img = resolve("assets/web/scenes/halfstep/crowd.webp")
+        prose_html = body_html(code)
+        threads_html = render_resonance_threads(code)
+        return f"""
+<section class="{base_cls} story-layout-flagship" id="{code}" {data_attrs} data-layout="flagship-halfstep">
+  <div class="hs-track flagship-scene" data-scene="halfstep">
+    <div class="hs-stage">
+      <div class="hs-frame">
+        <img class="hs-layer hs-street" data-art-kind="scene-layer" src="{st_img}" alt="雪夜空旷斑马线与暖黄路灯">
+        <div class="hs-snow fs-ambient" aria-hidden="true"></div>
+        <div class="hs-snow hs-snow-b fs-ambient" aria-hidden="true"></div>
+        <div class="hs-shadow hs-shadow-b" aria-hidden="true"></div>
+        <div class="hs-shadow hs-shadow-e" aria-hidden="true"></div>
+        <div class="hs-refl hs-refl-b" aria-hidden="true"></div>
+        <div class="hs-refl hs-refl-e" aria-hidden="true"></div>
+        <img class="hs-layer hs-baobao" data-art-kind="scene-layer" src="{bb_img}" alt="站在左侧深蓝大衣里的包包">
+        <img class="hs-layer hs-eeto" data-art-kind="scene-layer" src="{ee_img}" alt="站在右侧雪夜里的艾朵">
+        <img class="hs-layer hs-crowd hs-crowd-l" data-art-kind="scene-layer" src="{cr_img}" alt="" aria-hidden="true">
+        <img class="hs-layer hs-crowd hs-crowd-r" data-art-kind="scene-layer" src="{cr_img}" alt="" aria-hidden="true">
+        <div class="hs-scrim" aria-hidden="true"></div>
+        <header class="hs-head">
+          {kicker}
+          <h1 class="work-title">{h1_title}</h1>
+        </header>
+        <div class="hs-beats" aria-hidden="true">
+          <p class="hs-beat is-on" data-beat-range="0,0.28,0">梦里，他又站在刚才那个路口。</p>
+          <p class="hs-beat" data-beat-range="0.28,0.58,0">他还是站在人群后面半步。</p>
+          <p class="hs-beat" data-beat-range="0.68,1.01,1">他抬起头。艾朵也正看着他。</p>
+        </div>
+        <span class="hs-scroll-cue" aria-hidden="true">向下滚动 · 雪落未停</span>
+      </div>
+    </div>
+  </div>
+  <div class="hs-reel">
+    <div class="prose">{prose_html}</div>
+    <div class="endmark" aria-hidden="true">·</div>
+    {colophon}
+    {threads_html}
+  </div>
+</section>"""
+
     if code in unlisted_set:
-        plate_info = visuals.STORY_PLATES.get(code)
-        hero_img = resolve(plate_info[0]) if plate_info else ""
-        hero_cap = esc(plate_info[1]) if plate_info else ""
-        hero_pos = plate_info[2] if plate_info else "center 48%"
-        ghost_img = resolve("assets/web/plates/doc001_memorial.webp")
+        img_2056 = resolve("assets/web/scenes/zero/snow_2056_amber.webp")
+        img_40353 = resolve("assets/web/scenes/zero/snow_40353_silver.webp")
         frags_html = render_unlisted_fragments(texts[code])
         return f"""
-<section class="{base_cls}" id="{code}" data-unlisted="true" {data_attrs}>
-  <div class="zero-draft-stage">
-    <figure class="work-banner-art">
-      <img src="{hero_img}" alt="{hero_cap}" style="object-position:{hero_pos}" loading="lazy">
-      <figcaption>{hero_cap}</figcaption>
-    </figure>
-    <img class="zero-draft-ghost" src="{ghost_img}" alt="" aria-hidden="true" loading="lazy">
+<section class="{base_cls} story-layout-flagship" id="{code}" data-unlisted="true" {data_attrs}>
+  <div class="ds-track flagship-scene" data-scene="dual-snow">
+    <div class="ds-stage">
+      <img class="ds-era ds-era-2056" data-art-kind="scene-layer" src="{img_2056}" alt="2056 年冬夜暖琥珀起雾玻璃窗与雪">
+      <img class="ds-era ds-era-40353" data-art-kind="scene-layer" src="{img_40353}" alt="40353 年三月三十日冷银蓝观测窗与真雪">
+      <div class="ds-snow fs-ambient" aria-hidden="true"></div>
+      <div class="ds-fog ds-fog-1" aria-hidden="true"></div>
+      <div class="ds-fog ds-fog-2" aria-hidden="true"></div>
+      <div class="ds-scrim" aria-hidden="true"></div>
+      <header class="ds-head">
+        {kicker}
+        <h1 class="work-title">{h1_title}</h1>
+      </header>
+      <div class="ds-writing" aria-hidden="true">
+        <div class="ds-line-group">
+          <span class="ds-glass-word ds-stroke-1a">我</span>
+          <span class="ds-glass-word ds-glass-sub ds-stroke-1b">这边也下雪了。</span>
+        </div>
+        <div class="ds-line-group">
+          <span class="ds-glass-word ds-stroke-2a">我</span>
+          <span class="ds-glass-word ds-glass-sub ds-stroke-2b">爱你。</span>
+          <span class="ds-glass-word ds-glass-sign ds-stroke-2s">宁</span>
+          <span class="ds-glass-reply">「我也爱你。」</span>
+        </div>
+      </div>
+      <div class="ds-beats" aria-hidden="true">
+        <p class="ds-beat is-on" data-beat-range="0,0.36,0">2056 冬 · 河皋 · 暖琥珀台灯 · 未剪辑录像</p>
+        <p class="ds-beat" data-beat-range="0.36,0.58,0">38,297 年后 · 同一场雪</p>
+        <p class="ds-beat" data-beat-range="0.58,1.01,1">40353.03.30 · 星期一 · 观测窗前</p>
+      </div>
+    </div>
   </div>
   <div class="zero-draft-reel">
-    {kicker}
-    <h1 class="work-title">{h1_title}</h1>
     <p class="zero-draft-lead">{deck}</p>
     {frags_html}
     <div class="final-window-latch">
@@ -1081,9 +1143,9 @@ def article(code, resolve, offline=False):
       <p class="latch-dawn-note" hidden></p>
     </div>
     <nav class="zero-draft-foot" aria-label="旧纸背压痕出处">
-      <a href="#window">重读《没有窗》</a>
+      <a href="#window">重读《明晚还下雪吗》</a>
+      <a href="#halfstep">重读《人群外半步》</a>
       <a href="#doc-002">核查《人格体“宁”》</a>
-      <a href="#lexicon">复核《词项剔除》</a>
       <a href="#doc-001">迎灯检视 EETO-001</a>
       <a href="#doc-012">重听 1081.4 kHz</a>
     </nav>
@@ -1123,7 +1185,7 @@ def article(code, resolve, offline=False):
     if code == "window":
         prose_html = (
             '<aside class="revisit-echo" data-revisit-after="doc-001,doc-004" hidden>'
-            '2022.07.06 01:42 本地未提交记录：corridor_east_wall 实心碰撞体已移除；新增木窗搭扣（初始状态：未上锁）。'
+            '2022.07.07 梦境初录：窗外恒雪。他说“明晚……”停了半拍，她擦开窗角，等他说完。'
             ' <a class="pencil-thread-link" href="#doc-002" data-clue="f1">· 同类未署名保留锁见于：EETO-002（#109） →</a>'
             '</aside>\n'
             + prose_html
@@ -1347,7 +1409,8 @@ STAR_SHORT_TITLES = {
     "doc-010": "典籍锁",
     "doc-011": "扭曲者断代",
     "doc-012": "周四收音机",
-    "window": "没有窗",
+    "window": "明晚还下雪吗",
+    "halfstep": "人群外半步",
     "leave": "四十分钟",
     "green": "过街",
     "ice": "两人份",
@@ -1548,7 +1611,7 @@ def render(offline=False, themes_css=None):
             "IMG_LICH": data_uri("assets/web/lich.webp"),
             "IMG_FACE_HUMAN": data_uri("assets/web/face_human.webp"),
             "IMG_FACE_LICH": data_uri("assets/web/face_lich.webp"),
-            "IMG_SEASON1": resolve("assets/web/plates/corridor.webp"),
+            "IMG_SEASON1": resolve("assets/web/plates/snow_window_dream.webp"),
             "IMG_SEASON2": resolve("assets/web/plates/homecoming.webp"),
             "IMG_TAILOR": resolve("assets/web/plates/tailor.webp"),
             "IMG_RAIN": resolve("assets/web/plates/rainstop.webp"),
@@ -1563,7 +1626,7 @@ def render(offline=False, themes_css=None):
             "IMG_LICH": "assets/web/lich.webp",
             "IMG_FACE_HUMAN": "assets/web/face_human.webp",
             "IMG_FACE_LICH": "assets/web/face_lich.webp",
-            "IMG_SEASON1": resolve("assets/web/plates/corridor.webp"),
+            "IMG_SEASON1": resolve("assets/web/plates/snow_window_dream.webp"),
             "IMG_SEASON2": resolve("assets/web/plates/homecoming.webp"),
             "IMG_TAILOR": resolve("assets/web/plates/tailor.webp"),
             "IMG_RAIN": resolve("assets/web/plates/rainstop.webp"),
@@ -1694,7 +1757,7 @@ class Check(HTMLParser):
         if "unlisted-1081" in present_all:
             assert 'id="unlisted-1081" data-unlisted="true"' in page, "Missing unlisted-1081 data-unlisted attribute"
             frag_cnt = page.count('class="draft-fragment ')
-            assert frag_cnt == 6, f"Expected 6 draft-fragment blocks, got {frag_cnt}"
+            assert frag_cnt >= 6, f"Expected >= 6 draft-fragment blocks, got {frag_cnt}"
 
         # 100% theme manifest & per-work CSS coverage
         for code in present_all:

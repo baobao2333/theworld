@@ -564,7 +564,7 @@ STORY_LAYOUT = {
 }
 
 STORY_PLATES = {
-    "window": ("assets/web/plates/corridor.webp", "2022.07.07 · 虚拟走廊尽头的窗", "center 45%"),
+    "window": ("assets/web/plates/snow_window_dream.webp", "2022.07.07 · 永恒雪夜的木格窗", "center 46%"),
     "play": ("assets/web/plates/harbor_boat.webp", "2023—2030 · 周四夜十点的渡口", "center 52%"),
     "leave": ("assets/web/plates/tailor.webp", "2027 · 打烊前的夜航", "center 48%"),
     "green": ("assets/web/plates/rainstop.webp", "2032 · 榕洲夏夜", "center 45%"),
@@ -617,7 +617,8 @@ STORY_PLATES = {
     "chart": ("assets/web/plates/chart_qiaocen.webp", "2168.11 · 沧连浅水湾夜班观测台", "center 52%"),
     "lexicon": ("assets/web/plates/lexicon_archive.webp", "19842.06 · STC-DH 典籍锁档案大厅", "center 48%"),
     "surveyor": ("assets/web/plates/surveyor_basin.webp", "38910.04 · 东域第七测绘站低休谟盆地", "center 50%"),
-    "unlisted-1081": ("assets/web/plates/radio_thursday.webp", "公元 40353.03.30 · 北榆阁楼旧收音机", "center 48%"),
+    "unlisted-1081": ("assets/web/scenes/zero/snow_2056_amber.webp", "2056 冬夜 · 窗边台灯与未剪辑录像", "center 50%"),
+    "halfstep": ("assets/web/scenes/halfstep/street.webp", "2024.12 · 雪夜十字路口，人群外半步", "center center"),
 }
 
 # Exclusive top feathered banners for core dossiers (eliminates repetitive old images!)
@@ -1388,10 +1389,10 @@ def render_dossier_exhibit(code, idx, resolve):
 def render_story_widget(code, resolve):
     """Restrained, silent, artistic story touchpoints (ZERO Emoji, ZERO (0/3) counters, ZERO wireframe boxes!)."""
     if code == "window":
-        img = resolve("assets/web/plates/corridor.webp")
+        img = resolve("assets/web/plates/snow_window_dream.webp")
         return f"""
 <div class="interactive-window" data-open="false">
-  <div class="iw-sky"><img src="{img}" alt="虚拟长廊窗外的星空" loading="lazy"></div>
+  <div class="iw-sky"><img src="{img}" alt="窗外永远下着雪的夜空" loading="lazy"></div>
   <div class="iw-panes" aria-hidden="true"><div class="iw-leaf iw-left"></div><div class="iw-leaf iw-right"></div></div>
   <div class="iw-ui">
     <button type="button" class="enter-link iw-latch-btn" aria-pressed="false">推开这扇窗</button>

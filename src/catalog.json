@@ -1,6 +1,6 @@
 {
   "core": ["doc-001", "doc-002", "doc-003", "doc-004", "doc-005", "doc-006", "doc-007", "doc-008", "doc-009", "doc-010", "doc-011", "doc-012"],
-  "one": ["window", "leave", "green", "rentnight", "ice", "morning", "rain", "fiftythird", "pocket"],
+  "one": ["window", "halfstep", "leave", "green", "rentnight", "ice", "morning", "rain", "fiftythird", "pocket"],
   "shelf1": ["hem", "play", "empty", "scrap", "electric", "doors", "staff", "delay", "will", "clip", "chalk", "bai-notes", "postcard"],
   "two": ["nextstop", "letters", "spider", "summer", "wake", "return", "counter", "seamwar"],
   "shelf2": ["work", "july-custom", "bridge", "hearing", "ashschool", "port", "clipper", "noonblade", "misha", "beacon", "vigil", "redbuoy", "clock", "spelling", "last", "chart", "lexicon", "surveyor"],
@@ -33,7 +33,8 @@
     "doc-010": "环星东寰航务与语文学总署 ／ 跨界历史校订观察团",
     "doc-011": "河皋—北榆现实学联合观测席 ／ 跨界历史校订观察团",
     "doc-012": "西垣—北榆电磁频谱观测站",
-    "window": "包包（原作） · ChatGPT（执笔） · 扩编",
+    "window": "包包（原作） · Gemini · GPT-6.3-Astra（重修）",
+    "halfstep": "包包（原作） · Gemini · GPT-6.3-Astra（共筑）",
     "leave": "包包（原作） · ChatGPT（执笔） · 扩编",
     "green": "包包（原作） · ChatGPT（执笔） · 扩编",
     "ice": "包包（原作） · ChatGPT（执笔） · 扩编",
@@ -86,7 +87,7 @@
     "airfield": "包包（原作） · Gemini & Codex（执笔）",
     "curtain": "包包（原作） · Gemini & Codex（执笔）",
     "scissor": "包包（原作） · Gemini（执笔）",
-    "unlisted-1081": "包包（原作） · 拾遗"
+    "unlisted-1081": "包包（原作） · Gemini · GPT-6.3-Astra（定稿）"
   },
   "connection": {
     "hem": "艾朵承接的第三次返工。她在这次委托里试着猜想等她回家的人在干什么。",
@@ -134,7 +135,8 @@
     "doc-010": ["wake", "return", "spelling", "work", "bridge", "ashschool", "electric", "doc-003", "doc-004", "doc-008"],
     "doc-011": ["will", "last", "seamwar", "redbuoy", "window", "morning", "delay", "fiftythird", "spider", "wake", "return", "doc-001", "doc-002", "doc-008"],
     "doc-012": ["window", "rain", "electric", "port", "doc-001", "doc-004"],
-    "window": ["doc-001", "doc-011", "doc-012", "will", "hem", "green", "play", "chalk"],
+    "window": ["halfstep", "doc-001", "doc-011", "doc-012", "will", "hem", "green", "play", "chalk"],
+    "halfstep": ["window", "leave", "green", "rentnight", "will", "doc-001"],
     "leave": ["empty", "scrap", "play"],
     "green": ["clip", "window", "rentnight", "bai-notes"],
     "rentnight": ["green", "ice", "postcard", "window"],
@@ -248,7 +250,7 @@
     ]
   },
   "margins": {
-    "doc-001": {"《这游戏没有窗》": "window", "《两人份》": "ice", "《夜航物件簿 01　月牙杖》": "staff", "《收信人的口袋》": "pocket", "《第二个夏天》": "summer", "《临时营业》": "wake", "《大归乡》": "return", "《拼写勘误：Eeto 与 Edo》": "spelling", "《取件须知》": "counter", "《梦门公约》": "doors", "酒红色织物领结": "doc-009"},
+    "doc-001": {"《明晚还下雪吗》": "window", "《两人份》": "ice", "《夜航物件簿 01　月牙杖》": "staff", "《收信人的口袋》": "pocket", "《第二个夏天》": "summer", "《临时营业》": "wake", "《大归乡》": "return", "《拼写勘误：Eeto 与 Edo》": "spelling", "《取件须知》": "counter", "《梦门公约》": "doors", "酒红色织物领结": "doc-009"},
     "doc-002": {"《明早九点》": "morning", "《谁在夜里用电》": "electric", "《长信供电争议案》": "delay", "《借伞人》": "rain", "《第五十三站》": "fiftythird", "《下一站号》": "nextstop", "《夜航物件簿 02　兔云发夹》": "clip", "《寄往窗下的信》": "letters", "单向自检残损录": "doc-008"},
     "doc-003": {"《梦门公约，附一次反对意见》": "doors", "《一台机器要工作几辈子》": "work", "《随船物品申报须知》": "bridge", "《请替我填这一格》": "hearing", "《两份入港许可》": "port"},
     "doc-004": {"《两份入港许可》": "port", "《第一百五十二封信的附件》": "clipper", "《大归乡》": "return", "《弥沙的九分钟》": "misha"},

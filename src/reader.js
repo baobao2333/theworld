@@ -77,7 +77,7 @@
   }
 
   const SLIP_DEFS = [
-    { id: '1', label: '纸条 · 一', where: '第一扇木窗', href: '#window', text: 'corridor_east_wall 实心碰撞体已移除；新增木窗搭扣（初始状态：未上锁）。' },
+    { id: '1', label: '纸条 · 一', where: '雪夜木窗', href: '#window', text: '他说“明晚……”停了半拍；她擦开窗角看雪，没有催。' },
     { id: '2', label: '纸条 · 二', where: '底账残行 #109', href: '#doc-002', text: '第 108 组自动归并已剔除句式“一封里要是恰好有点无聊的事，劳驾放在开头”；第 109 组检出未署名保留锁，清洗跳过。' },
     { id: '3', label: '纸条 · 三', where: '低权废词铅笔痕', href: '#lexicon', text: '被划掉两次的词条边缘留着极淡的铅笔勾选痕，旁侧再无批注。' },
     { id: '4', label: '纸条 · 四', where: '卷末纸背压痕', href: '#doc-001', text: '原件第二页背面检出无墨钝铅笔压痕，“窗栓已锁”四字被横线划去三次，旁侧压印三字：未上锁。' },
@@ -133,6 +133,7 @@
   function syncFragmentVeils(page) {
     if (!page) return;
     page.querySelectorAll('[data-frag]').forEach(el => {
+      if (el.classList.contains('is-open-story')) return;
       const fid = String(el.dataset.frag || '');
       const revealed = fid === '0' || discoveredFrags.has(fid) || el.dataset.manualOpen === 'true';
       el.classList.toggle('is-revealed', revealed);
@@ -833,6 +834,170 @@
     return false;
   }
 
+  // Living Scene Stage Engine (10 procedural pure-CSS rigs + 2 flagship local layered stages)
+  const sceneStageEl = id('sceneStage');
+  let lastSceneP = -1;
+  let activeFlagshipEl = null;
+  let activeFlagshipTop = 0;
+  let activeFlagshipSpan = 1;
+  const SCENE_RIG_MAP = {
+    'halfstep': 'flagship-local',
+    'unlisted-1081': 'flagship-local',
+    // 1. snow-window (eternal snow-night dream & quiet winter glass)
+    'window': 'snow-window', 'wake': 'snow-window', 'green': 'snow-window', 'july-custom': 'snow-window',
+    // 2. passing-train (night platforms & transit glass)
+    'fiftythird': 'passing-train', 'nextstop': 'passing-train', 'rainstop': 'passing-train', 'airfield': 'passing-train',
+    // 3. rain-pane (rainy nights, harbors & mist)
+    'rain': 'rain-pane', 'port': 'rain-pane', 'redbuoy': 'rain-pane', 'postcard': 'rain-pane', 'misha': 'rain-pane',
+    // 4. desk-lamp (warm tungsten rooms, sewing & ledgers)
+    'rentnight': 'desk-lamp', 'bai-notes': 'desk-lamp', 'work': 'desk-lamp', 'play': 'desk-lamp',
+    'will': 'desk-lamp', 'hem': 'desk-lamp', 'clip': 'desk-lamp', 'counter': 'desk-lamp',
+    'scissor': 'desk-lamp', 'staff': 'desk-lamp',
+    // 5. archive-vault (formal dossiers, deep-well slices & ledgers)
+    'doc-001': 'archive-vault', 'doc-002': 'archive-vault', 'doc-004': 'archive-vault',
+    'doc-005': 'archive-vault', 'doc-006': 'archive-vault', 'doc-007': 'archive-vault',
+    'doc-009': 'archive-vault', 'doc-010': 'archive-vault', 'doc-011': 'archive-vault',
+    'lexicon': 'archive-vault', 'surveyor': 'archive-vault', 'chalk': 'archive-vault', 'spelling': 'archive-vault',
+    // 6. corridor-horizon (receding doors & thresholds)
+    'doors': 'corridor-horizon', 'hotel': 'corridor-horizon', 'empty': 'corridor-horizon',
+    'bridge': 'corridor-horizon', 'ashschool': 'corridor-horizon',
+    // 7. tide-compass (charts, sea-fog & brass bearings)
+    'chart': 'tide-compass', 'beacon': 'tide-compass', 'seamwar': 'tide-compass',
+    'clipper': 'tide-compass', 'clock': 'tide-compass',
+    // 8. dawn-ceiling (indigo pre-dawn drifting toward morning warmth)
+    'morning': 'dawn-ceiling', 'summer': 'dawn-ceiling', 'noonblade': 'dawn-ceiling',
+    'ice': 'dawn-ceiling', 'return': 'dawn-ceiling', 'last': 'dawn-ceiling',
+    'vigil': 'dawn-ceiling', 'leave': 'dawn-ceiling', 'scrap': 'dawn-ceiling',
+    // 9. stage-curtain (parting wings & spotlight chambers)
+    'curtain': 'stage-curtain', 'pocket': 'stage-curtain', 'spider': 'stage-curtain',
+    'bell': 'stage-curtain', 'electric': 'stage-curtain', 'letters': 'stage-curtain',
+    // 10. signal-scope (carrier line & radio tuning scale)
+    'doc-003': 'signal-scope', 'doc-008': 'signal-scope', 'doc-012': 'signal-scope',
+    'hearing': 'signal-scope', 'delay': 'signal-scope',
+  };
+
+  function cacheFlagshipGeometry(page) {
+    activeFlagshipEl = page ? page.querySelector('.flagship-scene') : null;
+    if (!activeFlagshipEl) { activeFlagshipTop = 0; activeFlagshipSpan = 1; return; }
+    const rect = activeFlagshipEl.getBoundingClientRect();
+    activeFlagshipTop = rect.top + window.scrollY;
+    activeFlagshipSpan = Math.max(1, activeFlagshipEl.offsetHeight - window.innerHeight);
+  }
+
+  function applyFlagshipProgress(p) {
+    if (!activeFlagshipEl) return;
+    const isReduced = !!(scene && scene.paused());
+    const eff = isReduced ? 1 : clamp(p, 0, 1);
+    const smooth = (p0, p1, v) => {
+      const u = clamp((v - p0) / Math.max(0.0001, p1 - p0), 0, 1);
+      return u * u * (3 - 2 * u);
+    };
+    activeFlagshipEl.style.setProperty('--p', eff.toFixed(4));
+    activeFlagshipEl.classList.toggle('is-paused', isReduced);
+
+    // Decoupled crowd parting vs. fade for #halfstep (slower open at p=0.46 so eye contact unfolds gently!)
+    if (activeFlagshipEl.dataset.scene === 'halfstep') {
+      const stageW = activeFlagshipEl.dataset.stageW ? Number(activeFlagshipEl.dataset.stageW) : window.innerWidth;
+      const isMob = stageW < 720;
+      const slideT = smooth(0.06, 0.88, eff);
+      const fadeT = smooth(0.28, 0.94, eff);
+      const maxDistPct = isMob ? 60 : 50;
+      const distPx = slideT * maxDistPct * stageW / 100;
+      const sc = 1 + slideT * 0.045;
+      const op = 1 - fadeT;
+      const cl = activeFlagshipEl.querySelector('.hs-crowd-l');
+      const cr = activeFlagshipEl.querySelector('.hs-crowd-r');
+      if (cl) { cl.style.transform = 'translate3d(' + (-distPx).toFixed(1) + 'px,0,0) scale(' + sc.toFixed(4) + ')'; cl.style.opacity = op.toFixed(3); }
+      if (cr) { cr.style.transform = 'translate3d(' + distPx.toFixed(1) + 'px,0,0) scale(' + sc.toFixed(4) + ')'; cr.style.opacity = op.toFixed(3); }
+      // Gently cue 3 poetic beat captions as the crowd parts
+      activeFlagshipEl.querySelectorAll('[data-beat-range]').forEach(el => {
+        const parts = el.dataset.beatRange.split(',').map(Number);
+        const vis = isReduced ? (parts[2] === 1) : (eff >= parts[0] && eff <= parts[1]);
+        el.classList.toggle('is-on', vis);
+      });
+    }
+
+    // Dual-snow-night fog glass & era crossfade for #unlisted-1081
+    if (activeFlagshipEl.dataset.scene === 'dual-snow') {
+      const eraT = smooth(0.38, 0.62, eff);
+      const s1a = smooth(0.05, 0.18, eff) * (1 - smooth(0.36, 0.48, eff));
+      const s1b = smooth(0.19, 0.31, eff) * (1 - smooth(0.36, 0.48, eff));
+      const s2a = smooth(0.56, 0.68, eff);
+      const s2b = smooth(0.69, 0.80, eff);
+      const s2s = smooth(0.76, 0.86, eff);
+      const fog1 = 0.76 - smooth(0.04, 0.28, eff) * 0.40;
+      const fog2 = eraT * (0.64 - smooth(0.58, 0.86, eff) * 0.42);
+      const warmL = activeFlagshipEl.querySelector('.ds-era-2056');
+      const coldL = activeFlagshipEl.querySelector('.ds-era-40353');
+      const fog1El = activeFlagshipEl.querySelector('.ds-fog-1');
+      const fog2El = activeFlagshipEl.querySelector('.ds-fog-2');
+      if (warmL) warmL.style.opacity = (1 - eraT).toFixed(3);
+      if (coldL) coldL.style.opacity = eraT.toFixed(3);
+      if (fog1El) fog1El.style.opacity = ((1 - eraT) * fog1).toFixed(3);
+      if (fog2El) fog2El.style.opacity = fog2.toFixed(3);
+      const setGlass = (sel, t) => {
+        const el = activeFlagshipEl.querySelector(sel);
+        if (!el) return;
+        el.style.opacity = t.toFixed(3);
+        el.style.transform = 'translate3d(' + ((1 - t) * -8).toFixed(1) + 'px, 0, 0)';
+      };
+      setGlass('.ds-stroke-1a', s1a);
+      setGlass('.ds-stroke-1b', s1b);
+      setGlass('.ds-stroke-2a', s2a);
+      setGlass('.ds-stroke-2b', s2b);
+      setGlass('.ds-stroke-2s', s2s);
+      const replyEl = activeFlagshipEl.querySelector('.ds-glass-reply');
+      if (replyEl) replyEl.classList.toggle('is-on', isReduced || eff >= 0.84);
+      activeFlagshipEl.querySelectorAll('[data-beat-range]').forEach(el => {
+        const parts = el.dataset.beatRange.split(',').map(Number);
+        const vis = isReduced ? (parts[2] === 1) : (eff >= parts[0] && eff <= parts[1]);
+        el.classList.toggle('is-on', vis);
+      });
+    }
+  }
+
+  function syncScenePaused() {
+    const p = !!(scene && scene.paused());
+    if (sceneStageEl) sceneStageEl.classList.toggle('is-paused', p);
+    if (activeFlagshipEl) {
+      activeFlagshipEl.classList.toggle('is-paused', p);
+      if (p) applyFlagshipProgress(1);
+    }
+  }
+  const motionBtnEl = id('motion');
+  if (motionBtnEl) motionBtnEl.addEventListener('click', () => setTimeout(syncScenePaused, 20));
+
+  function syncSceneStage(page, offsetIdx) {
+    if (!sceneStageEl) return;
+    if (!page || !page.classList.contains('work')) {
+      sceneStageEl.dataset.rig = 'none';
+      delete sceneStageEl.dataset.doc;
+      delete sceneStageEl.dataset.offset;
+      activeFlagshipEl = null;
+      return;
+    }
+    const rig = SCENE_RIG_MAP[page.id] || 'archive-vault';
+    sceneStageEl.dataset.rig = rig;
+    sceneStageEl.dataset.doc = page.id;
+    sceneStageEl.dataset.offset = String(offsetIdx || '0');
+    sceneStageEl.classList.toggle('is-paused', !!(scene && scene.paused()));
+    // Pull exact per-work palette tokens once per route/offset swap (never inside scroll!)
+    if (rig !== 'flagship-local') {
+      const cs = getComputedStyle(page);
+      const a = cs.getPropertyValue('--t-accent').trim();
+      const b = cs.getPropertyValue('--t-accent-2').trim();
+      if (a) sceneStageEl.style.setProperty('--sc-a', a);
+      if (b) sceneStageEl.style.setProperty('--sc-b', b);
+    }
+    lastSceneP = -1;
+    cacheFlagshipGeometry(page);
+    if (activeFlagshipEl) {
+      activeFlagshipEl.dataset.stageW = String(Math.round(activeFlagshipEl.getBoundingClientRect().width || window.innerWidth));
+      const p0 = clamp((window.scrollY - activeFlagshipTop) / activeFlagshipSpan, 0, 1);
+      applyFlagshipProgress(p0);
+    }
+  }
+
   // Apply unified world/theme attributes onto <body> & living canvas
   function applyPageSkin(page) {
     if (!page || page.id === 'hub' || page.id === 'catalog' || page.id === 'timeline') {
@@ -843,6 +1008,7 @@
       delete body.dataset.fontVoice;
       delete body.dataset.offset;
       if (scene && scene.setGravitySplit) scene.setGravitySplit(false);
+      syncSceneStage(null, '0');
       return;
     }
     const openPane = page.dataset.hasOffsets ? page.querySelector('[data-offset-pane]:not([hidden])') : null;
@@ -858,6 +1024,7 @@
     if (archetype) body.dataset.archetype = archetype; else delete body.dataset.archetype;
     if (fontVoice) body.dataset.fontVoice = fontVoice; else delete body.dataset.fontVoice;
     body.dataset.offset = offsetIdx;
+    syncSceneStage(page, offsetIdx);
 
     const wn = worldNodeMap.get(page.id);
     const offMeta = wn && wn.offsets && wn.offsets[Number(offsetIdx)];
@@ -1316,6 +1483,12 @@
 
   function refreshScrollCache() {
     cachedMaxScroll = Math.max(1, root.scrollHeight - window.innerHeight);
+    if (activeFlagshipEl) {
+      const rect = activeFlagshipEl.getBoundingClientRect();
+      activeFlagshipTop = rect.top + window.scrollY;
+      activeFlagshipSpan = Math.max(1, activeFlagshipEl.offsetHeight - window.innerHeight);
+      activeFlagshipEl.dataset.stageW = String(Math.round(rect.width || window.innerWidth));
+    }
   }
   if ('ResizeObserver' in window) {
     try {
@@ -1337,6 +1510,14 @@
     const reading = page && page.classList.contains('work');
     if (progressBar) {
       progressBar.style.transform = reading ? ('scaleX(' + pct.toFixed(4) + ')') : 'scaleX(0)';
+    }
+    if (reading && sceneStageEl && Math.abs(pct - lastSceneP) >= 0.001) {
+      lastSceneP = pct;
+      sceneStageEl.style.setProperty('--sp', pct.toFixed(4));
+    }
+    if (reading && activeFlagshipEl) {
+      const fp = clamp((y - activeFlagshipTop) / activeFlagshipSpan, 0, 1);
+      applyFlagshipProgress(fp);
     }
 
     if (reading) {

@@ -102,6 +102,7 @@ body:not(.dark) {
   color: var(--t-ink);
   border: 0;
   box-shadow: none;
+  overflow-x: clip;
 }
 
 .article.work::before {
@@ -413,6 +414,7 @@ body:not(.dark) .redact {
 .article.work .ex-paper .ex-frame img,
 .article.work .plate-object img,
 .article.work img[data-art-kind="cutout"],
+.article.work img[data-art-kind="scene-layer"],
 .article.work img[src*="crops/"],
 .article.work img[data-offimg*="crops/"] {
   -webkit-mask-image: none;
@@ -607,6 +609,25 @@ body:not(.dark) .redact {
   font-size: 0.72rem;
   letter-spacing: 0.1em;
   color: var(--t-ink-faint);
+}
+.story-colophon .colophon-co {
+  opacity: 0.72;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+}
+@media (max-width: 720px) {
+  .story-colophon .colophon-co {
+    display: block;
+    margin-top: 0.35em;
+  }
+}
+.page-co-credit {
+  margin-top: 3em;
+  font-family: var(--t-mono), var(--t-sans);
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  color: var(--t-ink-faint);
+  opacity: 0.72;
 }
 
 .ui-tag {
@@ -1196,6 +1217,503 @@ body:not(.dark) .revisit-echo {
   gap: 1.4em 2em;
   margin: 1em 0 2em;
   align-items: start;
+}
+
+
+/* --- scenes.css --- */
+/* ==========================================================================
+   Living Scene Stage Engine · scenes.css
+   Every page is a living, scroll-responsive scene (NOT a static wallpaper).
+   Strictly GPU-composited properties: transform (translate3d/scale/rotate) & opacity.
+   Zero backdrop-filter, zero animated filter: blur(), zero layout thrash.
+   Scroll progress --sp (0..1) is written ONLY on #sceneStage inside rAF measure().
+   ========================================================================== */
+
+#sceneStage {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  contain: strict;
+  opacity: 0;
+  transition: opacity 0.55s var(--ease-arrive, cubic-bezier(0.16, 1, 0.3, 1));
+  --sp: 0;
+  --sc-a: #e6c58a;
+  --sc-b: #9acdf0;
+  --sc-ink: rgba(235, 231, 222, 0.14);
+}
+html[data-world-mode="reading"] #sceneStage:not([data-rig="none"]):not([data-rig="flagship-local"]) {
+  opacity: 1;
+}
+body:not(.dark) #sceneStage {
+  --sc-ink: rgba(30, 33, 43, 0.1);
+}
+
+#sceneStage .sc-layer {
+  position: absolute;
+  inset: -8%;
+  pointer-events: none;
+  will-change: transform, opacity;
+  transform: translate3d(0, 0, 0);
+}
+
+/* Pause / reduced-motion freezes ambient keyframes cleanly */
+#sceneStage.is-paused .sc-layer,
+#sceneStage.is-paused .sc-layer::before,
+#sceneStage.is-paused .sc-layer::after,
+.flagship-scene.is-paused .fs-ambient,
+body.is-paused #sceneStage .sc-layer,
+body.is-paused #sceneStage .sc-layer::before,
+body.is-paused #sceneStage .sc-layer::after {
+  animation-play-state: paused !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  #sceneStage .sc-layer,
+  #sceneStage .sc-layer::before,
+  #sceneStage .sc-layer::after {
+    animation: none !important;
+  }
+}
+
+/* Keep prose cleanly above the living scene */
+main#worldMain {
+  position: relative;
+  z-index: 1;
+}
+
+/* Shared ambient keyframes (transform & opacity only) */
+@keyframes scSnowFall {
+  0% { transform: translate3d(0, -10%, 0); }
+  100% { transform: translate3d(2.5%, 10%, 0); }
+}
+@keyframes scSnowDrift {
+  0% { transform: translate3d(-1.5%, -8%, 0); }
+  100% { transform: translate3d(3%, 12%, 0); }
+}
+@keyframes scTrainPass {
+  0% { transform: translate3d(-45%, 0, 0) skewX(-16deg); opacity: 0; }
+  18% { opacity: 0.72; }
+  75% { opacity: 0.56; }
+  100% { transform: translate3d(135%, 0, 0) skewX(-16deg); opacity: 0; }
+}
+@keyframes scRainFall {
+  0% { transform: translate3d(4%, -10%, 0); }
+  100% { transform: translate3d(-6%, 10%, 0); }
+}
+@keyframes scSteamRise {
+  0% { transform: translate3d(0, 8%, 0); opacity: 0.14; }
+  50% { transform: translate3d(1.5%, 0%, 0); opacity: 0.3; }
+  100% { transform: translate3d(-1%, -9%, 0); opacity: 0.08; }
+}
+@keyframes scTideDrift {
+  0% { transform: translate3d(-3%, 0, 0); }
+  50% { transform: translate3d(3%, -1.4%, 0); }
+  100% { transform: translate3d(-3%, 0, 0); }
+}
+@keyframes scCompassSlow {
+  0% { transform: translate3d(-50%, -50%, 0) rotate(0deg); }
+  100% { transform: translate3d(-50%, -50%, 0) rotate(360deg); }
+}
+@keyframes scSignalBreath {
+  0%, 100% { opacity: 0.28; transform: translate3d(0, -50%, 0) scaleY(1); }
+  50% { opacity: 0.58; transform: translate3d(0, -50%, 0) scaleY(1.65); }
+}
+@keyframes scBeaconSweep {
+  0% { transform: translate3d(-38%, 0, 0) rotate(-14deg); opacity: 0; }
+  25% { opacity: 0.22; }
+  65% { opacity: 0.14; }
+  100% { transform: translate3d(42%, 0, 0) rotate(12deg); opacity: 0; }
+}
+
+/* ==========================================================================
+   RIG 1: snow-window (Eternal snow-night dream window)
+   ========================================================================== */
+#sceneStage[data-rig="snow-window"] .sc-back {
+  background:
+    radial-gradient(ellipse 72% 58% at 62% 28%, color-mix(in srgb, var(--sc-b) 14%, transparent), transparent 68%),
+    radial-gradient(ellipse 52% 48% at 22% 84%, color-mix(in srgb, var(--sc-a) 13%, transparent), transparent 64%),
+    linear-gradient(180deg, rgba(11, 18, 38, 0.72), rgba(7, 11, 26, 0.52) 55%, rgba(6, 9, 20, 0.74));
+}
+body:not(.dark) #sceneStage[data-rig="snow-window"] .sc-back {
+  background:
+    radial-gradient(ellipse 70% 56% at 64% 26%, color-mix(in srgb, var(--sc-b) 14%, transparent), transparent 68%),
+    linear-gradient(180deg, rgba(226, 234, 245, 0.45), rgba(244, 240, 232, 0.2) 60%, rgba(224, 229, 238, 0.42));
+}
+#sceneStage[data-rig="snow-window"] .sc-mid {
+  background-image:
+    radial-gradient(2.2px 2.2px at 14% 20%, rgba(235, 243, 255, 0.56), transparent 65%),
+    radial-gradient(1.6px 1.6px at 36% 42%, rgba(225, 236, 255, 0.44), transparent 65%),
+    radial-gradient(2.8px 2.8px at 58% 16%, rgba(242, 247, 255, 0.52), transparent 65%),
+    radial-gradient(1.8px 1.8px at 78% 64%, rgba(228, 238, 255, 0.42), transparent 65%),
+    radial-gradient(2.4px 2.4px at 88% 30%, rgba(238, 244, 255, 0.48), transparent 65%),
+    radial-gradient(1.5px 1.5px at 24% 78%, rgba(225, 236, 255, 0.36), transparent 65%),
+    radial-gradient(2px 2px at 66% 86%, rgba(235, 243, 255, 0.4), transparent 65%);
+  background-size: 460px 460px;
+  animation: scSnowFall 26s linear infinite;
+  opacity: 0.72;
+}
+body:not(.dark) #sceneStage[data-rig="snow-window"] .sc-mid {
+  background-image:
+    radial-gradient(2.4px 2.4px at 14% 20%, rgba(120, 146, 180, 0.28), transparent 65%),
+    radial-gradient(1.8px 1.8px at 44% 52%, rgba(140, 162, 192, 0.24), transparent 65%),
+    radial-gradient(2.6px 2.6px at 74% 24%, rgba(120, 146, 180, 0.26), transparent 65%),
+    radial-gradient(2px 2px at 84% 76%, rgba(140, 162, 192, 0.22), transparent 65%);
+}
+#sceneStage[data-rig="snow-window"] .sc-fore {
+  background:
+    linear-gradient(90deg, transparent 49.6%, color-mix(in srgb, var(--sc-b) 10%, transparent) 49.95%, color-mix(in srgb, var(--sc-b) 10%, transparent) 50.05%, transparent 50.4%),
+    linear-gradient(180deg, transparent 44.6%, color-mix(in srgb, var(--sc-b) 9%, transparent) 44.95%, color-mix(in srgb, var(--sc-b) 9%, transparent) 45.05%, transparent 45.4%),
+    radial-gradient(circle at 0% 0%, rgba(205, 224, 248, 0.14), transparent 28%),
+    radial-gradient(circle at 100% 100%, rgba(205, 224, 248, 0.12), transparent 30%);
+  transform: translate3d(0, calc(var(--sp) * -1.8%), 0) scale(calc(1 + var(--sp) * 0.08));
+  opacity: calc(0.76 - var(--sp) * 0.22);
+}
+#sceneStage[data-rig="snow-window"] .sc-light {
+  background: radial-gradient(ellipse 46% 42% at 14% 22%, color-mix(in srgb, var(--sc-a) 18%, transparent), transparent 68%);
+  opacity: calc(0.95 - var(--sp) * 0.52);
+  transform: translate3d(calc(var(--sp) * -6%), calc(var(--sp) * 5%), 0);
+}
+
+/* ==========================================================================
+   RIG 2: passing-train (Night platform lights gliding across compartment glass)
+   ========================================================================== */
+#sceneStage[data-rig="passing-train"] .sc-back {
+  background:
+    linear-gradient(180deg, rgba(10, 12, 22, 0.58) 0%, rgba(16, 18, 28, 0.34) 48%, rgba(8, 10, 18, 0.68) 100%),
+    linear-gradient(180deg, transparent 62%, color-mix(in srgb, var(--sc-a) 10%, transparent) 62.3%, transparent 63.2%),
+    linear-gradient(180deg, transparent 68%, color-mix(in srgb, var(--sc-b) 8%, transparent) 68.2%, transparent 69%);
+}
+body:not(.dark) #sceneStage[data-rig="passing-train"] .sc-back {
+  background:
+    linear-gradient(180deg, rgba(226, 222, 214, 0.38) 0%, transparent 48%, rgba(212, 208, 198, 0.42) 100%),
+    linear-gradient(180deg, transparent 62%, rgba(96, 84, 66, 0.14) 62.3%, transparent 63.2%);
+}
+#sceneStage[data-rig="passing-train"] .sc-mid::before,
+#sceneStage[data-rig="passing-train"] .sc-mid::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 18vw;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--sc-a) 16%, transparent) 48%, transparent);
+  animation: scTrainPass 13s cubic-bezier(0.35, 0, 0.25, 1) infinite;
+}
+#sceneStage[data-rig="passing-train"] .sc-mid::after {
+  width: 9vw;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--sc-b) 13%, transparent) 50%, transparent);
+  animation-duration: 13s;
+  animation-delay: -5.2s;
+}
+#sceneStage[data-rig="passing-train"] .sc-fore {
+  background:
+    linear-gradient(90deg, transparent 14%, var(--sc-ink) 14.3%, var(--sc-ink) 15.2%, transparent 15.5%),
+    linear-gradient(90deg, transparent 84%, var(--sc-ink) 84.3%, var(--sc-ink) 85.2%, transparent 85.5%);
+  opacity: 0.42;
+  transform: translate3d(calc((var(--sp) - 0.5) * -4%), 0, 0);
+}
+#sceneStage[data-rig="passing-train"] .sc-light {
+  background: radial-gradient(ellipse 68% 30% at 50% 62%, color-mix(in srgb, var(--sc-a) 14%, transparent), transparent 72%);
+  transform: translate3d(calc((var(--sp) - 0.5) * 20%), 0, 0);
+  opacity: 0.72;
+}
+
+/* ==========================================================================
+   RIG 3: rain-pane (Diagonal rain + distant amber headlight drift)
+   ========================================================================== */
+#sceneStage[data-rig="rain-pane"] .sc-back {
+  background:
+    radial-gradient(ellipse 66% 48% at 28% 82%, color-mix(in srgb, var(--sc-a) 13%, transparent), transparent 64%),
+    radial-gradient(ellipse 58% 52% at 76% 18%, color-mix(in srgb, var(--sc-b) 12%, transparent), transparent 68%);
+}
+#sceneStage[data-rig="rain-pane"] .sc-mid {
+  background-image:
+    repeating-linear-gradient(104deg, transparent 0 42px, color-mix(in srgb, var(--sc-b) 14%, transparent) 42px 43px, transparent 43px 96px),
+    repeating-linear-gradient(104deg, transparent 0 68px, color-mix(in srgb, var(--sc-b) 8%, transparent) 68px 69px, transparent 69px 158px);
+  background-size: 420px 420px;
+  mask-image: linear-gradient(180deg, transparent, #000 18%, #000 84%, transparent);
+  -webkit-mask-image: linear-gradient(180deg, transparent, #000 18%, #000 84%, transparent);
+  opacity: 0.48;
+  animation: scRainFall 4.2s linear infinite;
+}
+#sceneStage[data-rig="rain-pane"] .sc-fore {
+  background:
+    radial-gradient(circle 18vw at 18% 72%, color-mix(in srgb, var(--sc-a) 12%, transparent), transparent 72%),
+    radial-gradient(circle 14vw at 78% 68%, color-mix(in srgb, var(--sc-b) 11%, transparent), transparent 72%);
+  transform: translate3d(calc((var(--sp) - 0.5) * 16%), calc(var(--sp) * -4%), 0);
+  opacity: 0.78;
+}
+#sceneStage[data-rig="rain-pane"] .sc-light {
+  background: radial-gradient(ellipse 80% 18% at 50% 96%, color-mix(in srgb, var(--sc-b) 12%, transparent), transparent 72%);
+  opacity: calc(0.45 + var(--sp) * 0.35);
+}
+
+/* ==========================================================================
+   RIG 4: desk-lamp (Warm tungsten cone pivoting quietly + rising dust/steam)
+   ========================================================================== */
+#sceneStage[data-rig="desk-lamp"] .sc-back {
+  background:
+    radial-gradient(ellipse 56% 52% at 24% 24%, color-mix(in srgb, var(--sc-a) 16%, transparent), transparent 70%),
+    radial-gradient(ellipse 64% 58% at 86% 86%, color-mix(in srgb, var(--sc-b) 9%, transparent), transparent 72%);
+}
+body:not(.dark) #sceneStage[data-rig="desk-lamp"] .sc-back {
+  background:
+    radial-gradient(ellipse 56% 52% at 24% 24%, color-mix(in srgb, var(--sc-a) 13%, transparent), transparent 70%),
+    linear-gradient(180deg, rgba(246, 239, 226, 0.25), transparent 55%);
+}
+#sceneStage[data-rig="desk-lamp"] .sc-mid {
+  background: conic-gradient(from 130deg at 18% 0%, transparent 0deg, color-mix(in srgb, var(--sc-a) 12%, transparent) 18deg, color-mix(in srgb, var(--sc-a) 5%, transparent) 44deg, transparent 62deg);
+  transform-origin: 18% 0%;
+  transform: rotate(calc(var(--sp) * -10deg));
+  opacity: calc(0.9 - var(--sp) * 0.25);
+}
+#sceneStage[data-rig="desk-lamp"] .sc-fore {
+  background-image:
+    radial-gradient(2px 2px at 26% 68%, color-mix(in srgb, var(--sc-a) 45%, transparent), transparent 65%),
+    radial-gradient(1.5px 1.5px at 42% 48%, color-mix(in srgb, var(--sc-a) 32%, transparent), transparent 65%),
+    radial-gradient(2.2px 2.2px at 72% 76%, color-mix(in srgb, var(--sc-a) 34%, transparent), transparent 65%),
+    radial-gradient(1.6px 1.6px at 64% 34%, color-mix(in srgb, var(--sc-b) 30%, transparent), transparent 65%);
+  background-size: 420px 380px;
+  animation: scSteamRise 18s ease-in-out infinite;
+}
+#sceneStage[data-rig="desk-lamp"] .sc-light {
+  background: repeating-linear-gradient(180deg, transparent 0 38px, var(--sc-ink) 38px 39px);
+  opacity: 0.24;
+  transform: translate3d(0, calc(var(--sp) * -3%), 0);
+}
+
+/* ==========================================================================
+   RIG 5: archive-vault (Filing bay micro-grid + scroll-tracking scan hairline)
+   ========================================================================== */
+#sceneStage[data-rig="archive-vault"] .sc-back {
+  background:
+    radial-gradient(ellipse 68% 36% at 50% 0%, color-mix(in srgb, var(--sc-b) 13%, transparent), transparent 68%),
+    radial-gradient(ellipse 58% 44% at 88% 82%, color-mix(in srgb, var(--sc-a) 9%, transparent), transparent 72%);
+}
+#sceneStage[data-rig="archive-vault"] .sc-mid {
+  background-image:
+    linear-gradient(90deg, var(--sc-ink) 1px, transparent 1px),
+    linear-gradient(180deg, var(--sc-ink) 1px, transparent 1px);
+  background-size: 96px 96px;
+  mask-image: radial-gradient(ellipse 84% 72% at 50% 42%, #000 18%, transparent 82%);
+  -webkit-mask-image: radial-gradient(ellipse 84% 72% at 50% 42%, #000 18%, transparent 82%);
+  opacity: 0.34;
+  transform: translate3d(0, calc(var(--sp) * -3.5%), 0);
+}
+#sceneStage[data-rig="archive-vault"] .sc-fore::before {
+  content: "";
+  position: absolute;
+  left: 6%;
+  right: 6%;
+  top: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--sc-a) 45%, transparent) 18%, transparent 42%, transparent 58%, color-mix(in srgb, var(--sc-b) 38%, transparent) 84%, transparent);
+  transform: translate3d(0, calc(12vh + var(--sp) * 76vh), 0);
+  opacity: 0.65;
+}
+#sceneStage[data-rig="archive-vault"] .sc-light {
+  background: linear-gradient(90deg, color-mix(in srgb, var(--sc-a) 10%, transparent) 0%, transparent 6%, transparent 94%, color-mix(in srgb, var(--sc-b) 8%, transparent) 100%);
+  opacity: calc(0.45 + var(--sp) * 0.4);
+}
+/* Deep-well depth pressure shift across doc-004's 8 slices */
+#sceneStage[data-rig="archive-vault"][data-doc="doc-004"][data-offset="0"] { --sc-a: #9ac5e0; --sc-b: #a8d4f0; }
+#sceneStage[data-rig="archive-vault"][data-doc="doc-004"][data-offset="1"] { --sc-a: #8ab8d8; --sc-b: #90c6e8; }
+#sceneStage[data-rig="archive-vault"][data-doc="doc-004"][data-offset="2"] { --sc-a: #c9b48a; --sc-b: #8eb2cc; }
+#sceneStage[data-rig="archive-vault"][data-doc="doc-004"][data-offset="3"] { --sc-a: #e8b074; --sc-b: #a494b8; }
+#sceneStage[data-rig="archive-vault"][data-doc="doc-004"][data-offset="4"] { --sc-a: #e08d80; --sc-b: #a088a8; }
+#sceneStage[data-rig="archive-vault"][data-doc="doc-004"][data-offset="5"] { --sc-a: #d86d78; --sc-b: #9ca8c8; }
+#sceneStage[data-rig="archive-vault"][data-doc="doc-004"][data-offset="6"] { --sc-a: #f06e7e; --sc-b: #b8c8e8; }
+#sceneStage[data-rig="archive-vault"][data-doc="doc-004"][data-offset="7"] { --sc-a: #f5e6c8; --sc-b: #dff0ff; }
+
+/* ==========================================================================
+   RIG 6: corridor-horizon (Receding doorways scaling forward on scroll)
+   ========================================================================== */
+#sceneStage[data-rig="corridor-horizon"] .sc-back {
+  background: radial-gradient(ellipse 36% 42% at 50% 46%, color-mix(in srgb, var(--sc-a) 18%, transparent), transparent 72%);
+}
+#sceneStage[data-rig="corridor-horizon"] .sc-mid::before,
+#sceneStage[data-rig="corridor-horizon"] .sc-mid::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  border: 1px solid color-mix(in srgb, var(--sc-b) 22%, transparent);
+  pointer-events: none;
+}
+#sceneStage[data-rig="corridor-horizon"] .sc-mid::before {
+  width: 34vw;
+  height: 56vh;
+  transform: translate3d(-50%, -50%, 0) scale(calc(0.92 + var(--sp) * 0.44));
+  opacity: calc(0.55 - var(--sp) * 0.12);
+}
+#sceneStage[data-rig="corridor-horizon"] .sc-mid::after {
+  width: 58vw;
+  height: 76vh;
+  border-color: color-mix(in srgb, var(--sc-a) 18%, transparent);
+  transform: translate3d(-50%, -50%, 0) scale(calc(0.95 + var(--sp) * 0.56));
+  opacity: calc(0.5 - var(--sp) * 0.25);
+}
+#sceneStage[data-rig="corridor-horizon"] .sc-fore::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 14vw;
+  height: 30vh;
+  transform: translate3d(-50%, -50%, 0) scale(calc(0.88 + var(--sp) * 0.32));
+  background: linear-gradient(180deg, color-mix(in srgb, var(--sc-a) 14%, transparent), transparent 88%);
+  opacity: calc(0.45 + var(--sp) * 0.4);
+}
+#sceneStage[data-rig="corridor-horizon"] .sc-light {
+  background: linear-gradient(180deg, transparent 74%, color-mix(in srgb, var(--sc-a) 9%, transparent) 100%);
+}
+
+/* ==========================================================================
+   RIG 7: tide-compass (Sea horizon + rotating astrolabe compass + beacon sweep)
+   ========================================================================== */
+#sceneStage[data-rig="tide-compass"] .sc-back {
+  background:
+    linear-gradient(180deg, transparent 54%, color-mix(in srgb, var(--sc-b) 10%, transparent) 54.4%, color-mix(in srgb, var(--sc-b) 5%, transparent) 78%, transparent);
+}
+#sceneStage[data-rig="tide-compass"] .sc-mid::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(74vw, 720px);
+  height: min(74vw, 720px);
+  border-radius: 50%;
+  border: 1px dashed color-mix(in srgb, var(--sc-a) 22%, transparent);
+  transform: translate3d(-50%, -50%, 0) rotate(calc(var(--sp) * 32deg));
+  opacity: 0.6;
+}
+#sceneStage[data-rig="tide-compass"] .sc-mid::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(56vw, 540px);
+  height: min(56vw, 540px);
+  border-radius: 50%;
+  border: 1px solid color-mix(in srgb, var(--sc-b) 18%, transparent);
+  animation: scCompassSlow 180s linear infinite;
+  opacity: 0.55;
+}
+#sceneStage[data-rig="tide-compass"] .sc-fore {
+  background: radial-gradient(ellipse 90% 24% at 50% 62%, color-mix(in srgb, var(--sc-b) 14%, transparent), transparent 72%);
+  animation: scTideDrift 22s ease-in-out infinite;
+}
+#sceneStage[data-rig="tide-compass"] .sc-light::before {
+  content: "";
+  position: absolute;
+  top: -10%;
+  bottom: -10%;
+  left: 30%;
+  width: 22vw;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--sc-a) 13%, transparent), transparent);
+  animation: scBeaconSweep 19s ease-in-out infinite;
+}
+
+/* ==========================================================================
+   RIG 8: dawn-ceiling (Sky temperature shifts from pre-dawn indigo to pale morning)
+   ========================================================================== */
+#sceneStage[data-rig="dawn-ceiling"] .sc-back {
+  background: linear-gradient(180deg, rgba(16, 20, 38, 0.34), rgba(14, 18, 32, 0.14) 52%, transparent);
+}
+body:not(.dark) #sceneStage[data-rig="dawn-ceiling"] .sc-back {
+  background: linear-gradient(180deg, rgba(226, 232, 240, 0.28), transparent 60%);
+}
+#sceneStage[data-rig="dawn-ceiling"] .sc-mid {
+  background:
+    radial-gradient(ellipse 84% 62% at 68% 18%, color-mix(in srgb, var(--sc-a) 34%, transparent), transparent 68%),
+    linear-gradient(180deg, color-mix(in srgb, var(--sc-a) 18%, transparent), color-mix(in srgb, var(--sc-b) 14%, transparent) 60%, transparent);
+  opacity: calc(0.12 + var(--sp) * 0.56);
+}
+#sceneStage[data-rig="dawn-ceiling"] .sc-fore {
+  background: repeating-linear-gradient(12deg, transparent 0 46px, color-mix(in srgb, var(--sc-a) 8%, transparent) 46px 64px, transparent 64px 118px);
+  mask-image: linear-gradient(90deg, transparent 18%, #000 68%, transparent);
+  -webkit-mask-image: linear-gradient(90deg, transparent 18%, #000 68%, transparent);
+  transform: translate3d(calc((var(--sp) - 0.5) * -6%), 0, 0);
+  opacity: calc(0.18 + var(--sp) * 0.42);
+}
+#sceneStage[data-rig="dawn-ceiling"] .sc-light {
+  background: radial-gradient(ellipse 52% 38% at 24% 88%, color-mix(in srgb, var(--sc-b) 14%, transparent), transparent 72%);
+  opacity: calc(0.75 - var(--sp) * 0.35);
+}
+
+/* ==========================================================================
+   RIG 9: stage-curtain (Soft shadow wings parting gently + moonlight pool)
+   ========================================================================== */
+#sceneStage[data-rig="stage-curtain"] .sc-back {
+  background: radial-gradient(ellipse 54% 64% at 50% 34%, color-mix(in srgb, var(--sc-a) 14%, transparent), transparent 72%);
+}
+#sceneStage[data-rig="stage-curtain"] .sc-mid::before,
+#sceneStage[data-rig="stage-curtain"] .sc-mid::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 24vw;
+  pointer-events: none;
+}
+#sceneStage[data-rig="stage-curtain"] .sc-mid::before {
+  left: 0;
+  background: linear-gradient(90deg, rgba(6, 7, 16, 0.44), color-mix(in srgb, var(--sc-a) 8%, transparent) 62%, transparent);
+  transform: translate3d(calc(var(--sp) * -28%), 0, 0);
+}
+#sceneStage[data-rig="stage-curtain"] .sc-mid::after {
+  right: 0;
+  background: linear-gradient(270deg, rgba(6, 7, 16, 0.44), color-mix(in srgb, var(--sc-a) 8%, transparent) 62%, transparent);
+  transform: translate3d(calc(var(--sp) * 28%), 0, 0);
+}
+body:not(.dark) #sceneStage[data-rig="stage-curtain"] .sc-mid::before {
+  background: linear-gradient(90deg, rgba(164, 152, 134, 0.22), transparent 80%);
+}
+body:not(.dark) #sceneStage[data-rig="stage-curtain"] .sc-mid::after {
+  background: linear-gradient(270deg, rgba(164, 152, 134, 0.22), transparent 80%);
+}
+#sceneStage[data-rig="stage-curtain"] .sc-fore {
+  background: radial-gradient(ellipse 46% 52% at 50% 42%, color-mix(in srgb, var(--sc-a) 12%, transparent), transparent 70%);
+  transform: translate3d(0, calc((var(--sp) - 0.3) * 14%), 0);
+}
+
+/* ==========================================================================
+   RIG 10: signal-scope (Phosphor dial ruler sliding on scroll + carrier line)
+   ========================================================================== */
+#sceneStage[data-rig="signal-scope"] .sc-back {
+  background:
+    radial-gradient(ellipse 64% 44% at 50% 50%, color-mix(in srgb, var(--sc-b) 11%, transparent), transparent 74%),
+    radial-gradient(ellipse 38% 28% at 14% 78%, color-mix(in srgb, var(--sc-a) 10%, transparent), transparent 70%);
+}
+#sceneStage[data-rig="signal-scope"] .sc-mid {
+  background-image:
+    repeating-linear-gradient(90deg, transparent 0 38px, color-mix(in srgb, var(--sc-a) 22%, transparent) 38px 39px),
+    repeating-linear-gradient(90deg, transparent 0 190px, color-mix(in srgb, var(--sc-a) 38%, transparent) 190px 192px);
+  height: 18px;
+  top: auto;
+  bottom: 8vh;
+  inset-inline: -20%;
+  mask-image: linear-gradient(90deg, transparent, #000 22%, #000 78%, transparent);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 22%, #000 78%, transparent);
+  transform: translate3d(calc(var(--sp) * -14%), 0, 0);
+  opacity: 0.45;
+}
+#sceneStage[data-rig="signal-scope"] .sc-fore::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--sc-b) 38%, transparent) 22%, color-mix(in srgb, var(--sc-a) 50%, transparent) 50%, color-mix(in srgb, var(--sc-b) 38%, transparent) 78%, transparent);
+  animation: scSignalBreath 6.4s ease-in-out infinite;
+}
+#sceneStage[data-rig="signal-scope"] .sc-light {
+  background: linear-gradient(90deg, transparent 49.8%, color-mix(in srgb, var(--sc-a) 24%, transparent) 50%, transparent 50.2%);
+  bottom: 0;
+  top: auto;
+  height: 12vh;
+  opacity: 0.52;
 }
 
 
@@ -4156,6 +4674,336 @@ body:not(.dark) .article.work[data-theme="green"] {
 .article.work[data-theme="green"]::after { content: ""; position: absolute; right: 8%; bottom: 18%; width: 220px; height: 220px; z-index: -1; pointer-events: none; background: radial-gradient(circle, rgba(136,212,180,0.09), transparent 72%); }
 
 
+/* --- work:halfstep --- */
+/* ==========================================================================
+   Work theme · halfstep (人群外半步 · 四层透明水彩滚动揭示活场景)
+   Stage: sticky 100dvh full-bleed snowy crosswalk; crowd parts left/right
+   on scroll via GPU translate3d/scale/opacity with decoupled fade & slide.
+   Snow drifts behind the characters even when scrolling stops.
+   ========================================================================== */
+
+.article.work[data-theme="halfstep"] {
+  --t-accent: #f0cf92;
+  --t-accent-2: #a8cbe8;
+  --t-edge-glow: rgba(240, 207, 146, 0.12);
+  --t-measure: 44em;
+  max-width: 100vw;
+  padding: 0 0 clamp(72px, 10vh, 128px);
+}
+body:not(.dark) .article.work[data-theme="halfstep"] {
+  --t-accent: #8a5b1e;
+  --t-accent-2: #2b557c;
+  --t-edge-glow: rgba(138, 91, 30, 0.08);
+}
+
+/* Sticky scroll choreography track (240vh gives unhurried parting + eye contact hold) */
+.article.work[data-theme="halfstep"] .hs-track {
+  position: relative;
+  height: 245vh;
+  width: 100%;
+  --p: 0;
+}
+.article.work[data-theme="halfstep"] .hs-stage {
+  position: sticky;
+  top: 0;
+  height: 100dvh;
+  width: 100%;
+  overflow: hidden;
+  background: #0a1020;
+  contain: layout paint;
+}
+.article.work[data-theme="halfstep"] .hs-frame {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+/* Desktop exact manifest alignment, figures nudged 3.6% closer for intimate eye contact */
+.article.work[data-theme="halfstep"] .hs-layer {
+  position: absolute;
+  max-width: none;
+  max-height: none;
+  pointer-events: none;
+  user-select: none;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+.article.work[data-theme="halfstep"] .hs-street {
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center center;
+  z-index: 1;
+}
+
+/* Ambient falling snow BEHIND both characters, keeps falling when user stops scrolling */
+.article.work[data-theme="halfstep"] .hs-snow {
+  position: absolute;
+  inset: -12% 0;
+  z-index: 2;
+  pointer-events: none;
+  background-image:
+    radial-gradient(2.2px 2.2px at 12% 18%, rgba(240, 246, 255, 0.62), transparent 65%),
+    radial-gradient(1.6px 1.6px at 31% 44%, rgba(232, 242, 255, 0.48), transparent 65%),
+    radial-gradient(2.8px 2.8px at 54% 12%, rgba(246, 250, 255, 0.56), transparent 65%),
+    radial-gradient(1.7px 1.7px at 73% 62%, rgba(234, 244, 255, 0.45), transparent 65%),
+    radial-gradient(2.4px 2.4px at 89% 28%, rgba(242, 248, 255, 0.52), transparent 65%),
+    radial-gradient(1.5px 1.5px at 22% 82%, rgba(228, 238, 255, 0.38), transparent 65%),
+    radial-gradient(2px 2px at 64% 84%, rgba(238, 245, 255, 0.42), transparent 65%);
+  background-size: 440px 440px;
+  animation: scSnowFall 24s linear infinite;
+  opacity: 0.72;
+}
+.article.work[data-theme="halfstep"] .hs-snow-b {
+  background-size: 320px 320px;
+  animation: scSnowDrift 17s linear infinite;
+  opacity: 0.42;
+}
+
+/* Characters: z-index 3, exact eye-line 46%, sole-line 84% desktop */
+.article.work[data-theme="halfstep"] .hs-baobao {
+  left: 24.47%;
+  top: 42.86%;
+  width: 15.47%;
+  height: 41.25%;
+  z-index: 3;
+}
+.article.work[data-theme="halfstep"] .hs-eeto {
+  left: 59.56%;
+  top: 39.26%;
+  width: 16.88%;
+  height: 45.00%;
+  z-index: 3;
+}
+
+/* Soft grounded contact shadows + faint wet-asphalt reflection under both soles */
+.article.work[data-theme="halfstep"] .hs-shadow {
+  position: absolute;
+  z-index: 2;
+  pointer-events: none;
+  border-radius: 50%;
+  background: radial-gradient(ellipse 50% 50% at 50% 50%, rgba(5, 8, 18, 0.62), rgba(5, 8, 18, 0.22) 55%, transparent 78%);
+}
+.article.work[data-theme="halfstep"] .hs-shadow-b {
+  left: 26.8%;
+  top: 82.6%;
+  width: 11.4%;
+  height: 3.1%;
+}
+.article.work[data-theme="halfstep"] .hs-shadow-e {
+  left: 62.6%;
+  top: 82.6%;
+  width: 11.2%;
+  height: 3.1%;
+}
+.article.work[data-theme="halfstep"] .hs-refl {
+  position: absolute;
+  z-index: 2;
+  pointer-events: none;
+  opacity: 0.24;
+  background: linear-gradient(180deg, rgba(244, 206, 134, 0.22), transparent 80%);
+  mask-image: radial-gradient(ellipse 50% 80% at 50% 0%, #000, transparent 85%);
+  -webkit-mask-image: radial-gradient(ellipse 50% 80% at 50% 0%, #000, transparent 85%);
+}
+.article.work[data-theme="halfstep"] .hs-refl-b {
+  left: 27.6%;
+  top: 83.8%;
+  width: 9.8%;
+  height: 7.5%;
+  background: linear-gradient(180deg, rgba(26, 36, 60, 0.42), rgba(244, 198, 120, 0.14) 55%, transparent 90%);
+}
+.article.work[data-theme="halfstep"] .hs-refl-e {
+  left: 63.4%;
+  top: 83.8%;
+  width: 9.6%;
+  height: 7.5%;
+  background: linear-gradient(180deg, rgba(242, 224, 234, 0.36), rgba(244, 204, 136, 0.14) 55%, transparent 90%);
+}
+
+/* Split commuter crowd veil: GPU transform + opacity ONLY, transform-origin matches manifest */
+.article.work[data-theme="halfstep"] .hs-crowd {
+  left: -10.9%;
+  top: -6.05%;
+  width: 116%;
+  height: 116%;
+  z-index: 4;
+  will-change: transform, opacity;
+  transform-origin: 52.5% 50%;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+.article.work[data-theme="halfstep"] .hs-crowd-l {
+  -webkit-mask-image: linear-gradient(to right, #000 52.5%, transparent 54.5%);
+  mask-image: linear-gradient(to right, #000 52.5%, transparent 54.5%);
+}
+.article.work[data-theme="halfstep"] .hs-crowd-r {
+  -webkit-mask-image: linear-gradient(to right, transparent 50.5%, #000 52.5%);
+  mask-image: linear-gradient(to right, transparent 50.5%, #000 52.5%);
+}
+
+/* Bottom soft twilight scrim + title + 3 calm scroll beats (never covers faces!) */
+.article.work[data-theme="halfstep"] .hs-scrim {
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 36vh;
+  z-index: 5;
+  pointer-events: none;
+  background: linear-gradient(180deg, transparent, rgba(5, 8, 18, 0.62) 55%, rgba(5, 8, 18, 0.88));
+}
+.article.work[data-theme="halfstep"] .hs-head {
+  position: absolute;
+  left: clamp(20px, 5vw, 72px);
+  top: clamp(68px, 9vh, 108px);
+  z-index: 6;
+  max-width: 34em;
+  text-shadow: 0 2px 18px rgba(4, 7, 18, 0.68);
+  pointer-events: none;
+}
+.article.work[data-theme="halfstep"] .hs-head .work-hero-kicker {
+  color: rgba(235, 231, 222, 0.78);
+}
+.article.work[data-theme="halfstep"] .hs-head .work-title {
+  color: #f6efe2;
+  font-family: var(--t-serif);
+  font-size: clamp(1.6rem, 3.2vw, 2.55rem);
+}
+.article.work[data-theme="halfstep"] .hs-beats {
+  position: absolute;
+  left: 50%;
+  bottom: clamp(28px, 5.5vh, 58px);
+  transform: translate3d(-50%, 0, 0);
+  width: min(640px, calc(100vw - 40px));
+  z-index: 6;
+  text-align: center;
+  pointer-events: none;
+}
+.article.work[data-theme="halfstep"] .hs-beat {
+  position: absolute;
+  inset: auto 0 0 0;
+  margin: 0;
+  font-family: var(--t-serif);
+  font-size: clamp(0.95rem, 1.3vw, 1.12rem);
+  line-height: 1.75;
+  letter-spacing: 0.05em;
+  color: rgba(246, 240, 228, 0.94);
+  text-shadow: 0 2px 16px rgba(4, 7, 18, 0.75);
+  opacity: 0;
+  transform: translate3d(0, 10px, 0);
+  transition: opacity 0.65s var(--ease-arrive), transform 0.65s var(--ease-arrive);
+}
+.article.work[data-theme="halfstep"] .hs-beat.is-on {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+.article.work[data-theme="halfstep"] .hs-scroll-cue {
+  position: absolute;
+  right: clamp(20px, 4vw, 56px);
+  bottom: clamp(22px, 4vh, 42px);
+  z-index: 6;
+  font-family: var(--t-mono), var(--t-sans);
+  font-size: 0.68rem;
+  letter-spacing: 0.18em;
+  color: rgba(235, 231, 222, 0.56);
+  pointer-events: none;
+}
+
+/* Flowing story reel below the sticky crosswalk stage */
+.article.work[data-theme="halfstep"] .hs-reel {
+  position: relative;
+  z-index: 2;
+  max-width: min(860px, 100vw);
+  margin: 0 auto;
+  padding: clamp(56px, 8vh, 96px) clamp(22px, 5vw, 60px) 0;
+}
+.article.work[data-theme="halfstep"] .prose {
+  font-family: var(--t-serif);
+  font-size: clamp(16px, 1.14vw, 18.6px);
+  line-height: 2.08;
+  max-width: 44em;
+  margin: 0 auto;
+}
+.article.work[data-theme="halfstep"] .endmark,
+.article.work[data-theme="halfstep"] .story-colophon,
+.article.work[data-theme="halfstep"] .resonance-threads {
+  max-width: 44em;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* Mobile 390x844 exact manifest proportions */
+@media (max-width: 720px) {
+  .article.work[data-theme="halfstep"] .hs-track {
+    height: 215vh;
+  }
+  .article.work[data-theme="halfstep"] .hs-street {
+    left: -142.36%;
+    top: 0;
+    width: 384.73%;
+    height: 100%;
+    object-fit: fill;
+  }
+  .article.work[data-theme="halfstep"] .hs-baobao {
+    left: 1.67%;
+    top: 43.35%;
+    width: 50.12%;
+    height: 34.74%;
+  }
+  .article.work[data-theme="halfstep"] .hs-eeto {
+    left: 44.83%;
+    top: 40.33%;
+    width: 54.67%;
+    height: 37.90%;
+  }
+  .article.work[data-theme="halfstep"] .hs-shadow-b {
+    left: 12%;
+    top: 76.9%;
+    width: 28%;
+    height: 2.6%;
+  }
+  .article.work[data-theme="halfstep"] .hs-shadow-e {
+    left: 58%;
+    top: 76.9%;
+    width: 28%;
+    height: 2.6%;
+  }
+  .article.work[data-theme="halfstep"] .hs-refl-b {
+    left: 14%;
+    top: 78%;
+    width: 24%;
+    height: 5.5%;
+  }
+  .article.work[data-theme="halfstep"] .hs-refl-e {
+    left: 60%;
+    top: 78%;
+    width: 24%;
+    height: 5.5%;
+  }
+  .article.work[data-theme="halfstep"] .hs-crowd {
+    left: -149.96%;
+    top: 1.58%;
+    width: 380.88%;
+    height: 99%;
+  }
+  .article.work[data-theme="halfstep"] .hs-scroll-cue {
+    display: none;
+  }
+}
+
+/* Reduced motion: show final cleared eye-contact state immediately */
+@media (prefers-reduced-motion: reduce) {
+  .article.work[data-theme="halfstep"] .hs-snow {
+    animation: none;
+  }
+  .article.work[data-theme="halfstep"] .hs-crowd {
+    opacity: 0;
+  }
+  .article.work[data-theme="halfstep"] .hs-beat {
+    transition: none;
+  }
+}
+
+
 /* --- work:hearing --- */
 /* Work theme · hearing (hearing-transcript / sans) */
 .article.work[data-theme="hearing"] {
@@ -5055,113 +5903,233 @@ body:not(.dark) .article.work[data-theme="surveyor"] {
 
 
 /* --- work:unlisted-1081 --- */
-/* Work theme · unlisted-1081 (零号底稿：放映室暗夜磨砂玻璃 + 胶片齿孔 + 双重曝光原画 + 6 段碎片显影) */
+/* ==========================================================================
+   Work theme · unlisted-1081 (零号底稿：两场真雪 · 双纪元起雾玻璃活场景)
+   2056 冬夜暖琥珀起雾窗 → 随滚动跨过 38,297 年 → 40353.03.30 冷银蓝雪夜观测窗
+   严格使用 GPU transform / opacity，无 backdrop-filter，无模糊动画。
+   ========================================================================== */
+
 .article.work[data-theme="unlisted-1081"] {
   --t-accent: #f4cf88;
-  --t-accent-2: #9acdf0;
+  --t-accent-2: #a8d2f4;
   --t-accent-del: #d87a84;
   --t-edge-glow: rgba(244, 207, 136, 0.14);
-  --t-glass-bg: rgba(12, 15, 25, 0.72);
-  --t-sprocket: rgba(244, 207, 136, 0.16);
-  --wash-x: 50%;
-  --wash-y: 22%;
-  --t-measure: 46em;
-  max-width: min(1160px, 100vw);
+  --t-glass-bg: rgba(10, 14, 24, 0.72);
+  --t-measure: 45em;
+  max-width: 100vw;
+  padding: 0 0 clamp(80px, 11vh, 136px);
   position: relative;
 }
 body:not(.dark) .article.work[data-theme="unlisted-1081"] {
   --t-accent: #8c5a18;
   --t-accent-2: #24567a;
   --t-accent-del: #9a2f3d;
-  --t-edge-glow: rgba(140, 90, 24, 0.1);
-  --t-glass-bg: rgba(244, 239, 229, 0.86);
-  --t-sprocket: rgba(140, 90, 24, 0.22);
+  --t-edge-glow: rgba(140, 90, 24, 0.09);
+  --t-glass-bg: rgba(244, 239, 229, 0.88);
 }
 
-/* 顶部双影舞台：主原画 radio_thursday.webp + 右下微弱叠影 doc001_memorial.webp（零 blur / 零 filter） */
-.article.work[data-theme="unlisted-1081"] .zero-draft-stage {
+/* Sticky 260vh Dual-Snow-Night Living Window Stage */
+.article.work[data-theme="unlisted-1081"] .ds-track {
   position: relative;
-  margin: 0.4em auto 2em;
-  max-width: 960px;
+  height: 270vh;
+  width: 100%;
+  --p: 0;
+}
+.article.work[data-theme="unlisted-1081"] .ds-stage {
+  position: sticky;
+  top: 0;
+  height: 100dvh;
+  width: 100%;
   overflow: hidden;
+  background: #070c18;
+  contain: layout paint;
 }
-.article.work[data-theme="unlisted-1081"] .zero-draft-stage .work-banner-art {
-  margin: 0;
-}
-.article.work[data-theme="unlisted-1081"] .zero-draft-stage .work-banner-art img {
-  max-height: 310px;
-  object-fit: cover;
-  object-position: center 48%;
-}
-.article.work[data-theme="unlisted-1081"] .zero-draft-ghost {
+.article.work[data-theme="unlisted-1081"] .ds-era {
   position: absolute;
-  right: 0;
-  bottom: 24px;
-  width: min(44%, 380px);
-  height: 170px;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
   object-fit: cover;
-  object-position: center 46%;
-  opacity: 0.22;
+  object-position: center center;
   pointer-events: none;
-  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='h' x1='0' x2='1'%3E%3Cstop offset='0' stop-color='%23fff' stop-opacity='0'/%3E%3Cstop offset='.35' stop-color='%23fff' stop-opacity='1'/%3E%3Cstop offset='1' stop-color='%23fff' stop-opacity='0'/%3E%3C/linearGradient%3E%3ClinearGradient id='v' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23fff' stop-opacity='0'/%3E%3Cstop offset='.3' stop-color='%23fff' stop-opacity='1'/%3E%3Cstop offset='1' stop-color='%23fff' stop-opacity='0'/%3E%3C/linearGradient%3E%3Cmask id='m'%3E%3Crect width='100' height='100' fill='url(%23h)'/%3E%3C/mask%3E%3C/defs%3E%3Crect width='100' height='100' fill='url(%23v)' mask='url(%23m)'/%3E%3C/svg%3E");
-  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='h' x1='0' x2='1'%3E%3Cstop offset='0' stop-color='%23fff' stop-opacity='0'/%3E%3Cstop offset='.35' stop-color='%23fff' stop-opacity='1'/%3E%3Cstop offset='1' stop-color='%23fff' stop-opacity='0'/%3E%3C/linearGradient%3E%3ClinearGradient id='v' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23fff' stop-opacity='0'/%3E%3Cstop offset='.3' stop-color='%23fff' stop-opacity='1'/%3E%3Cstop offset='1' stop-color='%23fff' stop-opacity='0'/%3E%3C/linearGradient%3E%3Cmask id='m'%3E%3Crect width='100' height='100' fill='url(%23h)'/%3E%3C/mask%3E%3C/defs%3E%3Crect width='100' height='100' fill='url(%23v)' mask='url(%23m)'/%3E%3C/svg%3E");
-  -webkit-mask-size: 100% 100%;
-  mask-size: 100% 100%;
+  user-select: none;
+  -webkit-mask-image: none;
+  mask-image: none;
+  will-change: opacity;
+}
+.article.work[data-theme="unlisted-1081"] .ds-era-2056 {
+  z-index: 1;
+  opacity: 1;
+  object-position: 82% center;
+}
+.article.work[data-theme="unlisted-1081"] .ds-era-40353 {
+  z-index: 2;
+  opacity: 0;
 }
 
-.article.work[data-theme="unlisted-1081"] .work-title {
+/* Soft snow drifting behind glass panes (never stops when scroll stops) */
+.article.work[data-theme="unlisted-1081"] .ds-snow {
+  position: absolute;
+  inset: -12% 0;
+  z-index: 3;
+  pointer-events: none;
+  background-image:
+    radial-gradient(2px 2px at 16% 24%, rgba(242, 248, 255, 0.56), transparent 65%),
+    radial-gradient(1.5px 1.5px at 38% 62%, rgba(232, 242, 255, 0.44), transparent 65%),
+    radial-gradient(2.4px 2.4px at 56% 18%, rgba(246, 250, 255, 0.52), transparent 65%),
+    radial-gradient(1.8px 1.8px at 79% 46%, rgba(234, 244, 255, 0.42), transparent 65%),
+    radial-gradient(2.1px 2.1px at 88% 82%, rgba(242, 248, 255, 0.46), transparent 65%);
+  background-size: 460px 460px;
+  animation: scSnowFall 28s linear infinite;
+  opacity: 0.65;
+}
+
+/* Translucent frosted-glass mist veil thinning gently as fingers write */
+.article.work[data-theme="unlisted-1081"] .ds-fog {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  will-change: opacity;
+  background: radial-gradient(ellipse 68% 62% at 50% 48%, rgba(214, 224, 238, 0.14), rgba(16, 22, 38, 0.12) 72%, rgba(8, 12, 24, 0.28));
+}
+.article.work[data-theme="unlisted-1081"] .ds-fog-1 { opacity: 0.78; }
+.article.work[data-theme="unlisted-1081"] .ds-fog-2 { opacity: 0.0; }
+
+/* Faint centered condensation handwriting overlay */
+.article.work[data-theme="unlisted-1081"] .ds-writing {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  transform: translate3d(-50%, -50%, 0);
+  z-index: 6;
+  width: min(680px, calc(100vw - 44px));
+  text-align: center;
+  pointer-events: none;
+}
+.article.work[data-theme="unlisted-1081"] .ds-line-group {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55em;
+}
+.article.work[data-theme="unlisted-1081"] .ds-glass-word {
   font-family: var(--t-serif);
-  color: var(--t-accent);
+  font-size: clamp(1.8rem, 4.2vw, 3.25rem);
+  font-weight: 400;
+  letter-spacing: 0.18em;
+  color: rgba(248, 246, 240, 0.88);
+  text-shadow: 0 0 18px rgba(248, 242, 226, 0.36), 0 2px 12px rgba(4, 8, 18, 0.5);
+  opacity: 0;
+  transform: translate3d(-8px, 0, 0);
+  will-change: opacity, transform;
+}
+.article.work[data-theme="unlisted-1081"] .ds-glass-sub {
+  font-size: clamp(1.15rem, 2.3vw, 1.75rem);
+  letter-spacing: 0.22em;
+}
+.article.work[data-theme="unlisted-1081"] .ds-glass-sign {
+  font-size: clamp(1rem, 1.8vw, 1.35rem);
+  letter-spacing: 0.42em;
+  color: rgba(212, 232, 250, 0.84);
+  margin-left: 7em;
+}
+.article.work[data-theme="unlisted-1081"] .ds-glass-reply {
+  margin-top: 0.5em;
+  font-family: var(--t-serif);
+  font-size: clamp(1.15rem, 2.2vw, 1.65rem);
+  letter-spacing: 0.18em;
+  color: rgba(250, 224, 178, 0.94);
+  text-shadow: 0 0 22px rgba(244, 200, 124, 0.38), 0 2px 10px rgba(6, 10, 22, 0.6);
+  opacity: 0;
+  transform: translate3d(0, 8px, 0);
+  transition: opacity 0.85s var(--ease-arrive), transform 0.85s var(--ease-arrive);
+}
+.article.work[data-theme="unlisted-1081"] .ds-glass-reply.is-on {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+/* Soft top/bottom scrims + era stamp captions */
+.article.work[data-theme="unlisted-1081"] .ds-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, rgba(6, 9, 20, 0.58) 0%, transparent 28%, transparent 66%, rgba(6, 9, 20, 0.82) 100%);
+}
+.article.work[data-theme="unlisted-1081"] .ds-head {
+  position: absolute;
+  left: clamp(20px, 5vw, 72px);
+  top: clamp(68px, 9vh, 108px);
+  z-index: 7;
+  max-width: 34em;
+  text-shadow: 0 2px 18px rgba(4, 7, 18, 0.72);
+  pointer-events: none;
+}
+.article.work[data-theme="unlisted-1081"] .ds-head .work-hero-kicker {
+  color: rgba(235, 231, 222, 0.78);
+}
+.article.work[data-theme="unlisted-1081"] .ds-head .work-title {
+  color: #f6efe2;
+  font-family: var(--t-serif);
+  font-size: clamp(1.55rem, 3.1vw, 2.45rem);
   letter-spacing: 0.06em;
-  max-width: 24em;
 }
-.article.work[data-theme="unlisted-1081"] .zero-draft-lead {
-  max-width: 44em;
-  margin: 0 auto 1.6em;
-  font-family: var(--t-serif);
-  font-size: 0.94rem;
-  line-height: 1.85;
-  color: var(--t-ink-soft);
+.article.work[data-theme="unlisted-1081"] .ds-beats {
+  position: absolute;
+  left: 50%;
+  bottom: clamp(28px, 5.5vh, 58px);
+  transform: translate3d(-50%, 0, 0);
+  width: min(620px, calc(100vw - 40px));
+  z-index: 7;
+  text-align: center;
+  pointer-events: none;
+}
+.article.work[data-theme="unlisted-1081"] .ds-beat {
+  position: absolute;
+  inset: auto 0 0 0;
+  margin: 0;
+  font-family: var(--t-mono), var(--t-serif);
+  font-size: clamp(0.84rem, 1.15vw, 0.98rem);
+  letter-spacing: 0.14em;
+  color: rgba(242, 236, 222, 0.88);
+  text-shadow: 0 2px 12px rgba(4, 7, 18, 0.82);
+  opacity: 0;
+  transform: translate3d(0, 8px, 0);
+  transition: opacity 0.6s var(--ease-arrive), transform 0.6s var(--ease-arrive);
+}
+.article.work[data-theme="unlisted-1081"] .ds-beat.is-on {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
 }
 
-/* 放映室底稿片基：左侧胶片齿孔纹 + 磨砂暗玻璃衬底（纯 CSS 渐变，零 backdrop-filter） */
+/* Full calm story reel below the dual-snow window */
 .article.work[data-theme="unlisted-1081"] .zero-draft-reel {
   position: relative;
-  max-width: 900px;
+  z-index: 2;
+  max-width: min(860px, 100vw);
   margin: 0 auto;
-  padding: clamp(22px, 3vw, 38px) clamp(20px, 4vw, 52px) clamp(28px, 4vw, 48px) clamp(44px, 5vw, 72px);
-  background:
-    repeating-linear-gradient(
-      180deg,
-      transparent 0px,
-      transparent 16px,
-      var(--t-sprocket) 16px,
-      var(--t-sprocket) 28px,
-      transparent 28px,
-      transparent 44px
-    ) 14px 0 / 12px 100% no-repeat,
-    linear-gradient(
-      180deg,
-      transparent 0%,
-      var(--t-glass-bg) 3%,
-      var(--t-glass-bg) 97%,
-      transparent 100%
-    );
+  padding: clamp(56px, 8vh, 96px) clamp(22px, 5vw, 60px) 0;
+  background: transparent;
 }
-.article.work[data-theme="unlisted-1081"] .zero-draft-reel::before {
-  content: "";
-  position: absolute;
-  left: 34px;
-  top: 24px;
-  bottom: 24px;
-  width: 1px;
-  background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--t-accent) 28%, transparent) 12%, color-mix(in srgb, var(--t-accent) 28%, transparent) 88%, transparent);
-  pointer-events: none;
+.article.work[data-theme="unlisted-1081"] .zero-draft-lead {
+  max-width: 45em;
+  margin: 0 auto 2.2em;
+  font-family: var(--t-serif);
+  font-size: 0.98rem;
+  line-height: 1.92;
+  color: var(--t-ink-soft);
 }
-
 .article.work[data-theme="unlisted-1081"] .zero-draft-reel .artifact-stamp {
   --t-stamp-color: var(--t-accent-del);
-  --stamp-rot: -1.8deg;
+  --stamp-rot: -1.6deg;
   margin-bottom: 0.9em;
 }
 .article.work[data-theme="unlisted-1081"] .zero-draft-reel .notice {
@@ -5169,36 +6137,29 @@ body:not(.dark) .article.work[data-theme="unlisted-1081"] {
   font-size: 0.78rem;
   color: var(--t-ink-faint);
   letter-spacing: 0.06em;
-  margin-bottom: 1.8em;
+  margin-bottom: 2em;
 }
 
-/* 6 段独立底稿碎片（data-frag="0..5"） */
 .article.work[data-theme="unlisted-1081"] .draft-fragment {
   position: relative;
-  max-width: 46em;
-  margin: 0 0 2.8em;
-  padding: 1.25em 0 1.4em 1.35em;
-  border-left: 1.5px solid color-mix(in srgb, var(--t-accent) 42%, transparent);
+  max-width: 45em;
+  margin: 0 auto 2.8em;
+  padding: 0.6em 0 0.8em 1.4em;
+  border-left: 1.5px solid color-mix(in srgb, var(--t-accent) 44%, transparent);
   font-family: var(--t-serif);
-  font-size: clamp(16px, 1.15vw, 18.5px);
-  line-height: 2.08;
-  transition: opacity 0.35s var(--t-ease), border-color 0.35s var(--t-ease);
+  font-size: clamp(16px, 1.15vw, 18.6px);
+  line-height: 2.1;
 }
-.article.work[data-theme="unlisted-1081"] .draft-fragment::after {
-  content: "";
-  display: block;
-  width: min(180px, 40%);
-  height: 1px;
-  margin-top: 2em;
-  background: linear-gradient(90deg, color-mix(in srgb, var(--t-accent-del) 42%, transparent), transparent);
+.article.work[data-theme="unlisted-1081"] .draft-fragment.is-era-silver {
+  border-left-color: color-mix(in srgb, var(--t-accent-2) 52%, transparent);
 }
-.article.work[data-theme="unlisted-1081"] .draft-fragment:last-of-type::after {
-  display: none;
+.article.work[data-theme="unlisted-1081"] .draft-fragment.is-era-mutual {
+  border-left: 2px solid color-mix(in srgb, var(--t-accent) 68%, transparent);
+  padding-top: 1em;
 }
-
 .article.work[data-theme="unlisted-1081"] .frag-head {
   font-family: var(--t-serif);
-  font-size: clamp(1.12rem, 1.7vw, 1.34rem);
+  font-size: clamp(1.1rem, 1.65vw, 1.32rem);
   font-weight: 500;
   letter-spacing: 0.05em;
   color: var(--t-accent);
@@ -5206,98 +6167,27 @@ body:not(.dark) .article.work[data-theme="unlisted-1081"] {
   padding: 0;
   line-height: 1.45;
 }
-.article.work[data-theme="unlisted-1081"] .frag-head::before {
-  display: none;
+.article.work[data-theme="unlisted-1081"] .draft-fragment.is-era-silver .frag-head {
+  color: var(--t-accent-2);
 }
 .article.work[data-theme="unlisted-1081"] .draft-fragment blockquote {
   border-left: 2px solid color-mix(in srgb, var(--t-accent) 65%, transparent);
   background: linear-gradient(90deg, color-mix(in srgb, var(--t-accent) 7%, transparent), transparent 72%);
-  padding: 0.5em 0 0.5em 1.3em;
-  margin: 1.1em 0;
+  padding: 0.55em 0 0.55em 1.3em;
+  margin: 1.2em 0;
 }
-.article.work[data-theme="unlisted-1081"] .draft-fragment .marginalia {
-  font-size: 0.84rem;
-  color: var(--t-accent-2);
-  border-left: 1px dashed color-mix(in srgb, var(--t-accent-2) 45%, transparent);
-  padding-left: 0.9em;
-  margin: 0.9em 0;
+.article.work[data-theme="unlisted-1081"] .draft-fragment.is-era-silver blockquote,
+.article.work[data-theme="unlisted-1081"] .draft-fragment.is-era-mutual blockquote {
+  border-left-color: color-mix(in srgb, var(--t-accent-2) 65%, transparent);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--t-accent-2) 8%, transparent), transparent 72%);
 }
 
-/* 隐写未收集态：低对比银铅色 + 可点击透光辨认（绝不用高斯模糊） */
-.article.work[data-theme="unlisted-1081"] .draft-fragment .frag-meta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.45em 1.2em;
-  margin: 0 0 0.85em;
-  font-family: var(--t-mono), var(--t-sans);
-  font-size: 0.7rem;
-  letter-spacing: 0.1em;
-  color: var(--t-ink-faint);
-}
-.article.work[data-theme="unlisted-1081"] .draft-fragment .frag-src {
-  color: var(--t-accent-2);
-  border-bottom: 1px dotted color-mix(in srgb, var(--t-accent-2) 55%, transparent);
-}
-.article.work[data-theme="unlisted-1081"] .draft-fragment .frag-peek-tip {
-  display: none;
-  color: var(--t-accent);
-  opacity: 0.88;
-}
-
-.article.work[data-theme="unlisted-1081"] .draft-fragment.is-veiled {
-  border-left-style: dashed;
-  border-left-color: color-mix(in srgb, var(--t-ink-faint) 48%, transparent);
-  opacity: 1;
-  cursor: pointer;
-}
-.article.work[data-theme="unlisted-1081"] .draft-fragment.is-veiled .frag-peek-tip {
-  display: inline;
-}
-.article.work[data-theme="unlisted-1081"] .draft-fragment.is-veiled .frag-body {
-  opacity: 0.29;
-  transition: opacity 0.32s var(--ease-morph);
-}
-.article.work[data-theme="unlisted-1081"] .draft-fragment.is-veiled:hover .frag-body,
-.article.work[data-theme="unlisted-1081"] .draft-fragment.is-veiled:focus-visible .frag-body {
-  opacity: 0.56;
-}
-.article.work[data-theme="unlisted-1081"] .draft-fragment.is-peeking {
-  border-left-style: solid;
-  border-left-color: var(--t-accent);
-}
-.article.work[data-theme="unlisted-1081"] .draft-fragment.is-peeking .frag-body {
-  opacity: 0.96;
-}
-.article.work[data-theme="unlisted-1081"] .draft-fragment.is-peeking .frag-peek-tip {
-  display: inline;
-  color: var(--t-accent);
-}
-.article.work[data-theme="unlisted-1081"] .draft-fragment.is-revealed .frag-body {
-  opacity: 1;
-}
-
-.article.work[data-theme="unlisted-1081"] .zero-draft-foot {
-  margin-top: 2.2em;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.8em 2em;
-  font-family: var(--t-mono), var(--t-sans);
-  font-size: 0.78rem;
-  letter-spacing: 0.08em;
-}
-.article.work[data-theme="unlisted-1081"] .zero-draft-foot a {
-  color: var(--t-accent-2);
-  border-bottom: 1px solid color-mix(in srgb, var(--t-accent-2) 38%, transparent);
-  padding-bottom: 0.15em;
-}
-
-/* 文末静谧铜窗栓微件（破晓暮光统一交由 body.is-dawn-unlatched::after 单层承载，绝无重复伪元素） */
+/* Final brass latch */
 .article.work[data-theme="unlisted-1081"] .final-window-latch {
   position: relative;
-  margin: 2.6em 0 1.4em;
+  margin: 2.8em auto 1.4em;
   padding: 1.2em 0 0.6em;
-  max-width: 46em;
+  max-width: 45em;
 }
 .article.work[data-theme="unlisted-1081"] .latch-lever {
   display: inline-flex;
@@ -5328,35 +6218,46 @@ body:not(.dark) .article.work[data-theme="unlisted-1081"] {
 .article.work[data-theme="unlisted-1081"] .latch-dawn-note {
   margin: 0.85em 0 0;
   font-family: var(--t-serif);
-  font-size: 0.9rem;
+  font-size: 0.92rem;
   letter-spacing: 0.04em;
   color: var(--t-accent);
-  opacity: 0.88;
+  opacity: 0.9;
 }
-
-.article.work[data-theme="unlisted-1081"]::after {
-  content: "1081.4 kHz · 零号删改底稿";
-  position: absolute;
-  right: clamp(20px, 5vw, 68px);
-  top: 86px;
+.article.work[data-theme="unlisted-1081"] .zero-draft-foot,
+.article.work[data-theme="unlisted-1081"] .endmark,
+.article.work[data-theme="unlisted-1081"] .story-colophon {
+  max-width: 45em;
+  margin-left: auto;
+  margin-right: auto;
+}
+.article.work[data-theme="unlisted-1081"] .zero-draft-foot {
+  margin-top: 2.2em;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8em 2em;
   font-family: var(--t-mono), var(--t-sans);
-  font-size: 0.68rem;
-  letter-spacing: 0.18em;
-  color: color-mix(in srgb, var(--t-accent) 44%, transparent);
-  pointer-events: none;
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+}
+.article.work[data-theme="unlisted-1081"] .zero-draft-foot a {
+  color: var(--t-accent-2);
+  border-bottom: 1px solid color-mix(in srgb, var(--t-accent-2) 38%, transparent);
+  padding-bottom: 0.15em;
 }
 
 @media (max-width: 720px) {
-  .article.work[data-theme="unlisted-1081"] .zero-draft-reel {
-    padding: 18px 16px 26px 32px;
-    background-position: 8px 0, 0 0;
+  .article.work[data-theme="unlisted-1081"] .ds-track {
+    height: 225vh;
   }
-  .article.work[data-theme="unlisted-1081"] .zero-draft-reel::before {
-    left: 24px;
+  .article.work[data-theme="unlisted-1081"] .ds-glass-sign {
+    margin-left: 4em;
   }
-  .article.work[data-theme="unlisted-1081"] .zero-draft-ghost {
-    display: none;
-  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .article.work[data-theme="unlisted-1081"] .ds-snow { animation: none; }
+  .article.work[data-theme="unlisted-1081"] .ds-era-2056 { opacity: 0; }
+  .article.work[data-theme="unlisted-1081"] .ds-era-40353 { opacity: 1; }
+  .article.work[data-theme="unlisted-1081"] .ds-glass-reply { opacity: 1; transform: none; }
 }
 
 

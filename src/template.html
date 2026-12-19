@@ -12,6 +12,12 @@
 </head>
 <body class="dark" data-font="serif" data-world-mode="atlas">
 <canvas id="worldCanvas" aria-hidden="true"></canvas>
+<div id="sceneStage" aria-hidden="true" data-rig="none">
+  <div class="sc-layer sc-back"></div>
+  <div class="sc-layer sc-mid"></div>
+  <div class="sc-layer sc-fore"></div>
+  <div class="sc-layer sc-light"></div>
+</div>
 <div class="film-grain" aria-hidden="true"></div>
 
 <header class="world-hud" id="topbar" aria-label="空间微符">
@@ -196,6 +202,7 @@
   </div>
   <div id="matches">%%SEARCH%%</div>
   <p id="emptyList" hidden>无匹配条目。</p>
+  <p class="page-co-credit">共筑：包包 / Gemini / GPT-6.3-Astra</p>
 </section>
 
 <section class="article timeline-page" id="timeline">
@@ -214,6 +221,7 @@
     <span class="leg leg-W">世界</span>
   </div>
   <div class="tl-body">%%TIMELINE%%</div>
+  <p class="page-co-credit">共筑：包包 / Gemini / GPT-6.3-Astra</p>
 </section>
 
 %%ARTICLES%%

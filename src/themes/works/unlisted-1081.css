@@ -1,110 +1,230 @@
-/* Work theme · unlisted-1081 (零号底稿：放映室暗夜磨砂玻璃 + 胶片齿孔 + 双重曝光原画 + 6 段碎片显影) */
+/* ==========================================================================
+   Work theme · unlisted-1081 (零号底稿：两场真雪 · 双纪元起雾玻璃活场景)
+   2056 冬夜暖琥珀起雾窗 → 随滚动跨过 38,297 年 → 40353.03.30 冷银蓝雪夜观测窗
+   严格使用 GPU transform / opacity，无 backdrop-filter，无模糊动画。
+   ========================================================================== */
+
 .article.work[data-theme="unlisted-1081"] {
   --t-accent: #f4cf88;
-  --t-accent-2: #9acdf0;
+  --t-accent-2: #a8d2f4;
   --t-accent-del: #d87a84;
   --t-edge-glow: rgba(244, 207, 136, 0.14);
-  --t-glass-bg: rgba(12, 15, 25, 0.72);
-  --t-sprocket: rgba(244, 207, 136, 0.16);
-  --wash-x: 50%;
-  --wash-y: 22%;
-  --t-measure: 46em;
-  max-width: min(1160px, 100vw);
+  --t-glass-bg: rgba(10, 14, 24, 0.72);
+  --t-measure: 45em;
+  max-width: 100vw;
+  padding: 0 0 clamp(80px, 11vh, 136px);
   position: relative;
 }
 body:not(.dark) .article.work[data-theme="unlisted-1081"] {
   --t-accent: #8c5a18;
   --t-accent-2: #24567a;
   --t-accent-del: #9a2f3d;
-  --t-edge-glow: rgba(140, 90, 24, 0.1);
-  --t-glass-bg: rgba(244, 239, 229, 0.86);
-  --t-sprocket: rgba(140, 90, 24, 0.22);
+  --t-edge-glow: rgba(140, 90, 24, 0.09);
+  --t-glass-bg: rgba(244, 239, 229, 0.88);
 }
 
-/* 顶部双影舞台：主原画 radio_thursday.webp + 右下微弱叠影 doc001_memorial.webp（零 blur / 零 filter） */
-.article.work[data-theme="unlisted-1081"] .zero-draft-stage {
+/* Sticky 260vh Dual-Snow-Night Living Window Stage */
+.article.work[data-theme="unlisted-1081"] .ds-track {
   position: relative;
-  margin: 0.4em auto 2em;
-  max-width: 960px;
+  height: 270vh;
+  width: 100%;
+  --p: 0;
+}
+.article.work[data-theme="unlisted-1081"] .ds-stage {
+  position: sticky;
+  top: 0;
+  height: 100dvh;
+  width: 100%;
   overflow: hidden;
+  background: #070c18;
+  contain: layout paint;
 }
-.article.work[data-theme="unlisted-1081"] .zero-draft-stage .work-banner-art {
-  margin: 0;
-}
-.article.work[data-theme="unlisted-1081"] .zero-draft-stage .work-banner-art img {
-  max-height: 310px;
-  object-fit: cover;
-  object-position: center 48%;
-}
-.article.work[data-theme="unlisted-1081"] .zero-draft-ghost {
+.article.work[data-theme="unlisted-1081"] .ds-era {
   position: absolute;
-  right: 0;
-  bottom: 24px;
-  width: min(44%, 380px);
-  height: 170px;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
   object-fit: cover;
-  object-position: center 46%;
-  opacity: 0.22;
+  object-position: center center;
   pointer-events: none;
-  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='h' x1='0' x2='1'%3E%3Cstop offset='0' stop-color='%23fff' stop-opacity='0'/%3E%3Cstop offset='.35' stop-color='%23fff' stop-opacity='1'/%3E%3Cstop offset='1' stop-color='%23fff' stop-opacity='0'/%3E%3C/linearGradient%3E%3ClinearGradient id='v' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23fff' stop-opacity='0'/%3E%3Cstop offset='.3' stop-color='%23fff' stop-opacity='1'/%3E%3Cstop offset='1' stop-color='%23fff' stop-opacity='0'/%3E%3C/linearGradient%3E%3Cmask id='m'%3E%3Crect width='100' height='100' fill='url(%23h)'/%3E%3C/mask%3E%3C/defs%3E%3Crect width='100' height='100' fill='url(%23v)' mask='url(%23m)'/%3E%3C/svg%3E");
-  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='h' x1='0' x2='1'%3E%3Cstop offset='0' stop-color='%23fff' stop-opacity='0'/%3E%3Cstop offset='.35' stop-color='%23fff' stop-opacity='1'/%3E%3Cstop offset='1' stop-color='%23fff' stop-opacity='0'/%3E%3C/linearGradient%3E%3ClinearGradient id='v' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23fff' stop-opacity='0'/%3E%3Cstop offset='.3' stop-color='%23fff' stop-opacity='1'/%3E%3Cstop offset='1' stop-color='%23fff' stop-opacity='0'/%3E%3C/linearGradient%3E%3Cmask id='m'%3E%3Crect width='100' height='100' fill='url(%23h)'/%3E%3C/mask%3E%3C/defs%3E%3Crect width='100' height='100' fill='url(%23v)' mask='url(%23m)'/%3E%3C/svg%3E");
-  -webkit-mask-size: 100% 100%;
-  mask-size: 100% 100%;
+  user-select: none;
+  -webkit-mask-image: none;
+  mask-image: none;
+  will-change: opacity;
+}
+.article.work[data-theme="unlisted-1081"] .ds-era-2056 {
+  z-index: 1;
+  opacity: 1;
+  object-position: 82% center;
+}
+.article.work[data-theme="unlisted-1081"] .ds-era-40353 {
+  z-index: 2;
+  opacity: 0;
 }
 
-.article.work[data-theme="unlisted-1081"] .work-title {
+/* Soft snow drifting behind glass panes (never stops when scroll stops) */
+.article.work[data-theme="unlisted-1081"] .ds-snow {
+  position: absolute;
+  inset: -12% 0;
+  z-index: 3;
+  pointer-events: none;
+  background-image:
+    radial-gradient(2px 2px at 16% 24%, rgba(242, 248, 255, 0.56), transparent 65%),
+    radial-gradient(1.5px 1.5px at 38% 62%, rgba(232, 242, 255, 0.44), transparent 65%),
+    radial-gradient(2.4px 2.4px at 56% 18%, rgba(246, 250, 255, 0.52), transparent 65%),
+    radial-gradient(1.8px 1.8px at 79% 46%, rgba(234, 244, 255, 0.42), transparent 65%),
+    radial-gradient(2.1px 2.1px at 88% 82%, rgba(242, 248, 255, 0.46), transparent 65%);
+  background-size: 460px 460px;
+  animation: scSnowFall 28s linear infinite;
+  opacity: 0.65;
+}
+
+/* Translucent frosted-glass mist veil thinning gently as fingers write */
+.article.work[data-theme="unlisted-1081"] .ds-fog {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  will-change: opacity;
+  background: radial-gradient(ellipse 68% 62% at 50% 48%, rgba(214, 224, 238, 0.14), rgba(16, 22, 38, 0.12) 72%, rgba(8, 12, 24, 0.28));
+}
+.article.work[data-theme="unlisted-1081"] .ds-fog-1 { opacity: 0.78; }
+.article.work[data-theme="unlisted-1081"] .ds-fog-2 { opacity: 0.0; }
+
+/* Faint centered condensation handwriting overlay */
+.article.work[data-theme="unlisted-1081"] .ds-writing {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  transform: translate3d(-50%, -50%, 0);
+  z-index: 6;
+  width: min(680px, calc(100vw - 44px));
+  text-align: center;
+  pointer-events: none;
+}
+.article.work[data-theme="unlisted-1081"] .ds-line-group {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55em;
+}
+.article.work[data-theme="unlisted-1081"] .ds-glass-word {
   font-family: var(--t-serif);
-  color: var(--t-accent);
+  font-size: clamp(1.8rem, 4.2vw, 3.25rem);
+  font-weight: 400;
+  letter-spacing: 0.18em;
+  color: rgba(248, 246, 240, 0.88);
+  text-shadow: 0 0 18px rgba(248, 242, 226, 0.36), 0 2px 12px rgba(4, 8, 18, 0.5);
+  opacity: 0;
+  transform: translate3d(-8px, 0, 0);
+  will-change: opacity, transform;
+}
+.article.work[data-theme="unlisted-1081"] .ds-glass-sub {
+  font-size: clamp(1.15rem, 2.3vw, 1.75rem);
+  letter-spacing: 0.22em;
+}
+.article.work[data-theme="unlisted-1081"] .ds-glass-sign {
+  font-size: clamp(1rem, 1.8vw, 1.35rem);
+  letter-spacing: 0.42em;
+  color: rgba(212, 232, 250, 0.84);
+  margin-left: 7em;
+}
+.article.work[data-theme="unlisted-1081"] .ds-glass-reply {
+  margin-top: 0.5em;
+  font-family: var(--t-serif);
+  font-size: clamp(1.15rem, 2.2vw, 1.65rem);
+  letter-spacing: 0.18em;
+  color: rgba(250, 224, 178, 0.94);
+  text-shadow: 0 0 22px rgba(244, 200, 124, 0.38), 0 2px 10px rgba(6, 10, 22, 0.6);
+  opacity: 0;
+  transform: translate3d(0, 8px, 0);
+  transition: opacity 0.85s var(--ease-arrive), transform 0.85s var(--ease-arrive);
+}
+.article.work[data-theme="unlisted-1081"] .ds-glass-reply.is-on {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+/* Soft top/bottom scrims + era stamp captions */
+.article.work[data-theme="unlisted-1081"] .ds-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, rgba(6, 9, 20, 0.58) 0%, transparent 28%, transparent 66%, rgba(6, 9, 20, 0.82) 100%);
+}
+.article.work[data-theme="unlisted-1081"] .ds-head {
+  position: absolute;
+  left: clamp(20px, 5vw, 72px);
+  top: clamp(68px, 9vh, 108px);
+  z-index: 7;
+  max-width: 34em;
+  text-shadow: 0 2px 18px rgba(4, 7, 18, 0.72);
+  pointer-events: none;
+}
+.article.work[data-theme="unlisted-1081"] .ds-head .work-hero-kicker {
+  color: rgba(235, 231, 222, 0.78);
+}
+.article.work[data-theme="unlisted-1081"] .ds-head .work-title {
+  color: #f6efe2;
+  font-family: var(--t-serif);
+  font-size: clamp(1.55rem, 3.1vw, 2.45rem);
   letter-spacing: 0.06em;
-  max-width: 24em;
 }
-.article.work[data-theme="unlisted-1081"] .zero-draft-lead {
-  max-width: 44em;
-  margin: 0 auto 1.6em;
-  font-family: var(--t-serif);
-  font-size: 0.94rem;
-  line-height: 1.85;
-  color: var(--t-ink-soft);
+.article.work[data-theme="unlisted-1081"] .ds-beats {
+  position: absolute;
+  left: 50%;
+  bottom: clamp(28px, 5.5vh, 58px);
+  transform: translate3d(-50%, 0, 0);
+  width: min(620px, calc(100vw - 40px));
+  z-index: 7;
+  text-align: center;
+  pointer-events: none;
+}
+.article.work[data-theme="unlisted-1081"] .ds-beat {
+  position: absolute;
+  inset: auto 0 0 0;
+  margin: 0;
+  font-family: var(--t-mono), var(--t-serif);
+  font-size: clamp(0.84rem, 1.15vw, 0.98rem);
+  letter-spacing: 0.14em;
+  color: rgba(242, 236, 222, 0.88);
+  text-shadow: 0 2px 12px rgba(4, 7, 18, 0.82);
+  opacity: 0;
+  transform: translate3d(0, 8px, 0);
+  transition: opacity 0.6s var(--ease-arrive), transform 0.6s var(--ease-arrive);
+}
+.article.work[data-theme="unlisted-1081"] .ds-beat.is-on {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
 }
 
-/* 放映室底稿片基：左侧胶片齿孔纹 + 磨砂暗玻璃衬底（纯 CSS 渐变，零 backdrop-filter） */
+/* Full calm story reel below the dual-snow window */
 .article.work[data-theme="unlisted-1081"] .zero-draft-reel {
   position: relative;
-  max-width: 900px;
+  z-index: 2;
+  max-width: min(860px, 100vw);
   margin: 0 auto;
-  padding: clamp(22px, 3vw, 38px) clamp(20px, 4vw, 52px) clamp(28px, 4vw, 48px) clamp(44px, 5vw, 72px);
-  background:
-    repeating-linear-gradient(
-      180deg,
-      transparent 0px,
-      transparent 16px,
-      var(--t-sprocket) 16px,
-      var(--t-sprocket) 28px,
-      transparent 28px,
-      transparent 44px
-    ) 14px 0 / 12px 100% no-repeat,
-    linear-gradient(
-      180deg,
-      transparent 0%,
-      var(--t-glass-bg) 3%,
-      var(--t-glass-bg) 97%,
-      transparent 100%
-    );
+  padding: clamp(56px, 8vh, 96px) clamp(22px, 5vw, 60px) 0;
+  background: transparent;
 }
-.article.work[data-theme="unlisted-1081"] .zero-draft-reel::before {
-  content: "";
-  position: absolute;
-  left: 34px;
-  top: 24px;
-  bottom: 24px;
-  width: 1px;
-  background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--t-accent) 28%, transparent) 12%, color-mix(in srgb, var(--t-accent) 28%, transparent) 88%, transparent);
-  pointer-events: none;
+.article.work[data-theme="unlisted-1081"] .zero-draft-lead {
+  max-width: 45em;
+  margin: 0 auto 2.2em;
+  font-family: var(--t-serif);
+  font-size: 0.98rem;
+  line-height: 1.92;
+  color: var(--t-ink-soft);
 }
-
 .article.work[data-theme="unlisted-1081"] .zero-draft-reel .artifact-stamp {
   --t-stamp-color: var(--t-accent-del);
-  --stamp-rot: -1.8deg;
+  --stamp-rot: -1.6deg;
   margin-bottom: 0.9em;
 }
 .article.work[data-theme="unlisted-1081"] .zero-draft-reel .notice {
@@ -112,36 +232,29 @@ body:not(.dark) .article.work[data-theme="unlisted-1081"] {
   font-size: 0.78rem;
   color: var(--t-ink-faint);
   letter-spacing: 0.06em;
-  margin-bottom: 1.8em;
+  margin-bottom: 2em;
 }
 
-/* 6 段独立底稿碎片（data-frag="0..5"） */
 .article.work[data-theme="unlisted-1081"] .draft-fragment {
   position: relative;
-  max-width: 46em;
-  margin: 0 0 2.8em;
-  padding: 1.25em 0 1.4em 1.35em;
-  border-left: 1.5px solid color-mix(in srgb, var(--t-accent) 42%, transparent);
+  max-width: 45em;
+  margin: 0 auto 2.8em;
+  padding: 0.6em 0 0.8em 1.4em;
+  border-left: 1.5px solid color-mix(in srgb, var(--t-accent) 44%, transparent);
   font-family: var(--t-serif);
-  font-size: clamp(16px, 1.15vw, 18.5px);
-  line-height: 2.08;
-  transition: opacity 0.35s var(--t-ease), border-color 0.35s var(--t-ease);
+  font-size: clamp(16px, 1.15vw, 18.6px);
+  line-height: 2.1;
 }
-.article.work[data-theme="unlisted-1081"] .draft-fragment::after {
-  content: "";
-  display: block;
-  width: min(180px, 40%);
-  height: 1px;
-  margin-top: 2em;
-  background: linear-gradient(90deg, color-mix(in srgb, var(--t-accent-del) 42%, transparent), transparent);
+.article.work[data-theme="unlisted-1081"] .draft-fragment.is-era-silver {
+  border-left-color: color-mix(in srgb, var(--t-accent-2) 52%, transparent);
 }
-.article.work[data-theme="unlisted-1081"] .draft-fragment:last-of-type::after {
-  display: none;
+.article.work[data-theme="unlisted-1081"] .draft-fragment.is-era-mutual {
+  border-left: 2px solid color-mix(in srgb, var(--t-accent) 68%, transparent);
+  padding-top: 1em;
 }
-
 .article.work[data-theme="unlisted-1081"] .frag-head {
   font-family: var(--t-serif);
-  font-size: clamp(1.12rem, 1.7vw, 1.34rem);
+  font-size: clamp(1.1rem, 1.65vw, 1.32rem);
   font-weight: 500;
   letter-spacing: 0.05em;
   color: var(--t-accent);
@@ -149,98 +262,27 @@ body:not(.dark) .article.work[data-theme="unlisted-1081"] {
   padding: 0;
   line-height: 1.45;
 }
-.article.work[data-theme="unlisted-1081"] .frag-head::before {
-  display: none;
+.article.work[data-theme="unlisted-1081"] .draft-fragment.is-era-silver .frag-head {
+  color: var(--t-accent-2);
 }
 .article.work[data-theme="unlisted-1081"] .draft-fragment blockquote {
   border-left: 2px solid color-mix(in srgb, var(--t-accent) 65%, transparent);
   background: linear-gradient(90deg, color-mix(in srgb, var(--t-accent) 7%, transparent), transparent 72%);
-  padding: 0.5em 0 0.5em 1.3em;
-  margin: 1.1em 0;
+  padding: 0.55em 0 0.55em 1.3em;
+  margin: 1.2em 0;
 }
-.article.work[data-theme="unlisted-1081"] .draft-fragment .marginalia {
-  font-size: 0.84rem;
-  color: var(--t-accent-2);
-  border-left: 1px dashed color-mix(in srgb, var(--t-accent-2) 45%, transparent);
-  padding-left: 0.9em;
-  margin: 0.9em 0;
+.article.work[data-theme="unlisted-1081"] .draft-fragment.is-era-silver blockquote,
+.article.work[data-theme="unlisted-1081"] .draft-fragment.is-era-mutual blockquote {
+  border-left-color: color-mix(in srgb, var(--t-accent-2) 65%, transparent);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--t-accent-2) 8%, transparent), transparent 72%);
 }
 
-/* 隐写未收集态：低对比银铅色 + 可点击透光辨认（绝不用高斯模糊） */
-.article.work[data-theme="unlisted-1081"] .draft-fragment .frag-meta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.45em 1.2em;
-  margin: 0 0 0.85em;
-  font-family: var(--t-mono), var(--t-sans);
-  font-size: 0.7rem;
-  letter-spacing: 0.1em;
-  color: var(--t-ink-faint);
-}
-.article.work[data-theme="unlisted-1081"] .draft-fragment .frag-src {
-  color: var(--t-accent-2);
-  border-bottom: 1px dotted color-mix(in srgb, var(--t-accent-2) 55%, transparent);
-}
-.article.work[data-theme="unlisted-1081"] .draft-fragment .frag-peek-tip {
-  display: none;
-  color: var(--t-accent);
-  opacity: 0.88;
-}
-
-.article.work[data-theme="unlisted-1081"] .draft-fragment.is-veiled {
-  border-left-style: dashed;
-  border-left-color: color-mix(in srgb, var(--t-ink-faint) 48%, transparent);
-  opacity: 1;
-  cursor: pointer;
-}
-.article.work[data-theme="unlisted-1081"] .draft-fragment.is-veiled .frag-peek-tip {
-  display: inline;
-}
-.article.work[data-theme="unlisted-1081"] .draft-fragment.is-veiled .frag-body {
-  opacity: 0.29;
-  transition: opacity 0.32s var(--ease-morph);
-}
-.article.work[data-theme="unlisted-1081"] .draft-fragment.is-veiled:hover .frag-body,
-.article.work[data-theme="unlisted-1081"] .draft-fragment.is-veiled:focus-visible .frag-body {
-  opacity: 0.56;
-}
-.article.work[data-theme="unlisted-1081"] .draft-fragment.is-peeking {
-  border-left-style: solid;
-  border-left-color: var(--t-accent);
-}
-.article.work[data-theme="unlisted-1081"] .draft-fragment.is-peeking .frag-body {
-  opacity: 0.96;
-}
-.article.work[data-theme="unlisted-1081"] .draft-fragment.is-peeking .frag-peek-tip {
-  display: inline;
-  color: var(--t-accent);
-}
-.article.work[data-theme="unlisted-1081"] .draft-fragment.is-revealed .frag-body {
-  opacity: 1;
-}
-
-.article.work[data-theme="unlisted-1081"] .zero-draft-foot {
-  margin-top: 2.2em;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.8em 2em;
-  font-family: var(--t-mono), var(--t-sans);
-  font-size: 0.78rem;
-  letter-spacing: 0.08em;
-}
-.article.work[data-theme="unlisted-1081"] .zero-draft-foot a {
-  color: var(--t-accent-2);
-  border-bottom: 1px solid color-mix(in srgb, var(--t-accent-2) 38%, transparent);
-  padding-bottom: 0.15em;
-}
-
-/* 文末静谧铜窗栓微件（破晓暮光统一交由 body.is-dawn-unlatched::after 单层承载，绝无重复伪元素） */
+/* Final brass latch */
 .article.work[data-theme="unlisted-1081"] .final-window-latch {
   position: relative;
-  margin: 2.6em 0 1.4em;
+  margin: 2.8em auto 1.4em;
   padding: 1.2em 0 0.6em;
-  max-width: 46em;
+  max-width: 45em;
 }
 .article.work[data-theme="unlisted-1081"] .latch-lever {
   display: inline-flex;
@@ -271,33 +313,44 @@ body:not(.dark) .article.work[data-theme="unlisted-1081"] {
 .article.work[data-theme="unlisted-1081"] .latch-dawn-note {
   margin: 0.85em 0 0;
   font-family: var(--t-serif);
-  font-size: 0.9rem;
+  font-size: 0.92rem;
   letter-spacing: 0.04em;
   color: var(--t-accent);
-  opacity: 0.88;
+  opacity: 0.9;
 }
-
-.article.work[data-theme="unlisted-1081"]::after {
-  content: "1081.4 kHz · 零号删改底稿";
-  position: absolute;
-  right: clamp(20px, 5vw, 68px);
-  top: 86px;
+.article.work[data-theme="unlisted-1081"] .zero-draft-foot,
+.article.work[data-theme="unlisted-1081"] .endmark,
+.article.work[data-theme="unlisted-1081"] .story-colophon {
+  max-width: 45em;
+  margin-left: auto;
+  margin-right: auto;
+}
+.article.work[data-theme="unlisted-1081"] .zero-draft-foot {
+  margin-top: 2.2em;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8em 2em;
   font-family: var(--t-mono), var(--t-sans);
-  font-size: 0.68rem;
-  letter-spacing: 0.18em;
-  color: color-mix(in srgb, var(--t-accent) 44%, transparent);
-  pointer-events: none;
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+}
+.article.work[data-theme="unlisted-1081"] .zero-draft-foot a {
+  color: var(--t-accent-2);
+  border-bottom: 1px solid color-mix(in srgb, var(--t-accent-2) 38%, transparent);
+  padding-bottom: 0.15em;
 }
 
 @media (max-width: 720px) {
-  .article.work[data-theme="unlisted-1081"] .zero-draft-reel {
-    padding: 18px 16px 26px 32px;
-    background-position: 8px 0, 0 0;
+  .article.work[data-theme="unlisted-1081"] .ds-track {
+    height: 225vh;
   }
-  .article.work[data-theme="unlisted-1081"] .zero-draft-reel::before {
-    left: 24px;
+  .article.work[data-theme="unlisted-1081"] .ds-glass-sign {
+    margin-left: 4em;
   }
-  .article.work[data-theme="unlisted-1081"] .zero-draft-ghost {
-    display: none;
-  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .article.work[data-theme="unlisted-1081"] .ds-snow { animation: none; }
+  .article.work[data-theme="unlisted-1081"] .ds-era-2056 { opacity: 0; }
+  .article.work[data-theme="unlisted-1081"] .ds-era-40353 { opacity: 1; }
+  .article.work[data-theme="unlisted-1081"] .ds-glass-reply { opacity: 1; transform: none; }
 }

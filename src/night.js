@@ -219,7 +219,7 @@ window.Aido = (function () {
     if (docId === 'doc-001') return offIdx === 2 ? 'doc-001-sub' : 'doc-001';
     if (docId === 'doc-004') return 'doc-004';
     if (docId === 'doc-012') return 'doc-012';
-    if (docId === 'window' || docId === 'chalk' || docId === 'postcard' || docId === 'rentnight' || docId === 'bai-notes') return 'warm-daily';
+    if (docId === 'window' || docId === 'halfstep' || docId === 'chalk' || docId === 'postcard' || docId === 'rentnight' || docId === 'bai-notes') return 'warm-daily';
     if (docId === 'unlisted-1081') return 'unlisted-1081';
     return 'calm';
   }

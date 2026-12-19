@@ -1,0 +1,494 @@
+/* ==========================================================================
+   Living Scene Stage Engine · scenes.css
+   Every page is a living, scroll-responsive scene (NOT a static wallpaper).
+   Strictly GPU-composited properties: transform (translate3d/scale/rotate) & opacity.
+   Zero backdrop-filter, zero animated filter: blur(), zero layout thrash.
+   Scroll progress --sp (0..1) is written ONLY on #sceneStage inside rAF measure().
+   ========================================================================== */
+
+#sceneStage {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  contain: strict;
+  opacity: 0;
+  transition: opacity 0.55s var(--ease-arrive, cubic-bezier(0.16, 1, 0.3, 1));
+  --sp: 0;
+  --sc-a: #e6c58a;
+  --sc-b: #9acdf0;
+  --sc-ink: rgba(235, 231, 222, 0.14);
+}
+html[data-world-mode="reading"] #sceneStage:not([data-rig="none"]):not([data-rig="flagship-local"]) {
+  opacity: 1;
+}
+body:not(.dark) #sceneStage {
+  --sc-ink: rgba(30, 33, 43, 0.1);
+}
+
+#sceneStage .sc-layer {
+  position: absolute;
+  inset: -8%;
+  pointer-events: none;
+  will-change: transform, opacity;
+  transform: translate3d(0, 0, 0);
+}
+
+/* Pause / reduced-motion freezes ambient keyframes cleanly */
+#sceneStage.is-paused .sc-layer,
+#sceneStage.is-paused .sc-layer::before,
+#sceneStage.is-paused .sc-layer::after,
+.flagship-scene.is-paused .fs-ambient,
+body.is-paused #sceneStage .sc-layer,
+body.is-paused #sceneStage .sc-layer::before,
+body.is-paused #sceneStage .sc-layer::after {
+  animation-play-state: paused !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  #sceneStage .sc-layer,
+  #sceneStage .sc-layer::before,
+  #sceneStage .sc-layer::after {
+    animation: none !important;
+  }
+}
+
+/* Keep prose cleanly above the living scene */
+main#worldMain {
+  position: relative;
+  z-index: 1;
+}
+
+/* Shared ambient keyframes (transform & opacity only) */
+@keyframes scSnowFall {
+  0% { transform: translate3d(0, -10%, 0); }
+  100% { transform: translate3d(2.5%, 10%, 0); }
+}
+@keyframes scSnowDrift {
+  0% { transform: translate3d(-1.5%, -8%, 0); }
+  100% { transform: translate3d(3%, 12%, 0); }
+}
+@keyframes scTrainPass {
+  0% { transform: translate3d(-45%, 0, 0) skewX(-16deg); opacity: 0; }
+  18% { opacity: 0.72; }
+  75% { opacity: 0.56; }
+  100% { transform: translate3d(135%, 0, 0) skewX(-16deg); opacity: 0; }
+}
+@keyframes scRainFall {
+  0% { transform: translate3d(4%, -10%, 0); }
+  100% { transform: translate3d(-6%, 10%, 0); }
+}
+@keyframes scSteamRise {
+  0% { transform: translate3d(0, 8%, 0); opacity: 0.14; }
+  50% { transform: translate3d(1.5%, 0%, 0); opacity: 0.3; }
+  100% { transform: translate3d(-1%, -9%, 0); opacity: 0.08; }
+}
+@keyframes scTideDrift {
+  0% { transform: translate3d(-3%, 0, 0); }
+  50% { transform: translate3d(3%, -1.4%, 0); }
+  100% { transform: translate3d(-3%, 0, 0); }
+}
+@keyframes scCompassSlow {
+  0% { transform: translate3d(-50%, -50%, 0) rotate(0deg); }
+  100% { transform: translate3d(-50%, -50%, 0) rotate(360deg); }
+}
+@keyframes scSignalBreath {
+  0%, 100% { opacity: 0.28; transform: translate3d(0, -50%, 0) scaleY(1); }
+  50% { opacity: 0.58; transform: translate3d(0, -50%, 0) scaleY(1.65); }
+}
+@keyframes scBeaconSweep {
+  0% { transform: translate3d(-38%, 0, 0) rotate(-14deg); opacity: 0; }
+  25% { opacity: 0.22; }
+  65% { opacity: 0.14; }
+  100% { transform: translate3d(42%, 0, 0) rotate(12deg); opacity: 0; }
+}
+
+/* ==========================================================================
+   RIG 1: snow-window (Eternal snow-night dream window)
+   ========================================================================== */
+#sceneStage[data-rig="snow-window"] .sc-back {
+  background:
+    radial-gradient(ellipse 72% 58% at 62% 28%, color-mix(in srgb, var(--sc-b) 14%, transparent), transparent 68%),
+    radial-gradient(ellipse 52% 48% at 22% 84%, color-mix(in srgb, var(--sc-a) 13%, transparent), transparent 64%),
+    linear-gradient(180deg, rgba(11, 18, 38, 0.72), rgba(7, 11, 26, 0.52) 55%, rgba(6, 9, 20, 0.74));
+}
+body:not(.dark) #sceneStage[data-rig="snow-window"] .sc-back {
+  background:
+    radial-gradient(ellipse 70% 56% at 64% 26%, color-mix(in srgb, var(--sc-b) 14%, transparent), transparent 68%),
+    linear-gradient(180deg, rgba(226, 234, 245, 0.45), rgba(244, 240, 232, 0.2) 60%, rgba(224, 229, 238, 0.42));
+}
+#sceneStage[data-rig="snow-window"] .sc-mid {
+  background-image:
+    radial-gradient(2.2px 2.2px at 14% 20%, rgba(235, 243, 255, 0.56), transparent 65%),
+    radial-gradient(1.6px 1.6px at 36% 42%, rgba(225, 236, 255, 0.44), transparent 65%),
+    radial-gradient(2.8px 2.8px at 58% 16%, rgba(242, 247, 255, 0.52), transparent 65%),
+    radial-gradient(1.8px 1.8px at 78% 64%, rgba(228, 238, 255, 0.42), transparent 65%),
+    radial-gradient(2.4px 2.4px at 88% 30%, rgba(238, 244, 255, 0.48), transparent 65%),
+    radial-gradient(1.5px 1.5px at 24% 78%, rgba(225, 236, 255, 0.36), transparent 65%),
+    radial-gradient(2px 2px at 66% 86%, rgba(235, 243, 255, 0.4), transparent 65%);
+  background-size: 460px 460px;
+  animation: scSnowFall 26s linear infinite;
+  opacity: 0.72;
+}
+body:not(.dark) #sceneStage[data-rig="snow-window"] .sc-mid {
+  background-image:
+    radial-gradient(2.4px 2.4px at 14% 20%, rgba(120, 146, 180, 0.28), transparent 65%),
+    radial-gradient(1.8px 1.8px at 44% 52%, rgba(140, 162, 192, 0.24), transparent 65%),
+    radial-gradient(2.6px 2.6px at 74% 24%, rgba(120, 146, 180, 0.26), transparent 65%),
+    radial-gradient(2px 2px at 84% 76%, rgba(140, 162, 192, 0.22), transparent 65%);
+}
+#sceneStage[data-rig="snow-window"] .sc-fore {
+  background:
+    linear-gradient(90deg, transparent 49.6%, color-mix(in srgb, var(--sc-b) 10%, transparent) 49.95%, color-mix(in srgb, var(--sc-b) 10%, transparent) 50.05%, transparent 50.4%),
+    linear-gradient(180deg, transparent 44.6%, color-mix(in srgb, var(--sc-b) 9%, transparent) 44.95%, color-mix(in srgb, var(--sc-b) 9%, transparent) 45.05%, transparent 45.4%),
+    radial-gradient(circle at 0% 0%, rgba(205, 224, 248, 0.14), transparent 28%),
+    radial-gradient(circle at 100% 100%, rgba(205, 224, 248, 0.12), transparent 30%);
+  transform: translate3d(0, calc(var(--sp) * -1.8%), 0) scale(calc(1 + var(--sp) * 0.08));
+  opacity: calc(0.76 - var(--sp) * 0.22);
+}
+#sceneStage[data-rig="snow-window"] .sc-light {
+  background: radial-gradient(ellipse 46% 42% at 14% 22%, color-mix(in srgb, var(--sc-a) 18%, transparent), transparent 68%);
+  opacity: calc(0.95 - var(--sp) * 0.52);
+  transform: translate3d(calc(var(--sp) * -6%), calc(var(--sp) * 5%), 0);
+}
+
+/* ==========================================================================
+   RIG 2: passing-train (Night platform lights gliding across compartment glass)
+   ========================================================================== */
+#sceneStage[data-rig="passing-train"] .sc-back {
+  background:
+    linear-gradient(180deg, rgba(10, 12, 22, 0.58) 0%, rgba(16, 18, 28, 0.34) 48%, rgba(8, 10, 18, 0.68) 100%),
+    linear-gradient(180deg, transparent 62%, color-mix(in srgb, var(--sc-a) 10%, transparent) 62.3%, transparent 63.2%),
+    linear-gradient(180deg, transparent 68%, color-mix(in srgb, var(--sc-b) 8%, transparent) 68.2%, transparent 69%);
+}
+body:not(.dark) #sceneStage[data-rig="passing-train"] .sc-back {
+  background:
+    linear-gradient(180deg, rgba(226, 222, 214, 0.38) 0%, transparent 48%, rgba(212, 208, 198, 0.42) 100%),
+    linear-gradient(180deg, transparent 62%, rgba(96, 84, 66, 0.14) 62.3%, transparent 63.2%);
+}
+#sceneStage[data-rig="passing-train"] .sc-mid::before,
+#sceneStage[data-rig="passing-train"] .sc-mid::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 18vw;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--sc-a) 16%, transparent) 48%, transparent);
+  animation: scTrainPass 13s cubic-bezier(0.35, 0, 0.25, 1) infinite;
+}
+#sceneStage[data-rig="passing-train"] .sc-mid::after {
+  width: 9vw;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--sc-b) 13%, transparent) 50%, transparent);
+  animation-duration: 13s;
+  animation-delay: -5.2s;
+}
+#sceneStage[data-rig="passing-train"] .sc-fore {
+  background:
+    linear-gradient(90deg, transparent 14%, var(--sc-ink) 14.3%, var(--sc-ink) 15.2%, transparent 15.5%),
+    linear-gradient(90deg, transparent 84%, var(--sc-ink) 84.3%, var(--sc-ink) 85.2%, transparent 85.5%);
+  opacity: 0.42;
+  transform: translate3d(calc((var(--sp) - 0.5) * -4%), 0, 0);
+}
+#sceneStage[data-rig="passing-train"] .sc-light {
+  background: radial-gradient(ellipse 68% 30% at 50% 62%, color-mix(in srgb, var(--sc-a) 14%, transparent), transparent 72%);
+  transform: translate3d(calc((var(--sp) - 0.5) * 20%), 0, 0);
+  opacity: 0.72;
+}
+
+/* ==========================================================================
+   RIG 3: rain-pane (Diagonal rain + distant amber headlight drift)
+   ========================================================================== */
+#sceneStage[data-rig="rain-pane"] .sc-back {
+  background:
+    radial-gradient(ellipse 66% 48% at 28% 82%, color-mix(in srgb, var(--sc-a) 13%, transparent), transparent 64%),
+    radial-gradient(ellipse 58% 52% at 76% 18%, color-mix(in srgb, var(--sc-b) 12%, transparent), transparent 68%);
+}
+#sceneStage[data-rig="rain-pane"] .sc-mid {
+  background-image:
+    repeating-linear-gradient(104deg, transparent 0 42px, color-mix(in srgb, var(--sc-b) 14%, transparent) 42px 43px, transparent 43px 96px),
+    repeating-linear-gradient(104deg, transparent 0 68px, color-mix(in srgb, var(--sc-b) 8%, transparent) 68px 69px, transparent 69px 158px);
+  background-size: 420px 420px;
+  mask-image: linear-gradient(180deg, transparent, #000 18%, #000 84%, transparent);
+  -webkit-mask-image: linear-gradient(180deg, transparent, #000 18%, #000 84%, transparent);
+  opacity: 0.48;
+  animation: scRainFall 4.2s linear infinite;
+}
+#sceneStage[data-rig="rain-pane"] .sc-fore {
+  background:
+    radial-gradient(circle 18vw at 18% 72%, color-mix(in srgb, var(--sc-a) 12%, transparent), transparent 72%),
+    radial-gradient(circle 14vw at 78% 68%, color-mix(in srgb, var(--sc-b) 11%, transparent), transparent 72%);
+  transform: translate3d(calc((var(--sp) - 0.5) * 16%), calc(var(--sp) * -4%), 0);
+  opacity: 0.78;
+}
+#sceneStage[data-rig="rain-pane"] .sc-light {
+  background: radial-gradient(ellipse 80% 18% at 50% 96%, color-mix(in srgb, var(--sc-b) 12%, transparent), transparent 72%);
+  opacity: calc(0.45 + var(--sp) * 0.35);
+}
+
+/* ==========================================================================
+   RIG 4: desk-lamp (Warm tungsten cone pivoting quietly + rising dust/steam)
+   ========================================================================== */
+#sceneStage[data-rig="desk-lamp"] .sc-back {
+  background:
+    radial-gradient(ellipse 56% 52% at 24% 24%, color-mix(in srgb, var(--sc-a) 16%, transparent), transparent 70%),
+    radial-gradient(ellipse 64% 58% at 86% 86%, color-mix(in srgb, var(--sc-b) 9%, transparent), transparent 72%);
+}
+body:not(.dark) #sceneStage[data-rig="desk-lamp"] .sc-back {
+  background:
+    radial-gradient(ellipse 56% 52% at 24% 24%, color-mix(in srgb, var(--sc-a) 13%, transparent), transparent 70%),
+    linear-gradient(180deg, rgba(246, 239, 226, 0.25), transparent 55%);
+}
+#sceneStage[data-rig="desk-lamp"] .sc-mid {
+  background: conic-gradient(from 130deg at 18% 0%, transparent 0deg, color-mix(in srgb, var(--sc-a) 12%, transparent) 18deg, color-mix(in srgb, var(--sc-a) 5%, transparent) 44deg, transparent 62deg);
+  transform-origin: 18% 0%;
+  transform: rotate(calc(var(--sp) * -10deg));
+  opacity: calc(0.9 - var(--sp) * 0.25);
+}
+#sceneStage[data-rig="desk-lamp"] .sc-fore {
+  background-image:
+    radial-gradient(2px 2px at 26% 68%, color-mix(in srgb, var(--sc-a) 45%, transparent), transparent 65%),
+    radial-gradient(1.5px 1.5px at 42% 48%, color-mix(in srgb, var(--sc-a) 32%, transparent), transparent 65%),
+    radial-gradient(2.2px 2.2px at 72% 76%, color-mix(in srgb, var(--sc-a) 34%, transparent), transparent 65%),
+    radial-gradient(1.6px 1.6px at 64% 34%, color-mix(in srgb, var(--sc-b) 30%, transparent), transparent 65%);
+  background-size: 420px 380px;
+  animation: scSteamRise 18s ease-in-out infinite;
+}
+#sceneStage[data-rig="desk-lamp"] .sc-light {
+  background: repeating-linear-gradient(180deg, transparent 0 38px, var(--sc-ink) 38px 39px);
+  opacity: 0.24;
+  transform: translate3d(0, calc(var(--sp) * -3%), 0);
+}
+
+/* ==========================================================================
+   RIG 5: archive-vault (Filing bay micro-grid + scroll-tracking scan hairline)
+   ========================================================================== */
+#sceneStage[data-rig="archive-vault"] .sc-back {
+  background:
+    radial-gradient(ellipse 68% 36% at 50% 0%, color-mix(in srgb, var(--sc-b) 13%, transparent), transparent 68%),
+    radial-gradient(ellipse 58% 44% at 88% 82%, color-mix(in srgb, var(--sc-a) 9%, transparent), transparent 72%);
+}
+#sceneStage[data-rig="archive-vault"] .sc-mid {
+  background-image:
+    linear-gradient(90deg, var(--sc-ink) 1px, transparent 1px),
+    linear-gradient(180deg, var(--sc-ink) 1px, transparent 1px);
+  background-size: 96px 96px;
+  mask-image: radial-gradient(ellipse 84% 72% at 50% 42%, #000 18%, transparent 82%);
+  -webkit-mask-image: radial-gradient(ellipse 84% 72% at 50% 42%, #000 18%, transparent 82%);
+  opacity: 0.34;
+  transform: translate3d(0, calc(var(--sp) * -3.5%), 0);
+}
+#sceneStage[data-rig="archive-vault"] .sc-fore::before {
+  content: "";
+  position: absolute;
+  left: 6%;
+  right: 6%;
+  top: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--sc-a) 45%, transparent) 18%, transparent 42%, transparent 58%, color-mix(in srgb, var(--sc-b) 38%, transparent) 84%, transparent);
+  transform: translate3d(0, calc(12vh + var(--sp) * 76vh), 0);
+  opacity: 0.65;
+}
+#sceneStage[data-rig="archive-vault"] .sc-light {
+  background: linear-gradient(90deg, color-mix(in srgb, var(--sc-a) 10%, transparent) 0%, transparent 6%, transparent 94%, color-mix(in srgb, var(--sc-b) 8%, transparent) 100%);
+  opacity: calc(0.45 + var(--sp) * 0.4);
+}
+/* Deep-well depth pressure shift across doc-004's 8 slices */
+#sceneStage[data-rig="archive-vault"][data-doc="doc-004"][data-offset="0"] { --sc-a: #9ac5e0; --sc-b: #a8d4f0; }
+#sceneStage[data-rig="archive-vault"][data-doc="doc-004"][data-offset="1"] { --sc-a: #8ab8d8; --sc-b: #90c6e8; }
+#sceneStage[data-rig="archive-vault"][data-doc="doc-004"][data-offset="2"] { --sc-a: #c9b48a; --sc-b: #8eb2cc; }
+#sceneStage[data-rig="archive-vault"][data-doc="doc-004"][data-offset="3"] { --sc-a: #e8b074; --sc-b: #a494b8; }
+#sceneStage[data-rig="archive-vault"][data-doc="doc-004"][data-offset="4"] { --sc-a: #e08d80; --sc-b: #a088a8; }
+#sceneStage[data-rig="archive-vault"][data-doc="doc-004"][data-offset="5"] { --sc-a: #d86d78; --sc-b: #9ca8c8; }
+#sceneStage[data-rig="archive-vault"][data-doc="doc-004"][data-offset="6"] { --sc-a: #f06e7e; --sc-b: #b8c8e8; }
+#sceneStage[data-rig="archive-vault"][data-doc="doc-004"][data-offset="7"] { --sc-a: #f5e6c8; --sc-b: #dff0ff; }
+
+/* ==========================================================================
+   RIG 6: corridor-horizon (Receding doorways scaling forward on scroll)
+   ========================================================================== */
+#sceneStage[data-rig="corridor-horizon"] .sc-back {
+  background: radial-gradient(ellipse 36% 42% at 50% 46%, color-mix(in srgb, var(--sc-a) 18%, transparent), transparent 72%);
+}
+#sceneStage[data-rig="corridor-horizon"] .sc-mid::before,
+#sceneStage[data-rig="corridor-horizon"] .sc-mid::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  border: 1px solid color-mix(in srgb, var(--sc-b) 22%, transparent);
+  pointer-events: none;
+}
+#sceneStage[data-rig="corridor-horizon"] .sc-mid::before {
+  width: 34vw;
+  height: 56vh;
+  transform: translate3d(-50%, -50%, 0) scale(calc(0.92 + var(--sp) * 0.44));
+  opacity: calc(0.55 - var(--sp) * 0.12);
+}
+#sceneStage[data-rig="corridor-horizon"] .sc-mid::after {
+  width: 58vw;
+  height: 76vh;
+  border-color: color-mix(in srgb, var(--sc-a) 18%, transparent);
+  transform: translate3d(-50%, -50%, 0) scale(calc(0.95 + var(--sp) * 0.56));
+  opacity: calc(0.5 - var(--sp) * 0.25);
+}
+#sceneStage[data-rig="corridor-horizon"] .sc-fore::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 14vw;
+  height: 30vh;
+  transform: translate3d(-50%, -50%, 0) scale(calc(0.88 + var(--sp) * 0.32));
+  background: linear-gradient(180deg, color-mix(in srgb, var(--sc-a) 14%, transparent), transparent 88%);
+  opacity: calc(0.45 + var(--sp) * 0.4);
+}
+#sceneStage[data-rig="corridor-horizon"] .sc-light {
+  background: linear-gradient(180deg, transparent 74%, color-mix(in srgb, var(--sc-a) 9%, transparent) 100%);
+}
+
+/* ==========================================================================
+   RIG 7: tide-compass (Sea horizon + rotating astrolabe compass + beacon sweep)
+   ========================================================================== */
+#sceneStage[data-rig="tide-compass"] .sc-back {
+  background:
+    linear-gradient(180deg, transparent 54%, color-mix(in srgb, var(--sc-b) 10%, transparent) 54.4%, color-mix(in srgb, var(--sc-b) 5%, transparent) 78%, transparent);
+}
+#sceneStage[data-rig="tide-compass"] .sc-mid::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(74vw, 720px);
+  height: min(74vw, 720px);
+  border-radius: 50%;
+  border: 1px dashed color-mix(in srgb, var(--sc-a) 22%, transparent);
+  transform: translate3d(-50%, -50%, 0) rotate(calc(var(--sp) * 32deg));
+  opacity: 0.6;
+}
+#sceneStage[data-rig="tide-compass"] .sc-mid::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(56vw, 540px);
+  height: min(56vw, 540px);
+  border-radius: 50%;
+  border: 1px solid color-mix(in srgb, var(--sc-b) 18%, transparent);
+  animation: scCompassSlow 180s linear infinite;
+  opacity: 0.55;
+}
+#sceneStage[data-rig="tide-compass"] .sc-fore {
+  background: radial-gradient(ellipse 90% 24% at 50% 62%, color-mix(in srgb, var(--sc-b) 14%, transparent), transparent 72%);
+  animation: scTideDrift 22s ease-in-out infinite;
+}
+#sceneStage[data-rig="tide-compass"] .sc-light::before {
+  content: "";
+  position: absolute;
+  top: -10%;
+  bottom: -10%;
+  left: 30%;
+  width: 22vw;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--sc-a) 13%, transparent), transparent);
+  animation: scBeaconSweep 19s ease-in-out infinite;
+}
+
+/* ==========================================================================
+   RIG 8: dawn-ceiling (Sky temperature shifts from pre-dawn indigo to pale morning)
+   ========================================================================== */
+#sceneStage[data-rig="dawn-ceiling"] .sc-back {
+  background: linear-gradient(180deg, rgba(16, 20, 38, 0.34), rgba(14, 18, 32, 0.14) 52%, transparent);
+}
+body:not(.dark) #sceneStage[data-rig="dawn-ceiling"] .sc-back {
+  background: linear-gradient(180deg, rgba(226, 232, 240, 0.28), transparent 60%);
+}
+#sceneStage[data-rig="dawn-ceiling"] .sc-mid {
+  background:
+    radial-gradient(ellipse 84% 62% at 68% 18%, color-mix(in srgb, var(--sc-a) 34%, transparent), transparent 68%),
+    linear-gradient(180deg, color-mix(in srgb, var(--sc-a) 18%, transparent), color-mix(in srgb, var(--sc-b) 14%, transparent) 60%, transparent);
+  opacity: calc(0.12 + var(--sp) * 0.56);
+}
+#sceneStage[data-rig="dawn-ceiling"] .sc-fore {
+  background: repeating-linear-gradient(12deg, transparent 0 46px, color-mix(in srgb, var(--sc-a) 8%, transparent) 46px 64px, transparent 64px 118px);
+  mask-image: linear-gradient(90deg, transparent 18%, #000 68%, transparent);
+  -webkit-mask-image: linear-gradient(90deg, transparent 18%, #000 68%, transparent);
+  transform: translate3d(calc((var(--sp) - 0.5) * -6%), 0, 0);
+  opacity: calc(0.18 + var(--sp) * 0.42);
+}
+#sceneStage[data-rig="dawn-ceiling"] .sc-light {
+  background: radial-gradient(ellipse 52% 38% at 24% 88%, color-mix(in srgb, var(--sc-b) 14%, transparent), transparent 72%);
+  opacity: calc(0.75 - var(--sp) * 0.35);
+}
+
+/* ==========================================================================
+   RIG 9: stage-curtain (Soft shadow wings parting gently + moonlight pool)
+   ========================================================================== */
+#sceneStage[data-rig="stage-curtain"] .sc-back {
+  background: radial-gradient(ellipse 54% 64% at 50% 34%, color-mix(in srgb, var(--sc-a) 14%, transparent), transparent 72%);
+}
+#sceneStage[data-rig="stage-curtain"] .sc-mid::before,
+#sceneStage[data-rig="stage-curtain"] .sc-mid::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 24vw;
+  pointer-events: none;
+}
+#sceneStage[data-rig="stage-curtain"] .sc-mid::before {
+  left: 0;
+  background: linear-gradient(90deg, rgba(6, 7, 16, 0.44), color-mix(in srgb, var(--sc-a) 8%, transparent) 62%, transparent);
+  transform: translate3d(calc(var(--sp) * -28%), 0, 0);
+}
+#sceneStage[data-rig="stage-curtain"] .sc-mid::after {
+  right: 0;
+  background: linear-gradient(270deg, rgba(6, 7, 16, 0.44), color-mix(in srgb, var(--sc-a) 8%, transparent) 62%, transparent);
+  transform: translate3d(calc(var(--sp) * 28%), 0, 0);
+}
+body:not(.dark) #sceneStage[data-rig="stage-curtain"] .sc-mid::before {
+  background: linear-gradient(90deg, rgba(164, 152, 134, 0.22), transparent 80%);
+}
+body:not(.dark) #sceneStage[data-rig="stage-curtain"] .sc-mid::after {
+  background: linear-gradient(270deg, rgba(164, 152, 134, 0.22), transparent 80%);
+}
+#sceneStage[data-rig="stage-curtain"] .sc-fore {
+  background: radial-gradient(ellipse 46% 52% at 50% 42%, color-mix(in srgb, var(--sc-a) 12%, transparent), transparent 70%);
+  transform: translate3d(0, calc((var(--sp) - 0.3) * 14%), 0);
+}
+
+/* ==========================================================================
+   RIG 10: signal-scope (Phosphor dial ruler sliding on scroll + carrier line)
+   ========================================================================== */
+#sceneStage[data-rig="signal-scope"] .sc-back {
+  background:
+    radial-gradient(ellipse 64% 44% at 50% 50%, color-mix(in srgb, var(--sc-b) 11%, transparent), transparent 74%),
+    radial-gradient(ellipse 38% 28% at 14% 78%, color-mix(in srgb, var(--sc-a) 10%, transparent), transparent 70%);
+}
+#sceneStage[data-rig="signal-scope"] .sc-mid {
+  background-image:
+    repeating-linear-gradient(90deg, transparent 0 38px, color-mix(in srgb, var(--sc-a) 22%, transparent) 38px 39px),
+    repeating-linear-gradient(90deg, transparent 0 190px, color-mix(in srgb, var(--sc-a) 38%, transparent) 190px 192px);
+  height: 18px;
+  top: auto;
+  bottom: 8vh;
+  inset-inline: -20%;
+  mask-image: linear-gradient(90deg, transparent, #000 22%, #000 78%, transparent);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 22%, #000 78%, transparent);
+  transform: translate3d(calc(var(--sp) * -14%), 0, 0);
+  opacity: 0.45;
+}
+#sceneStage[data-rig="signal-scope"] .sc-fore::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--sc-b) 38%, transparent) 22%, color-mix(in srgb, var(--sc-a) 50%, transparent) 50%, color-mix(in srgb, var(--sc-b) 38%, transparent) 78%, transparent);
+  animation: scSignalBreath 6.4s ease-in-out infinite;
+}
+#sceneStage[data-rig="signal-scope"] .sc-light {
+  background: linear-gradient(90deg, transparent 49.8%, color-mix(in srgb, var(--sc-a) 24%, transparent) 50%, transparent 50.2%);
+  bottom: 0;
+  top: auto;
+  height: 12vh;
+  opacity: 0.52;
+}
