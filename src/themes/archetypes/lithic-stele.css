@@ -3,15 +3,15 @@
    古石刻与残碑铭文：玄武岩冷晕、轻微阴刻浮雕文字光影、碑裂遮罩与舒朗铭文行距
    ========================================================================== */
 
-[data-archetype="lithic-stele"] {
+.article.work[data-archetype="lithic-stele"] {
   --t-accent: #c8cfd8;
   --t-accent-2: #d8c29d;
   --t-edge-glow: rgba(180, 192, 206, 0.08);
-  --t-measure: 31em;
+  --t-measure: 42em;
   --wash-x: 50%;
   --wash-y: 38%;
 }
-body:not(.dark) [data-archetype="lithic-stele"] {
+body:not(.dark) .article.work[data-archetype="lithic-stele"] {
   --t-accent: #464e58;
   --t-accent-2: #765c34;
   --t-edge-glow: rgba(70, 78, 88, 0.08);

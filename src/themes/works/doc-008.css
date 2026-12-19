@@ -54,7 +54,7 @@ body:not(.dark) .article.work[data-theme="doc-008"] {
   .article.work[data-theme="doc-008"] .prose {
     grid-column: 2;
     max-width: none;
-    column-count: 2;
+    max-width: none; column-count: 2;
     column-gap: clamp(28px, 3vw, 48px);
     column-rule: 1px solid rgba(124, 220, 232, 0.12);
     font-family: var(--t-sans);

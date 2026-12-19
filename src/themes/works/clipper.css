@@ -5,7 +5,7 @@
   --t-edge-glow: rgba(200,210,222, 0.11);
   --wash-x: 68%;
   --wash-y: 28%;
-  --t-measure: 33em;
+  --t-measure: 42em;
 }
 body:not(.dark) .article.work[data-theme="clipper"] {
   --t-accent: #425264;

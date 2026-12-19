@@ -5,7 +5,7 @@
   --t-edge-glow: rgba(157,200,230, 0.11);
   --wash-x: 32%;
   --wash-y: 22%;
-  --t-measure: 34em;
+  --t-measure: 43em;
 }
 body:not(.dark) .article.work[data-theme="return"] {
   --t-accent: #1f4468;

@@ -5,7 +5,7 @@
   --t-edge-glow: rgba(166,204,242, 0.11);
   --wash-x: 30%;
   --wash-y: 26%;
-  --t-measure: 35em;
+  --t-measure: 43em;
 }
 body:not(.dark) .article.work[data-theme="spider"] {
   --t-accent: #26527c;

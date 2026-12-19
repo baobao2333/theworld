@@ -29,7 +29,7 @@
         0.0,
         -0.352
       ],
-      "measure": "39em"
+      "measure": "42em"
     },
     "doc-002": {
       "archetype": "observatory-dossier",
@@ -109,7 +109,7 @@
         -0.137,
         -0.576
       ],
-      "measure": "34em"
+      "measure": "42em"
     },
     "doc-007": {
       "archetype": "observatory-dossier",
@@ -125,7 +125,7 @@
         0.517,
         0.352
       ],
-      "measure": "39em"
+      "measure": "42em"
     },
     "doc-008": {
       "archetype": "lithic-stele",
@@ -141,7 +141,7 @@
         -0.389,
         0.032
       ],
-      "measure": "34em"
+      "measure": "42em"
     },
     "doc-009": {
       "archetype": "observatory-dossier",
@@ -157,7 +157,7 @@
         0.21,
         0.608
       ],
-      "measure": "38em"
+      "measure": "42em"
     },
     "doc-010": {
       "archetype": "academic-folio",
@@ -221,7 +221,7 @@
         -0.113,
         -0.672
       ],
-      "measure": "29em"
+      "measure": "42em"
     },
     "leave": {
       "archetype": "scrapbook-collage",
@@ -237,7 +237,7 @@
         -0.05,
         -0.656
       ],
-      "measure": "34em"
+      "measure": "42em"
     },
     "green": {
       "archetype": "oral-confession",
@@ -253,7 +253,7 @@
         0.193,
         -0.64
       ],
-      "measure": "30em"
+      "measure": "42em"
     },
     "ice": {
       "archetype": "oral-confession",
@@ -269,7 +269,7 @@
         -0.238,
         -0.624
       ],
-      "measure": "30em"
+      "measure": "42em"
     },
     "morning": {
       "archetype": "epistolary-fold",
@@ -285,7 +285,7 @@
         0.174,
         -0.528
       ],
-      "measure": "34em"
+      "measure": "42em"
     },
     "rain": {
       "archetype": "epistolary-fold",
@@ -301,7 +301,7 @@
         0.012,
         -0.48
       ],
-      "measure": "32em"
+      "measure": "42em"
     },
     "fiftythird": {
       "archetype": "oral-confession",
@@ -317,7 +317,7 @@
         -0.214,
         -0.416
       ],
-      "measure": "30em"
+      "measure": "42em"
     },
     "pocket": {
       "archetype": "epistolary-fold",
@@ -333,7 +333,7 @@
         0.317,
         -0.368
       ],
-      "measure": "31em"
+      "measure": "42em"
     },
     "hem": {
       "archetype": "scrapbook-collage",
@@ -349,7 +349,7 @@
         -0.173,
         -0.672
       ],
-      "measure": "35em"
+      "measure": "42em"
     },
     "play": {
       "archetype": "oral-confession",
@@ -365,7 +365,7 @@
         0.031,
         -0.656
       ],
-      "measure": "33em"
+      "measure": "42em"
     },
     "empty": {
       "archetype": "scrapbook-collage",
@@ -381,7 +381,7 @@
         0.132,
         -0.656
       ],
-      "measure": "35em"
+      "measure": "42em"
     },
     "scrap": {
       "archetype": "scrapbook-collage",
@@ -397,7 +397,7 @@
         -0.235,
         -0.624
       ],
-      "measure": "34em"
+      "measure": "42em"
     },
     "electric": {
       "archetype": "hearing-transcript",
@@ -413,7 +413,7 @@
         0.209,
         -0.624
       ],
-      "measure": "39em"
+      "measure": "42em"
     },
     "doors": {
       "archetype": "hearing-transcript",
@@ -429,7 +429,7 @@
         -0.077,
         -0.576
       ],
-      "measure": "38em"
+      "measure": "42em"
     },
     "staff": {
       "archetype": "scrapbook-collage",
@@ -445,7 +445,7 @@
         -0.099,
         -0.64
       ],
-      "measure": "34em"
+      "measure": "42em"
     },
     "delay": {
       "archetype": "hearing-transcript",
@@ -461,7 +461,7 @@
         0.257,
         -0.496
       ],
-      "measure": "39em"
+      "measure": "42em"
     },
     "will": {
       "archetype": "hearing-transcript",
@@ -493,7 +493,7 @@
         0.105,
         -0.672
       ],
-      "measure": "34em"
+      "measure": "42em"
     },
     "chalk": {
       "archetype": "scrapbook-collage",
@@ -509,7 +509,7 @@
         0.054,
         -0.72
       ],
-      "measure": "34em"
+      "measure": "42em"
     },
     "postcard": {
       "archetype": "epistolary-fold",
@@ -525,7 +525,7 @@
         -0.206,
         -0.608
       ],
-      "measure": "32em"
+      "measure": "42em"
     },
     "nextstop": {
       "archetype": "aviation-log",
@@ -541,7 +541,7 @@
         0.332,
         -0.304
       ],
-      "measure": "39em"
+      "measure": "42em"
     },
     "letters": {
       "archetype": "epistolary-fold",
@@ -557,7 +557,7 @@
         -0.221,
         -0.224
       ],
-      "measure": "34em"
+      "measure": "42em"
     },
     "spider": {
       "archetype": "oral-confession",
@@ -573,7 +573,7 @@
         -0.035,
         0.0
       ],
-      "measure": "35em"
+      "measure": "42em"
     },
     "summer": {
       "archetype": "dream-scatter",
@@ -589,7 +589,7 @@
         0.414,
         0.448
       ],
-      "measure": "31em"
+      "measure": "42em"
     },
     "wake": {
       "archetype": "lithic-stele",
@@ -605,7 +605,7 @@
         -0.593,
         0.544
       ],
-      "measure": "31em"
+      "measure": "42em"
     },
     "return": {
       "archetype": "oral-confession",
@@ -621,7 +621,7 @@
         0.386,
         0.304
       ],
-      "measure": "34em"
+      "measure": "42em"
     },
     "counter": {
       "archetype": "scrapbook-collage",
@@ -637,7 +637,7 @@
         -0.056,
         0.576
       ],
-      "measure": "34em"
+      "measure": "42em"
     },
     "seamwar": {
       "archetype": "duel-broadsheet",
@@ -653,7 +653,7 @@
         -0.376,
         0.64
       ],
-      "measure": "36em"
+      "measure": "42em"
     },
     "work": {
       "archetype": "aviation-log",
@@ -669,7 +669,7 @@
         0.365,
         -0.192
       ],
-      "measure": "39em"
+      "measure": "42em"
     },
     "bridge": {
       "archetype": "aviation-log",
@@ -685,7 +685,7 @@
         -0.33,
         -0.128
       ],
-      "measure": "39em"
+      "measure": "42em"
     },
     "hearing": {
       "archetype": "hearing-transcript",
@@ -701,7 +701,7 @@
         0.124,
         0.128
       ],
-      "measure": "39em"
+      "measure": "42em"
     },
     "ashschool": {
       "archetype": "tactical-relay",
@@ -749,7 +749,7 @@
         0.487,
         0.32
       ],
-      "measure": "33em"
+      "measure": "42em"
     },
     "noonblade": {
       "archetype": "tactical-relay",
@@ -781,7 +781,7 @@
         -0.158,
         0.352
       ],
-      "measure": "33em"
+      "measure": "42em"
     },
     "beacon": {
       "archetype": "observatory-dossier",
@@ -813,7 +813,7 @@
         -0.533,
         0.384
       ],
-      "measure": "38em"
+      "measure": "42em"
     },
     "redbuoy": {
       "archetype": "tactical-relay",
@@ -845,7 +845,7 @@
         0.069,
         0.432
       ],
-      "measure": "31em"
+      "measure": "42em"
     },
     "spelling": {
       "archetype": "academic-folio",
@@ -877,7 +877,7 @@
         0.608,
         0.592
       ],
-      "measure": "31em"
+      "measure": "42em"
     },
     "chart": {
       "archetype": "oral-confession",
@@ -893,7 +893,7 @@
         -0.25,
         -0.256
       ],
-      "measure": "31em"
+      "measure": "42em"
     },
     "lexicon": {
       "archetype": "observatory-dossier",
@@ -941,7 +941,7 @@
         -0.626,
         0.704
       ],
-      "measure": "28em"
+      "measure": "42em"
     },
     "hotel": {
       "archetype": "dream-scatter",
@@ -957,7 +957,7 @@
         0.521,
         0.72
       ],
-      "measure": "31em"
+      "measure": "42em"
     },
     "airfield": {
       "archetype": "aviation-log",
@@ -973,7 +973,7 @@
         -0.142,
         0.736
       ],
-      "measure": "38em"
+      "measure": "42em"
     },
     "curtain": {
       "archetype": "theatre-playbill",
@@ -989,7 +989,7 @@
         -0.312,
         0.752
       ],
-      "measure": "34em"
+      "measure": "42em"
     },
     "scissor": {
       "archetype": "duel-broadsheet",
@@ -1005,7 +1005,23 @@
         0.601,
         0.768
       ],
-      "measure": "36em"
+      "measure": "42em"
+    },
+    "unlisted-1081": {
+      "archetype": "oral-confession",
+      "font_voice": "serif",
+      "year": 40353,
+      "tau": 0.985,
+      "off_axis": "center",
+      "hume": "1081.4 kHz",
+      "hue": "#f4cf88",
+      "accent2": "#9acdf0",
+      "pos": [
+        0.94,
+        -0.62,
+        0.94
+      ],
+      "measure": "44em"
     }
   }
 }

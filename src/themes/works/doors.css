@@ -5,7 +5,7 @@
   --t-edge-glow: rgba(168,194,224, 0.11);
   --wash-x: 34%;
   --wash-y: 20%;
-  --t-measure: 38em;
+  --t-measure: 43em;
 }
 body:not(.dark) .article.work[data-theme="doors"] {
   --t-accent: #2c4c72;

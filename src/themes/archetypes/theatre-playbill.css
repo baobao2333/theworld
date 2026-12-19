@@ -3,15 +3,15 @@
    剧场声部节目单：中轴绯红绒幕微光、聚光灯径向暗晕、罗马数字声部导引
    ========================================================================== */
 
-[data-archetype="theatre-playbill"] {
+.article.work[data-archetype="theatre-playbill"] {
   --t-accent: #e59aa8;
   --t-accent-2: #e8cfa0;
   --t-edge-glow: rgba(168, 42, 68, 0.16);
-  --t-measure: 34em;
+  --t-measure: 42em;
   --wash-x: 50%;
   --wash-y: 22%;
 }
-body:not(.dark) [data-archetype="theatre-playbill"] {
+body:not(.dark) .article.work[data-archetype="theatre-playbill"] {
   --t-accent: #8f2438;
   --t-accent-2: #7a5824;
   --t-edge-glow: rgba(143, 36, 56, 0.1);
@@ -30,7 +30,7 @@ body:not(.dark) [data-archetype="theatre-playbill"] {
 [data-archetype="theatre-playbill"] .prose {
   font-family: var(--t-serif);
   text-align: left;
-  max-width: 34em;
+  max-width: 44em;
   margin: 1.8em auto 0;
   font-size: clamp(16px, 1.15vw, 18.5px);
   line-height: 2.02;

@@ -3,7 +3,7 @@
    加密战术通讯终端：无边框磷光遥测、极微扫描纹、等宽频段时间戳与双向错位电文
    ========================================================================== */
 
-[data-archetype="tactical-relay"] {
+.article.work[data-archetype="tactical-relay"] {
   --t-accent: #7ce2e8;
   --t-accent-2: #f4c67c;
   --t-accent-alert: #ff7a6b;
@@ -12,7 +12,7 @@
   --wash-x: 70%;
   --wash-y: 22%;
 }
-body:not(.dark) [data-archetype="tactical-relay"] {
+body:not(.dark) .article.work[data-archetype="tactical-relay"] {
   --t-accent: #0f6870;
   --t-accent-2: #9c5b12;
   --t-accent-alert: #a82a1e;

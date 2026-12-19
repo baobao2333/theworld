@@ -75,6 +75,7 @@ window.Aido = (function () {
   let letters = [];
   let readSet = new Set();
   let searchFilter = null;
+  let secretUnlocked = false;
   let hoveredId = '';
   let activeId = '';
   let focusedDomId = '';
@@ -664,18 +665,18 @@ window.Aido = (function () {
 
     const ww = small ? Math.min(236, w - 24) : 244;
     const wh = focusNode.deck ? (focusNode.deck.length > 34 ? 114 : 92) : 56;
-    const gap = 18;
+    const gap = 32;
     const padX = small ? 12 : 20;
     const padTop = 58;
     const padBot = small ? 118 : 108;
 
     const candidates = [
-      { x: focusProj.sx + gap, y: focusProj.sy + gap * 0.6 },                 // right-down
-      { x: focusProj.sx - ww - gap, y: focusProj.sy + gap * 0.6 },            // left-down
-      { x: focusProj.sx + gap, y: focusProj.sy - wh - gap * 0.6 },            // right-up
-      { x: focusProj.sx - ww - gap, y: focusProj.sy - wh - gap * 0.6 },       // left-up
-      { x: focusProj.sx + gap + 14, y: focusProj.sy - wh * 0.5 },             // right-mid
-      { x: focusProj.sx - ww - gap - 14, y: focusProj.sy - wh * 0.5 },        // left-mid
+      { x: focusProj.sx + gap, y: focusProj.sy + gap * 0.85 },                 // right-down
+      { x: focusProj.sx - ww - gap, y: focusProj.sy + gap * 0.85 },            // left-down
+      { x: focusProj.sx + gap, y: focusProj.sy - wh - gap * 0.72 },            // right-up
+      { x: focusProj.sx - ww - gap, y: focusProj.sy - wh - gap * 0.72 },       // left-up
+      { x: focusProj.sx + gap + 18, y: focusProj.sy - wh * 0.5 },              // right-mid
+      { x: focusProj.sx - ww - gap - 18, y: focusProj.sy - wh * 0.5 },         // left-mid
     ];
 
     let best = null, bestScore = 1e12;
@@ -684,24 +685,26 @@ window.Aido = (function () {
       const x0 = clamp(c.x, padX, Math.max(padX, w - ww - padX));
       const y0 = clamp(c.y, padTop, Math.max(padTop, h - wh - padBot));
       const x1 = x0 + ww, y1 = y0 + wh;
-      let score = i * 2; // slight natural preference order
+      let score = i * 2;
 
-      // Penalize clamping offset from ideal position
       score += (Math.abs(x0 - c.x) + Math.abs(y0 - c.y)) * 1.4;
-      // Huge penalty for touching focus label itself
-      if (focusRect && x0 < focusRect.x1 + 8 && x1 > focusRect.x0 - 8 && y0 < focusRect.y1 + 8 && y1 > focusRect.y0 - 8) {
-        score += 5000;
+      // Hard penalty for touching focus label box OR focus star core
+      if (focusRect && x0 < focusRect.x1 + 14 && x1 > focusRect.x0 - 14 && y0 < focusRect.y1 + 14 && y1 > focusRect.y0 - 14) {
+        score += 8000;
+      }
+      if (focusProj.sx >= x0 - 18 && focusProj.sx <= x1 + 18 && focusProj.sy >= y0 - 18 && focusProj.sy <= y1 + 18) {
+        score += 8000;
       }
       // Huge penalty for intruding on Aido's Sanctuary Ellipse
-      if (rectOverlapsEllipse(x0, y0, x1, y1, sanctuary, 10)) {
-        score += 3600;
+      if (rectOverlapsEllipse(x0, y0, x1, y1, sanctuary, 12)) {
+        score += 4000;
       }
-      // Penalize covering ANY nearby visible star dot so next hover is never blocked!
+      // Penalize covering ANY nearby visible star dot
       for (let j = 0; j < projList.length; j++) {
         const p = projList[j];
         if (p.vis < 0.18 || p.node.id === focusNode.id) continue;
-        if (p.sx >= x0 - 16 && p.sx <= x1 + 16 && p.sy >= y0 - 16 && p.sy <= y1 + 16) {
-          score += 900 * p.vis;
+        if (p.sx >= x0 - 18 && p.sx <= x1 + 18 && p.sy >= y0 - 18 && p.sy <= y1 + 18) {
+          score += 950 * p.vis;
         }
       }
       if (score < bestScore) { bestScore = score; best = { x0, y0, x1, y1 }; }
@@ -965,13 +968,21 @@ window.Aido = (function () {
     for (let i = 0; i < nodes.length; i++) {
       const n = nodes[i];
       const pr = projectNode(n, zoom, unit);
+      // Hidden unlisted zero-draft star only emerges when unlocked OR tau < 0.03 / tau > 0.93 (before start / after end!)
+      if (n.unlisted && !secretUnlocked && tau >= 0.03 && tau <= 0.93) {
+        const pHidden = { sx: pr.sx, sy: pr.sy, depthK: pr.depthK, vis: 0, isSrc: false, isLinked: false, isHit: false, inSanc: false, node: n, showLabel: false, labelRect: null };
+        projMap.set(n.id, pHidden);
+        projList.push(pHidden);
+        continue;
+      }
       const dTau = Math.abs(n.tau - tau);
       let phaseVis = 1 - smoothstep(0.09, 0.34, dTau);
-      if (n.group === 'core') phaseVis = Math.max(0.46, phaseVis);
+      if (n.unlisted) phaseVis = secretUnlocked ? Math.max(0.88, phaseVis) : Math.max(smoothstep(0.93, 0.99, tau), 1 - smoothstep(0.0, 0.03, tau));
+      else if (n.group === 'core') phaseVis = Math.max(0.46, phaseVis);
       else phaseVis = Math.max(0.17, phaseVis);
 
       const inSanc = sanctuary.active && pointInEllipse(pr.sx, pr.sy, sanctuary, 6);
-      let vis = mix(n.group === 'core' ? 0.36 : 0.20, phaseVis, entryFade);
+      let vis = mix(n.group === 'core' ? 0.36 : (n.unlisted ? 0.85 : 0.20), phaseVis, entryFade);
       const isSrc = n.id === activeFocus;
       const isLinked = !!(focusLinks && focusLinks.has(n.id));
       const isHit = !searchFilter || searchFilter.has(n.id);
@@ -995,7 +1006,7 @@ window.Aido = (function () {
     for (let i = 0; i < linksList.length; i++) {
       const e = linksList[i];
       const pa = projMap.get(e.a), pb = projMap.get(e.b);
-      if (!pa || !pb) continue;
+      if (!pa || !pb || pa.vis < 0.01 || pb.vis < 0.01) continue;
       const touchesFocus = activeFocus && (e.a === activeFocus || e.b === activeFocus);
       const bothMatch = searchFilter && pa.isHit && pb.isHit;
 
@@ -1805,6 +1816,10 @@ window.Aido = (function () {
       if (mode === 'atlas') wake();
     },
     setReadSet(arr) { readSet = new Set(arr || []); if (mode === 'atlas') paint(); },
+    setSecretUnlocked(on) {
+      secretUnlocked = !!on;
+      if (mode === 'atlas') { paint(); wake(); }
+    },
     setSearchFilter(ids) {
       searchFilter = ids ? new Set(ids) : null;
       if (searchFilter && mode === 'atlas' && tgtZ < 0.34) tgtZ = 0.38;
@@ -1917,6 +1932,7 @@ window.Aido = (function () {
         camZ,
         heroStrength: lastHeroStrength,
         hoveredId,
+        secretUnlocked,
         readingSleepReady,
         sanctuary: { ...lastSanctuary },
         whisperRect: lastWhisperRect ? { ...lastWhisperRect } : null,

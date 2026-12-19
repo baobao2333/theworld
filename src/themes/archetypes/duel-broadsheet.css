@@ -3,23 +3,23 @@
    雨夜号外与动作切分卷：高对比斜切银锋光线、动势错位节拍与锐利墨韵
    ========================================================================== */
 
-[data-archetype="duel-broadsheet"] {
+.article.work[data-archetype="duel-broadsheet"] {
   --t-accent: #e0e8f5;
   --t-accent-2: #e6b87a;
   --t-accent-alert: #d87a8c;
   --t-edge-glow: rgba(210, 224, 248, 0.11);
-  --t-measure: 38em;
+  --t-measure: 42em;
   --wash-x: 40%;
   --wash-y: 26%;
 }
-body:not(.dark) [data-archetype="duel-broadsheet"] {
+body:not(.dark) .article.work[data-archetype="duel-broadsheet"] {
   --t-accent: #1d2638;
   --t-accent-2: #8a561a;
   --t-accent-alert: #8f2a42;
   --t-edge-glow: rgba(29, 38, 56, 0.09);
 }
 
-[data-archetype="duel-broadsheet"]::after {
+.article.work[data-archetype="duel-broadsheet"]::after {
   content: "";
   position: absolute;
   top: 0;

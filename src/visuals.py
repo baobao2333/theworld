@@ -489,11 +489,24 @@ STORY_PLATES = {
     "airfield": ("assets/web/plates/airfield.webp", "浮空列岛", "center 46%"),
     "curtain": ("assets/web/plates/theatre.webp", "灰幕城红绒剧院", "center 50%"),
     "scissor": ("assets/web/plates/scissor.webp", "时间之外 · 钟楼雨城零点五十九分", "center 42%"),
-    "chalk": ("assets/web/plates/tailor.webp", "2019.09 · 北榆中学备课夹页", "center 48%"),
-    "postcard": ("assets/web/plates/rainstop.webp", "2039.11 · 雾崖夜雨与葱油拌面小票", "center 50%"),
-    "chart": ("assets/web/plates/harbor_boat.webp", "2168.11 · 沧连浅水湾夜班海图", "center 52%"),
-    "lexicon": ("assets/web/plates/archive_desk.webp", "19842.06 · STC-DH 年度低权重词项核定卷", "center 48%"),
-    "surveyor": ("assets/web/plates/misha_sails.webp", "38910.04 · 东域第七测绘站月报", "center 50%"),
+    "chalk": ("assets/web/plates/chalk_uniform.webp", "2019.09 · 北榆三中备课夹页与缝纫台", "center 48%"),
+    "postcard": ("assets/web/plates/postcard_mist.webp", "2039.11 · 雾崖夜雨与葱油拌面摊", "center 50%"),
+    "chart": ("assets/web/plates/chart_qiaocen.webp", "2168.11 · 沧连浅水湾夜班观测台", "center 52%"),
+    "lexicon": ("assets/web/plates/lexicon_archive.webp", "19842.06 · STC-DH 典籍锁档案大厅", "center 48%"),
+    "surveyor": ("assets/web/plates/surveyor_basin.webp", "38910.04 · 东域第七测绘站低休谟盆地", "center 50%"),
+    "unlisted-1081": ("assets/web/plates/radio_thursday.webp", "公元 40353.03.30 · 北榆阁楼旧收音机", "center 48%"),
+}
+
+# Exclusive top feathered banners for core dossiers (eliminates repetitive old images!)
+DOSSIER_BANNERS = {
+    "doc-001": ("assets/web/plates/doc001_memorial.webp", "2089 · 北榆夜航改衣铺二楼阁楼封存实录", "center 46%"),
+    "doc-002": ("assets/web/plates/doc002_ning_chamber.webp", "河皋光学观测厅 · 108 + 1 次记忆柱阵列", "center 45%"),
+    "doc-004": ("assets/web/plates/homecoming.webp", "31017.09.06 · 沧连第三泊位海港与倒置冰港", "center 50%"),
+    "doc-005": ("assets/web/plates/doc005_eclipse_anchor.webp", "40237 · 黑镜海面银环日蚀与校订锚碑", "center 46%"),
+    "doc-008": ("assets/web/plates/nextstop_array.webp", "深空暗礁无源机械浮标阵 · 下一站网", "center 48%"),
+    "doc-010": ("assets/web/plates/lexicon_archive.webp", "东寰星海典籍锁路由字库档案厅", "center 48%"),
+    "doc-011": ("assets/web/plates/doc005_eclipse_anchor.webp", "三代原生现实扭曲者断代光谱碑", "center 48%"),
+    "doc-012": ("assets/web/plates/radio_thursday.webp", "西垣老街周四夜半波段晶体管收音机", "center 48%"),
 }
 
 # 12-star astrolabe ring (30° exact spacing, r=45.5% cleanly outside orbit)
@@ -1641,29 +1654,57 @@ def render_bespoke_artifact(code, idx=0):
 
     if code == "doc-001":
         if idx == 0:
-            path_d = "M24 72 L96 64 L172 48 L244 38 L302 22 L348 82"
-            cap = "2003 — 2089 休谟记录曲线（16 岁停滞 · 2076 突变 · 2089 归零）"
-            stroke = "#6f4e37"
+            # Fixed descending decay curve: 0h top-left 108 Hm (y=16) -> 3.3h 95.0 Hm (y=64) -> flat across 336h!
+            path_d = "M24 16 C42 18, 52 58, 76 64 L352 64"
+            stroke = "#7a4f32"
             txt_c = "#4a3e33"
+            cap = "2089 封存后 336h 康德衰减曲线（108 → 3.3h 平齐 95.0 Hm → 恒定）"
+            dots = f'<circle cx="24" cy="16" r="3" fill="{stroke}"/><circle cx="76" cy="64" r="3" fill="{stroke}"/><circle cx="352" cy="64" r="3" fill="{stroke}"/>'
+            labels = (
+                f'<text x="18" y="88" fill="{txt_c}" font-size="8.5" font-family="monospace">0h (108)</text>'
+                f'<text x="64" y="88" fill="{txt_c}" font-size="8.5" font-family="monospace">3.3h</text>'
+                f'<text x="186" y="88" fill="{txt_c}" font-size="8.5" font-family="monospace">216h</text>'
+                f'<text x="326" y="88" fill="{txt_c}" font-size="8.5" font-family="monospace">336h (95.0)</text>'
+            )
+            floorplan = """
+<div class="artifact-panel artifact-floorplan">
+  <span class="casechart-cap">EETO-001-A · 夜航二楼阁楼测绘简图</span>
+  <svg viewBox="0 0 260 112" fill="none" aria-label="夜航改衣铺二楼阁楼平面简图">
+    <rect x="14" y="14" width="232" height="84" stroke="#6f4e37" stroke-opacity=".5" stroke-width="1.2"/>
+    <line x1="14" y1="36" x2="72" y2="36" stroke="#6f4e37" stroke-dasharray="3 3" stroke-opacity=".45"/>
+    <rect x="86" y="10" width="88" height="8" fill="#7a4f32" fill-opacity=".28" stroke="#7a4f32"/>
+    <text x="98" y="30" fill="#4a3e33" font-size="8" font-family="sans-serif">窗台（未锁）</text>
+    <rect x="180" y="54" width="54" height="32" stroke="#6f4e37" stroke-opacity=".55"/>
+    <text x="187" y="73" fill="#4a3e33" font-size="7.5" font-family="sans-serif">缝纫台</text>
+    <rect x="26" y="62" width="44" height="24" stroke="#963830" stroke-dasharray="2 2"/>
+    <text x="31" y="77" fill="#963830" font-size="7" font-family="monospace">暗格</text>
+  </svg>
+</div>"""
+            return f"""
+<div class="artifact-dual-pair">
+  <div class="artifact-panel artifact-casechart">
+    <span class="casechart-cap">{cap}</span>
+    <svg viewBox="0 0 380 96" fill="none" aria-label="休谟衰减曲线：从 108 Hm 陡降至 95.0 Hm 后保持平直">
+      <line x1="20" y1="64" x2="360" y2="64" stroke="{txt_c}" stroke-opacity=".28" stroke-dasharray="3 4" stroke-width="1"/>
+      <text x="292" y="58" fill="{txt_c}" fill-opacity=".55" font-size="8" font-family="monospace">95.0 Hm</text>
+      <path d="{path_d}" stroke="{stroke}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      {dots}
+      {labels}
+    </svg>
+  </div>
+  {floorplan}
+</div>"""
         else:
-            path_d = "M24 58 L140 58 L220 34 L348 34"
-            cap = "40353 重构态恒定带：120 ± 3 Hm"
-            stroke = "#f0b5d8"
-            txt_c = "#cad2e2"
-        return f"""
+            return """
 <div class="artifact-panel artifact-casechart">
-  <span class="casechart-cap">{'2089 封存后 336h 康德衰减曲线（108 → 95.0 Hm）' if idx == 0 else '40353 重构态恒定带：120 ± 3 Hm'}</span>
-  <svg viewBox="0 0 380 96" fill="none" aria-label="休谟衰减与自稳记录折线">
-    <line x1="20" y1="78" x2="360" y2="78" stroke="{txt_c}" stroke-opacity=".22" stroke-width="1"/>
-    <line x1="20" y1="42" x2="360" y2="42" stroke="{txt_c}" stroke-opacity=".18" stroke-dasharray="3 4" stroke-width="1"/>
-    <path d="{path_d}" stroke="{stroke}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-    <circle cx="96" cy="64" r="3" fill="{stroke}"/>
-    <circle cx="244" cy="38" r="3" fill="{stroke}"/>
-    <circle cx="348" cy="{82 if idx == 0 else 34}" r="3.5" fill="{stroke}"/>
-    <text x="18" y="92" fill="{txt_c}" font-size="9" font-family="monospace">{'0h' if idx == 0 else '2003'}</text>
-    <text x="86" y="92" fill="{txt_c}" font-size="9" font-family="monospace">{'72h' if idx == 0 else '2019'}</text>
-    <text x="232" y="92" fill="{txt_c}" font-size="9" font-family="monospace">{'216h' if idx == 0 else '2076'}</text>
-    <text x="328" y="92" fill="{txt_c}" font-size="9" font-family="monospace">{'336h' if idx == 0 else '40353'}</text>
+  <span class="casechart-cap">40353 重构态恒定带：120 ± 3 Hm</span>
+  <svg viewBox="0 0 380 96" fill="none" aria-label="重构态恒定曲线">
+    <line x1="20" y1="64" x2="360" y2="64" stroke="#cad2e2" stroke-opacity=".22" stroke-dasharray="3 4" stroke-width="1"/>
+    <path d="M24 58 L140 58 L220 28 L352 28" stroke="#f0b5d8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="220" cy="28" r="3" fill="#f0b5d8"/><circle cx="352" cy="28" r="3.5" fill="#f0b5d8"/>
+    <text x="18" y="88" fill="#cad2e2" font-size="8.5" font-family="monospace">2003</text>
+    <text x="128" y="88" fill="#cad2e2" font-size="8.5" font-family="monospace">2089</text>
+    <text x="210" y="88" fill="#cad2e2" font-size="8.5" font-family="monospace">40353</text>
   </svg>
 </div>"""
 
@@ -1671,7 +1712,7 @@ def render_bespoke_artifact(code, idx=0):
         cells = []
         for i in range(1, 110):
             if i == 109:
-                cells.append('<i class="dm-cell dm-outlier" title="#109 · 自发另约次日九点"></i>')
+                cells.append('<button type="button" class="dm-cell dm-outlier" data-clue="f1" title="#109 · 未优化的保留项（点击查看底注）"></button>')
             elif i <= 104:
                 cells.append('<i class="dm-cell dm-pass" title="对照组 · 通过盲测并复述永生"></i>')
             else:
@@ -1680,17 +1721,25 @@ def render_bespoke_artifact(code, idx=0):
 <div class="artifact-panel artifact-diffmatrix" aria-label="1 次原案与 108 次平行对照组矩阵">
   <div class="dm-head">
     <span class="ui-tag">1 + 108 = 109 次运行状态矩阵</span>
-    <span class="dm-legend"><b>104</b> 盲测通过 · <b>4</b> 未通过 · <em class="dm-key">1</em> 另约次日九点</span>
+    <span class="dm-legend"><b>104</b> 盲测通过 · <b>4</b> 未通过 · <em class="dm-key">1</em> 未被优化掉的孤例（点击金格）</span>
   </div>
-  <div class="dm-grid" role="img" aria-label="109 格对照矩阵，仅最后一格高亮为金琥珀色">{''.join(cells)}</div>
+  <div class="dm-grid" role="group" aria-label="109 格对照矩阵">{''.join(cells)}</div>
+  <p class="dm-outlier-note">审计附注：<span class="unreliable-mut" data-orig="第 109 次运行已按常规流程封存归档，未见人工干预痕迹。" data-mut="第 109 次运行存在一次未署名的人工保留标记（注：这行字在您翻过修订卷后已悄悄浮现）。">第 109 次运行已按常规流程封存归档，未见人工干预痕迹。</span></p>
 </div>"""
 
     if code == "doc-004":
         return """
 <div class="artifact-panel artifact-seamhorizon" aria-hidden="true">
   <div class="sh-upper"><span>+1.00g</span><span>海港第三泊位 · 降雨倾盆</span><span>XK-31017 // UPPER</span></div>
-  <div class="sh-cut"><span>0.00g 白缝裂隙</span></div>
+  <div class="sh-cut"><span>0.00g 白缝剪切面</span></div>
   <div class="sh-lower"><span>-1.00g</span><span>冰港第三泊位 · 白雪不落</span><span>INVERTED // LOWER</span></div>
+  <svg class="sh-vectors" viewBox="0 0 640 52" fill="none" aria-hidden="true">
+    <path d="M120 4 V20 M116 15 L120 20 L124 15 M320 4 V20 M316 15 L320 20 L324 15 M520 4 V20 M516 15 L520 20 L524 15" stroke="#f29aa4" stroke-width="1.2"/>
+    <line x1="20" y1="26" x2="620" y2="26" stroke="rgba(255,255,255,.45)" stroke-dasharray="6 6" stroke-width="1"/>
+    <path d="M120 48 V32 M116 37 L120 32 L124 37 M320 48 V32 M316 37 L320 32 L324 37 M520 48 V32 M516 37 L520 32 L524 37" stroke="#8ecaf8" stroke-width="1.2"/>
+    <text x="132" y="16" fill="rgba(242,154,164,.75)" font-size="8.5" font-family="monospace">水压 ↓ +1.00g</text>
+    <text x="334" y="42" fill="rgba(142,202,248,.75)" font-size="8.5" font-family="monospace">倒悬锚索 ↑ -1.00g</text>
+  </svg>
 </div>"""
 
     if code == "doc-012":
@@ -1705,21 +1754,25 @@ def render_bespoke_artifact(code, idx=0):
   <div class="radio-bands" role="group" aria-label="调谐频段切换">
     <button type="button" class="band-chip{' is-active' if idx == 0 else ''}" data-band="1078">1078 kHz · 早点声</button>
     <button type="button" class="band-chip{' is-active' if idx == 1 else ''}" data-band="1081">1081 kHz · 冰港雾笛</button>
+    <button type="button" class="band-chip band-secret" data-band="1081.4" data-unlock-secret="unlisted-1081">1081.4 kHz · 试音余痕</button>
   </div>
-  <svg viewBox="0 0 340 66" fill="none" role="img" aria-label="模拟收音机调谐频段盘 531 至 1602 千赫">
+  <svg viewBox="0 0 340 72" fill="none" role="img" aria-label="模拟收音机调谐频段盘 531 至 1602 千赫与双载波频谱包络">
+    <path d="M20 42 L152 42 Q173 14 190 42 Q206 20 220 42 L320 42" stroke="rgba(118,216,238,.28)" stroke-width="1.2"/>
     <line x1="20" y1="42" x2="320" y2="42" stroke="rgba(232,184,114,.32)" stroke-width="1"/>
     {''.join(ticks)}
     <line x1="173" y1="14" x2="173" y2="54" stroke="#f2be6e" stroke-width="2.2"/>
-    <text x="140" y="11" fill="#f2be6e" font-size="9" font-family="monospace">1078 kHz</text>
+    <text x="136" y="11" fill="#f2be6e" font-size="8.5" font-family="monospace">1078 kHz</text>
     {second_needle}
-    <text x="16" y="60" fill="rgba(235,231,222,.48)" font-size="8.5" font-family="monospace">531</text>
-    <text x="155" y="60" fill="rgba(235,231,222,.48)" font-size="8.5" font-family="monospace">1078</text>
-    <text x="292" y="60" fill="rgba(235,231,222,.48)" font-size="8.5" font-family="monospace">1602 kHz</text>
+    <line x1="214" y1="24" x2="214" y2="48" stroke="#f4cf88" stroke-opacity=".55" stroke-width="1" stroke-dasharray="2 2"/>
+    <text x="16" y="62" fill="rgba(235,231,222,.48)" font-size="8.5" font-family="monospace">531</text>
+    <text x="155" y="62" fill="rgba(235,231,222,.48)" font-size="8.5" font-family="monospace">1078</text>
+    <text x="292" y="62" fill="rgba(235,231,222,.48)" font-size="8.5" font-family="monospace">1602 kHz</text>
   </svg>
   <div class="radio-reels" aria-hidden="true">
     <span>○ 14 min 磁带</span>
     <span>{'○ 40353.04 双载波' if idx else '○ 周四限电夜'}</span>
   </div>
+  <a class="secret-carrier-link" href="#unlisted-1081" hidden>翻阅零号底稿：在第一扇窗之前，与最后一页之后 →</a>
 </div>"""
 
     if code == "chalk":
@@ -1735,15 +1788,32 @@ def render_bespoke_artifact(code, idx=0):
 
     if code == "postcard":
         return """
-<div class="artifact-panel artifact-postcard-wrap">
-  <div class="artifact-postmark" aria-hidden="true">
-    <svg viewBox="0 0 180 64" fill="none">
-      <circle cx="42" cy="32" r="22" stroke="#8b3f2f" stroke-opacity=".7" stroke-width="1.2"/>
-      <circle cx="42" cy="32" r="18" stroke="#8b3f2f" stroke-opacity=".44" stroke-width="0.8"/>
-      <text x="27" y="30" fill="#8b3f2f" font-size="8" font-family="serif">雾崖</text>
-      <text x="23" y="42" fill="#8b3f2f" font-size="7" font-family="monospace">2039.11</text>
-      <path d="M72 22 Q94 14 116 22 T160 22 M72 32 Q94 24 116 32 T160 32 M72 42 Q94 34 116 42 T160 42" stroke="#8b3f2f" stroke-opacity=".44" stroke-width="1"/>
-    </svg>
+<div class="artifact-panel artifact-postcard-wrap pc-card-shell" data-flip-card="postcard">
+  <div class="pc-face-front">
+    <div class="artifact-postmark" aria-hidden="true">
+      <svg viewBox="0 0 180 64" fill="none">
+        <circle cx="42" cy="32" r="22" stroke="#8b3f2f" stroke-opacity=".7" stroke-width="1.2"/>
+        <circle cx="42" cy="32" r="18" stroke="#8b3f2f" stroke-opacity=".44" stroke-width="0.8"/>
+        <text x="27" y="30" fill="#8b3f2f" font-size="8" font-family="serif">雾崖</text>
+        <text x="23" y="42" fill="#8b3f2f" font-size="7" font-family="monospace">2039.11</text>
+        <path d="M72 22 Q94 14 116 22 T160 22 M72 32 Q94 24 116 32 T160 32 M72 42 Q94 34 116 42 T160 42" stroke="#8b3f2f" stroke-opacity=".44" stroke-width="1"/>
+      </svg>
+    </div>
+    <p class="pc-caption">正面 · 雾崖夜雨老李面庄 · 晚八点十七分</p>
+  </div>
+  <div class="pc-face-back">
+    <div class="pc-back-grid">
+      <div>
+        <p><del>以后别这么快挂电话</del></p>
+        <p><del>葱油拌面放凉了不好吃</del></p>
+        <p>今天风很大。到站了发我一条就行。</p>
+      </div>
+      <div class="pc-addr">
+        <div>收：北榆 · 夜航改衣铺</div>
+        <div>寄：雾崖车站邮筒 · 2039.11</div>
+        <div>邮戳：平信（未挂号）</div>
+      </div>
+    </div>
   </div>
   <button type="button" class="pc-flip-btn" data-flip="postcard">翻看背面邮戳 / 划改栏</button>
 </div>"""
@@ -1751,9 +1821,9 @@ def render_bespoke_artifact(code, idx=0):
     if code == "lexicon":
         return """
 <div class="artifact-panel artifact-formchecks" role="group" aria-label="词项核减复核清单">
-  <button type="button" class="lex-check" data-check="lex-1"><span class="lc-box" aria-hidden="true"></span><span>核验主干路由频次 &lt; 0.0002</span></button>
-  <button type="button" class="lex-check" data-check="lex-2"><span class="lc-box" aria-hidden="true"></span><span>三年复议期满 · 维持驳回</span></button>
-  <button type="button" class="lex-check" data-check="lex-3"><span class="lc-box" aria-hidden="true"></span><span>归入低权重销毁回执 #19842</span></button>
+  <button type="button" class="lex-check" data-check="lex-1"><span class="lc-box" aria-hidden="true"></span><span>核验主干路由频次 &lt; 0.0002（锅巴）</span><em class="lc-residue">“外婆：锅巴在灶上，火关小一点。”</em></button>
+  <button type="button" class="lex-check" data-check="lex-2"><span class="lc-box" aria-hidden="true"></span><span>三年复议期满 · 维持驳回（凉面）</span><em class="lc-residue">“凉面放坨了，下次别挂电话这么快。”</em></button>
+  <button type="button" class="lex-check" data-check="lex-3"><span class="lc-box" aria-hidden="true"></span><span>归入低权重销毁回执 #19842（裤脚）</span><em class="lc-residue">“裤脚没短，那就先别拆那条红线。”</em></button>
 </div>"""
 
     if code in ("hearing", "empty"):

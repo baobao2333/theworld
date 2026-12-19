@@ -5,7 +5,7 @@
   --t-edge-glow: rgba(20, 62, 86, 0.22);
   --wash-x: 34%;
   --wash-y: 30%;
-  --t-measure: 36em;
+  --t-measure: 43em;
   max-width: min(1460px, 100vw);
 }
 body:not(.dark) .article.work[data-theme="chart"] {

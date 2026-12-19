@@ -81,7 +81,7 @@ body:not(.dark) .article.work[data-theme="doc-004"] .sh-lower { color: #194b72; 
 }
 @media (min-width: 980px) {
   .article.work[data-theme="doc-004"] .prose {
-    column-count: 2;
+    max-width: none; column-count: 2;
     column-gap: clamp(32px, 4vw, 60px);
     column-rule: 1px solid rgba(255, 255, 255, 0.1);
   }

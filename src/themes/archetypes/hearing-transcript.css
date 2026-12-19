@@ -3,7 +3,7 @@
    听证会与录音笔录时间轴：左侧纵向细音轨脊线、等宽时间戳、发言人色丝与磁带停顿
    ========================================================================== */
 
-[data-archetype="hearing-transcript"] {
+.article.work[data-archetype="hearing-transcript"] {
   --t-accent: #9cc1de;
   --t-accent-2: #d8c7a3;
   --t-edge-glow: rgba(156, 193, 222, 0.09);
@@ -11,7 +11,7 @@
   --wash-x: 18%;
   --wash-y: 24%;
 }
-body:not(.dark) [data-archetype="hearing-transcript"] {
+body:not(.dark) .article.work[data-archetype="hearing-transcript"] {
   --t-accent: #275375;
   --t-accent-2: #7b5d2b;
   --t-edge-glow: rgba(39, 83, 117, 0.08);

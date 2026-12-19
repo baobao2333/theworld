@@ -5,7 +5,7 @@
   --t-edge-glow: rgba(214,196,154, 0.11);
   --wash-x: 62%;
   --wash-y: 30%;
-  --t-measure: 34em;
+  --t-measure: 43em;
 }
 body:not(.dark) .article.work[data-theme="scrap"] {
   --t-accent: #6e582e;

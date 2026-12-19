@@ -61,7 +61,7 @@ body:not(.dark) .article.work[data-theme="doc-002"] .artifact-diffmatrix {
 }
 @media (min-width: 980px) {
   .article.work[data-theme="doc-002"] .prose {
-    column-count: 2;
+    max-width: none; column-count: 2;
     column-gap: clamp(32px, 4vw, 56px);
     column-rule: 1px solid rgba(130, 216, 242, 0.12);
     font-size: 15px;

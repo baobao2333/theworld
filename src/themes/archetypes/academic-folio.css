@@ -3,7 +3,7 @@
    学术论文与双栏注脚：宋体衬线、宽屏双栏排印、首字下沉、右侧悬注与清爽三线无框表
    ========================================================================== */
 
-[data-archetype="academic-folio"] {
+.article.work[data-archetype="academic-folio"] {
   --t-accent: #d8c29d;
   --t-accent-2: #9dbde0;
   --t-edge-glow: rgba(216, 194, 157, 0.09);
@@ -11,7 +11,7 @@
   --wash-x: 52%;
   --wash-y: 12%;
 }
-body:not(.dark) [data-archetype="academic-folio"] {
+body:not(.dark) .article.work[data-archetype="academic-folio"] {
   --t-accent: #735424;
   --t-accent-2: #244f73;
   --t-edge-glow: rgba(115, 84, 36, 0.07);

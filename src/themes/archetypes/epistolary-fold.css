@@ -3,15 +3,15 @@
    旧手写信笺与折痕墨渍：温润棉纸晕影、水平折痕柔光、邮戳微倾与抒情宋体
    ========================================================================== */
 
-[data-archetype="epistolary-fold"] {
+.article.work[data-archetype="epistolary-fold"] {
   --t-accent: #e9c998;
   --t-accent-2: #b9cde6;
   --t-edge-glow: rgba(233, 201, 152, 0.1);
-  --t-measure: 33em;
+  --t-measure: 42em;
   --wash-x: 42%;
   --wash-y: 30%;
 }
-body:not(.dark) [data-archetype="epistolary-fold"] {
+body:not(.dark) .article.work[data-archetype="epistolary-fold"] {
   --t-accent: #8c5a2b;
   --t-accent-2: #35587a;
   --t-edge-glow: rgba(140, 90, 43, 0.09);

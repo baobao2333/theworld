@@ -3,15 +3,15 @@
    偏轴深夜私语与散文长卷：极窄亲密阅读轴、大片留白呼应窗外夜色、温暖灯晕与呼吸停顿
    ========================================================================== */
 
-[data-archetype="oral-confession"] {
+.article.work[data-archetype="oral-confession"] {
   --t-accent: #e6c696;
   --t-accent-2: #9abfd9;
   --t-edge-glow: rgba(230, 198, 150, 0.08);
-  --t-measure: 31em;
+  --t-measure: 42em;
   --wash-x: 28%;
   --wash-y: 34%;
 }
-body:not(.dark) [data-archetype="oral-confession"] {
+body:not(.dark) .article.work[data-archetype="oral-confession"] {
   --t-accent: #7f5928;
   --t-accent-2: #2b5a7c;
   --t-edge-glow: rgba(127, 89, 40, 0.07);

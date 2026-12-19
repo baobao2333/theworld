@@ -5,6 +5,7 @@
   "two": ["nextstop", "letters", "spider", "summer", "wake", "return", "counter", "seamwar"],
   "shelf2": ["work", "bridge", "hearing", "ashschool", "port", "clipper", "noonblade", "misha", "beacon", "vigil", "redbuoy", "clock", "spelling", "last", "chart", "lexicon", "surveyor"],
   "else": ["bell", "hotel", "airfield", "curtain", "scissor"],
+  "unlisted": ["unlisted-1081"],
   "core_tags": {
     "doc-001": ["EETO-001", "Neutralized → Euclid", "1 级 Dark · 2 级受限 → 4 级绝密", "neutralized"],
     "doc-002": ["EETO-002", "Euclid", "1 级 Dark · 3 级机密 → 4 级绝密", "active"],
@@ -81,7 +82,8 @@
     "hotel": "包包（原作） · Gemini & Codex（重写）",
     "airfield": "包包（原作） · Gemini & Codex（执笔）",
     "curtain": "包包（原作） · Gemini & Codex（执笔）",
-    "scissor": "包包（原作） · Gemini（执笔）"
+    "scissor": "包包（原作） · Gemini（执笔）",
+    "unlisted-1081": "包包（原作） · 拾遗"
   },
   "connection": {
     "hem": "艾朵承接的第三次返工。她在这次委托里试着猜想等她回家的人在干什么。",
@@ -176,7 +178,8 @@
     "hotel": ["bell", "curtain", "scissor", "pocket"],
     "airfield": ["bell", "curtain", "hotel", "scissor"],
     "curtain": ["hotel", "airfield", "bell", "scissor"],
-    "scissor": ["bell", "hotel", "airfield", "curtain"]
+    "scissor": ["bell", "hotel", "airfield", "curtain"],
+    "unlisted-1081": ["doc-012", "doc-001", "doc-002", "window"]
   },
   "offset_see": {
     "doc-001": [

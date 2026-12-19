@@ -3,16 +3,16 @@
    机密观察站档案：冷蓝灰测绘纸晕、紧凑零横线抬头、悬浮纵置休谟标尺、涂黑批注与红戳
    ========================================================================== */
 
-[data-archetype="observatory-dossier"] {
+.article.work[data-archetype="observatory-dossier"] {
   --t-accent: #8dc5df;
   --t-accent-2: #b9dce9;
   --t-accent-alert: #e06c7a;
   --t-edge-glow: rgba(112, 168, 198, 0.12);
-  --t-measure: 40em;
+  --t-measure: 46em;
   --wash-x: 24%;
   --wash-y: 16%;
 }
-body:not(.dark) [data-archetype="observatory-dossier"] {
+body:not(.dark) .article.work[data-archetype="observatory-dossier"] {
   --t-accent: #27586e;
   --t-accent-2: #35677f;
   --t-accent-alert: #9a2f3d;

@@ -748,3 +748,201 @@ body:not(.dark) .redact {
     line-height: 1.82;
   }
 }
+
+/* ==========================================================================
+   Phase 4 · 桌面通用双栏 Sticky 舞台、白底物件微缩章、原画 Banner 与 ARG 暗线原语
+   ========================================================================== */
+
+/* 1. 通用桌面双栏 Grid（彻底修复 35+ 卷侧栏掉底与左侧孤立窄条） */
+@media (min-width: 960px) {
+  .article.work .spread-wrap.spread-right-rail,
+  .article.work .corridor-spread,
+  .article.work .skyline-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(260px, 340px);
+    gap: clamp(28px, 3.6vw, 56px);
+    align-items: start;
+  }
+  .article.work .spread-wrap.spread-left-rail {
+    display: grid;
+    grid-template-columns: minmax(250px, 320px) minmax(0, 1fr);
+    gap: clamp(28px, 3.6vw, 56px);
+    align-items: start;
+  }
+  .article.work .chronicle-split {
+    display: grid;
+    grid-template-columns: minmax(280px, 360px) minmax(0, 1fr);
+    gap: clamp(28px, 3.6vw, 56px);
+    align-items: start;
+  }
+  .article.work .shaft-split {
+    display: grid;
+    grid-template-columns: minmax(210px, 260px) minmax(0, 1fr);
+    gap: clamp(24px, 3.4vw, 52px);
+    align-items: start;
+  }
+  .article.work .spread-rail,
+  .article.work .chronicle-desk,
+  .article.work .shaft-cab {
+    position: sticky;
+    top: 82px;
+  }
+  /* threshold 布局中 spread-main 在左，spread-rail 在右更符合阅读眼动 */
+  .article.work.story-layout-threshold .spread-wrap.spread-left-rail {
+    grid-template-columns: minmax(0, 1fr) minmax(260px, 330px);
+  }
+}
+
+.article.work .threshold-hero .th-bg,
+.article.work .corridor-hero .th-bg,
+.article.work .stage-hero .th-bg,
+.article.work .skyline-hero .th-bg,
+.article.work .duel-hero .th-bg {
+  max-height: 330px;
+  object-fit: cover;
+  margin-bottom: 1.4em;
+}
+
+/* 2. 约束白底物件小图（消灭 pocket 800px 巨型刺眼白块，转为温润微缩纪念章） */
+.article.work .mini-paper,
+.article.work .plate-object,
+.article.work .ex-paper .ex-frame {
+  max-width: 176px !important;
+  margin: 0.6em 0;
+  background: radial-gradient(circle at 50% 50%, rgba(242, 236, 224, 0.85) 38%, rgba(242, 236, 224, 0.16) 66%, transparent 78%) !important;
+  border-radius: 50%;
+  padding: 10px !important;
+}
+.article.work img[src*="crops/"] {
+  max-width: 156px;
+  max-height: 156px;
+  width: auto !important;
+  height: auto !important;
+  object-fit: contain;
+  margin: 0 auto;
+  -webkit-mask-image: radial-gradient(circle at 50% 50%, #fff 54%, rgba(255, 255, 255, 0) 94%);
+  mask-image: radial-gradient(circle at 50% 50%, #fff 54%, rgba(255, 255, 255, 0) 94%);
+}
+.article.work .ex-gallery .ex-tall img[src*="crops/"] {
+  max-width: 290px;
+  max-height: 320px;
+}
+
+/* 3. 全新专属设定原画 Banner（四边羽化直铺首屏，零 blur） & 极淡氛围底图 */
+.article.work .work-banner-art {
+  margin: 0.4em 0 1.6em;
+  position: relative;
+  overflow: hidden;
+  max-width: 100%;
+}
+.article.work .work-banner-art img {
+  display: block;
+  width: 100%;
+  max-height: 290px;
+  object-fit: cover;
+  object-position: center 46%;
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='h' x1='0' x2='1'%3E%3Cstop offset='0' stop-color='%23fff' stop-opacity='0'/%3E%3Cstop offset='.08' stop-color='%23fff' stop-opacity='1'/%3E%3Cstop offset='.92' stop-color='%23fff' stop-opacity='1'/%3E%3Cstop offset='1' stop-color='%23fff' stop-opacity='0'/%3E%3C/linearGradient%3E%3ClinearGradient id='v' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23fff' stop-opacity='0'/%3E%3Cstop offset='.14' stop-color='%23fff' stop-opacity='1'/%3E%3Cstop offset='.82' stop-color='%23fff' stop-opacity='1'/%3E%3Cstop offset='1' stop-color='%23fff' stop-opacity='0'/%3E%3C/linearGradient%3E%3Cmask id='m'%3E%3Crect width='100' height='100' fill='url(%23h)'/%3E%3C/mask%3E%3C/defs%3E%3Crect width='100' height='100' fill='url(%23v)' mask='url(%23m)'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='h' x1='0' x2='1'%3E%3Cstop offset='0' stop-color='%23fff' stop-opacity='0'/%3E%3Cstop offset='.08' stop-color='%23fff' stop-opacity='1'/%3E%3Cstop offset='.92' stop-color='%23fff' stop-opacity='1'/%3E%3Cstop offset='1' stop-color='%23fff' stop-opacity='0'/%3E%3C/linearGradient%3E%3ClinearGradient id='v' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23fff' stop-opacity='0'/%3E%3Cstop offset='.14' stop-color='%23fff' stop-opacity='1'/%3E%3Cstop offset='.82' stop-color='%23fff' stop-opacity='1'/%3E%3Cstop offset='1' stop-color='%23fff' stop-opacity='0'/%3E%3C/linearGradient%3E%3Cmask id='m'%3E%3Crect width='100' height='100' fill='url(%23h)'/%3E%3C/mask%3E%3C/defs%3E%3Crect width='100' height='100' fill='url(%23v)' mask='url(%23m)'/%3E%3C/svg%3E");
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+}
+.article.work .work-banner-art figcaption {
+  margin-top: 0.35em;
+  opacity: 0.72;
+}
+
+/* 4. 纸张器物通用单层四边柔化遮罩（消灭 source-over 顶/底水平硬切边！） */
+.article.work .offset-pane[data-offset-pane="0"].paper-ivory,
+.article.work[data-theme="chalk"] .mirror-shell,
+.article.work[data-theme="postcard"] .mirror-shell,
+.article.work[data-theme="lexicon"] .mirror-shell {
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='h' x1='0' x2='1'%3E%3Cstop offset='0' stop-color='%23fff' stop-opacity='0'/%3E%3Cstop offset='.035' stop-color='%23fff' stop-opacity='1'/%3E%3Cstop offset='.965' stop-color='%23fff' stop-opacity='1'/%3E%3Cstop offset='1' stop-color='%23fff' stop-opacity='0'/%3E%3C/linearGradient%3E%3ClinearGradient id='v' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23fff' stop-opacity='0'/%3E%3Cstop offset='.022' stop-color='%23fff' stop-opacity='1'/%3E%3Cstop offset='.975' stop-color='%23fff' stop-opacity='1'/%3E%3Cstop offset='1' stop-color='%23fff' stop-opacity='0'/%3E%3C/linearGradient%3E%3Cmask id='m'%3E%3Crect width='100' height='100' fill='url(%23h)'/%3E%3C/mask%3E%3C/defs%3E%3Crect width='100' height='100' fill='url(%23v)' mask='url(%23m)'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='h' x1='0' x2='1'%3E%3Cstop offset='0' stop-color='%23fff' stop-opacity='0'/%3E%3Cstop offset='.035' stop-color='%23fff' stop-opacity='1'/%3E%3Cstop offset='.965' stop-color='%23fff' stop-opacity='1'/%3E%3Cstop offset='1' stop-color='%23fff' stop-opacity='0'/%3E%3C/linearGradient%3E%3ClinearGradient id='v' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23fff' stop-opacity='0'/%3E%3Cstop offset='.022' stop-color='%23fff' stop-opacity='1'/%3E%3Cstop offset='.975' stop-color='%23fff' stop-opacity='1'/%3E%3Cstop offset='1' stop-color='%23fff' stop-opacity='0'/%3E%3C/linearGradient%3E%3Cmask id='m'%3E%3Crect width='100' height='100' fill='url(%23h)'/%3E%3C/mask%3E%3C/defs%3E%3Crect width='100' height='100' fill='url(%23v)' mask='url(%23m)'/%3E%3C/svg%3E");
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+}
+
+/* 5. ARG 全局线索：::selection 反白显影隐墨 / 二周目回响 / 隐藏频段链 / 剔除残影 */
+.ghost-ink {
+  margin-top: 1.6em;
+  font-family: var(--t-mono), var(--t-sans);
+  font-size: 0.78rem;
+  line-height: 1.7;
+  color: rgba(235, 231, 222, 0.045);
+  user-select: text;
+  transition: color 0.3s var(--t-ease);
+}
+body:not(.dark) .ghost-ink,
+.paper-ivory .ghost-ink,
+[data-theme="doc-001"] .offset-pane[data-offset-pane="0"] .ghost-ink {
+  color: rgba(36, 31, 26, 0.06);
+}
+.ghost-ink::selection {
+  background: #f2c97a;
+  color: #161822;
+}
+.ghost-ink:hover {
+  color: rgba(235, 231, 222, 0.14);
+}
+.paper-ivory .ghost-ink:hover,
+[data-theme="doc-001"] .offset-pane[data-offset-pane="0"] .ghost-ink:hover {
+  color: rgba(36, 31, 26, 0.18);
+}
+
+.revisit-echo {
+  margin: 1.4em 0 1.2em;
+  padding: 0.65em 1.1em;
+  border-left: 2px solid #f2c97a;
+  background: rgba(242, 201, 122, 0.07);
+  font-family: var(--t-serif);
+  font-size: 0.9rem;
+  color: #f4d99c;
+}
+body:not(.dark) .revisit-echo {
+  color: #7c5218;
+}
+
+.secret-carrier-link {
+  display: inline-block;
+  margin-top: 0.85em;
+  padding: 0.4em 0.9em;
+  font-family: var(--t-mono), var(--t-sans);
+  font-size: 0.8rem;
+  letter-spacing: 0.08em;
+  color: #f6d48a;
+  border-bottom: 1.5px solid #f6d48a;
+  background: rgba(246, 212, 138, 0.09);
+}
+
+.lc-residue {
+  display: block;
+  margin: 0.15em 0 0 1.45em;
+  font-family: var(--t-serif);
+  font-size: 0.78rem;
+  font-style: italic;
+  color: #a6241c;
+  opacity: 0;
+  max-height: 0;
+  overflow: hidden;
+  transition: opacity 0.42s var(--t-ease), max-height 0.42s var(--t-ease);
+}
+.lex-check.is-checked .lc-residue {
+  opacity: 0.9;
+  max-height: 3em;
+}
+.unreliable-mut {
+  border-bottom: 1px dotted rgba(130, 216, 242, 0.35);
+}
+.dm-outlier-note {
+  margin-top: 0.75em;
+  font-family: var(--t-mono), var(--t-sans);
+  font-size: 0.74rem;
+  color: #f4c668;
+}
+.artifact-dual-pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 1.4em 2em;
+  margin: 1em 0 2em;
+  align-items: start;
+}

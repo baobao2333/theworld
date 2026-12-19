@@ -3,15 +3,15 @@
    破碎梦境散落排版：大留白让 4D 星海直接透出字间，段落随呼吸错位漂浮
    ========================================================================== */
 
-[data-archetype="dream-scatter"] {
+.article.work[data-archetype="dream-scatter"] {
   --t-accent: #f0b5d8;
   --t-accent-2: #9ad2ff;
   --t-edge-glow: rgba(154, 210, 255, 0.11);
-  --t-measure: 30em;
+  --t-measure: 44em;
   --wash-x: 56%;
   --wash-y: 42%;
 }
-body:not(.dark) [data-archetype="dream-scatter"] {
+body:not(.dark) .article.work[data-archetype="dream-scatter"] {
   --t-accent: #8f3c68;
   --t-accent-2: #245c88;
   --t-edge-glow: rgba(143, 60, 104, 0.07);
@@ -22,27 +22,27 @@ body:not(.dark) [data-archetype="dream-scatter"] {
   font-size: clamp(16.5px, 1.25vw, 19.5px);
   line-height: 2.12;
   letter-spacing: 0.03em;
-  max-width: 48em;
+  max-width: 56em;
 }
 [data-archetype="dream-scatter"] .prose > p {
-  max-width: 28em;
+  max-width: 42em;
   transition: transform 0.6s var(--t-ease);
 }
 [data-archetype="dream-scatter"] .prose > p:nth-of-type(5n + 2) {
-  margin-left: clamp(0px, 8vw, 118px);
+  margin-left: clamp(0px, 2vw, 28px);
 }
 [data-archetype="dream-scatter"] .prose > p:nth-of-type(5n + 3) {
-  margin-left: clamp(0px, 3vw, 44px);
+  margin-left: clamp(0px, 1vw, 14px);
 }
 [data-archetype="dream-scatter"] .prose > p:nth-of-type(5n + 4) {
-  margin-left: clamp(0px, 12vw, 168px);
+  margin-left: clamp(0px, 3vw, 40px);
 }
 [data-archetype="dream-scatter"] .prose > p:nth-of-type(5n + 5) {
   margin-left: clamp(0px, 1.5vw, 22px);
 }
 [data-archetype="dream-scatter"] .prose > blockquote {
   margin-left: clamp(0px, 6vw, 84px);
-  max-width: 26em;
+  max-width: 40em;
   border-left-color: color-mix(in srgb, var(--t-accent) 44%, transparent);
 }
 [data-archetype="dream-scatter"] .prose > p + p {

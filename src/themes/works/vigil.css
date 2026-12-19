@@ -5,7 +5,7 @@
   --t-edge-glow: rgba(140,192,216, 0.11);
   --wash-x: 22%;
   --wash-y: 26%;
-  --t-measure: 38em;
+  --t-measure: 43em;
 }
 body:not(.dark) .article.work[data-theme="vigil"] {
   --t-accent: #20546e;

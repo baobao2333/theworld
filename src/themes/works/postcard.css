@@ -1,24 +1,38 @@
-/* Work theme · postcard (2039.11 雾崖那碗凉面 · 横向暖卡明信片 + 锯齿邮戳) */
+/* Work theme · postcard (2039.11 雾崖那碗凉面 · 单层暖卡纸 + 真·正反面明信片翻转 + 热敏小票) */
 .article.work[data-theme="postcard"] {
   --t-ink: #2b231d;
   --t-ink-soft: rgba(43, 35, 29, 0.78);
-  --t-ink-faint: rgba(43, 35, 29, 0.5);
+  --t-ink-faint: rgba(43, 35, 29, 0.52);
   --t-accent: #8f4e22;
   --t-accent-2: #9c3424;
   --t-surface-rgb: 239, 230, 214;
-  --t-edge-glow: rgba(232, 185, 130, 0.14);
+  --t-edge-glow: rgba(232, 185, 130, 0.12);
   --wash-x: 52%;
   --wash-y: 30%;
-  --t-measure: 36em;
-  max-width: min(1220px, 100vw);
+  --t-measure: 44em;
+  max-width: min(1320px, 100vw);
 }
 .article.work[data-theme="postcard"] .mirror-shell {
-  padding: clamp(28px, 4vw, 56px) clamp(24px, 4.6vw, 68px);
-  background:
-    radial-gradient(circle 68px at 82% 24%, rgba(196, 128, 52, 0.16), transparent 72%),
-    linear-gradient(90deg, transparent 0%, rgba(239, 230, 214, 0.94) 4%, rgba(243, 236, 222, 0.96) 94%, transparent 100%),
-    linear-gradient(180deg, transparent 0%, rgba(239, 230, 214, 0.94) 3%, rgba(239, 230, 214, 0.94) 96%, transparent 100%);
-  transform: rotate(-0.35deg);
+  padding: clamp(38px, 4.8vw, 66px) clamp(26px, 4.8vw, 72px);
+  background: radial-gradient(circle 78px at 82% 24%, rgba(196, 128, 52, 0.14), transparent 72%), #efe6d6;
+}
+.article.work[data-theme="postcard"] .pc-card-shell {
+  margin: 0.6em 0 1.6em;
+  position: relative;
+}
+.article.work[data-theme="postcard"] .pc-face-back {
+  display: none;
+  padding: 1.2em 1.5em;
+  background: #f5efe2;
+  border-left: 2px dashed rgba(139, 63, 47, 0.42);
+  font-family: var(--t-serif);
+  color: #3a2d24;
+}
+.article.work[data-theme="postcard"].is-flipped .pc-face-front {
+  display: none;
+}
+.article.work[data-theme="postcard"].is-flipped .pc-face-back {
+  display: block;
 }
 .article.work[data-theme="postcard"] .artifact-postcard-wrap {
   display: flex;
@@ -34,19 +48,30 @@
 }
 .article.work[data-theme="postcard"] .pc-flip-btn {
   font-family: var(--t-mono);
-  font-size: 0.72rem;
+  font-size: 0.74rem;
   letter-spacing: 0.08em;
   color: #8b3f2f;
-  border-bottom: 1px dashed rgba(139, 63, 47, 0.56);
+  border-bottom: 1px dashed rgba(139, 63, 47, 0.6);
   padding: 0.2em 0;
   cursor: pointer;
 }
-.article.work[data-theme="postcard"].is-flipped .mirror-shell {
-  transform: rotate(0.45deg);
+.article.work[data-theme="postcard"] .pc-back-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(180px, 0.8fr);
+  gap: 1.2em 2em;
+  align-items: start;
+}
+.article.work[data-theme="postcard"] .pc-addr {
+  border-left: 1px solid rgba(139, 63, 47, 0.28);
+  padding-left: 1.2em;
+  font-size: 0.84rem;
+  line-height: 2;
+  color: #6b4b38;
 }
 .article.work[data-theme="postcard"] .prose {
   color: #2b231d;
   font-family: var(--t-serif);
+  max-width: 44em;
   background: transparent;
   padding: 0.4em 0;
 }
@@ -59,13 +84,19 @@
   --stamp-rot: 3.4deg;
 }
 .article.work[data-theme="postcard"] .prose table td {
-  color: rgba(43, 35, 29, 0.8);
+  color: rgba(43, 35, 29, 0.82);
 }
 .article.work[data-theme="postcard"] .resonance-thread {
-  color: rgba(43, 35, 29, 0.78);
+  color: rgba(43, 35, 29, 0.8);
 }
-@media (max-width: 720px) {
-  .article.work[data-theme="postcard"] .mirror-shell {
-    transform: none;
+@media (max-width: 680px) {
+  .article.work[data-theme="postcard"] .pc-back-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .article.work[data-theme="postcard"] .pc-addr {
+    border-left: 0;
+    padding-left: 0;
+    border-top: 1px dashed rgba(139, 63, 47, 0.28);
+    padding-top: 0.8em;
   }
 }

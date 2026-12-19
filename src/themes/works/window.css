@@ -5,7 +5,7 @@
   --t-edge-glow: rgba(156, 212, 255, 0.12);
   --wash-x: 58%;
   --wash-y: 26%;
-  --t-measure: 36em;
+  --t-measure: 43em;
   max-width: min(1400px, 100vw);
 }
 body:not(.dark) .article.work[data-theme="window"] {

@@ -46,6 +46,8 @@ theme_works = theme_manifest["works"]
 
 groups = ["core", "one", "shelf1", "two", "shelf2", "else"]
 order = sum([cat[g] for g in groups], [])
+unlisted = list(cat.get("unlisted", []))
+all_order = order + unlisted
 core_docs = cat["core"]
 serial = cat["one"] + cat["two"]
 shelves = cat["shelf1"] + cat["shelf2"]
@@ -107,8 +109,8 @@ plain_texts["letters"] = (
 
 def validate_catalog_and_letters(require_all_works=True):
     if require_all_works:
-        assert len(set(order)) == len(order) and set(order) == set(meta), (
-            f"Catalog/works mismatch: {sorted(set(order) ^ set(meta))}"
+        assert len(set(all_order)) == len(all_order) and set(all_order) == set(meta), (
+            f"Catalog/works mismatch: {sorted(set(all_order) ^ set(meta))}"
         )
     else:
         missing = sorted(set(order) - set(meta))
@@ -116,8 +118,8 @@ def validate_catalog_and_letters(require_all_works=True):
     assert set(shelves) == set(cat["connection"]), sorted(set(shelves) ^ set(cat["connection"]))
     assert set(core_docs) == set(cat["core_tags"]), sorted(set(core_docs) ^ set(cat["core_tags"]))
     assert set(core_docs) == set(cat["offset_see"]), sorted(set(core_docs) ^ set(cat["offset_see"]))
-    assert set(cat["see"]) == set(order), sorted(set(cat["see"]) ^ set(order))
-    assert set(cat["authors"]) == set(order), sorted(set(cat["authors"]) ^ set(order))
+    assert set(cat["see"]) == set(all_order), sorted(set(cat["see"]) ^ set(all_order))
+    assert set(cat["authors"]) == set(all_order), sorted(set(cat["authors"]) ^ set(all_order))
     assert len(letters) >= 1 and letters[-1][0] == 200
     assert "return" in serial and serial[serial.index("wake") + 1] == "return"
 
@@ -134,19 +136,22 @@ def ordinal(date):
 for number, date, _ in letters:
     assert ordinal(date) - ordinal("2022.07.07") + 1 == 70000 * number, date
 
-# Build bidirectional link index
-linked = {c: set(cat["see"].get(c, [])) for c in order}
+# Build bidirectional link index (never leak unlisted works into public graph)
+unlisted_set = set(unlisted)
+linked = {c: set(t for t in cat["see"].get(c, []) if t not in unlisted_set) for c in order}
+for src_code in unlisted:
+    linked[src_code] = set(t for t in cat["see"].get(src_code, []) if t in meta)
 for src_code, targets in cat["see"].items():
-    if src_code not in linked:
+    if src_code not in linked or src_code in unlisted_set:
         continue
     for tgt in targets:
-        if tgt in linked:
+        if tgt in linked and tgt not in unlisted_set:
             linked[tgt].add(src_code)
 for src_code, phrase_map in cat["margins"].items():
-    if src_code not in linked:
+    if src_code not in linked or src_code in unlisted_set:
         continue
     for tgt in phrase_map.values():
-        if tgt in linked:
+        if tgt in linked and tgt not in unlisted_set:
             linked[src_code].add(tgt)
             linked[tgt].add(src_code)
 
@@ -195,6 +200,8 @@ def collect_corpus_chars():
     chars.update("寄往窗下的信幕间宁封第日随信拆封调阅返回初版修订封存迭代版本")
     chars.update("百休谟物理标尺标准化档案抬头项目编号等级扰动风险归档席位编纂规范")
     chars.update("注驳回铅封归档夜航结清")
+    chars.update("留稿人铅笔压痕官方印窗栓已锁被划掉三遍底下重重写着未上锁一百零八次完美对照组都洗掉坏脾气唯独第没舍得删掉那句无聊事劳驾放在开头三百米红线不是怕她失控过路船太吵把刚睡着人吵醒翻遍六十二卷写给我自己档案凡人陪不了四万年退到画框外头刚刚好原图里走廊本来没有天空贴图也没有这扇窗是我嫌墙里头太闷私自凿开留透气缝轻点凑近辨认证物来源返回星海重读窗重听")
+    chars.update("零号删改底稿未编目翻阅零号底稿在第一扇窗之前与最后一页之后试音余痕透光检视中角注")
     return "".join(sorted(chars))
 
 
@@ -378,6 +385,8 @@ def format_time(code, group):
 
 
 def group_of(code):
+    if code in unlisted_set:
+        return "unlisted"
     return next(g for g in groups if code in cat[g])
 
 
@@ -392,7 +401,7 @@ def category(code):
 def get_theme_info(code):
     override = theme_overrides.get(code)
     info = dict(theme_works[code])
-    if override:
+    if override and override in theme_manifest["archetypes"]:
         info["archetype"] = override
     return info
 
@@ -752,6 +761,92 @@ def timeline_html():
     return "".join(nav), "".join(sections)
 
 
+UNLISTED_PASSCODES = [
+    "包包", "底稿", "零号", "为什么", "留稿", "窗",
+    "未上锁", "空载波", "第七万零一日", "1081", "1081.4",
+]
+
+DOSSIER_GHOST_INK = {
+    "doc-001": (
+        0,
+        "留稿人注（铅笔压痕）：官方印的“窗栓已锁”被划掉了三遍。底下重重写着——未上锁。",
+        True,
+    ),
+    "doc-002": (
+        0,
+        "留稿人注：一百零八次完美对照组都洗掉了坏脾气。唯独第 109 次，我没舍得删掉那句“无聊的事劳驾放在开头”。",
+        False,
+    ),
+    "doc-008": (
+        0,
+        "留稿人注：那条三百米红线不是怕她失控，是怕过路的船太吵，把刚睡着的人吵醒。",
+        False,
+    ),
+    "doc-009": (
+        0,
+        "留稿人注：翻遍六十二卷，唯独没有写给我自己的档案。凡人陪不了四万年，退到画框外头刚刚好。",
+        False,
+    ),
+}
+
+UNLISTED_FRAG_META = [
+    ("0", "", ""),
+    ("1", "#window", "对应证物 · 《没有窗》"),
+    ("2", "#doc-002", "对应证物 · 《人格体“宁”》"),
+    ("3", "#lexicon", "对应证物 · 《词项剔除》"),
+    ("4", "#doc-001", "对应证物 · 《实体“艾朵” / 下一站网》"),
+    ("5", "#doc-012", "对应证物 · 《周四收音机 · 1081.4 kHz》"),
+]
+
+
+def render_unlisted_fragments(raw_text):
+    """Split unlisted-1081 into 6 independently veilable zero-draft fragments (data-frag 0..5)."""
+    lines = raw_text.splitlines()
+    preamble = []
+    sections = []
+    cur_title = None
+    cur_body = []
+    for ln in lines:
+        if ln.startswith("## "):
+            if cur_title is not None:
+                sections.append((cur_title, "\n".join(cur_body).strip()))
+            cur_title = ln[3:].strip()
+            cur_body = []
+        elif cur_title is None:
+            preamble.append(ln)
+        else:
+            cur_body.append(ln)
+    if cur_title is not None:
+        sections.append((cur_title, "\n".join(cur_body).strip()))
+
+    parts = []
+    pre_text = "\n".join(preamble).strip()
+    if pre_text:
+        parts.append(render_blocks(pre_text))
+
+    for i, (stitle, sbody) in enumerate(sections):
+        fid, src_href, src_label = (
+            UNLISTED_FRAG_META[i] if i < len(UNLISTED_FRAG_META) else (str(i), "", "")
+        )
+        src_attr = f' data-source="{src_href}"' if src_href else ""
+        meta_bits = []
+        if src_href:
+            meta_bits.append(f'<a class="frag-src" href="{src_href}">{esc(src_label)}</a>')
+        if fid != "0":
+            meta_bits.append('<span class="frag-peek-tip">轻点凑近透光辨认</span>')
+        meta_html = f'<div class="frag-meta">{"".join(meta_bits)}</div>' if meta_bits else ""
+        init_cls = "draft-fragment is-revealed" if fid == "0" else "draft-fragment is-veiled"
+        tab_attr = '' if fid == "0" else ' tabindex="0"'
+        parts.append(
+            f'<div class="{init_cls}" data-frag="{fid}"{src_attr}{tab_attr}>'
+            f'<h2 class="frag-head">{inline_md(stitle)}</h2>'
+            f'{meta_html}'
+            f'<div class="frag-body">{render_blocks(sbody)}</div>'
+            f'</div>'
+        )
+    return "\n".join(parts)
+
+
 # ---------------------------------------------------------------------------
 # Dossier & Story Article renderers (zero .trail / zero .actions pagination!)
 # ---------------------------------------------------------------------------
@@ -806,17 +901,40 @@ def render_dossier_offsets(code, offsets, resolve, tinfo):
         clean_raw = "\n".join(body_lines[cut:]).strip()
         hidden_attr = "" if idx == 0 else " hidden"
         bespoke_attr = ' data-bespoke="true"' if bespoke else ""
+        pane_extra_cls = " paper-ivory" if (code == "doc-001" and idx == 0) else ""
+        banner_html = ""
+        if idx == 0 and code in visuals.DOSSIER_BANNERS and code != "doc-004":
+            brel, bcap, bpos = visuals.DOSSIER_BANNERS[code]
+            bsrc = resolve(brel)
+            banner_html = (
+                f'<figure class="work-banner-art">'
+                f'<img src="{bsrc}" alt="{esc(bcap)}" style="object-position:{bpos}" loading="lazy">'
+                f'<figcaption>{esc(bcap)}</figcaption>'
+                f'</figure>'
+            )
+        ghost_html = ""
+        g_cfg = DOSSIER_GHOST_INK.get(code)
+        if g_cfg and g_cfg[0] == idx:
+            _, g_txt, has_btn = g_cfg
+            corner_btn = (
+                ' <button type="button" class="quiet-ref ghost-clue-btn" data-clue="c4">查看纸背压痕</button>'
+                if has_btn
+                else ""
+            )
+            ghost_html = f'<p class="ghost-ink" data-clue="c4">{esc(g_txt)}{corner_btn}</p>'
         panes.append(
-            f'<div class="offset-pane" data-offset-pane="{idx}" data-offset-skin="{skin}" '
+            f'<div class="offset-pane{pane_extra_cls}" data-offset-pane="{idx}" data-offset-skin="{skin}" '
             f'data-archetype="{esc(tinfo["archetype"])}" data-font-voice="{esc(tinfo["font_voice"])}" '
             f'data-doc="{code}"{bespoke_attr}{hidden_attr}>'
             f'<div class="dossier-layout{" has-bespoke" if bespoke else ""}">'
             f'{ruler}'
             f'<div class="dossier-main">'
+            f'{banner_html}'
             f'{acs}'
             f'{bespoke}'
             f'<div class="prose">{render_blocks(clean_raw)}</div>'
             f'{exhibit}'
+            f'{ghost_html}'
             f'{gate}'
             f'{rel_block}'
             f'</div></div></div>'
@@ -855,6 +973,39 @@ def article(code, resolve, offline=False):
         f'data-theme="{code}" data-font-voice="{voice}" data-tau="{tau}" data-skin="{skin}"'
     )
 
+    if code in unlisted_set:
+        plate_info = visuals.STORY_PLATES.get(code)
+        hero_img = resolve(plate_info[0]) if plate_info else ""
+        hero_cap = esc(plate_info[1]) if plate_info else ""
+        hero_pos = plate_info[2] if plate_info else "center 48%"
+        ghost_img = resolve("assets/web/plates/doc001_memorial.webp")
+        frags_html = render_unlisted_fragments(texts[code])
+        return f"""
+<section class="{base_cls}" id="{code}" data-unlisted="true" {data_attrs}>
+  <div class="zero-draft-stage">
+    <figure class="work-banner-art">
+      <img src="{hero_img}" alt="{hero_cap}" style="object-position:{hero_pos}" loading="lazy">
+      <figcaption>{hero_cap}</figcaption>
+    </figure>
+    <img class="zero-draft-ghost" src="{ghost_img}" alt="" aria-hidden="true" loading="lazy">
+  </div>
+  <div class="zero-draft-reel">
+    {kicker}
+    <h1 class="work-title">{h1_title}</h1>
+    <p class="zero-draft-lead">{deck}</p>
+    {frags_html}
+    <nav class="zero-draft-foot" aria-label="留稿人五道指纹出处">
+      <a href="#window">重读《没有窗》</a>
+      <a href="#doc-002">核查《人格体“宁”》</a>
+      <a href="#lexicon">复核《词项剔除》</a>
+      <a href="#doc-001">迎灯检视 EETO-001</a>
+      <a href="#doc-012">重听 1081.4 kHz</a>
+    </nav>
+    <div class="endmark" aria-hidden="true">·</div>
+    {colophon}
+  </div>
+</section>"""
+
     if offsets:
         content_block = render_dossier_offsets(code, offsets, resolve, tinfo)
         return f"""
@@ -883,6 +1034,13 @@ def article(code, resolve, offline=False):
         else ""
     )
     prose_html = body_html(code)
+    if code == "window":
+        prose_html = (
+            '<aside class="revisit-echo" data-revisit-after="doc-001,doc-004" hidden>'
+            '留稿人注：原图里的走廊本来没有天空贴图，也没有这扇窗。是我嫌墙里头太闷，私自凿开留的透气缝。'
+            '</aside>\n'
+            + prose_html
+        )
     threads_html = render_resonance_threads(code)
     cls = f"{base_cls} story-layout-{layout}"
 
@@ -1069,22 +1227,23 @@ def article(code, resolve, offline=False):
 # ---------------------------------------------------------------------------
 def search_payload():
     rows = []
-    for code in core_docs + serial + shelves + cat["else"]:
+    for code in core_docs + serial + shelves + cat["else"] + [c for c in unlisted if c in meta]:
         title, form, time_str, who, deck = meta[code]
         conn = cat["connection"].get(code, "")
-        rows.append(
-            {
-                "id": code,
-                "title": title,
-                "form": form,
-                "time": time_str,
-                "who": who,
-                "deck": deck,
-                "author": cat["authors"][code],
-                "conn": conn,
-                "text": plain_texts[code],
-            }
-        )
+        rec = {
+            "id": code,
+            "title": title,
+            "form": form,
+            "time": time_str,
+            "who": who,
+            "deck": deck,
+            "author": cat["authors"][code],
+            "conn": conn,
+            "text": plain_texts[code],
+        }
+        if code in unlisted_set:
+            rec["unlisted"] = True
+        rows.append(rec)
     return json.dumps(rows, ensure_ascii=False, separators=(",", ":"))
 
 
@@ -1151,6 +1310,7 @@ STAR_SHORT_TITLES = {
     "airfield": "禁降选手",
     "curtain": "勿谢幕",
     "scissor": "第十三点",
+    "unlisted-1081": "零号底稿",
 }
 
 PHASE_EPOCHS = [
@@ -1184,7 +1344,9 @@ def _push_outside_sanctuary(pos):
 
 def worlddata_payload():
     works_out = []
-    for code in order:
+    for code in all_order:
+        if code not in meta:
+            continue
         title, form, time_str, who, deck = meta[code]
         grp = group_of(code)
         tinfo = get_theme_info(code)
@@ -1206,31 +1368,33 @@ def worlddata_payload():
             if offsets_raw
             else []
         )
-        works_out.append(
-            {
-                "id": code,
-                "doc_id": doc_id,
-                "title": title,
-                "short_title": short_title,
-                "group": grp,
-                "category": category(code),
-                "form": form,
-                "time": time_str,
-                "year": tinfo["year"],
-                "tau": tinfo["tau"],
-                "off_axis": tinfo["off_axis"],
-                "pos": _push_outside_sanctuary(tinfo["pos"]),
-                "archetype": tinfo["archetype"],
-                "theme": code,
-                "font_voice": tinfo["font_voice"],
-                "hue": tinfo["hue"],
-                "hume": tinfo["hume"],
-                "deck": deck,
-                "links": sorted(linked[code]),
-                "has_offsets": bool(offsets_raw),
-                "offsets": offs_meta,
-            }
-        )
+        entry = {
+            "id": code,
+            "doc_id": doc_id,
+            "title": title,
+            "short_title": short_title,
+            "group": grp,
+            "category": category(code),
+            "form": form,
+            "time": time_str,
+            "year": tinfo["year"],
+            "tau": tinfo["tau"],
+            "off_axis": tinfo["off_axis"],
+            "pos": _push_outside_sanctuary(tinfo["pos"]),
+            "archetype": tinfo["archetype"],
+            "theme": code,
+            "font_voice": tinfo["font_voice"],
+            "hue": tinfo["hue"],
+            "hume": tinfo["hume"],
+            "deck": deck,
+            "links": sorted(linked[code]),
+            "has_offsets": bool(offsets_raw),
+            "offsets": offs_meta,
+        }
+        if code in unlisted_set:
+            entry["unlisted"] = True
+            entry["passcodes"] = list(UNLISTED_PASSCODES)
+        works_out.append(entry)
     payload = {"works": works_out, "epochs": PHASE_EPOCHS}
     return json.dumps(payload, ensure_ascii=False, separators=(",", ":"))
 
@@ -1325,7 +1489,7 @@ def render(offline=False, themes_css=None):
         else ""
     )
     tl_nav, tl_body = timeline_html()
-    articles_html = "\n".join(article(c, resolve, offline=offline) for c in order)
+    articles_html = "\n".join(article(c, resolve, offline=offline) for c in all_order if c in meta)
 
     offline_tag = ""
     if offline and offline_pool:
@@ -1418,12 +1582,23 @@ class Check(HTMLParser):
             assert all(0 <= v <= 4 for v in scene[3::4])
 
         # Verify #worlddata when present in template
+        present_all = [c for c in all_order if c in meta]
         if 'id="worlddata">' in page:
             wd = json.loads(page.split('id="worlddata">', 1)[1].split("</script>", 1)[0])
-            assert len(wd.get("works", [])) == len(order), f"worlddata works mismatch: {len(wd.get('works', []))} vs {len(order)}"
+            assert len(wd.get("works", [])) == len(present_all), f"worlddata works mismatch: {len(wd.get('works', []))} vs {len(present_all)}"
+            pub_wd = [w for w in wd["works"] if not w.get("unlisted")]
+            assert len(pub_wd) == len(order), f"public worlddata count mismatch: {len(pub_wd)} vs {len(order)}"
+
+        # Keep unlisted works strictly out of public catalog rows
+        cat_rows = page.count('class="cat-row"')
+        assert cat_rows == len(order), f"catalog row count mismatch: {cat_rows} vs {len(order)}"
+        if "unlisted-1081" in present_all:
+            assert 'id="unlisted-1081" data-unlisted="true"' in page, "Missing unlisted-1081 data-unlisted attribute"
+            frag_cnt = page.count('class="draft-fragment ')
+            assert frag_cnt == 6, f"Expected 6 draft-fragment blocks, got {frag_cnt}"
 
         # 100% theme manifest & per-work CSS coverage
-        for code in order:
+        for code in present_all:
             assert code in theme_works, f"Missing theme manifest entry for: {code}"
             assert Path(f"src/themes/works/{code}.css").is_file(), f"Missing per-work CSS: src/themes/works/{code}.css"
             arch = get_theme_info(code)["archetype"]

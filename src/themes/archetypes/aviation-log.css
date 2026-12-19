@@ -3,7 +3,7 @@
    蓝图航图与航海通告：极淡氰图经纬纹、红笔禁令戳、方位刻度与航志对齐排印
    ========================================================================== */
 
-[data-archetype="aviation-log"] {
+.article.work[data-archetype="aviation-log"] {
   --t-accent: #8cc9f2;
   --t-accent-2: #f4be82;
   --t-accent-alert: #e66a5c;
@@ -12,7 +12,7 @@
   --wash-x: 68%;
   --wash-y: 18%;
 }
-body:not(.dark) [data-archetype="aviation-log"] {
+body:not(.dark) .article.work[data-archetype="aviation-log"] {
   --t-accent: #1d5780;
   --t-accent-2: #945619;
   --t-accent-alert: #b53024;

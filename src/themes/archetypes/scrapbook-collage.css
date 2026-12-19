@@ -3,16 +3,16 @@
    手帐与剪报拼贴：半透明纸胶带锚点、微倾便签、裁缝针脚虚线与锯齿小票边缘
    ========================================================================== */
 
-[data-archetype="scrapbook-collage"] {
+.article.work[data-archetype="scrapbook-collage"] {
   --t-accent: #e5be84;
   --t-accent-2: #8fb4d8;
   --t-accent-alert: #d86e68;
   --t-edge-glow: rgba(229, 190, 132, 0.09);
-  --t-measure: 36em;
+  --t-measure: 42em;
   --wash-x: 34%;
   --wash-y: 28%;
 }
-body:not(.dark) [data-archetype="scrapbook-collage"] {
+body:not(.dark) .article.work[data-archetype="scrapbook-collage"] {
   --t-accent: #8a5620;
   --t-accent-2: #2d567e;
   --t-accent-alert: #a3322c;

@@ -1,22 +1,20 @@
-/* Work theme · chalk (2019.09 语文备课本夹页 · 真实米白暖纸 + 红笔批注 + 软尺刻度) */
+/* Work theme · chalk (2019.09 语文备课本夹页 · 单层暖米白纸 + 四边羽化遮罩 + 红批注) */
 .article.work[data-theme="chalk"] {
   --t-ink: #2a241d;
   --t-ink-soft: rgba(42, 36, 29, 0.78);
-  --t-ink-faint: rgba(42, 36, 29, 0.5);
+  --t-ink-faint: rgba(42, 36, 29, 0.52);
   --t-accent: #8c5e2c;
   --t-accent-2: #b53028;
   --t-surface-rgb: 244, 236, 218;
-  --t-edge-glow: rgba(244, 236, 218, 0.16);
+  --t-edge-glow: rgba(244, 236, 218, 0.14);
   --wash-x: 42%;
   --wash-y: 30%;
-  --t-measure: 38em;
-  max-width: min(1240px, 100vw);
+  --t-measure: 44em;
+  max-width: min(1320px, 100vw);
 }
 .article.work[data-theme="chalk"] .mirror-shell {
-  padding: clamp(28px, 4vw, 56px) clamp(24px, 4.6vw, 68px);
-  background:
-    linear-gradient(90deg, transparent 0%, rgba(244, 236, 218, 0.94) 4%, rgba(247, 241, 226, 0.96) 94%, transparent 100%),
-    linear-gradient(180deg, transparent 0%, rgba(244, 236, 218, 0.94) 3%, rgba(244, 236, 218, 0.94) 96%, transparent 100%);
+  padding: clamp(38px, 4.8vw, 66px) clamp(26px, 4.8vw, 72px);
+  background: #f4ecda;
   color: #2a241d;
 }
 .article.work[data-theme="chalk"] .work-title {
@@ -32,8 +30,9 @@
 .article.work[data-theme="chalk"] .prose {
   position: relative;
   color: #2a241d;
+  max-width: 44em;
   padding: 0.4em 1.2em 1.4em 2.2em;
-  background-image: linear-gradient(to bottom, rgba(140, 104, 58, 0.12) 1px, transparent 1px);
+  background-image: linear-gradient(to bottom, rgba(140, 104, 58, 0.13) 1px, transparent 1px);
   background-size: 100% 35.6px;
 }
 .article.work[data-theme="chalk"] .prose::before {

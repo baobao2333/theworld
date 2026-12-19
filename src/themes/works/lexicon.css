@@ -1,46 +1,45 @@
-/* Work theme · lexicon (STC-DH-19842 · 冷灰白打印核定表单与朱砂驳回印) */
+/* Work theme · lexicon (STC-DH-19842 · 单层冷灰白打印核定表单 + 四边羽化遮罩 + 可勾选驳回印) */
 .article.work[data-theme="lexicon"] {
   --t-ink: #1e2128;
   --t-ink-soft: rgba(30, 33, 40, 0.8);
-  --t-ink-faint: rgba(30, 33, 40, 0.5);
+  --t-ink-faint: rgba(30, 33, 40, 0.52);
   --t-accent: #2f3b4a;
   --t-accent-2: #a6241c;
   --t-surface-rgb: 233, 229, 220;
   --t-edge-glow: rgba(233, 229, 220, 0.14);
   --wash-x: 48%;
   --wash-y: 22%;
-  --t-measure: 52em;
-  max-width: min(1320px, 100vw);
+  --t-measure: 54em;
+  max-width: min(1360px, 100vw);
 }
 .article.work[data-theme="lexicon"] .mirror-shell {
-  padding: clamp(28px, 4vw, 52px) clamp(24px, 4.6vw, 68px);
-  background:
-    linear-gradient(90deg, transparent 0%, rgba(233, 229, 220, 0.94) 3.5%, rgba(237, 234, 226, 0.96) 95%, transparent 100%),
-    linear-gradient(180deg, transparent 0%, rgba(233, 229, 220, 0.94) 3%, rgba(233, 229, 220, 0.94) 96%, transparent 100%);
+  padding: clamp(38px, 4.8vw, 62px) clamp(26px, 4.8vw, 72px);
+  background: #e9e5dc;
   color: #1e2128;
 }
 .article.work[data-theme="lexicon"] .artifact-formchecks {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.55em 1.4em;
-  margin: 0.4em 0 1.4em;
-  padding: 0.75em 0;
+  flex-direction: column;
+  gap: 0.6em;
+  margin: 0.4em 0 1.5em;
+  padding: 0.85em 0;
   border-bottom: 1px dashed rgba(47, 59, 74, 0.28);
 }
 .article.work[data-theme="lexicon"] .lex-check {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5em;
+  display: block;
+  text-align: left;
   font-family: var(--t-mono), var(--t-sans);
-  font-size: 0.74rem;
+  font-size: 0.78rem;
   color: #2f3b4a;
   cursor: pointer;
 }
 .article.work[data-theme="lexicon"] .lc-box {
+  display: inline-block;
   width: 11px;
   height: 11px;
+  margin-right: 0.55em;
+  vertical-align: -1px;
   border: 1px solid rgba(47, 59, 74, 0.58);
-  display: inline-block;
   background: transparent;
 }
 .article.work[data-theme="lexicon"] .lex-check.is-checked .lc-box {
@@ -51,6 +50,7 @@
   font-family: var(--t-mono), var(--t-sans);
   font-size: 14.8px;
   color: #1e2128;
+  max-width: none;
 }
 .article.work[data-theme="lexicon"] .prose td {
   color: rgba(30, 33, 40, 0.84);
@@ -74,5 +74,5 @@
   background: rgba(47, 59, 74, 0.12);
 }
 .article.work[data-theme="lexicon"] .resonance-thread {
-  color: rgba(30, 33, 40, 0.78);
+  color: rgba(30, 33, 40, 0.8);
 }

@@ -5,7 +5,7 @@
   --t-edge-glow: rgba(158,200,255, 0.11);
   --wash-x: 50%;
   --wash-y: 20%;
-  --t-measure: 31em;
+  --t-measure: 42em;
 }
 body:not(.dark) .article.work[data-theme="hotel"] {
   --t-accent: #7b5a22;
