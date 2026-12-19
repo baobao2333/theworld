@@ -1045,9 +1045,21 @@ def article(code, resolve, offline=False):
     h1_title = visuals.protect_title(title.split("\u3000", 1)[-1] if is_core else title)
     kicker = f'<div class="work-hero-kicker"><span>{form}</span><span>{t_str}</span><span>{who}</span></div>'
     base_cls = f"article work artifact-{arch} voice-{voice}" + (" dossier" if is_core else "")
+    raw_bg_plate = ""
+    if code in visuals.STORY_PLATES:
+        raw_bg_plate = visuals.STORY_PLATES[code][0]
+    elif code in visuals.DOSSIER_BANNERS:
+        raw_bg_plate = visuals.DOSSIER_BANNERS[code][0]
+    bg_plate_attr = ""
+    if raw_bg_plate and code not in ("halfstep", "unlisted-1081"):
+        resolved_bg = resolve(raw_bg_plate)
+        bg_plate_attr = f' data-bg-plate="{resolved_bg}"'
+
+    off_axis_val = esc(tinfo.get("off_axis", "left"))
     data_attrs = (
         f'data-doc="{code}" data-group="{group}" data-archetype="{arch}" '
-        f'data-theme="{code}" data-font-voice="{voice}" data-tau="{tau}" data-skin="{skin}"'
+        f'data-theme="{code}" data-font-voice="{voice}" data-tau="{tau}" '
+        f'data-off-axis="{off_axis_val}" data-skin="{skin}"{bg_plate_attr}'
     )
 
     if code == "halfstep":
@@ -1055,43 +1067,45 @@ def article(code, resolve, offline=False):
         bb_img = resolve("assets/web/scenes/halfstep/baobao.webp")
         ee_img = resolve("assets/web/scenes/halfstep/eeto.webp")
         cr_img = resolve("assets/web/scenes/halfstep/crowd.webp")
-        prose_html = body_html(code)
+        paras = [p.strip() for p in re.split(r"\n\s*\n", texts[code].strip()) if p.strip() and p.strip() != "~"]
+        # Split naturally into 4 scene-anchored asymmetric bands so the living crosswalk is behind EVERY line!
+        b0 = render_blocks("\n\n".join(paras[:9]))
+        b1 = render_blocks("\n\n".join(paras[9:22]))
+        b2 = render_blocks("\n\n".join(paras[22:-5]))
+        b3 = render_blocks("\n\n".join(paras[-5:]))
         threads_html = render_resonance_threads(code)
         return f"""
 <section class="{base_cls} story-layout-flagship" id="{code}" {data_attrs} data-layout="flagship-halfstep">
-  <div class="hs-track flagship-scene" data-scene="halfstep">
-    <div class="hs-stage">
-      <div class="hs-frame">
-        <img class="hs-layer hs-street" data-art-kind="scene-layer" src="{st_img}" alt="雪夜空旷斑马线与暖黄路灯">
-        <div class="hs-snow fs-ambient" aria-hidden="true"></div>
-        <div class="hs-snow hs-snow-b fs-ambient" aria-hidden="true"></div>
-        <div class="hs-shadow hs-shadow-b" aria-hidden="true"></div>
-        <div class="hs-shadow hs-shadow-e" aria-hidden="true"></div>
-        <div class="hs-refl hs-refl-b" aria-hidden="true"></div>
-        <div class="hs-refl hs-refl-e" aria-hidden="true"></div>
-        <img class="hs-layer hs-baobao" data-art-kind="scene-layer" src="{bb_img}" alt="站在左侧深蓝大衣里的包包">
-        <img class="hs-layer hs-eeto" data-art-kind="scene-layer" src="{ee_img}" alt="站在右侧雪夜里的艾朵">
-        <img class="hs-layer hs-crowd hs-crowd-l" data-art-kind="scene-layer" src="{cr_img}" alt="" aria-hidden="true">
-        <img class="hs-layer hs-crowd hs-crowd-r" data-art-kind="scene-layer" src="{cr_img}" alt="" aria-hidden="true">
-        <div class="hs-scrim" aria-hidden="true"></div>
-        <header class="hs-head">
-          {kicker}
-          <h1 class="work-title">{h1_title}</h1>
-        </header>
-        <div class="hs-beats" aria-hidden="true">
-          <p class="hs-beat is-on" data-beat-range="0,0.28,0">梦里，他又站在刚才那个路口。</p>
-          <p class="hs-beat" data-beat-range="0.28,0.58,0">他还是站在人群后面半步。</p>
-          <p class="hs-beat" data-beat-range="0.68,1.01,1">他抬起头。艾朵也正看着他。</p>
-        </div>
-        <span class="hs-scroll-cue" aria-hidden="true">向下滚动 · 雪落未停</span>
-      </div>
+  <div class="hs-fixed-bg flagship-scene" data-scene="halfstep" aria-hidden="true">
+    <div class="hs-frame">
+      <img class="hs-layer hs-street" data-art-kind="scene-layer" src="{st_img}" alt="">
+      <div class="hs-snow fs-ambient"></div>
+      <div class="hs-snow hs-snow-b fs-ambient"></div>
+      <div class="hs-shadow hs-shadow-b"></div>
+      <div class="hs-shadow hs-shadow-e"></div>
+      <div class="hs-refl hs-refl-b"></div>
+      <div class="hs-refl hs-refl-e"></div>
+      <img class="hs-layer hs-baobao" data-art-kind="scene-layer" src="{bb_img}" alt="">
+      <img class="hs-layer hs-eeto" data-art-kind="scene-layer" src="{ee_img}" alt="">
+      <img class="hs-layer hs-crowd hs-crowd-l" data-art-kind="scene-layer" src="{cr_img}" alt="">
+      <img class="hs-layer hs-crowd hs-crowd-r" data-art-kind="scene-layer" src="{cr_img}" alt="">
+      <div class="hs-veil"></div>
     </div>
   </div>
-  <div class="hs-reel">
-    <div class="prose">{prose_html}</div>
-    <div class="endmark" aria-hidden="true">·</div>
-    {colophon}
-    {threads_html}
+  <div class="hs-story">
+    <header class="hs-hero-title">
+      {kicker}
+      <h1 class="work-title">{h1_title}</h1>
+      <p class="hs-hero-deck">{deck}</p>
+    </header>
+    <div class="hs-band hs-band-left"><div class="prose">{b0}</div></div>
+    <div class="hs-band hs-band-right"><div class="prose">{b1}</div></div>
+    <div class="hs-band hs-band-left"><div class="prose">{b2}</div></div>
+    <div class="hs-band hs-band-open"><div class="prose">{b3}</div></div>
+    <footer class="hs-foot">
+      {colophon}
+      {threads_html}
+    </footer>
   </div>
 </section>"""
 
@@ -1101,56 +1115,47 @@ def article(code, resolve, offline=False):
         frags_html = render_unlisted_fragments(texts[code])
         return f"""
 <section class="{base_cls} story-layout-flagship" id="{code}" data-unlisted="true" {data_attrs}>
-  <div class="ds-track flagship-scene" data-scene="dual-snow">
-    <div class="ds-stage">
-      <img class="ds-era ds-era-2056" data-art-kind="scene-layer" src="{img_2056}" alt="2056 年冬夜暖琥珀起雾玻璃窗与雪">
-      <img class="ds-era ds-era-40353" data-art-kind="scene-layer" src="{img_40353}" alt="40353 年三月三十日冷银蓝观测窗与真雪">
-      <div class="ds-snow fs-ambient" aria-hidden="true"></div>
-      <div class="ds-fog ds-fog-1" aria-hidden="true"></div>
-      <div class="ds-fog ds-fog-2" aria-hidden="true"></div>
-      <div class="ds-scrim" aria-hidden="true"></div>
-      <header class="ds-head">
-        {kicker}
-        <h1 class="work-title">{h1_title}</h1>
-      </header>
-      <div class="ds-writing" aria-hidden="true">
-        <div class="ds-line-group">
-          <span class="ds-glass-word ds-stroke-1a">我</span>
-          <span class="ds-glass-word ds-glass-sub ds-stroke-1b">这边也下雪了。</span>
-        </div>
-        <div class="ds-line-group">
-          <span class="ds-glass-word ds-stroke-2a">我</span>
-          <span class="ds-glass-word ds-glass-sub ds-stroke-2b">爱你。</span>
-          <span class="ds-glass-word ds-glass-sign ds-stroke-2s">宁</span>
-          <span class="ds-glass-reply">「我也爱你。」</span>
-        </div>
-      </div>
-      <div class="ds-beats" aria-hidden="true">
-        <p class="ds-beat is-on" data-beat-range="0,0.36,0">2056 冬 · 河皋 · 暖琥珀台灯 · 未剪辑录像</p>
-        <p class="ds-beat" data-beat-range="0.36,0.58,0">38,297 年后 · 同一场雪</p>
-        <p class="ds-beat" data-beat-range="0.58,1.01,1">40353.03.30 · 星期一 · 观测窗前</p>
-      </div>
+  <div class="ds-fixed-bg flagship-scene" data-scene="dual-snow" aria-hidden="true">
+    <img class="ds-era ds-era-2056" data-art-kind="scene-layer" src="{img_2056}" alt="">
+    <img class="ds-era ds-era-40353" data-art-kind="scene-layer" src="{img_40353}" alt="">
+    <div class="ds-snow fs-ambient"></div>
+    <div class="ds-fog ds-fog-1"></div>
+    <div class="ds-fog ds-fog-2"></div>
+    <div class="ds-writing ds-writing-amber">
+      <span class="ds-glass-word ds-stroke-1a">我</span>
+      <span class="ds-glass-word ds-glass-sub ds-stroke-1b">这边也下雪了。</span>
+    </div>
+    <div class="ds-writing ds-writing-silver">
+      <span class="ds-glass-word ds-stroke-2a">我</span>
+      <span class="ds-glass-word ds-glass-sub ds-stroke-2b">爱你。</span>
+      <span class="ds-glass-word ds-glass-sign ds-stroke-2s">宁</span>
+      <span class="ds-glass-reply">「我也爱你。」</span>
     </div>
   </div>
   <div class="zero-draft-reel">
-    <p class="zero-draft-lead">{deck}</p>
+    <header class="ds-hero-title">
+      {kicker}
+      <h1 class="work-title">{h1_title}</h1>
+      <p class="zero-draft-lead">{deck}</p>
+    </header>
     {frags_html}
-    <div class="final-window-latch">
-      <button type="button" class="latch-lever" data-final-latch aria-pressed="false">
-        <span class="latch-bar" aria-hidden="true"></span>
-        <span class="latch-label">铜搭扣 · 未上锁</span>
-      </button>
-      <p class="latch-dawn-note" hidden></p>
-    </div>
-    <nav class="zero-draft-foot" aria-label="旧纸背压痕出处">
-      <a href="#window">重读《明晚还下雪吗》</a>
-      <a href="#halfstep">重读《人群外半步》</a>
-      <a href="#doc-002">核查《人格体“宁”》</a>
-      <a href="#doc-001">迎灯检视 EETO-001</a>
-      <a href="#doc-012">重听 1081.4 kHz</a>
-    </nav>
-    <div class="endmark" aria-hidden="true">·</div>
-    {colophon}
+    <footer class="ds-foot">
+      <div class="final-window-latch">
+        <button type="button" class="latch-lever" data-final-latch aria-pressed="false">
+          <span class="latch-bar" aria-hidden="true"></span>
+          <span class="latch-label">铜搭扣 · 未上锁</span>
+        </button>
+        <p class="latch-dawn-note" hidden></p>
+      </div>
+      <nav class="zero-draft-foot" aria-label="旧纸背压痕出处">
+        <a href="#window">重读《明晚还下雪吗》</a>
+        <a href="#halfstep">重读《人群外半步》</a>
+        <a href="#doc-002">核查《人格体“宁”》</a>
+        <a href="#doc-001">迎灯检视 EETO-001</a>
+        <a href="#doc-012">重听 1081.4 kHz</a>
+      </nav>
+      {colophon}
+    </footer>
   </div>
 </section>"""
 
@@ -1691,8 +1696,8 @@ def render(offline=False, themes_css=None):
         page = page.replace("%%" + key + "%%", value)
     if offline:
         page = re.sub(
-            r'src="(assets/web/[^"]+)"',
-            lambda m: f'src="{px1}" data-offimg="{m.group(1)}"',
+            r'(src|data-bg-plate)="(assets/web/[^"]+)"',
+            lambda m: (f'src="{px1}" data-offimg="{m.group(2)}"' if m.group(1) == "src" else f'data-bg-offimg="{m.group(2)}"'),
             page,
         )
     return page

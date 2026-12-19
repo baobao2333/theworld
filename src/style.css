@@ -127,7 +127,6 @@ a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visibl
 ::selection { background: rgba(231, 199, 140, 0.28); color: inherit; }
 [hidden], main > section { display: none !important; }
 main > section:focus, main > section:focus-visible { outline: none !important; }
-html[data-world-mode="reading"] body.dark main::before,
 html[data-world-mode="index"] body.dark main::before,
 html[data-world-mode="timeline"] body.dark main::before {
   content: "";
@@ -137,7 +136,6 @@ html[data-world-mode="timeline"] body.dark main::before {
   pointer-events: none;
   background: radial-gradient(ellipse 72% 84% at 50% 48%, rgba(5, 7, 20, 0.72) 0%, rgba(5, 7, 20, 0.40) 62%, rgba(5, 7, 20, 0.12) 100%);
 }
-html[data-world-mode="reading"] body:not(.dark) main::before,
 html[data-world-mode="index"] body:not(.dark) main::before,
 html[data-world-mode="timeline"] body:not(.dark) main::before {
   content: "";
@@ -197,10 +195,13 @@ main { position: relative; z-index: 3; }
 }
 .world-hud > * { pointer-events: auto; }
 html:not([data-world-mode="atlas"]) body:not(.dark) .world-hud {
-  color: rgba(27, 31, 46, 0.78);
+  color: rgba(24, 28, 42, 0.9);
 }
 html[data-world-mode="reading"] .world-hud {
-  opacity: 0.38;
+  opacity: 0.66;
+}
+html[data-world-mode="reading"] body:not(.dark) .world-hud {
+  opacity: 0.78;
 }
 html[data-world-mode="reading"] .world-hud:hover,
 html[data-world-mode="reading"] .world-hud:focus-within,

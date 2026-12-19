@@ -35,6 +35,79 @@ body:not(.dark) #sceneStage {
   transform: translate3d(0, 0, 0);
 }
 
+/* Full-bleed living watercolor plate background behind every illustrated page */
+#sceneStage .sc-plate {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center center;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate3d(0, calc((var(--sp) - 0.5) * -5%), 0) scale(1.08);
+  transition: opacity 0.55s var(--ease-arrive, cubic-bezier(0.16, 1, 0.3, 1));
+  will-change: transform, opacity;
+}
+#sceneStage.has-plate .sc-plate {
+  opacity: 0.58;
+}
+body:not(.dark) #sceneStage.has-plate .sc-plate {
+  opacity: 0.34;
+}
+#sceneStage[data-doc="window"].has-plate .sc-plate {
+  opacity: 0.88;
+  object-position: right center;
+}
+body:not(.dark) #sceneStage[data-doc="window"].has-plate .sc-plate {
+  opacity: 0.44;
+}
+
+/* Directional feathered reading scrim — NEVER a centered black slab! */
+#sceneStage .sc-scrim {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(90deg, rgba(6, 10, 24, 0.72) 0%, rgba(6, 10, 24, 0.48) 46%, rgba(6, 10, 24, 0.14) 76%, rgba(6, 10, 24, 0.06) 100%);
+  transition: opacity 0.45s ease;
+}
+#sceneStage[data-axis="right"] .sc-scrim {
+  background: linear-gradient(270deg, rgba(6, 10, 24, 0.72) 0%, rgba(6, 10, 24, 0.48) 46%, rgba(6, 10, 24, 0.14) 76%, rgba(6, 10, 24, 0.06) 100%);
+}
+#sceneStage[data-axis="split"] .sc-scrim,
+#sceneStage[data-axis="center"] .sc-scrim {
+  background: linear-gradient(180deg, rgba(6, 10, 24, 0.38) 0%, rgba(6, 10, 24, 0.52) 50%, rgba(6, 10, 24, 0.44) 100%);
+}
+body:not(.dark) #sceneStage .sc-scrim {
+  background: linear-gradient(90deg, rgba(244, 239, 230, 0.86) 0%, rgba(244, 239, 230, 0.66) 48%, rgba(244, 239, 230, 0.24) 80%, rgba(244, 239, 230, 0.12) 100%);
+}
+body:not(.dark) #sceneStage[data-axis="right"] .sc-scrim {
+  background: linear-gradient(270deg, rgba(244, 239, 230, 0.86) 0%, rgba(244, 239, 230, 0.66) 48%, rgba(244, 239, 230, 0.24) 80%, rgba(244, 239, 230, 0.12) 100%);
+}
+body:not(.dark) #sceneStage[data-axis="split"] .sc-scrim,
+body:not(.dark) #sceneStage[data-axis="center"] .sc-scrim {
+  background: linear-gradient(180deg, rgba(244, 239, 230, 0.68) 0%, rgba(244, 239, 230, 0.72) 50%, rgba(244, 239, 230, 0.62) 100%);
+}
+
+/* Remove redundant opaque wash from .article.work::before so living background breathes */
+.article.work::before {
+  opacity: 0.24 !important;
+}
+
+/* Asymmetric desktop editorial placement — stop forcing every page into centered columns! */
+@media (min-width: 1080px) {
+  .article.work[data-off-axis="left"]:not(.story-layout-flagship) {
+    margin-left: clamp(28px, 5vw, 96px);
+    margin-right: auto;
+    max-width: min(1080px, 84vw);
+  }
+  .article.work[data-off-axis="right"]:not(.story-layout-flagship) {
+    margin-left: auto;
+    margin-right: clamp(28px, 5vw, 96px);
+    max-width: min(1080px, 84vw);
+  }
+}
+
 /* Pause / reduced-motion freezes ambient keyframes cleanly */
 #sceneStage.is-paused .sc-layer,
 #sceneStage.is-paused .sc-layer::before,
@@ -108,9 +181,9 @@ main#worldMain {
    ========================================================================== */
 #sceneStage[data-rig="snow-window"] .sc-back {
   background:
-    radial-gradient(ellipse 72% 58% at 62% 28%, color-mix(in srgb, var(--sc-b) 14%, transparent), transparent 68%),
-    radial-gradient(ellipse 52% 48% at 22% 84%, color-mix(in srgb, var(--sc-a) 13%, transparent), transparent 64%),
-    linear-gradient(180deg, rgba(11, 18, 38, 0.72), rgba(7, 11, 26, 0.52) 55%, rgba(6, 9, 20, 0.74));
+    radial-gradient(ellipse 72% 58% at 62% 28%, color-mix(in srgb, var(--sc-b) 24%, transparent), transparent 68%),
+    radial-gradient(ellipse 52% 48% at 22% 84%, color-mix(in srgb, var(--sc-a) 22%, transparent), transparent 64%),
+    linear-gradient(180deg, rgba(16, 28, 60, 0.42), rgba(11, 19, 44, 0.26) 55%, rgba(9, 15, 34, 0.42));
 }
 body:not(.dark) #sceneStage[data-rig="snow-window"] .sc-back {
   background:
@@ -157,9 +230,9 @@ body:not(.dark) #sceneStage[data-rig="snow-window"] .sc-mid {
    ========================================================================== */
 #sceneStage[data-rig="passing-train"] .sc-back {
   background:
-    linear-gradient(180deg, rgba(10, 12, 22, 0.58) 0%, rgba(16, 18, 28, 0.34) 48%, rgba(8, 10, 18, 0.68) 100%),
-    linear-gradient(180deg, transparent 62%, color-mix(in srgb, var(--sc-a) 10%, transparent) 62.3%, transparent 63.2%),
-    linear-gradient(180deg, transparent 68%, color-mix(in srgb, var(--sc-b) 8%, transparent) 68.2%, transparent 69%);
+    linear-gradient(180deg, rgba(16, 22, 42, 0.34) 0%, rgba(28, 32, 54, 0.16) 48%, rgba(12, 16, 32, 0.38) 100%),
+    linear-gradient(180deg, transparent 62%, color-mix(in srgb, var(--sc-a) 22%, transparent) 62.3%, transparent 63.6%),
+    linear-gradient(180deg, transparent 68%, color-mix(in srgb, var(--sc-b) 16%, transparent) 68.2%, transparent 69.2%);
 }
 body:not(.dark) #sceneStage[data-rig="passing-train"] .sc-back {
   background:

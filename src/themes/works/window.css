@@ -1,51 +1,86 @@
-/* Work theme · window (2022.07 这游戏没有窗 · 宽屏窗格分栏与十字窗棂光隙) */
+/* Work theme · window (2022.07 明晚还下雪吗 · 永恒雪夜木窗即全屏背景) */
 .article.work[data-theme="window"] {
-  --t-accent: #f2c4dc;
-  --t-accent-2: #9cd4ff;
-  --t-edge-glow: rgba(156, 212, 255, 0.12);
-  --wash-x: 58%;
-  --wash-y: 26%;
-  --t-measure: 43em;
-  max-width: min(1400px, 100vw);
+  --t-accent: #f2d4aa;
+  --t-accent-2: #a8d4f4;
+  --t-measure: 37em;
+  max-width: 100%;
+  width: 100%;
+  margin: 0;
+  padding: clamp(78px, 11vh, 124px) clamp(20px, 5vw, 76px) clamp(96px, 14vh, 150px);
+}
+.article.work[data-theme="window"]::before {
+  display: none !important;
 }
 body:not(.dark) .article.work[data-theme="window"] {
-  --t-accent: #8a3c66;
+  --t-accent: #8a5624;
   --t-accent-2: #245c88;
-  --t-edge-glow: rgba(36, 92, 136, 0.08);
+}
+
+/* Remove redundant cropped banner — snow_window_dream.webp IS the full-screen background! */
+.article.work[data-theme="window"] .threshold-hero .th-bg {
+  display: none;
 }
 .article.work[data-theme="window"] .threshold-hero {
   position: relative;
-  max-width: min(1040px, 100%);
-  margin-bottom: 2.2em;
+  max-width: min(560px, 92vw);
+  margin: 0 0 2.2em;
+  padding: 0;
+  text-shadow: 0 2px 20px rgba(4, 8, 20, 0.72);
 }
-.article.work[data-theme="window"] .th-bg {
-  max-height: 310px;
-  object-fit: cover;
+.article.work[data-theme="window"] .threshold-hero .th-inner {
+  position: static;
+  padding: 0;
 }
-@media (min-width: 980px) {
-  .article.work[data-theme="window"] .spread-wrap {
-    position: relative;
-    display: grid;
-    grid-template-columns: minmax(0, 1.5fr) minmax(240px, 0.72fr);
-    gap: clamp(28px, 4vw, 64px);
-    align-items: start;
-  }
-  .article.work[data-theme="window"] .spread-wrap::before {
-    content: "";
-    position: absolute;
-    left: 65%;
-    top: 0;
-    bottom: 0;
-    width: 1px;
-    background: linear-gradient(180deg, rgba(156, 212, 255, 0.28), rgba(242, 196, 220, 0.12) 60%, transparent);
-    pointer-events: none;
-  }
-  .article.work[data-theme="window"] .spread-rail {
-    position: sticky;
-    top: 84px;
-  }
+
+/* Anchor prose cleanly on the LEFT dark plaster side so the snowy window & lamp breathe on the RIGHT */
+.article.work[data-theme="window"] .spread-wrap {
+  display: block;
+  max-width: min(560px, 92vw);
+  margin: 0;
+}
+.article.work[data-theme="window"] .spread-wrap::before {
+  display: none;
+}
+.article.work[data-theme="window"] .spread-main {
+  padding: 0 0 0 1.4em;
+  background: transparent;
+  border-left: 1.5px solid rgba(242, 212, 170, 0.58);
+  text-shadow: 0 1px 4px rgba(4, 8, 20, 0.94), 0 2px 16px rgba(4, 8, 20, 0.84), 0 0 26px rgba(6, 10, 24, 0.72);
+}
+body:not(.dark) .article.work[data-theme="window"] .spread-main {
+  background: transparent;
+  text-shadow: 0 1px 10px rgba(246, 242, 234, 0.92);
+}
+.article.work[data-theme="window"] .prose {
+  font-family: var(--t-serif);
+  font-size: clamp(15.5px, 1.08vw, 17.8px);
+  line-height: 2.04;
+  max-width: none;
 }
 .article.work[data-theme="window"] .prose > p:first-of-type {
-  font-size: 1.08em;
+  font-size: 1.06em;
   color: var(--t-ink);
+}
+.article.work[data-theme="window"] .spread-rail {
+  margin-top: 2.4em;
+  max-width: 320px;
+}
+.article.work[data-theme="window"] .interactive-window {
+  display: none;
+}
+@media (min-width: 1120px) {
+  .article.work[data-theme="window"] .spread-wrap {
+    max-width: 100%;
+    display: grid;
+    grid-template-columns: minmax(420px, 560px) 1fr;
+    gap: clamp(32px, 5vw, 84px);
+    align-items: start;
+  }
+  .article.work[data-theme="window"] .spread-rail {
+    margin-top: 0;
+    justify-self: end;
+    position: sticky;
+    top: 120px;
+    width: 240px;
+  }
 }

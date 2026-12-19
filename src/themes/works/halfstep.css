@@ -1,47 +1,47 @@
 /* ==========================================================================
-   Work theme · halfstep (人群外半步 · 四层透明水彩滚动揭示活场景)
-   Stage: sticky 100dvh full-bleed snowy crosswalk; crowd parts left/right
-   on scroll via GPU translate3d/scale/opacity with decoupled fade & slide.
-   Snow drifts behind the characters even when scrolling stops.
+   Work theme · halfstep (人群外半步)
+   TRUE LIVING BACKGROUND: 4-layer watercolor snowy crosswalk is position:fixed
+   behind the ENTIRE story from line 1 to the colophon. NO black text-reader slab,
+   NO centered column — staggered left/right floating breaths inside the scene.
    ========================================================================== */
 
 .article.work[data-theme="halfstep"] {
   --t-accent: #f0cf92;
   --t-accent-2: #a8cbe8;
-  --t-edge-glow: rgba(240, 207, 146, 0.12);
-  --t-measure: 44em;
-  max-width: 100vw;
-  padding: 0 0 clamp(72px, 10vh, 128px);
+  --t-measure: 36em;
+  max-width: 100%;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  overflow-x: clip;
+}
+.article.work[data-theme="halfstep"]::before {
+  display: none !important;
 }
 body:not(.dark) .article.work[data-theme="halfstep"] {
   --t-accent: #8a5b1e;
   --t-accent-2: #2b557c;
-  --t-edge-glow: rgba(138, 91, 30, 0.08);
 }
 
-/* Sticky scroll choreography track (240vh gives unhurried parting + eye contact hold) */
-.article.work[data-theme="halfstep"] .hs-track {
-  position: relative;
-  height: 245vh;
+/* Fixed 100dvh full-viewport living scene — ALWAYS visible behind every paragraph */
+.article.work[data-theme="halfstep"] .hs-fixed-bg {
+  position: fixed;
+  inset: 0;
   width: 100%;
-  --p: 0;
-}
-.article.work[data-theme="halfstep"] .hs-stage {
-  position: sticky;
-  top: 0;
   height: 100dvh;
-  width: 100%;
   overflow: hidden;
-  background: #0a1020;
+  z-index: 0;
+  background: #0d162c;
+  pointer-events: none;
   contain: layout paint;
+  --p: 0;
 }
 .article.work[data-theme="halfstep"] .hs-frame {
   position: absolute;
   inset: 0;
   overflow: hidden;
 }
-
-/* Desktop exact manifest alignment, figures nudged 3.6% closer for intimate eye contact */
 .article.work[data-theme="halfstep"] .hs-layer {
   position: absolute;
   max-width: none;
@@ -61,7 +61,7 @@ body:not(.dark) .article.work[data-theme="halfstep"] {
   z-index: 1;
 }
 
-/* Ambient falling snow BEHIND both characters, keeps falling when user stops scrolling */
+/* Falling snow BEHIND both characters — keeps falling even when user stops scrolling */
 .article.work[data-theme="halfstep"] .hs-snow {
   position: absolute;
   inset: -12% 0;
@@ -77,15 +77,15 @@ body:not(.dark) .article.work[data-theme="halfstep"] {
     radial-gradient(2px 2px at 64% 84%, rgba(238, 245, 255, 0.42), transparent 65%);
   background-size: 440px 440px;
   animation: scSnowFall 24s linear infinite;
-  opacity: 0.72;
+  opacity: 0.78;
 }
 .article.work[data-theme="halfstep"] .hs-snow-b {
   background-size: 320px 320px;
   animation: scSnowDrift 17s linear infinite;
-  opacity: 0.42;
+  opacity: 0.46;
 }
 
-/* Characters: z-index 3, exact eye-line 46%, sole-line 84% desktop */
+/* Characters grounded cleanly on the wet snowy crosswalk */
 .article.work[data-theme="halfstep"] .hs-baobao {
   left: 24.47%;
   top: 42.86%;
@@ -100,52 +100,31 @@ body:not(.dark) .article.work[data-theme="halfstep"] {
   height: 45.00%;
   z-index: 3;
 }
-
-/* Soft grounded contact shadows + faint wet-asphalt reflection under both soles */
 .article.work[data-theme="halfstep"] .hs-shadow {
   position: absolute;
   z-index: 2;
-  pointer-events: none;
   border-radius: 50%;
   background: radial-gradient(ellipse 50% 50% at 50% 50%, rgba(5, 8, 18, 0.62), rgba(5, 8, 18, 0.22) 55%, transparent 78%);
 }
-.article.work[data-theme="halfstep"] .hs-shadow-b {
-  left: 26.8%;
-  top: 82.6%;
-  width: 11.4%;
-  height: 3.1%;
-}
-.article.work[data-theme="halfstep"] .hs-shadow-e {
-  left: 62.6%;
-  top: 82.6%;
-  width: 11.2%;
-  height: 3.1%;
-}
+.article.work[data-theme="halfstep"] .hs-shadow-b { left: 26.8%; top: 82.6%; width: 11.4%; height: 3.1%; }
+.article.work[data-theme="halfstep"] .hs-shadow-e { left: 62.6%; top: 82.6%; width: 11.2%; height: 3.1%; }
 .article.work[data-theme="halfstep"] .hs-refl {
   position: absolute;
   z-index: 2;
-  pointer-events: none;
   opacity: 0.24;
-  background: linear-gradient(180deg, rgba(244, 206, 134, 0.22), transparent 80%);
   mask-image: radial-gradient(ellipse 50% 80% at 50% 0%, #000, transparent 85%);
   -webkit-mask-image: radial-gradient(ellipse 50% 80% at 50% 0%, #000, transparent 85%);
 }
 .article.work[data-theme="halfstep"] .hs-refl-b {
-  left: 27.6%;
-  top: 83.8%;
-  width: 9.8%;
-  height: 7.5%;
+  left: 27.6%; top: 83.8%; width: 9.8%; height: 7.5%;
   background: linear-gradient(180deg, rgba(26, 36, 60, 0.42), rgba(244, 198, 120, 0.14) 55%, transparent 90%);
 }
 .article.work[data-theme="halfstep"] .hs-refl-e {
-  left: 63.4%;
-  top: 83.8%;
-  width: 9.6%;
-  height: 7.5%;
+  left: 63.4%; top: 83.8%; width: 9.6%; height: 7.5%;
   background: linear-gradient(180deg, rgba(242, 224, 234, 0.36), rgba(244, 204, 136, 0.14) 55%, transparent 90%);
 }
 
-/* Split commuter crowd veil: GPU transform + opacity ONLY, transform-origin matches manifest */
+/* Split commuter crowd veil: GPU translate3d/scale/opacity synced across FULL story scroll */
 .article.work[data-theme="halfstep"] .hs-crowd {
   left: -10.9%;
   top: -6.05%;
@@ -165,99 +144,109 @@ body:not(.dark) .article.work[data-theme="halfstep"] {
   mask-image: linear-gradient(to right, transparent 50.5%, #000 52.5%);
 }
 
-/* Bottom soft twilight scrim + title + 3 calm scroll beats (never covers faces!) */
-.article.work[data-theme="halfstep"] .hs-scrim {
+/* Soft wide directional veil keeps text crisp across edges with ZERO visible box boundary */
+.article.work[data-theme="halfstep"] .hs-veil {
   position: absolute;
-  inset: auto 0 0 0;
-  height: 36vh;
+  inset: 0;
   z-index: 5;
-  pointer-events: none;
-  background: linear-gradient(180deg, transparent, rgba(5, 8, 18, 0.62) 55%, rgba(5, 8, 18, 0.88));
-}
-.article.work[data-theme="halfstep"] .hs-head {
-  position: absolute;
-  left: clamp(20px, 5vw, 72px);
-  top: clamp(68px, 9vh, 108px);
-  z-index: 6;
-  max-width: 34em;
-  text-shadow: 0 2px 18px rgba(4, 7, 18, 0.68);
-  pointer-events: none;
-}
-.article.work[data-theme="halfstep"] .hs-head .work-hero-kicker {
-  color: rgba(235, 231, 222, 0.78);
-}
-.article.work[data-theme="halfstep"] .hs-head .work-title {
-  color: #f6efe2;
-  font-family: var(--t-serif);
-  font-size: clamp(1.6rem, 3.2vw, 2.55rem);
-}
-.article.work[data-theme="halfstep"] .hs-beats {
-  position: absolute;
-  left: 50%;
-  bottom: clamp(28px, 5.5vh, 58px);
-  transform: translate3d(-50%, 0, 0);
-  width: min(640px, calc(100vw - 40px));
-  z-index: 6;
-  text-align: center;
-  pointer-events: none;
-}
-.article.work[data-theme="halfstep"] .hs-beat {
-  position: absolute;
-  inset: auto 0 0 0;
-  margin: 0;
-  font-family: var(--t-serif);
-  font-size: clamp(0.95rem, 1.3vw, 1.12rem);
-  line-height: 1.75;
-  letter-spacing: 0.05em;
-  color: rgba(246, 240, 228, 0.94);
-  text-shadow: 0 2px 16px rgba(4, 7, 18, 0.75);
-  opacity: 0;
-  transform: translate3d(0, 10px, 0);
-  transition: opacity 0.65s var(--ease-arrive), transform 0.65s var(--ease-arrive);
-}
-.article.work[data-theme="halfstep"] .hs-beat.is-on {
-  opacity: 1;
-  transform: translate3d(0, 0, 0);
-}
-.article.work[data-theme="halfstep"] .hs-scroll-cue {
-  position: absolute;
-  right: clamp(20px, 4vw, 56px);
-  bottom: clamp(22px, 4vh, 42px);
-  z-index: 6;
-  font-family: var(--t-mono), var(--t-sans);
-  font-size: 0.68rem;
-  letter-spacing: 0.18em;
-  color: rgba(235, 231, 222, 0.56);
-  pointer-events: none;
+  background: linear-gradient(180deg, rgba(6, 10, 24, 0.36) 0%, rgba(6, 10, 24, 0.14) 28%, rgba(6, 10, 24, 0.14) 74%, rgba(6, 10, 24, 0.44) 100%);
 }
 
-/* Flowing story reel below the sticky crosswalk stage */
-.article.work[data-theme="halfstep"] .hs-reel {
+/* Flowing asymmetric story layer directly over the live background */
+.article.work[data-theme="halfstep"] .hs-story {
   position: relative;
   z-index: 2;
-  max-width: min(860px, 100vw);
-  margin: 0 auto;
-  padding: clamp(56px, 8vh, 96px) clamp(22px, 5vw, 60px) 0;
-}
-.article.work[data-theme="halfstep"] .prose {
-  font-family: var(--t-serif);
-  font-size: clamp(16px, 1.14vw, 18.6px);
-  line-height: 2.08;
-  max-width: 44em;
-  margin: 0 auto;
-}
-.article.work[data-theme="halfstep"] .endmark,
-.article.work[data-theme="halfstep"] .story-colophon,
-.article.work[data-theme="halfstep"] .resonance-threads {
-  max-width: 44em;
-  margin-left: auto;
-  margin-right: auto;
+  width: 100%;
+  padding: clamp(82px, 12vh, 130px) clamp(20px, 5vw, 72px) 38vh;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(44px, 9vh, 110px);
 }
 
-/* Mobile 390x844 exact manifest proportions */
-@media (max-width: 720px) {
-  .article.work[data-theme="halfstep"] .hs-track {
-    height: 215vh;
+/* Title floats at upper-left over snowy sky — NEVER a centered box */
+.article.work[data-theme="halfstep"] .hs-hero-title {
+  max-width: min(560px, 92vw);
+  margin: 0 0 clamp(14vh, 22vh, 28vh) 0;
+  text-shadow: 0 2px 22px rgba(4, 7, 18, 0.92), 0 0 8px rgba(4, 7, 18, 0.85);
+}
+.article.work[data-theme="halfstep"] .hs-hero-title .work-hero-kicker {
+  color: rgba(242, 236, 222, 0.84);
+}
+.article.work[data-theme="halfstep"] .hs-hero-title .work-title {
+  color: #f8f2e6;
+  font-family: var(--t-serif);
+  font-size: clamp(2rem, 4.2vw, 3.35rem);
+  letter-spacing: 0.06em;
+}
+.article.work[data-theme="halfstep"] .hs-hero-deck {
+  margin-top: 0.85em;
+  font-family: var(--t-serif);
+  font-size: clamp(0.95rem, 1.25vw, 1.08rem);
+  line-height: 1.8;
+  color: rgba(244, 238, 226, 0.92);
+  max-width: 28em;
+}
+
+/* Borderless floating prose directly inside the snow night — ZERO rectangle background! */
+.article.work[data-theme="halfstep"] .hs-band {
+  position: relative;
+  width: min(520px, 44vw);
+  padding: 0 0 0 1.4em;
+  color: #fbf6eb;
+  text-shadow: 0 1px 4px rgba(4, 8, 20, 0.95), 0 2px 16px rgba(4, 8, 20, 0.88), 0 0 28px rgba(6, 10, 24, 0.82);
+  background: transparent;
+  border-left: 1.5px solid rgba(240, 207, 146, 0.56);
+}
+.article.work[data-theme="halfstep"] .hs-band-right {
+  margin-left: auto;
+  padding: 0 1.4em 0 0;
+  border-left: 0;
+  border-right: 1.5px solid rgba(168, 203, 232, 0.58);
+}
+.article.work[data-theme="halfstep"] .hs-band-open {
+  margin-top: clamp(18vh, 26vh, 34vh);
+  margin-left: 0;
+  width: min(460px, 44vw);
+  padding: 0 0 0 1.4em;
+  background: transparent;
+  border-left: 1.5px solid rgba(240, 207, 146, 0.68);
+}
+.article.work[data-theme="halfstep"] .hs-band .prose {
+  font-family: var(--t-serif);
+  font-size: clamp(15.5px, 1.08vw, 17.8px);
+  line-height: 2.04;
+  color: #fbf6eb;
+  max-width: none;
+}
+.article.work[data-theme="halfstep"] .hs-band-open .prose p:last-child {
+  font-size: 1.15em;
+  color: #fae8c2;
+  letter-spacing: 0.06em;
+}
+.article.work[data-theme="halfstep"] .hs-band .prose p + p {
+  margin-top: 1.1em;
+}
+
+/* Quiet bottom colophon floating at left edge over unobstructed crosswalk */
+.article.work[data-theme="halfstep"] .hs-foot {
+  width: min(520px, 90vw);
+  margin: clamp(40px, 8vh, 96px) 0 0 0;
+  text-shadow: 0 1px 4px rgba(4, 8, 20, 0.96), 0 2px 16px rgba(4, 8, 20, 0.9);
+}
+.article.work[data-theme="halfstep"] .hs-foot .story-colophon,
+.article.work[data-theme="halfstep"] .hs-foot .resonance-threads {
+  margin-left: 0;
+  max-width: none;
+  color: rgba(246, 240, 228, 0.88);
+}
+.article.work[data-theme="halfstep"] .hs-foot .resonance-thread {
+  color: rgba(246, 240, 228, 0.92);
+}
+
+/* Mobile 390x844: full portrait snowy crosswalk always visible behind borderless floating prose */
+@media (max-width: 820px) {
+  .article.work[data-theme="halfstep"] .hs-veil {
+    background: linear-gradient(180deg, rgba(6, 10, 24, 0.56) 0%, rgba(6, 10, 24, 0.42) 50%, rgba(6, 10, 24, 0.56) 100%);
   }
   .article.work[data-theme="halfstep"] .hs-street {
     left: -142.36%;
@@ -267,61 +256,37 @@ body:not(.dark) .article.work[data-theme="halfstep"] {
     object-fit: fill;
   }
   .article.work[data-theme="halfstep"] .hs-baobao {
-    left: 1.67%;
-    top: 43.35%;
-    width: 50.12%;
-    height: 34.74%;
+    left: 1.67%; top: 43.35%; width: 50.12%; height: 34.74%;
   }
   .article.work[data-theme="halfstep"] .hs-eeto {
-    left: 44.83%;
-    top: 40.33%;
-    width: 54.67%;
-    height: 37.90%;
+    left: 44.83%; top: 40.33%; width: 54.67%; height: 37.90%;
   }
-  .article.work[data-theme="halfstep"] .hs-shadow-b {
-    left: 12%;
-    top: 76.9%;
-    width: 28%;
-    height: 2.6%;
-  }
-  .article.work[data-theme="halfstep"] .hs-shadow-e {
-    left: 58%;
-    top: 76.9%;
-    width: 28%;
-    height: 2.6%;
-  }
-  .article.work[data-theme="halfstep"] .hs-refl-b {
-    left: 14%;
-    top: 78%;
-    width: 24%;
-    height: 5.5%;
-  }
-  .article.work[data-theme="halfstep"] .hs-refl-e {
-    left: 60%;
-    top: 78%;
-    width: 24%;
-    height: 5.5%;
-  }
+  .article.work[data-theme="halfstep"] .hs-shadow-b { left: 12%; top: 76.9%; width: 28%; height: 2.6%; }
+  .article.work[data-theme="halfstep"] .hs-shadow-e { left: 58%; top: 76.9%; width: 28%; height: 2.6%; }
+  .article.work[data-theme="halfstep"] .hs-refl-b { left: 14%; top: 78%; width: 24%; height: 5.5%; }
+  .article.work[data-theme="halfstep"] .hs-refl-e { left: 60%; top: 78%; width: 24%; height: 5.5%; }
   .article.work[data-theme="halfstep"] .hs-crowd {
-    left: -149.96%;
-    top: 1.58%;
-    width: 380.88%;
-    height: 99%;
+    left: -149.96%; top: 1.58%; width: 380.88%; height: 99%;
   }
-  .article.work[data-theme="halfstep"] .hs-scroll-cue {
-    display: none;
+  .article.work[data-theme="halfstep"] .hs-story {
+    padding: 76px 18px 46vh;
+    gap: 56px;
+  }
+  .article.work[data-theme="halfstep"] .hs-band,
+  .article.work[data-theme="halfstep"] .hs-band-right,
+  .article.work[data-theme="halfstep"] .hs-band-open {
+    width: 100%;
+    margin-left: 0;
+    margin-right: 0;
+    margin-top: 0;
+    padding: 0 0 0 1.1em;
+    border-right: 0;
+    border-left: 1.5px solid rgba(240, 207, 146, 0.56);
+    background: transparent;
   }
 }
 
-/* Reduced motion: show final cleared eye-contact state immediately */
 @media (prefers-reduced-motion: reduce) {
-  .article.work[data-theme="halfstep"] .hs-snow {
-    animation: none;
-  }
-  .article.work[data-theme="halfstep"] .hs-crowd {
-    opacity: 0;
-  }
-  .article.work[data-theme="halfstep"] .hs-beat {
-    transition: none;
-  }
+  .article.work[data-theme="halfstep"] .hs-snow { animation: none; }
+  .article.work[data-theme="halfstep"] .hs-crowd { opacity: 0; }
 }

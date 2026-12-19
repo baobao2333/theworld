@@ -834,12 +834,11 @@
     return false;
   }
 
-  // Living Scene Stage Engine (10 procedural pure-CSS rigs + 2 flagship local layered stages)
+  // Living Scene Stage Engine (10 procedural pure-CSS rigs + full-bleed plates + 2 fixed flagship scenes)
   const sceneStageEl = id('sceneStage');
+  const scenePlateEl = id('scenePlate');
   let lastSceneP = -1;
   let activeFlagshipEl = null;
-  let activeFlagshipTop = 0;
-  let activeFlagshipSpan = 1;
   const SCENE_RIG_MAP = {
     'halfstep': 'flagship-local',
     'unlisted-1081': 'flagship-local',
@@ -878,10 +877,6 @@
 
   function cacheFlagshipGeometry(page) {
     activeFlagshipEl = page ? page.querySelector('.flagship-scene') : null;
-    if (!activeFlagshipEl) { activeFlagshipTop = 0; activeFlagshipSpan = 1; return; }
-    const rect = activeFlagshipEl.getBoundingClientRect();
-    activeFlagshipTop = rect.top + window.scrollY;
-    activeFlagshipSpan = Math.max(1, activeFlagshipEl.offsetHeight - window.innerHeight);
   }
 
   function applyFlagshipProgress(p) {
@@ -895,38 +890,32 @@
     activeFlagshipEl.style.setProperty('--p', eff.toFixed(4));
     activeFlagshipEl.classList.toggle('is-paused', isReduced);
 
-    // Decoupled crowd parting vs. fade for #halfstep (slower open at p=0.46 so eye contact unfolds gently!)
+    // #halfstep: crowd stays present through waking dinner, then parts smoothly left/right for the dream reveal!
     if (activeFlagshipEl.dataset.scene === 'halfstep') {
       const stageW = activeFlagshipEl.dataset.stageW ? Number(activeFlagshipEl.dataset.stageW) : window.innerWidth;
-      const isMob = stageW < 720;
-      const slideT = smooth(0.06, 0.88, eff);
-      const fadeT = smooth(0.28, 0.94, eff);
-      const maxDistPct = isMob ? 60 : 50;
+      const isMob = stageW < 820;
+      const slideT = smooth(0.46, 0.90, eff);
+      const fadeT = smooth(0.08, 0.92, eff);
+      const op = eff < 0.46 ? (1 - smooth(0.0, 0.46, eff) * 0.28) : (0.72 * (1 - smooth(0.50, 0.92, eff)));
+      const maxDistPct = isMob ? 62 : 52;
       const distPx = slideT * maxDistPct * stageW / 100;
-      const sc = 1 + slideT * 0.045;
-      const op = 1 - fadeT;
+      const sc = 1 + slideT * 0.05;
       const cl = activeFlagshipEl.querySelector('.hs-crowd-l');
       const cr = activeFlagshipEl.querySelector('.hs-crowd-r');
       if (cl) { cl.style.transform = 'translate3d(' + (-distPx).toFixed(1) + 'px,0,0) scale(' + sc.toFixed(4) + ')'; cl.style.opacity = op.toFixed(3); }
       if (cr) { cr.style.transform = 'translate3d(' + distPx.toFixed(1) + 'px,0,0) scale(' + sc.toFixed(4) + ')'; cr.style.opacity = op.toFixed(3); }
-      // Gently cue 3 poetic beat captions as the crowd parts
-      activeFlagshipEl.querySelectorAll('[data-beat-range]').forEach(el => {
-        const parts = el.dataset.beatRange.split(',').map(Number);
-        const vis = isReduced ? (parts[2] === 1) : (eff >= parts[0] && eff <= parts[1]);
-        el.classList.toggle('is-on', vis);
-      });
     }
 
-    // Dual-snow-night fog glass & era crossfade for #unlisted-1081
+    // #unlisted-1081: 2056 warm amber window behind Act I -> crossfade to 40353 silver behind Act II -> mutual love!
     if (activeFlagshipEl.dataset.scene === 'dual-snow') {
-      const eraT = smooth(0.38, 0.62, eff);
-      const s1a = smooth(0.05, 0.18, eff) * (1 - smooth(0.36, 0.48, eff));
-      const s1b = smooth(0.19, 0.31, eff) * (1 - smooth(0.36, 0.48, eff));
-      const s2a = smooth(0.56, 0.68, eff);
-      const s2b = smooth(0.69, 0.80, eff);
-      const s2s = smooth(0.76, 0.86, eff);
-      const fog1 = 0.76 - smooth(0.04, 0.28, eff) * 0.40;
-      const fog2 = eraT * (0.64 - smooth(0.58, 0.86, eff) * 0.42);
+      const eraT = smooth(0.32, 0.50, eff);
+      const s1a = smooth(0.02, 0.14, eff) * (1 - smooth(0.30, 0.42, eff));
+      const s1b = smooth(0.16, 0.28, eff) * (1 - smooth(0.30, 0.42, eff));
+      const s2a = smooth(0.48, 0.60, eff);
+      const s2b = smooth(0.62, 0.74, eff);
+      const s2s = smooth(0.70, 0.80, eff);
+      const fog1 = 0.72 - smooth(0.04, 0.28, eff) * 0.36;
+      const fog2 = eraT * (0.58 - smooth(0.50, 0.86, eff) * 0.38);
       const warmL = activeFlagshipEl.querySelector('.ds-era-2056');
       const coldL = activeFlagshipEl.querySelector('.ds-era-40353');
       const fog1El = activeFlagshipEl.querySelector('.ds-fog-1');
@@ -947,12 +936,7 @@
       setGlass('.ds-stroke-2b', s2b);
       setGlass('.ds-stroke-2s', s2s);
       const replyEl = activeFlagshipEl.querySelector('.ds-glass-reply');
-      if (replyEl) replyEl.classList.toggle('is-on', isReduced || eff >= 0.84);
-      activeFlagshipEl.querySelectorAll('[data-beat-range]').forEach(el => {
-        const parts = el.dataset.beatRange.split(',').map(Number);
-        const vis = isReduced ? (parts[2] === 1) : (eff >= parts[0] && eff <= parts[1]);
-        el.classList.toggle('is-on', vis);
-      });
+      if (replyEl) replyEl.classList.toggle('is-on', isReduced || eff >= 0.80);
     }
   }
 
@@ -973,6 +957,9 @@
       sceneStageEl.dataset.rig = 'none';
       delete sceneStageEl.dataset.doc;
       delete sceneStageEl.dataset.offset;
+      delete sceneStageEl.dataset.axis;
+      sceneStageEl.classList.remove('has-plate');
+      if (scenePlateEl) scenePlateEl.removeAttribute('src');
       activeFlagshipEl = null;
       return;
     }
@@ -980,8 +967,22 @@
     sceneStageEl.dataset.rig = rig;
     sceneStageEl.dataset.doc = page.id;
     sceneStageEl.dataset.offset = String(offsetIdx || '0');
+    sceneStageEl.dataset.axis = page.dataset.offAxis || 'left';
     sceneStageEl.classList.toggle('is-paused', !!(scene && scene.paused()));
-    // Pull exact per-work palette tokens once per route/offset swap (never inside scroll!)
+    // Project real painted plate into full-viewport living background on all illustrated pages!
+    if (scenePlateEl && rig !== 'flagship-local') {
+      const offKey = page.dataset.bgOffimg;
+      const srcUrl = (offKey && offlineAssets && offlineAssets[offKey]) ? offlineAssets[offKey] : (page.dataset.bgPlate || '');
+      if (srcUrl) {
+        if (scenePlateEl.getAttribute('src') !== srcUrl) scenePlateEl.src = srcUrl;
+        sceneStageEl.classList.add('has-plate');
+      } else {
+        scenePlateEl.removeAttribute('src');
+        sceneStageEl.classList.remove('has-plate');
+      }
+    } else if (scenePlateEl) {
+      sceneStageEl.classList.remove('has-plate');
+    }
     if (rig !== 'flagship-local') {
       const cs = getComputedStyle(page);
       const a = cs.getPropertyValue('--t-accent').trim();
@@ -992,9 +993,8 @@
     lastSceneP = -1;
     cacheFlagshipGeometry(page);
     if (activeFlagshipEl) {
-      activeFlagshipEl.dataset.stageW = String(Math.round(activeFlagshipEl.getBoundingClientRect().width || window.innerWidth));
-      const p0 = clamp((window.scrollY - activeFlagshipTop) / activeFlagshipSpan, 0, 1);
-      applyFlagshipProgress(p0);
+      activeFlagshipEl.dataset.stageW = String(Math.round(window.innerWidth));
+      applyFlagshipProgress(clamp(window.scrollY / Math.max(1, root.scrollHeight - window.innerHeight), 0, 1));
     }
   }
 
@@ -1484,10 +1484,7 @@
   function refreshScrollCache() {
     cachedMaxScroll = Math.max(1, root.scrollHeight - window.innerHeight);
     if (activeFlagshipEl) {
-      const rect = activeFlagshipEl.getBoundingClientRect();
-      activeFlagshipTop = rect.top + window.scrollY;
-      activeFlagshipSpan = Math.max(1, activeFlagshipEl.offsetHeight - window.innerHeight);
-      activeFlagshipEl.dataset.stageW = String(Math.round(rect.width || window.innerWidth));
+      activeFlagshipEl.dataset.stageW = String(Math.round(window.innerWidth));
     }
   }
   if ('ResizeObserver' in window) {
@@ -1516,8 +1513,7 @@
       sceneStageEl.style.setProperty('--sp', pct.toFixed(4));
     }
     if (reading && activeFlagshipEl) {
-      const fp = clamp((y - activeFlagshipTop) / activeFlagshipSpan, 0, 1);
-      applyFlagshipProgress(fp);
+      applyFlagshipProgress(pct);
     }
 
     if (reading) {
