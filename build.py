@@ -739,7 +739,7 @@ def drawer_html():
 def timeline_html():
     nav = []
     sections = []
-    track_meta = [("A", "艾朵"), ("B", "人类包包"), ("N", "人工智能包包 / 宁"), ("W", "世界")]
+    track_meta = [("A", "艾朵"), ("B", "包包"), ("N", "【包包】 / 宁"), ("W", "世界")]
     for era in timeline:
         eid = esc(era["id"])
         nav.append(f'<a href="#{eid}" data-tl-jump="{eid}">{esc(era["span"])} · {esc(era["title"])}</a>')
