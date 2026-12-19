@@ -1508,7 +1508,7 @@ def render_story_widget(code, resolve):
     <line x1="168" y1="60" x2="168" y2="75" stroke="#9a5c22" stroke-width="1.6"/>
     <line x1="168" y1="69" x2="174" y2="69" stroke="#9a5c22" stroke-width="1.5"/>
     <line x1="168" y1="73" x2="172" y2="73" stroke="#9a5c22" stroke-width="1.5"/>
-    <text x="128" y="76" fill="#6b431e" font-size="8" font-family="monospace">#03 · 留了 32 年</text>
+    <text x="20" y="72" fill="#6b431e" font-size="8" font-family="monospace">#03 · 留了 32 年</text>
   </svg>
 </div>"""
 
