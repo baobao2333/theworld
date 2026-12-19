@@ -234,6 +234,61 @@ body:not(.dark) .article.work[data-theme="unlisted-1081"] {
   padding-bottom: 0.15em;
 }
 
+/* 文末静谧铜窗栓微件（零弹窗、零口号、纯 opacity 破晓暮光过渡） */
+.article.work[data-theme="unlisted-1081"] .final-window-latch {
+  position: relative;
+  margin: 2.6em 0 1.4em;
+  padding: 1.2em 0 0.6em;
+  max-width: 46em;
+}
+.article.work[data-theme="unlisted-1081"] .final-window-latch::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(ellipse 72% 48% at 50% 82%, rgba(244, 207, 136, 0.14), rgba(226, 174, 136, 0.05) 48%, transparent 78%);
+  opacity: 0;
+  transition: opacity 1.1s var(--t-ease);
+}
+.article.work[data-theme="unlisted-1081"] .final-window-latch.is-unlatched::before {
+  opacity: 1;
+}
+.article.work[data-theme="unlisted-1081"] .latch-lever {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.85em;
+  padding: 0.45em 0;
+  font-family: var(--t-mono), var(--t-sans);
+  font-size: 0.78rem;
+  letter-spacing: 0.16em;
+  color: color-mix(in srgb, var(--t-accent) 82%, var(--t-ink));
+  cursor: pointer;
+  border-bottom: 1px solid color-mix(in srgb, var(--t-accent) 32%, transparent);
+  transition: color 0.35s var(--t-ease), border-color 0.35s var(--t-ease);
+}
+.article.work[data-theme="unlisted-1081"] .latch-bar {
+  display: inline-block;
+  width: 28px;
+  height: 3px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, #b8843a, #f2cf8c);
+  transform-origin: left center;
+  transition: transform 0.65s var(--t-ease);
+}
+.article.work[data-theme="unlisted-1081"] .latch-lever[aria-pressed="true"] .latch-bar,
+.article.work[data-theme="unlisted-1081"] .final-window-latch.is-unlatched .latch-bar {
+  transform: rotate(-28deg);
+}
+.article.work[data-theme="unlisted-1081"] .latch-dawn-note {
+  margin: 0.85em 0 0;
+  font-family: var(--t-serif);
+  font-size: 0.9rem;
+  letter-spacing: 0.04em;
+  color: var(--t-accent);
+  opacity: 0.88;
+}
+
 .article.work[data-theme="unlisted-1081"]::after {
   content: "1081.4 kHz · 零号删改底稿";
   position: absolute;

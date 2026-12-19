@@ -34,6 +34,7 @@
     </button>
     <button type="button" id="set" aria-controls="prefs" aria-expanded="false" title="阅读字境" aria-label="阅读字境">字境</button>
     <button type="button" id="drawerBtn" aria-controls="drawer" aria-expanded="false" title="全书星目" aria-label="打开全书星目">星目</button>
+    <button type="button" id="slipsBtn" class="slips-sigil" hidden aria-controls="paperDesk" aria-expanded="false" aria-label="书页间拾到的旧纸条" title="夹页旧纸条"><i></i><i></i><i></i><i></i><i></i></button>
     <button type="button" id="menu" aria-controls="toc" aria-expanded="false" aria-label="打开全站索引"><i></i><i></i></button>
   </div>
   <div id="prefs" hidden>
@@ -90,6 +91,20 @@
       <button type="button" class="drawer-close" data-close-drawer aria-label="关闭目录">×</button>
     </div>
     <div class="drawer-body">%%DRAWER%%</div>
+  </div>
+</aside>
+
+<aside id="paperDesk" hidden aria-label="夹页旧纸条">
+  <div class="pd-backdrop" data-close-slips></div>
+  <div class="pd-sheet" role="dialog" aria-modal="true" aria-label="夹页旧纸条">
+    <div class="pd-head">
+      <span class="pd-title">夹页旧纸条</span>
+      <button type="button" class="pd-close" data-close-slips aria-label="收起纸条">×</button>
+    </div>
+    <div id="slipsList" class="pd-list"></div>
+    <div class="pd-foot">
+      <a class="pd-zero-link" href="#unlisted-1081">翻至第 00 页 ·《零号底稿》→</a>
+    </div>
   </div>
 </aside>
 

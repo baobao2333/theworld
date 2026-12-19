@@ -1,4 +1,4 @@
-/* Work theme · doc-012 (西垣周四夜半波段收音机 · 模拟调谐频段盘与磁带转轮) */
+/* Work theme · doc-012 (西垣周四夜半波段收音机 · 连续短波微调旋钮与翠绿猫眼调谐管) */
 .article.work[data-theme="doc-012"] {
   --t-accent: #e8b872;
   --t-accent-2: #76d8ee;
@@ -16,45 +16,176 @@ body:not(.dark) .article.work[data-theme="doc-012"] {
 
 .article.work[data-theme="doc-012"] .artifact-radio {
   margin: 0.9em 0 2em;
-  padding: 1em 1.4em;
-  max-width: 560px;
-  background: linear-gradient(90deg, rgba(44, 32, 18, 0.46), rgba(18, 16, 14, 0.16) 80%, transparent);
+  padding: 1.15em 1.45em 1.25em;
+  max-width: 600px;
+  background: linear-gradient(90deg, rgba(38, 28, 17, 0.54), rgba(16, 15, 14, 0.22) 84%, transparent);
   border-left: 2.5px solid #e8b872;
+  --eye-close: 0.28;
 }
 body:not(.dark) .article.work[data-theme="doc-012"] .artifact-radio {
-  background: linear-gradient(90deg, rgba(234, 222, 198, 0.72), transparent 90%);
+  background: linear-gradient(90deg, rgba(234, 222, 198, 0.78), transparent 92%);
 }
-.article.work[data-theme="doc-012"] .artifact-radio svg {
-  width: 100%;
-  display: block;
+
+.article.work[data-theme="doc-012"] .radio-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.8em 1.4em;
+  margin-bottom: 0.75em;
 }
 .article.work[data-theme="doc-012"] .radio-bands {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.6em 1.2em;
-  margin-bottom: 0.7em;
+  gap: 0.6em 1.25em;
 }
 .article.work[data-theme="doc-012"] .band-chip {
-  font-family: var(--t-mono);
-  font-size: 0.7rem;
+  font-family: var(--t-mono), var(--t-sans);
+  font-size: 0.72rem;
   letter-spacing: 0.08em;
   color: var(--t-ink-faint);
   padding: 0.18em 0;
   border-bottom: 1px solid transparent;
   cursor: pointer;
+  transition: color 0.22s var(--t-ease), border-color 0.22s var(--t-ease);
 }
 .article.work[data-theme="doc-012"] .band-chip.is-active {
   color: var(--t-accent);
   border-bottom-color: var(--t-accent);
 }
+
+/* 复古翠绿猫眼调谐指示管（纯 transform/opacity 零 blur 60fps 友好） */
+.article.work[data-theme="doc-012"] .radio-eye-cluster {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65em;
+}
+.article.work[data-theme="doc-012"] .magic-eye-tube {
+  width: 28px;
+  height: 28px;
+  position: relative;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 50%, #091810 0 28%, rgba(82, 224, 152, calc(0.32 + var(--eye-close, 0.28) * 0.68)) 30%, rgba(44, 178, 108, calc(0.16 + var(--eye-close, 0.28) * 0.56)) 64%, #0b1410 100%);
+  box-shadow: inset 0 0 0 1px rgba(114, 218, 158, 0.34);
+  overflow: hidden;
+  transition: box-shadow 0.28s var(--t-ease);
+}
+.article.work[data-theme="doc-012"] .magic-eye-tube::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 14px;
+  height: 14px;
+  margin-left: -7px;
+  background: #0a140f;
+  clip-path: polygon(50% 0%, 100% 100%, 0% 100%);
+  transform-origin: center top;
+  transform: scaleX(calc(1 - var(--eye-close, 0.28) * 0.94));
+  transition: transform 0.16s ease-out;
+}
+.article.work[data-theme="doc-012"] .artifact-radio.is-locked .magic-eye-tube {
+  box-shadow: inset 0 0 0 1px rgba(132, 246, 184, 0.72), 0 0 14px rgba(84, 232, 156, 0.36);
+}
+.article.work[data-theme="doc-012"] .radio-freq-out {
+  font-family: var(--t-mono), var(--t-sans);
+  font-size: 0.88rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  color: var(--t-accent);
+  min-width: 6.4em;
+  text-align: right;
+}
+.article.work[data-theme="doc-012"] .artifact-radio.is-locked .radio-freq-out {
+  color: #82e8b4;
+}
+body:not(.dark) .article.work[data-theme="doc-012"] .artifact-radio.is-locked .radio-freq-out {
+  color: #167a4c;
+}
+
+.article.work[data-theme="doc-012"] .artifact-radio svg {
+  width: 100%;
+  display: block;
+}
+.article.work[data-theme="doc-012"] .radio-needle {
+  transition: transform 0.12s ease-out;
+}
+
+/* 连续阻尼微调滑轨 */
+.article.work[data-theme="doc-012"] .radio-vernier-wrap {
+  margin: 0.7em 0 0.5em;
+  display: flex;
+  align-items: center;
+  gap: 0.75em;
+}
+.article.work[data-theme="doc-012"] .radio-vernier-wrap span {
+  font-family: var(--t-mono), var(--t-sans);
+  font-size: 0.66rem;
+  letter-spacing: 0.06em;
+  color: var(--t-ink-faint);
+}
+.article.work[data-theme="doc-012"] .radio-vernier {
+  -webkit-appearance: none;
+  appearance: none;
+  flex: 1;
+  height: 20px;
+  background: transparent;
+  cursor: grab;
+}
+.article.work[data-theme="doc-012"] .radio-vernier:active {
+  cursor: grabbing;
+}
+.article.work[data-theme="doc-012"] .radio-vernier::-webkit-slider-runnable-track {
+  height: 2px;
+  background: linear-gradient(90deg, rgba(232, 184, 114, 0.28), rgba(232, 184, 114, 0.62) 77%, rgba(130, 232, 180, 0.52) 78%, rgba(232, 184, 114, 0.28));
+}
+.article.work[data-theme="doc-012"] .radio-vernier::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 12px;
+  height: 18px;
+  margin-top: -8px;
+  border-radius: 2px;
+  background: var(--t-accent);
+  border: 1px solid rgba(20, 16, 12, 0.6);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+}
+.article.work[data-theme="doc-012"] .radio-vernier::-moz-range-track {
+  height: 2px;
+  background: rgba(232, 184, 114, 0.45);
+}
+.article.work[data-theme="doc-012"] .radio-vernier::-moz-range-thumb {
+  width: 12px;
+  height: 18px;
+  border-radius: 2px;
+  background: var(--t-accent);
+  border: 1px solid rgba(20, 16, 12, 0.6);
+}
+
+.article.work[data-theme="doc-012"] .radio-whisper {
+  margin: 0.45em 0 0;
+  min-height: 1.8em;
+  font-family: var(--t-serif);
+  font-size: 0.86rem;
+  line-height: 1.65;
+  color: var(--t-ink-soft);
+  transition: color 0.35s var(--t-ease);
+}
+.article.work[data-theme="doc-012"] .artifact-radio.is-locked .radio-whisper {
+  color: #f4d694;
+}
+body:not(.dark) .article.work[data-theme="doc-012"] .artifact-radio.is-locked .radio-whisper {
+  color: #7c4f14;
+}
+
 .article.work[data-theme="doc-012"] .radio-reels {
   display: flex;
   justify-content: space-between;
-  margin-top: 0.65em;
-  font-family: var(--t-mono);
-  font-size: 0.72rem;
-  letter-spacing: 0.12em;
-  color: var(--t-accent);
+  margin-top: 0.6em;
+  font-family: var(--t-mono), var(--t-sans);
+  font-size: 0.7rem;
+  letter-spacing: 0.1em;
+  color: var(--t-ink-faint);
 }
 .article.work[data-theme="doc-012"] .dossier-main::before {
   content: "";
@@ -72,5 +203,5 @@ body:not(.dark) .article.work[data-theme="doc-012"] .artifact-radio {
 }
 .article.work[data-theme="doc-012"] .offset-pane[data-offset-pane="1"] .artifact-radio {
   border-left-color: #76d8ee;
-  background: linear-gradient(90deg, rgba(16, 46, 58, 0.46), rgba(10, 20, 28, 0.16) 80%, transparent);
+  background: linear-gradient(90deg, rgba(16, 46, 58, 0.5), rgba(10, 20, 28, 0.2) 84%, transparent);
 }

@@ -38,10 +38,12 @@ body:not(.dark) .article.work[data-theme="doc-008"] {
     gap: 1.2em clamp(32px, 4vw, 60px);
     align-items: start;
   }
+  .article.work[data-theme="doc-008"] .work-banner-art,
   .article.work[data-theme="doc-008"] .folio-acs,
   .article.work[data-theme="doc-008"] .offset-gate,
   .article.work[data-theme="doc-008"] .resonance-threads,
-  .article.work[data-theme="doc-008"] .exhibit-stack {
+  .article.work[data-theme="doc-008"] .exhibit-stack,
+  .article.work[data-theme="doc-008"] .ghost-ink {
     grid-column: 1 / -1;
   }
   .article.work[data-theme="doc-008"] .artifact-sonar {
@@ -53,13 +55,11 @@ body:not(.dark) .article.work[data-theme="doc-008"] {
   }
   .article.work[data-theme="doc-008"] .prose {
     grid-column: 2;
-    max-width: none;
-    max-width: none; column-count: 2;
-    column-gap: clamp(28px, 3vw, 48px);
-    column-rule: 1px solid rgba(124, 220, 232, 0.12);
+    max-width: 48em;
+    column-count: 1;
     font-family: var(--t-sans);
-    font-size: 15px;
-    line-height: 1.84;
+    font-size: 15.5px;
+    line-height: 1.9;
   }
   .article.work[data-theme="doc-008"] .prose h2,
   .article.work[data-theme="doc-008"] .prose .table-wrap,

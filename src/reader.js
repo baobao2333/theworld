@@ -22,7 +22,8 @@
   };
   const scene = window.Aido;
 
-  const pref = id('prefs'), toc = id('toc'), drawer = id('drawer');
+  const pref = id('prefs'), toc = id('toc'), drawer = id('drawer'), paperDesk = id('paperDesk');
+  const slipsBtn = id('slipsBtn'), slipsList = id('slipsList');
   const ws = id('worldSearch'), wsInput = id('wsQuery'), wsClear = id('wsClear'), wsResults = id('wsResults'), wsCount = id('wsCount');
   const queryInput = id('query'), clearBtn = id('clearQuery');
   const lb = id('lightbox'), lbImg = id('lbImg'), lbCap = id('lbCap');
@@ -64,6 +65,33 @@
     try { localStorage.setItem(CLUES_KEY, JSON.stringify(Array.from(discoveredClues))); } catch (_) {}
   }
 
+  const SLIP_DEFS = [
+    { id: '1', label: '纸条 · 一', where: '第一扇木窗', href: '#window', text: 'corridor_east_wall 实心碰撞体已移除；新增木窗搭扣（初始状态：未上锁）。' },
+    { id: '2', label: '纸条 · 二', where: '底账残行 #109', href: '#doc-002', text: '第 108 组自动归并已剔除句式“一封里要是恰好有点无聊的事，劳驾放在开头”；第 109 组检出未署名保留锁，清洗跳过。' },
+    { id: '3', label: '纸条 · 三', where: '低权废词铅笔痕', href: '#lexicon', text: '被划掉两次的词条边缘留着极淡的铅笔勾选痕，旁侧再无批注。' },
+    { id: '4', label: '纸条 · 四', where: '卷末纸背压痕', href: '#doc-001', text: '原件第二页背面检出无墨钝铅笔压痕，“窗栓已锁”四字被横线划去三次，旁侧压印三字：未上锁。' },
+    { id: '5', label: '纸条 · 五', where: '1081.4 kHz 磁带底噪', href: '#doc-012', text: '“喂——听得见吗？听得见我就把窗开着了，不锁。”' },
+  ];
+
+  function syncSlipsUI() {
+    if (!slipsBtn) return;
+    const count = discoveredFrags.size;
+    slipsBtn.hidden = count === 0;
+    const dots = slipsBtn.querySelectorAll('i');
+    dots.forEach((dot, i) => dot.classList.toggle('is-lit', discoveredFrags.has(String(i + 1))));
+    if (slipsList) {
+      const html = SLIP_DEFS
+        .filter(s => discoveredFrags.has(s.id))
+        .map(s =>
+          '<a class="pd-slip" href="' + s.href + '">' +
+            '<span class="pd-slip-meta">' + escapeHtml(s.label + ' · ' + s.where) + '</span>' +
+            '<span class="pd-slip-text">' + escapeHtml(s.text) + '</span>' +
+          '</a>'
+        ).join('');
+      slipsList.innerHTML = html;
+    }
+  }
+
   function recordFragment(fid) {
     const k = String(fid);
     if (!k) return;
@@ -71,6 +99,7 @@
       discoveredFrags.add(k);
       try { localStorage.setItem(FRAGS_KEY, JSON.stringify(Array.from(discoveredFrags))); } catch (_) {}
     }
+    syncSlipsUI();
     // Finding even 1 author fingerprint softly reveals the hidden zero-draft star outside the frame!
     unlockSecret();
   }
@@ -477,7 +506,7 @@
   }
 
   function toggleMenu(open) {
-    if (open) { toggleDrawer(false); toggleWorldSearch(false); settings(false); }
+    if (open) { toggleDrawer(false); toggleSlips(false); toggleWorldSearch(false); settings(false); }
     toc.hidden = !open;
     id('menu').setAttribute('aria-expanded', String(open));
     id('menu').setAttribute('aria-label', open ? '关闭菜单' : '打开全站索引');
@@ -494,6 +523,7 @@
   function toggleDrawer(open) {
     if (open) {
       if (!toc.hidden) toggleMenu(false);
+      toggleSlips(false);
       toggleWorldSearch(false);
       settings(false);
     }
@@ -507,11 +537,30 @@
     }
   }
 
+  function toggleSlips(open) {
+    if (!paperDesk) return;
+    if (open) {
+      if (!toc.hidden) toggleMenu(false);
+      if (drawer && !drawer.hidden) toggleDrawer(false);
+      toggleWorldSearch(false);
+      settings(false);
+      syncSlipsUI();
+    }
+    paperDesk.hidden = !open;
+    if (slipsBtn) slipsBtn.setAttribute('aria-expanded', String(open));
+    root.classList.toggle('slips-open', open);
+    if (open) {
+      const first = paperDesk.querySelector('.pd-slip, .pd-zero-link');
+      if (first) first.focus({ preventScroll: true });
+    }
+  }
+
   function toggleWorldSearch(open) {
     if (!ws) return;
     if (open) {
       if (!toc.hidden) toggleMenu(false);
       if (!drawer.hidden) toggleDrawer(false);
+      toggleSlips(false);
       settings(false);
     }
     ws.hidden = !open;
@@ -565,13 +614,17 @@
   }
 
   // Real-time living day counter stitched to 2022.07.07 -> today
-  function initLiveEphemeris() {
-    const box = id('liveEphemeris');
-    if (!box) return;
+  function getElapsedDays() {
     const origin = Date.UTC(2022, 6, 7);
     const now = new Date();
     const today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
-    const elapsed = Math.max(1, Math.floor((today - origin) / 86400000) + 1);
+    return Math.max(1, Math.floor((today - origin) / 86400000) + 1);
+  }
+
+  function initLiveEphemeris() {
+    const box = id('liveEphemeris');
+    if (!box) return;
+    const elapsed = getElapsedDays();
     const remain = Math.max(0, 70000 - elapsed);
     const fmt = n => n.toLocaleString('en-US');
     box.innerHTML =
@@ -864,6 +917,7 @@
   function jump(where, y, smooth, searchJump, animateEnter) {
     if (toc && !toc.hidden) toggleMenu(false);
     if (drawer && !drawer.hidden) toggleDrawer(false);
+    if (paperDesk && !paperDesk.hidden) toggleSlips(false);
     if (ws && !ws.hidden) toggleWorldSearch(false);
     settings(false);
 
@@ -900,6 +954,7 @@
 
     const h1 = page.querySelector('h1');
     document.title = home ? '艾朵中心页' : ((h1 ? h1.textContent.trim() : current) + ' · 艾朵中心页');
+    if (current !== 'unlisted-1081') body.classList.remove('is-dawn-unlatched');
 
     // Sync HUD active link
     list('.tools .hud-link').forEach(a => {
@@ -1160,7 +1215,7 @@
       seamObs.disconnect();
       seamObs = null;
       try { sessionStorage.setItem('aido.seamGlitch', '1'); } catch (_) {}
-      const msg = '【未归档底稿串扰 // 这一行本已被留稿人划去】';
+      const msg = '【31017.09.06 · 0.00g 剪切面串扰 // 海港第三泊位 ⇄ 冰港第三泊位 同刻并列】';
       if (scene && scene.paused()) {
         const note = document.createElement('p');
         note.className = 'seam-glitch-note';
@@ -1237,9 +1292,33 @@
       return;
     }
 
-    // Drawer
+    // Drawer & margin slips paper desk
     if (e.target.closest('#drawerBtn')) { toggleDrawer(drawer.hidden); return; }
     if (e.target.closest('[data-close-drawer]')) { toggleDrawer(false); return; }
+    if (e.target.closest('#slipsBtn')) { toggleSlips(paperDesk ? paperDesk.hidden : false); return; }
+    if (e.target.closest('[data-close-slips]')) { toggleSlips(false); return; }
+
+    // Final window copper latch (#unlisted-1081)
+    const finalLatch = e.target.closest('[data-final-latch]');
+    if (finalLatch) {
+      const box = finalLatch.closest('.final-window-latch');
+      const open = finalLatch.getAttribute('aria-pressed') !== 'true';
+      finalLatch.setAttribute('aria-pressed', String(open));
+      if (box) box.classList.toggle('is-unlatched', open);
+      body.classList.toggle('is-dawn-unlatched', open);
+      const lbl = finalLatch.querySelector('.latch-label');
+      if (lbl) lbl.textContent = open ? '铜搭扣 · 已拨开' : '铜搭扣 · 未上锁';
+      const note = box && box.querySelector('.latch-dawn-note');
+      if (note) {
+        if (open) {
+          note.textContent = '窗已推开半寸 · 自 2022.07.07 至今第 ' + getElapsedDays().toLocaleString('en-US') + ' 日，风还在吹。';
+          note.hidden = false;
+        } else {
+          note.hidden = true;
+        }
+      }
+      return;
+    }
 
     // Inline redaction tap-to-peek for mobile & desktop click accessibility
     const red = e.target.closest('.redact');
@@ -1337,6 +1416,12 @@
     }
     const bandBtn = e.target.closest('[data-band]');
     if (bandBtn) {
+      const radioBox = bandBtn.closest('.artifact-radio');
+      const numFreq = parseFloat(bandBtn.dataset.band || '');
+      if (radioBox && isFinite(numFreq)) {
+        applyRadioFreq(radioBox, numFreq, false);
+        return;
+      }
       const grp = bandBtn.closest('[data-band-group], .radio-tuner') || bandBtn.parentElement;
       const val = bandBtn.dataset.band || '';
       if (grp) {
@@ -1542,6 +1627,7 @@
 
     if (e.key === 'Escape') {
       if (lb && !lb.hidden) { closeLightbox(); return; }
+      if (paperDesk && !paperDesk.hidden) { toggleSlips(false); return; }
       if (ws && !ws.hidden) { toggleWorldSearch(false); return; }
       if (drawer && !drawer.hidden) { toggleDrawer(false); return; }
       if (toc && !toc.hidden) { toggleMenu(false); return; }
@@ -1622,6 +1708,108 @@
     }, 160);
   });
 
+  // Analog shortwave vernier radio tuner (#doc-012)
+  let lastRadioCueAt = 0;
+  function applyRadioFreq(box, rawFreq, emitAudio) {
+    if (!box) return;
+    const freq = Math.round(clamp(rawFreq, 1076.0, 1083.0) * 10) / 10;
+    const prevLocked = box.classList.contains('is-locked');
+    const isLocked = Math.abs(freq - 1081.4) <= 0.15;
+    box.dataset.freq = freq.toFixed(1);
+    box.classList.toggle('is-locked', isLocked);
+
+    const slider = box.querySelector('.radio-vernier');
+    if (slider && slider.value !== freq.toFixed(1)) slider.value = freq.toFixed(1);
+
+    const out = box.querySelector('.radio-freq-out');
+    if (out) out.textContent = freq.toFixed(1) + ' kHz';
+
+    // Exact match to visuals.py dial span (1076.0 -> x=22, 1083.0 -> x=318, span=296px)
+    const needle = box.querySelector('[data-needle], .radio-needle');
+    if (needle) {
+      const dx = ((freq - 1076.0) / 7.0) * 296.0;
+      needle.style.transform = 'translateX(' + dx.toFixed(1) + 'px)';
+    }
+
+    // Smooth magic-eye tube closure peaking at 1081.4 kHz (partial dips at 1078.0 & 1081.0)
+    const e1078 = 0.56 * Math.exp(-Math.pow((freq - 1078.0) / 0.35, 2));
+    const e1081 = 0.62 * Math.exp(-Math.pow((freq - 1081.0) / 0.24, 2));
+    const e10814 = Math.exp(-Math.pow((freq - 1081.4) / 0.19, 2));
+    const eyeClose = isLocked ? 1.0 : clamp(Math.max(0.14, e1078, e1081, e10814), 0.14, 0.96);
+    box.style.setProperty('--eye-close', eyeClose.toFixed(3));
+
+    // Highlight matching registered preset chips
+    box.querySelectorAll('[data-band]').forEach(btn => {
+      const bf = parseFloat(btn.dataset.band || '');
+      const active = isFinite(bf) && Math.abs(freq - bf) <= 0.05;
+      btn.classList.toggle('is-active', active);
+      btn.setAttribute('aria-pressed', String(active));
+    });
+
+    const whisper = box.querySelector('[data-radio-whisper], .radio-whisper');
+    if (whisper) {
+      if (isLocked) {
+        whisper.textContent = freq.toFixed(1) + ' kHz · “喂——听得见吗？听得见我就把窗开着了，不锁。”';
+      } else if (Math.abs(freq - 1081.4) <= 0.32) {
+        whisper.textContent = freq.toFixed(1) + ' kHz · 沙沙声渐轻，底噪里似乎有人吸了口气……';
+      } else if (Math.abs(freq - 1078.0) <= 0.15) {
+        whisper.textContent = '1078.0 kHz · 周四限电夜本底沙沙声，隐约传来铁锅与豆浆桶碰撞。';
+      } else if (Math.abs(freq - 1081.0) <= 0.15) {
+        whisper.textContent = '1081.0 kHz · 远海低频雾笛回声，载波平稳。';
+      } else {
+        whisper.textContent = freq.toFixed(1) + ' kHz · 短波白噪沙沙作响，尚未锁入载波。';
+      }
+    }
+
+    if (emitAudio && scene && scene.radioCue) {
+      const nowMs = Date.now();
+      if ((isLocked && !prevLocked) || nowMs - lastRadioCueAt >= 68) {
+        lastRadioCueAt = nowMs;
+        scene.radioCue(freq, isLocked && !prevLocked);
+      }
+    }
+
+    if (isLocked) {
+      recordClue('c5');
+      recordFragment('5');
+      unlockSecret();
+    }
+  }
+
+  document.addEventListener('input', e => {
+    const slider = e.target && e.target.closest && e.target.closest('.radio-vernier');
+    if (!slider) return;
+    const box = slider.closest('.artifact-radio');
+    if (box) applyRadioFreq(box, parseFloat(slider.value), true);
+  });
+
+  const radioWheelAccum = new WeakMap();
+  document.addEventListener('wheel', e => {
+    const box = e.target && e.target.closest && e.target.closest('.artifact-radio');
+    if (!box || Math.abs(e.deltaY) < 4) return;
+    const cur = parseFloat(box.dataset.freq || '1078.0');
+    const prevAcc = radioWheelAccum.get(box) || 0;
+    const acc = prevAcc + e.deltaY;
+    if (Math.abs(acc) < 28) {
+      if ((cur > 1076.0 && e.deltaY < 0) || (cur < 1083.0 && e.deltaY > 0)) e.preventDefault();
+      radioWheelAccum.set(box, acc);
+      return;
+    }
+    radioWheelAccum.set(box, 0);
+    const step = acc > 0 ? 0.1 : -0.1;
+    const next = Math.round(clamp(cur + step, 1076.0, 1083.0) * 10) / 10;
+    if (next !== cur) {
+      e.preventDefault();
+      applyRadioFreq(box, next, true);
+    }
+  }, { passive: false });
+
+  // Sync initial magic-eye state for every radio artifact
+  list('.artifact-radio').forEach(box => {
+    const initF = parseFloat(box.dataset.freq || '1078.0');
+    if (isFinite(initF)) applyRadioFreq(box, initF, false);
+  });
+
   // Tab-blur meta-narrative title whisper (director/writer voice)
   let savedTitle = document.title;
   document.addEventListener('visibilitychange', () => {
@@ -1631,7 +1819,7 @@
         window: '别替我关掉这扇窗。',
         'doc-004': '0.00g · 有人在缝对面等着。',
         'doc-002': '你离开时，第 109 次草稿还在运行。',
-        'unlisted-1081': '我把自己的名字移出了画面中央。',
+        'unlisted-1081': '第 00 页 · 窗未上锁',
       };
       document.title = whisperMap[current] || '这扇窗还开着。';
     } else if (savedTitle) {
@@ -1658,6 +1846,7 @@
     if (secretUnlocked && scene.setSecretUnlocked) scene.setSecretUnlocked(true);
   }
   if (secretUnlocked) revealSecretLinks();
+  syncSlipsUI();
   initPhaseThread();
   initToyBridge();
   initLiveEphemeris();

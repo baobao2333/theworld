@@ -1283,7 +1283,7 @@ def render_story_widget(code, resolve):
     if code == "morning":
         return """
 <div class="margin-folio">
-  <span class="ui-tag">河皋长信 · 2056.04</span>
+  <span class="ui-tag">河皋会客室日志</span>
   <ul class="folio-log">
     <li><em>16:08:04</em> 甲取消次日会客室。</li>
     <li class="log-hi"><em>16:08:41</em> 乙另订次日上午九点。</li>
@@ -1721,10 +1721,10 @@ def render_bespoke_artifact(code, idx=0):
 <div class="artifact-panel artifact-diffmatrix" aria-label="1 次原案与 108 次平行对照组矩阵">
   <div class="dm-head">
     <span class="ui-tag">1 + 108 = 109 次运行状态矩阵</span>
-    <span class="dm-legend"><b>104</b> 盲测通过 · <b>4</b> 未通过 · <em class="dm-key">1</em> 未被优化掉的孤例（点击金格）</span>
+    <span class="dm-legend"><b>104</b> 盲测通过 · <b>4</b> 未通过 · <em class="dm-key">1</em> 未被优化掉的孤例</span>
   </div>
   <div class="dm-grid" role="group" aria-label="109 格对照矩阵">{''.join(cells)}</div>
-  <p class="dm-outlier-note">审计附注：<span class="unreliable-mut" data-orig="第 109 次运行已按常规流程封存归档，未见人工干预痕迹。" data-mut="第 109 次运行存在一次未署名的人工保留标记（注：这行字在您翻过修订卷后已悄悄浮现）。">第 109 次运行已按常规流程封存归档，未见人工干预痕迹。</span></p>
+  <p class="dm-outlier-note">审计附注：<span class="unreliable-mut" data-orig="第 109 次运行已按常规流程封存归档，未见人工干预痕迹。" data-mut="第 109 次运行检出未署名保留锁（09:00:03.2 跳过主干清洗队列，按原样封板）。">第 109 次运行已按常规流程封存归档，未见人工干预痕迹。</span></p>
 </div>"""
 
     if code == "doc-004":
@@ -1743,36 +1743,65 @@ def render_bespoke_artifact(code, idx=0):
 </div>"""
 
     if code == "doc-012":
-        second_needle = '<line x1="206" y1="14" x2="206" y2="54" stroke="#76d8ee" stroke-width="1.8" stroke-dasharray="3 2"/><text x="210" y="11" fill="#76d8ee" font-size="8.5" font-family="monospace">1081 (+3.2s)</text>' if idx else ''
+        init_freq = 1081.0 if idx else 1078.0
+        init_x = 22.0 + (init_freq - 1076.0) / 7.0 * 296.0
+        init_dx = init_x - 22.0
+        second_mark = (
+            '<line x1="233.4" y1="16" x2="233.4" y2="48" stroke="#76d8ee" stroke-opacity=".58" stroke-width="1" stroke-dasharray="2 2"/>'
+            '<text x="220" y="11" fill="#76d8ee" font-size="8" font-family="monospace">1081.0</text>'
+        )
         ticks = []
-        for k in range(25):
-            x = 22 + k * 12.4
-            h = 15 if k % 4 == 0 else 7
-            ticks.append(f'<line x1="{x:.1f}" y1="42" x2="{x:.1f}" y2="{42-h}" stroke="rgba(232,184,114,.55)" stroke-width="1"/>')
+        for k in range(36):
+            f_val = 1076.0 + k * 0.2
+            x = 22.0 + k * (296.0 / 35.0)
+            is_major = (k % 5 == 0)
+            h = 15 if is_major else (9 if k % 5 in (2,) else 5)
+            col = "rgba(232,184,114,.58)" if is_major else "rgba(232,184,114,.28)"
+            ticks.append(f'<line x1="{x:.1f}" y1="42" x2="{x:.1f}" y2="{42 - h}" stroke="{col}" stroke-width="1"/>')
+        pencil_x = 22.0 + (1081.4 - 1076.0) / 7.0 * 296.0
+        init_msg = (
+            "1081.0 kHz · 远海低频雾笛回声，载波平稳。"
+            if idx
+            else "1078.0 kHz · 周四限电夜本底沙沙声，隐约传来铁锅与豆浆桶碰撞。"
+        )
         return f"""
-<div class="artifact-panel artifact-radio">
-  <div class="radio-bands" role="group" aria-label="调谐频段切换">
-    <button type="button" class="band-chip{' is-active' if idx == 0 else ''}" data-band="1078">1078 kHz · 早点声</button>
-    <button type="button" class="band-chip{' is-active' if idx == 1 else ''}" data-band="1081">1081 kHz · 冰港雾笛</button>
-    <button type="button" class="band-chip band-secret" data-band="1081.4" data-unlock-secret="unlisted-1081">1081.4 kHz · 试音余痕</button>
+<div class="artifact-panel artifact-radio" data-freq="{init_freq:.1f}">
+  <div class="radio-top">
+    <div class="radio-bands" role="group" aria-label="已登记参考频点">
+      <button type="button" class="band-chip{' is-active' if idx == 0 else ''}" data-band="1078.0">1078.0 kHz · 早点声</button>
+      <button type="button" class="band-chip{' is-active' if idx == 1 else ''}" data-band="1081.0">1081.0 kHz · 冰港雾笛</button>
+    </div>
+    <div class="radio-eye-cluster" aria-hidden="true">
+      <span class="magic-eye-tube" title="翠绿猫眼调谐指示管"></span>
+      <output class="radio-freq-out">{init_freq:.1f} kHz</output>
+    </div>
   </div>
-  <svg viewBox="0 0 340 72" fill="none" role="img" aria-label="模拟收音机调谐频段盘 531 至 1602 千赫与双载波频谱包络">
-    <path d="M20 42 L152 42 Q173 14 190 42 Q206 20 220 42 L320 42" stroke="rgba(118,216,238,.28)" stroke-width="1.2"/>
-    <line x1="20" y1="42" x2="320" y2="42" stroke="rgba(232,184,114,.32)" stroke-width="1"/>
+  <svg viewBox="0 0 340 66" fill="none" role="img" aria-label="短波连续微调刻度盘 1076 至 1083 千赫">
+    <path d="M22 42 L88 42 Q106.6 18 122 42 L214 42 Q233.4 20 248 42 L318 42" stroke="rgba(118,216,238,.22)" stroke-width="1.1"/>
+    <line x1="22" y1="42" x2="318" y2="42" stroke="rgba(232,184,114,.34)" stroke-width="1"/>
     {''.join(ticks)}
-    <line x1="173" y1="14" x2="173" y2="54" stroke="#f2be6e" stroke-width="2.2"/>
-    <text x="136" y="11" fill="#f2be6e" font-size="8.5" font-family="monospace">1078 kHz</text>
-    {second_needle}
-    <line x1="214" y1="24" x2="214" y2="48" stroke="#f4cf88" stroke-opacity=".55" stroke-width="1" stroke-dasharray="2 2"/>
-    <text x="16" y="62" fill="rgba(235,231,222,.48)" font-size="8.5" font-family="monospace">531</text>
-    <text x="155" y="62" fill="rgba(235,231,222,.48)" font-size="8.5" font-family="monospace">1078</text>
-    <text x="292" y="62" fill="rgba(235,231,222,.48)" font-size="8.5" font-family="monospace">1602 kHz</text>
+    {second_mark}
+    <line x1="{pencil_x:.1f}" y1="44" x2="{pencil_x:.1f}" y2="51" stroke="rgba(235,231,222,.28)" stroke-width="0.9"/>
+    <text x="{pencil_x - 7:.1f}" y="58" fill="rgba(235,231,222,.24)" font-size="6.8" font-family="monospace">+0.4</text>
+    <g class="radio-needle" data-needle style="transform:translateX({init_dx:.1f}px)">
+      <line x1="22" y1="13" x2="22" y2="52" stroke="#e47462" stroke-width="2"/>
+      <polygon points="18.5,13 25.5,13 22,19" fill="#e47462"/>
+    </g>
+    <text x="16" y="62" fill="rgba(235,231,222,.46)" font-size="8" font-family="monospace">1076</text>
+    <text x="95" y="11" fill="rgba(232,184,114,.68)" font-size="8" font-family="monospace">1078.0</text>
+    <text x="298" y="62" fill="rgba(235,231,222,.46)" font-size="8" font-family="monospace">1083 kHz</text>
   </svg>
+  <div class="radio-vernier-wrap">
+    <span>微调</span>
+    <input type="range" class="radio-vernier" min="1076.0" max="1083.0" step="0.1" value="{init_freq:.1f}" aria-label="短波连续微调旋钮">
+    <span>滚轮 ±0.1</span>
+  </div>
+  <p class="radio-whisper" data-radio-whisper aria-live="polite">{init_msg}</p>
   <div class="radio-reels" aria-hidden="true">
     <span>○ 14 min 磁带</span>
     <span>{'○ 40353.04 双载波' if idx else '○ 周四限电夜'}</span>
   </div>
-  <a class="secret-carrier-link" href="#unlisted-1081" hidden>翻阅零号底稿：在第一扇窗之前，与最后一页之后 →</a>
+  <a class="secret-carrier-link" href="#unlisted-1081" hidden>翻阅第 00 页 · 零号底稿 →</a>
 </div>"""
 
     if code == "chalk":

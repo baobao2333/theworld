@@ -102,7 +102,7 @@ html[data-world-mode="atlas"] body {
 html:not([data-world-mode="atlas"]) body:not(.dark) {
   color: #1b1f2e;
 }
-html.menu-open, html.drawer-open, html.lb-open, html.ws-open {
+html.menu-open, html.drawer-open, html.lb-open, html.ws-open, html.slips-open {
   overflow: hidden;
 }
 
@@ -589,6 +589,145 @@ body:not(.dark) .drawer-panel {
 .dr-item.seen::before { content: "·"; color: var(--gold); margin-right: 6px; }
 .dr-item:hover, .dr-item.is-current { opacity: 1; color: var(--gold); transform: translateX(5px); }
 
+/* Whisper-quiet 5-dot margin slip sigil (hidden until >=1 trace found) */
+.slips-sigil {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  height: 22px;
+  padding: 2px 3px;
+  opacity: 0.72;
+  transition: opacity 0.3s var(--ease);
+}
+.slips-sigil:hover { opacity: 1; }
+.slips-sigil i {
+  display: block;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.24;
+  transition: opacity 0.4s var(--ease), background-color 0.4s var(--ease);
+}
+.slips-sigil i.is-lit {
+  background: var(--gold);
+  opacity: 0.92;
+}
+
+/* Borderless floating paper desk for encountered margin slips */
+#paperDesk {
+  position: fixed;
+  inset: 0;
+  z-index: 44;
+  display: grid;
+  place-items: center;
+  padding: calc(36px + var(--sat)) max(22px, var(--sar)) calc(36px + var(--sab)) max(22px, var(--sal));
+}
+.pd-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(4, 6, 18, 0.74);
+}
+body:not(.dark) .pd-backdrop {
+  background: rgba(236, 230, 218, 0.78);
+}
+.pd-sheet {
+  position: relative;
+  z-index: 2;
+  width: min(560px, 100%);
+  max-height: min(76vh, 640px);
+  overflow-y: auto;
+  padding: 28px 34px 24px;
+  color: rgba(242, 238, 228, 0.9);
+  background: radial-gradient(ellipse 96% 96% at 50% 48%, rgba(16, 19, 34, 0.96) 0%, rgba(11, 14, 26, 0.92) 76%, rgba(8, 10, 20, 0.56) 100%);
+  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.46);
+}
+body:not(.dark) .pd-sheet {
+  color: rgba(27, 31, 46, 0.9);
+  background: radial-gradient(ellipse 96% 96% at 50% 48%, rgba(248, 243, 232, 0.98) 0%, rgba(242, 236, 224, 0.94) 76%, rgba(242, 236, 224, 0.62) 100%);
+  box-shadow: 0 22px 60px rgba(24, 26, 42, 0.14);
+}
+.pd-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+.pd-title {
+  font: 400 13px/1.2 var(--serif);
+  letter-spacing: 0.24em;
+  color: var(--gold);
+  opacity: 0.9;
+}
+.pd-close {
+  font-size: 22px;
+  line-height: 1;
+  opacity: 0.52;
+  padding: 4px;
+  transition: opacity 0.25s, color 0.25s;
+}
+.pd-close:hover { opacity: 1; color: var(--gold); }
+.pd-list {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.pd-slip {
+  display: block;
+  padding: 4px 0 14px 16px;
+  border-left: 1px solid rgba(231, 199, 140, 0.28);
+  transition: border-color 0.28s var(--ease), transform 0.28s var(--ease);
+}
+body:not(.dark) .pd-slip {
+  border-left-color: rgba(154, 110, 46, 0.34);
+}
+.pd-slip:hover {
+  border-left-color: var(--gold);
+  transform: translateX(4px);
+}
+.pd-slip-meta {
+  display: block;
+  font: 400 10.5px/1.4 var(--mono);
+  letter-spacing: 0.14em;
+  color: var(--gold);
+  opacity: 0.82;
+  margin-bottom: 5px;
+}
+.pd-slip-text {
+  display: block;
+  font: 400 14px/1.85 var(--serif);
+  opacity: 0.86;
+}
+.pd-foot {
+  margin-top: 22px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(231, 199, 140, 0.14);
+  text-align: right;
+}
+.pd-zero-link {
+  font: 400 12px/1.4 var(--mono);
+  letter-spacing: 0.12em;
+  color: var(--gold);
+  opacity: 0.78;
+  transition: opacity 0.25s;
+}
+.pd-zero-link:hover { opacity: 1; }
+
+/* Soft dawn-horizon warmth when the final copper latch is opened (opacity-only, zero blur) */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: radial-gradient(ellipse 84% 52% at 50% 94%, rgba(244, 206, 138, 0.14), rgba(226, 174, 136, 0.05) 48%, transparent 78%);
+  opacity: 0;
+  transition: opacity 1.15s var(--ease);
+}
+body.is-dawn-unlatched::after {
+  opacity: 1;
+}
+
 /* ==========================================================================
    4D Atlas Viewport (#hub — Full-Screen Living Cosmos, ZERO Webpage Blocks)
    ========================================================================== */
@@ -803,6 +942,11 @@ body:not(.dark) .hero-overlay h1 { color: #1a2034; text-shadow: 0 4px 28px rgba(
   gap: 32px;
   flex-wrap: wrap;
   pointer-events: auto;
+}
+.hero-overlay.is-dismissed,
+.hero-overlay.is-dismissed .hero-actions,
+.hero-overlay.is-dismissed * {
+  pointer-events: none !important;
 }
 .hero-enter, .enter-cosmos {
   font: 400 13.5px/1.6 var(--ui);
@@ -1269,6 +1413,6 @@ main > section.article.current.is-entering {
 }
 .still *, .still *::before, .still *::after { animation: none !important; transition: none !important; }
 @media print {
-  #worldCanvas, .film-grain, .world-hud, #progress, #worldSearch, #drawer, #lightbox, #phaseThread, .atlas-backdrop, .atlas-nodes, .world-hint, .live-ephemeris { display: none !important; }
+  #worldCanvas, .film-grain, .world-hud, #progress, #worldSearch, #drawer, #paperDesk, #lightbox, #phaseThread, .atlas-backdrop, .atlas-nodes, .world-hint, .live-ephemeris { display: none !important; }
   html, body { background: #fff !important; color: #000 !important; overflow: visible !important; height: auto !important; }
 }

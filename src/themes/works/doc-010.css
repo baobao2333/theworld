@@ -5,13 +5,19 @@
   --t-edge-glow: rgba(223, 190, 136, 0.11);
   --wash-x: 46%;
   --wash-y: 14%;
-  --t-measure: 62em;
+  --t-measure: 64em;
+  max-width: min(1460px, 100vw);
 }
 body:not(.dark) .article.work[data-theme="doc-010"] {
   --t-accent: #75501c;
   --t-edge-glow: rgba(223, 190, 136, 0.07);
 }
+.article.work[data-theme="doc-010"] .dossier-layout {
+  max-width: none;
+}
 .article.work[data-theme="doc-010"] .prose {
+  max-width: none;
+  column-gap: 44px;
   font-feature-settings: "halt" 1, "chws" 1;
 }
 .article.work[data-theme="doc-010"] .offset-pane[data-offset-pane="1"] {

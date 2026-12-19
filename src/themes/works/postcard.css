@@ -13,8 +13,10 @@
   max-width: min(1320px, 100vw);
 }
 .article.work[data-theme="postcard"] .mirror-shell {
-  padding: clamp(38px, 4.8vw, 66px) clamp(26px, 4.8vw, 72px);
-  background: radial-gradient(circle 78px at 82% 24%, rgba(196, 128, 52, 0.14), transparent 72%), #efe6d6;
+  padding: clamp(46px, 5vw, 68px) clamp(32px, 5vw, 76px);
+  background:
+    radial-gradient(circle 78px at 82% 24%, rgba(196, 128, 52, 0.12), transparent 72%),
+    linear-gradient(90deg, transparent 0, #efe6d6 22px, #efe6d6 calc(100% - 22px), transparent 100%);
 }
 .article.work[data-theme="postcard"] .pc-card-shell {
   margin: 0.6em 0 1.6em;
@@ -28,9 +30,11 @@
   font-family: var(--t-serif);
   color: #3a2d24;
 }
+.article.work[data-theme="postcard"] .pc-card-shell.is-flipped .pc-face-front,
 .article.work[data-theme="postcard"].is-flipped .pc-face-front {
   display: none;
 }
+.article.work[data-theme="postcard"] .pc-card-shell.is-flipped .pc-face-back,
 .article.work[data-theme="postcard"].is-flipped .pc-face-back {
   display: block;
 }

@@ -2,14 +2,27 @@
 .article.work[data-theme="doc-011"] {
   --t-accent: #c9d0e2;
   --t-accent-2: #e8c88a;
-  --t-edge-glow: rgba(201,208,226, 0.11);
+  --t-edge-glow: rgba(201, 208, 226, 0.11);
   --wash-x: 50%;
   --wash-y: 15%;
-  --t-measure: 62em;
+  --t-measure: 64em;
+  max-width: min(1460px, 100vw);
 }
 body:not(.dark) .article.work[data-theme="doc-011"] {
   --t-accent: #3f4c6b;
-  --t-edge-glow: rgba(201,208,226, 0.07);
+  --t-edge-glow: rgba(201, 208, 226, 0.07);
 }
-[data-theme="doc-011"] .offset-pane[data-offset-pane="1"] { --t-accent: #f0cc8c; --t-accent-2: #a8d4f4; }
-[data-theme="doc-011"] .prose h2 { letter-spacing: 0.12em; }
+.article.work[data-theme="doc-011"] .dossier-layout {
+  max-width: none;
+}
+.article.work[data-theme="doc-011"] .prose {
+  max-width: none;
+  column-gap: 44px;
+}
+.article.work[data-theme="doc-011"] .offset-pane[data-offset-pane="1"] {
+  --t-accent: #f0cc8c;
+  --t-accent-2: #a8d4f4;
+}
+.article.work[data-theme="doc-011"] .prose h2 {
+  letter-spacing: 0.12em;
+}

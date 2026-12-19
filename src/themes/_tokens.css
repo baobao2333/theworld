@@ -791,6 +791,28 @@ body:not(.dark) .redact {
   .article.work.story-layout-threshold .spread-wrap.spread-left-rail {
     grid-template-columns: minmax(0, 1fr) minmax(260px, 330px);
   }
+  /* 凡已有 .spread-rail 侧栏的故事主栏统一单栏舒展，防止 academic-folio 二次拆列成三栏 */
+  .article.work .spread-main .prose {
+    column-count: 1 !important;
+    max-width: 46em;
+  }
+}
+
+.article.work .folio-log {
+  list-style: none;
+  padding: 0;
+  margin: 0.6em 0 0;
+}
+.article.work .folio-log li {
+  margin: 0.38em 0;
+  font-size: 0.84rem;
+  line-height: 1.6;
+}
+.article.work .folio-log li em {
+  font-family: var(--t-mono), var(--t-sans);
+  font-style: normal;
+  color: var(--t-accent);
+  margin-right: 0.45em;
 }
 
 .article.work .threshold-hero .th-bg,
@@ -851,13 +873,13 @@ body:not(.dark) .redact {
   opacity: 0.72;
 }
 
-/* 4. 纸张器物通用单层四边柔化遮罩（消灭 source-over 顶/底水平硬切边！） */
+/* 4. 纸张器物纵向固定像素 22px 羽化遮罩（水平 22px 渐隐由各自 paper background 提供，彻底消除长卷顶部 80px 暗影！） */
 .article.work .offset-pane[data-offset-pane="0"].paper-ivory,
 .article.work[data-theme="chalk"] .mirror-shell,
 .article.work[data-theme="postcard"] .mirror-shell,
 .article.work[data-theme="lexicon"] .mirror-shell {
-  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='h' x1='0' x2='1'%3E%3Cstop offset='0' stop-color='%23fff' stop-opacity='0'/%3E%3Cstop offset='.035' stop-color='%23fff' stop-opacity='1'/%3E%3Cstop offset='.965' stop-color='%23fff' stop-opacity='1'/%3E%3Cstop offset='1' stop-color='%23fff' stop-opacity='0'/%3E%3C/linearGradient%3E%3ClinearGradient id='v' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23fff' stop-opacity='0'/%3E%3Cstop offset='.022' stop-color='%23fff' stop-opacity='1'/%3E%3Cstop offset='.975' stop-color='%23fff' stop-opacity='1'/%3E%3Cstop offset='1' stop-color='%23fff' stop-opacity='0'/%3E%3C/linearGradient%3E%3Cmask id='m'%3E%3Crect width='100' height='100' fill='url(%23h)'/%3E%3C/mask%3E%3C/defs%3E%3Crect width='100' height='100' fill='url(%23v)' mask='url(%23m)'/%3E%3C/svg%3E");
-  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='h' x1='0' x2='1'%3E%3Cstop offset='0' stop-color='%23fff' stop-opacity='0'/%3E%3Cstop offset='.035' stop-color='%23fff' stop-opacity='1'/%3E%3Cstop offset='.965' stop-color='%23fff' stop-opacity='1'/%3E%3Cstop offset='1' stop-color='%23fff' stop-opacity='0'/%3E%3C/linearGradient%3E%3ClinearGradient id='v' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23fff' stop-opacity='0'/%3E%3Cstop offset='.022' stop-color='%23fff' stop-opacity='1'/%3E%3Cstop offset='.975' stop-color='%23fff' stop-opacity='1'/%3E%3Cstop offset='1' stop-color='%23fff' stop-opacity='0'/%3E%3C/linearGradient%3E%3Cmask id='m'%3E%3Crect width='100' height='100' fill='url(%23h)'/%3E%3C/mask%3E%3C/defs%3E%3Crect width='100' height='100' fill='url(%23v)' mask='url(%23m)'/%3E%3C/svg%3E");
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 22px, #000 calc(100% - 24px), transparent 100%);
+  mask-image: linear-gradient(180deg, transparent 0, #000 22px, #000 calc(100% - 24px), transparent 100%);
   -webkit-mask-size: 100% 100%;
   mask-size: 100% 100%;
 }

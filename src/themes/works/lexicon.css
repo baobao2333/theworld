@@ -13,8 +13,8 @@
   max-width: min(1360px, 100vw);
 }
 .article.work[data-theme="lexicon"] .mirror-shell {
-  padding: clamp(38px, 4.8vw, 62px) clamp(26px, 4.8vw, 72px);
-  background: #e9e5dc;
+  padding: clamp(46px, 5vw, 66px) clamp(32px, 5vw, 76px);
+  background: linear-gradient(90deg, transparent 0, #e9e5dc 22px, #e9e5dc calc(100% - 22px), transparent 100%);
   color: #1e2128;
 }
 .article.work[data-theme="lexicon"] .artifact-formchecks {

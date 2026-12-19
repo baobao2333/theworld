@@ -99,6 +99,8 @@ window.Aido = (function () {
   const echoLastOp = {};
   let whisperLastKey = '';
   let whisperLastPos = '';
+  let whisperCachedH = 96;
+  let whisperCachedW = 244;
   let heroLastOp = -1, heroLastTy = -999, heroLastPe = '';
   let wwLastOp = -1, wwLastTy = -999;
   let seamLastOp = -1, seamLastSx = -1;
@@ -660,15 +662,17 @@ window.Aido = (function () {
         `<b class="nw-title">${escapeHtml(focusNode.title || focusNode.displayTitle)}</b>` +
         (focusNode.deck ? `<span class="nw-deck">${escapeHtml(focusNode.deck)}</span>` : '');
       nodeWhisperEl.hidden = false;
+      whisperCachedW = Math.max(180, nodeWhisperEl.offsetWidth || (small ? Math.min(236, w - 24) : 244));
+      whisperCachedH = Math.max(58, nodeWhisperEl.offsetHeight || (focusNode.deck ? (focusNode.deck.length > 34 ? 128 : 98) : 60));
       whisperLastPos = '';
     }
 
-    const ww = small ? Math.min(236, w - 24) : 244;
-    const wh = focusNode.deck ? (focusNode.deck.length > 34 ? 114 : 92) : 56;
-    const gap = 32;
+    const ww = small ? Math.min(236, w - 24) : whisperCachedW;
+    const wh = whisperCachedH;
+    const gap = 34;
     const padX = small ? 12 : 20;
-    const padTop = 58;
-    const padBot = small ? 118 : 108;
+    const padTop = 64;
+    const padBot = small ? 120 : 112;
 
     const candidates = [
       { x: focusProj.sx + gap, y: focusProj.sy + gap * 0.85 },                 // right-down
@@ -975,6 +979,11 @@ window.Aido = (function () {
         projList.push(pHidden);
         continue;
       }
+      // Keep visible unlisted star safely clear of #topbar and #phaseThread on all viewports
+      if (n.unlisted) {
+        pr.sx = clamp(pr.sx, 96, Math.max(96, w - 96));
+        pr.sy = clamp(pr.sy, 96, Math.max(96, h - 128));
+      }
       const dTau = Math.abs(n.tau - tau);
       let phaseVis = 1 - smoothstep(0.09, 0.34, dTau);
       if (n.unlisted) phaseVis = secretUnlocked ? Math.max(0.88, phaseVis) : Math.max(smoothstep(0.93, 0.99, tau), 1 - smoothstep(0.0, 0.03, tau));
@@ -1142,10 +1151,15 @@ window.Aido = (function () {
     if (heroOverlayEl) {
       const heroOp = atAtlas ? Math.round(clamp(1 - entryFade * 1.45, 0, 1) * 100) / 100 : 0;
       const heroTy = Math.round(entryFade * -340) / 10;
-      const heroPe = heroOp > 0.2 ? '' : 'none';
+      const dismissed = heroOp <= 0.2;
+      const heroPe = dismissed ? 'none' : '';
       if (heroOp !== heroLastOp) { heroOverlayEl.style.opacity = String(heroOp); heroLastOp = heroOp; }
       if (heroTy !== heroLastTy) { heroOverlayEl.style.transform = `translate3d(0,${heroTy}px,0)`; heroLastTy = heroTy; }
-      if (heroPe !== heroLastPe) { heroOverlayEl.style.pointerEvents = heroPe; heroLastPe = heroPe; }
+      if (heroPe !== heroLastPe) {
+        heroOverlayEl.style.pointerEvents = heroPe;
+        heroOverlayEl.classList.toggle('is-dismissed', dismissed);
+        heroLastPe = heroPe;
+      }
     }
     if (worldWhisperEl) {
       const wOp = atAtlas ? Math.round(smoothstep(0.18, 0.36, camZ) * (1 - smoothstep(0.24, 0.34, tau)) * 92) / 100 : 0;
@@ -1201,7 +1215,7 @@ window.Aido = (function () {
       const fn = focusProj.node;
       const fs = fn.group === 'core' ? 12 : (fn.tier === 'primary' ? 14.5 : 13);
       const estW = estimateLabelWidth(fn.displayTitle, fs);
-      const estH = 38;
+      const estH = estW >= 196 ? 56 : 42;
       const rx = clamp(focusProj.sx, estW * 0.5 + padX, Math.max(estW * 0.5 + padX, w - estW * 0.5 - padX));
       const ry = focusProj.sy + 10;
       focusRect = { x0: rx - estW * 0.5, y0: ry - 14, x1: rx + estW * 0.5, y1: ry + estH };
@@ -1211,10 +1225,10 @@ window.Aido = (function () {
       updateWhisperCard(fn, focusProj, focusRect, projList, sanctuary, true);
       if (lastWhisperRect) {
         occupied.push([
-          lastWhisperRect.x0 - margin * 0.6,
-          lastWhisperRect.y0 - margin * 0.6,
-          lastWhisperRect.x1 + margin * 0.6,
-          lastWhisperRect.y1 + margin * 0.6,
+          lastWhisperRect.x0 - margin,
+          lastWhisperRect.y0 - margin,
+          lastWhisperRect.x1 + margin,
+          lastWhisperRect.y1 + margin,
         ]);
       }
     } else {
@@ -1502,7 +1516,11 @@ window.Aido = (function () {
   let lastPinchDist = 0;
 
   function isHudChrome(target) {
-    return target && target.closest && target.closest('.world-hud, .phase-thread, #worldSearch, #drawer, #toc, #lightbox, #prefs, .hero-actions, button, input');
+    if (!target || !target.closest) return false;
+    if (heroOverlayEl && heroOverlayEl.classList.contains('is-dismissed') && heroOverlayEl.contains(target)) {
+      return false;
+    }
+    return !!target.closest('.world-hud, .phase-thread, #worldSearch, #drawer, #paperDesk, #toc, #lightbox, #prefs, .hero-actions, button, input');
   }
   const hubEl = () => el('hub');
 
@@ -1922,6 +1940,37 @@ window.Aido = (function () {
       wake();
     },
     paused() { return still; },
+    radioCue(freq, isLocked) {
+      if (!audible || !audio || audio.state !== 'running') return;
+      const now = audio.currentTime;
+      try {
+        if (isLocked) {
+          chime(329.63, 0, 0.032);
+          chime(493.88, 0.09, 0.026);
+          return;
+        }
+        const len = Math.floor(audio.sampleRate * 0.075);
+        const buf = audio.createBuffer(1, len, audio.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * 0.45;
+        const src = audio.createBufferSource();
+        src.buffer = buf;
+        const flt = audio.createBiquadFilter();
+        flt.type = 'bandpass';
+        const dist = Math.min(1, Math.abs(freq - 1081.4) / 2.2);
+        flt.frequency.value = 680 + dist * 920;
+        flt.Q.value = 1.8;
+        const g = audio.createGain();
+        g.gain.setValueAtTime(0.0001, now);
+        g.gain.linearRampToValueAtTime(0.018 * (0.45 + dist * 0.55), now + 0.015);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + 0.075);
+        src.connect(flt);
+        flt.connect(g);
+        g.connect(bus);
+        src.start(now);
+        src.stop(now + 0.08);
+      } catch (_) {}
+    },
     // Read-only diagnostics for automated hit-test, sanctuary & overlap audits
     debugSnapshot() {
       return {

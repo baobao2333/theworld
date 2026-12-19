@@ -201,7 +201,7 @@ def collect_corpus_chars():
     chars.update("百休谟物理标尺标准化档案抬头项目编号等级扰动风险归档席位编纂规范")
     chars.update("注驳回铅封归档夜航结清")
     chars.update("留稿人铅笔压痕官方印窗栓已锁被划掉三遍底下重重写着未上锁一百零八次完美对照组都洗掉坏脾气唯独第没舍得删掉那句无聊事劳驾放在开头三百米红线不是怕她失控过路船太吵把刚睡着人吵醒翻遍六十二卷写给我自己档案凡人陪不了四万年退到画框外头刚刚好原图里走廊本来没有天空贴图也没有这扇窗是我嫌墙里头太闷私自凿开留透气缝轻点凑近辨认证物来源返回星海重读窗重听")
-    chars.update("零号删改底稿未编目翻阅零号底稿在第一扇窗之前与最后一页之后试音余痕透光检视中角注")
+    chars.update("零号删改底稿未编目翻阅零号底稿在第一扇窗之前与最后一页之后试音余痕透光检视中角注卷末物证附记原件第二页背面检出无墨钝铅笔压痕四字被横线划去三次旁侧压印三字底账残行组自动归并已剔除句式检出未署名保留锁清洗跳过浮标检修底单禁入半径内声压上限下调至相当于室内翻书声批注栏无签名编目缺号备查原始接触人卷宗检索结果条原槽位已由经办人自行注销本地未提交记录实心碰撞体已移除新增木窗搭扣初始状态铜搭扣微调滚轮远海低频雾笛回声载波平稳本底沙沙声隐约传来铁锅与豆浆桶碰撞窗已推开半寸至今风还在吹跳过主干队列按原样封板")
     return "".join(sorted(chars))
 
 
@@ -379,6 +379,8 @@ def compile_themes_css(sup_chars=None):
 # ---------------------------------------------------------------------------
 def format_time(code, group):
     time_str = meta[code][2]
+    if "之前" in time_str or "之后" in time_str:
+        return time_str
     if group not in ("else", "core") and time_str and time_str[0].isdigit():
         return "公元 " + time_str
     return time_str
@@ -769,22 +771,22 @@ UNLISTED_PASSCODES = [
 DOSSIER_GHOST_INK = {
     "doc-001": (
         0,
-        "留稿人注（铅笔压痕）：官方印的“窗栓已锁”被划掉了三遍。底下重重写着——未上锁。",
+        "[卷末物证附记：原件第二页背面检出无墨钝铅笔压痕，“窗栓已锁”四字被横线划去三次，旁侧压印三字：未上锁。]",
         True,
     ),
     "doc-002": (
         0,
-        "留稿人注：一百零八次完美对照组都洗掉了坏脾气。唯独第 109 次，我没舍得删掉那句“无聊的事劳驾放在开头”。",
+        "[底账残行 #109：第 108 组自动归并已剔除句式“一封里要是恰好有点无聊的事，劳驾放在开头”；第 109 组检出未署名保留锁，清洗跳过。]",
         False,
     ),
     "doc-008": (
         0,
-        "留稿人注：那条三百米红线不是怕她失控，是怕过路的船太吵，把刚睡着的人吵醒。",
+        "[第 4,108 号浮标检修底单：禁入半径 300 m 内声压上限下调至 28 dB（相当于室内翻书声）；批注栏无签名。]",
         False,
     ),
     "doc-009": (
         0,
-        "留稿人注：翻遍六十二卷，唯独没有写给我自己的档案。凡人陪不了四万年，退到画框外头刚刚好。",
+        "[编目缺号备查：2022—2076 原始接触人卷宗检索结果 0 条；原槽位已由经办人自行注销。]",
         False,
     ),
 }
@@ -917,7 +919,7 @@ def render_dossier_offsets(code, offsets, resolve, tinfo):
         if g_cfg and g_cfg[0] == idx:
             _, g_txt, has_btn = g_cfg
             corner_btn = (
-                ' <button type="button" class="quiet-ref ghost-clue-btn" data-clue="c4">查看纸背压痕</button>'
+                ' <button type="button" class="quiet-ref ghost-clue-btn" data-clue="c4">纸背压痕</button>'
                 if has_btn
                 else ""
             )
@@ -994,7 +996,14 @@ def article(code, resolve, offline=False):
     <h1 class="work-title">{h1_title}</h1>
     <p class="zero-draft-lead">{deck}</p>
     {frags_html}
-    <nav class="zero-draft-foot" aria-label="留稿人五道指纹出处">
+    <div class="final-window-latch">
+      <button type="button" class="latch-lever" data-final-latch aria-pressed="false">
+        <span class="latch-bar" aria-hidden="true"></span>
+        <span class="latch-label">铜搭扣 · 未上锁</span>
+      </button>
+      <p class="latch-dawn-note" hidden></p>
+    </div>
+    <nav class="zero-draft-foot" aria-label="旧纸背压痕出处">
       <a href="#window">重读《没有窗》</a>
       <a href="#doc-002">核查《人格体“宁”》</a>
       <a href="#lexicon">复核《词项剔除》</a>
@@ -1037,7 +1046,7 @@ def article(code, resolve, offline=False):
     if code == "window":
         prose_html = (
             '<aside class="revisit-echo" data-revisit-after="doc-001,doc-004" hidden>'
-            '留稿人注：原图里的走廊本来没有天空贴图，也没有这扇窗。是我嫌墙里头太闷，私自凿开留的透气缝。'
+            '2022.07.06 01:42 本地未提交记录：corridor_east_wall 实心碰撞体已移除；新增木窗搭扣（初始状态：未上锁）。'
             '</aside>\n'
             + prose_html
         )
