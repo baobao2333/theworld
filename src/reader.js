@@ -2222,6 +2222,20 @@
   window.addEventListener('resize', () => { if (currentMode !== 'atlas') refreshScrollCache(); }, { passive: true });
   window.addEventListener('pagehide', () => save(false));
 
+  // Prevent browser native element/image/link dragging and text selection on UI components
+  document.addEventListener('dragstart', e => {
+    e.preventDefault();
+  });
+  document.addEventListener('selectstart', e => {
+    const el = e.target && e.target.nodeType === 1 ? e.target : e.target && e.target.parentElement;
+    if (!el) return;
+    if (el.closest('input, textarea, [contenteditable="true"]')) return;
+    const cs = window.getComputedStyle(el);
+    if (cs && (cs.userSelect === 'none' || cs.webkitUserSelect === 'none')) {
+      e.preventDefault();
+    }
+  });
+
   // Subtle invisible-ink (::selection .ghost-ink) discovery tracker (debounced)
   let selTimer = 0;
   document.addEventListener('selectionchange', () => {
