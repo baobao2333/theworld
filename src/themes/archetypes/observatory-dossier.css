@@ -146,22 +146,7 @@ body:not(.dark) .article.work[data-archetype="observatory-dossier"] {
     linear-gradient(to bottom, color-mix(in srgb, var(--t-accent-alert) 5.5%, transparent) 1px, transparent 1px);
 }
 
-/* 插图画廊：工整平衡的双栏展板，零断列散落与白底贴纸 */
-[data-archetype="observatory-dossier"] .exhibit-gallery {
-  display: grid;
-  grid-template-columns: minmax(210px, 260px) minmax(0, 1fr);
-  gap: 24px 40px;
-  align-items: center;
-  margin: 2em 0;
-  max-width: 52em;
-}
-[data-archetype="observatory-dossier"] .exhibit-gallery.ex-aido {
-  grid-template-columns: minmax(210px, 300px) minmax(0, 1fr);
-}
-[data-archetype="observatory-dossier"] .exhibit-gallery .ex-soft:first-child {
-  align-items: center;
-  text-align: center;
-}
+/* 插图画廊：通用双栏对齐规则已上提至 _tokens.css 以覆盖 terminal-log (#doc-006) 等全部原型 */
 [data-archetype="observatory-dossier"] .exhibit-stack {
   margin: 0.9em 0 1.6em;
   max-width: 42em;
@@ -226,14 +211,6 @@ body:not(.dark) .article.work[data-archetype="observatory-dossier"] {
   [data-archetype="observatory-dossier"] .hr-note {
     margin: 0;
     font-size: 0.62rem;
-  }
-  [data-archetype="observatory-dossier"] .exhibit-gallery {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 1.4em;
-  }
-  [data-archetype="observatory-dossier"] .exhibit-gallery .ex-soft {
-    align-items: center;
-    text-align: center;
   }
   /* 移动端档案原画紧凑展示，透明抠像人物保持完整比例绝不切耳！ */
   [data-archetype="observatory-dossier"] .exhibit-stack .gallery-plate img {

@@ -201,7 +201,7 @@ def collect_corpus_chars():
     chars.update("百休谟物理标尺标准化档案抬头项目编号等级扰动风险归档席位编纂规范")
     chars.update("注驳回铅封归档夜航结清")
     chars.update("留稿人铅笔压痕官方印窗栓已锁被划掉三遍底下重重写着未上锁一百零八次完美对照组都洗掉坏脾气唯独第没舍得删掉那句无聊事劳驾放在开头三百米红线不是怕她失控过路船太吵把刚睡着人吵醒翻遍六十二卷写给我自己档案凡人陪不了四万年退到画框外头刚刚好原图里走廊本来没有天空贴图也没有这扇窗是我嫌墙里头太闷私自凿开留透气缝轻点凑近辨认证物来源返回星海重读窗重听")
-    chars.update("零号删改底稿未编目翻阅零号底稿在第一扇窗之前与最后一页之后试音余痕透光检视中角注卷末物证附记原件第二页背面检出无墨钝铅笔压痕四字被横线划去三次旁侧压印三字底账残行组自动归并已剔除句式检出未署名保留锁清洗跳过浮标检修底单禁入半径内声压上限下调至相当于室内翻书声批注栏无签名编目缺号备查原始接触人卷宗检索结果条原槽位已由经办人自行注销本地未提交记录实心碰撞体已移除新增木窗搭扣初始状态铜搭扣微调滚轮远海低频雾笛回声载波平稳本底沙沙声隐约传来铁锅与豆浆桶碰撞窗已推开半寸至今风还在吹跳过主干队列按原样封板")
+    chars.update("零号删改底稿未编目翻阅零号底稿在第一扇窗之前与最后一页之后试音余痕透光检视中角注卷末物证附记原件第二页背面检出无墨钝铅笔压痕四字被横线划去三次旁侧压印三字底账残行组自动归并已剔除句式检出未署名保留锁清洗跳过浮标检修底单禁入半径内声压上限下调至相当于室内翻书声批注栏无签名编目缺号备查原始接触人卷宗检索结果条原槽位已由经办人自行注销本地未提交记录实心碰撞体已移除新增木窗搭扣初始状态铜搭扣微调滚轮远海低频雾笛回声载波平稳本底沙沙声隐约传来铁锅与豆浆桶碰撞窗已推开半寸至今风还在吹跳过主干队列按原样封板同笔早期改动见于这游戏没有窗同类低权重词项拦截残迹未抹除周四磁带尾音")
     return "".join(sorted(chars))
 
 
@@ -773,21 +773,25 @@ DOSSIER_GHOST_INK = {
         0,
         "[卷末物证附记：原件第二页背面检出无墨钝铅笔压痕，“窗栓已锁”四字被横线划去三次，旁侧压印三字：未上锁。]",
         True,
+        '<a class="pencil-thread-link" href="#window" data-clue="c4">· 同笔早期碰撞体改动见于：《这游戏没有窗》 →</a>',
     ),
     "doc-002": (
         0,
         "[底账残行 #109：第 108 组自动归并已剔除句式“一封里要是恰好有点无聊的事，劳驾放在开头”；第 109 组检出未署名保留锁，清洗跳过。]",
         False,
+        "",
     ),
     "doc-008": (
         0,
         "[第 4,108 号浮标检修底单：禁入半径 300 m 内声压上限下调至 28 dB（相当于室内翻书声）；批注栏无签名。]",
         False,
+        "",
     ),
     "doc-009": (
         0,
         "[编目缺号备查：2022—2076 原始接触人卷宗检索结果 0 条；原槽位已由经办人自行注销。]",
         False,
+        "",
     ),
 }
 
@@ -917,13 +921,14 @@ def render_dossier_offsets(code, offsets, resolve, tinfo):
         ghost_html = ""
         g_cfg = DOSSIER_GHOST_INK.get(code)
         if g_cfg and g_cfg[0] == idx:
-            _, g_txt, has_btn = g_cfg
+            _, g_txt, has_btn, g_next = g_cfg
             corner_btn = (
                 ' <button type="button" class="quiet-ref ghost-clue-btn" data-clue="c4">纸背压痕</button>'
                 if has_btn
                 else ""
             )
-            ghost_html = f'<p class="ghost-ink" data-clue="c4">{esc(g_txt)}{corner_btn}</p>'
+            next_html = f" {g_next}" if g_next else ""
+            ghost_html = f'<p class="ghost-ink" data-clue="c4">{esc(g_txt)}{corner_btn}{next_html}</p>'
         panes.append(
             f'<div class="offset-pane{pane_extra_cls}" data-offset-pane="{idx}" data-offset-skin="{skin}" '
             f'data-archetype="{esc(tinfo["archetype"])}" data-font-voice="{esc(tinfo["font_voice"])}" '
@@ -1047,6 +1052,7 @@ def article(code, resolve, offline=False):
         prose_html = (
             '<aside class="revisit-echo" data-revisit-after="doc-001,doc-004" hidden>'
             '2022.07.06 01:42 本地未提交记录：corridor_east_wall 实心碰撞体已移除；新增木窗搭扣（初始状态：未上锁）。'
+            ' <a class="pencil-thread-link" href="#doc-002" data-clue="f1">· 同类未署名保留锁见于：EETO-002（#109） →</a>'
             '</aside>\n'
             + prose_html
         )

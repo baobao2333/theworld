@@ -11,4 +11,26 @@ body:not(.dark) .article.work[data-theme="wake"] {
   --t-accent: #3d544c;
   --t-edge-glow: rgba(201,216,210, 0.07);
 }
-[data-theme="wake"] .stone-ripples { width: 42px; height: 42px; border-radius: 50%; border: 1px solid rgba(201,216,210,0.34); margin-bottom: 0.7em; }
+.article.work[data-theme="wake"] .stone-slab {
+  position: relative;
+  overflow: hidden;
+}
+.article.work[data-theme="wake"] .stone-ripples {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 48px;
+  height: 48px;
+  margin: -24px 0 0 -24px;
+  border-radius: 50%;
+  border: 1px solid rgba(201, 216, 210, 0.42);
+  pointer-events: none;
+  opacity: 0;
+}
+.article.work[data-theme="wake"] .stone-slab.knock-pulse .stone-ripples {
+  animation: wakeRipple 0.72s ease-out forwards;
+}
+@keyframes wakeRipple {
+  0% { opacity: 0.72; transform: scale(0.4); }
+  100% { opacity: 0; transform: scale(2.8); }
+}

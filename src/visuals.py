@@ -1724,7 +1724,7 @@ def render_bespoke_artifact(code, idx=0):
     <span class="dm-legend"><b>104</b> 盲测通过 · <b>4</b> 未通过 · <em class="dm-key">1</em> 未被优化掉的孤例</span>
   </div>
   <div class="dm-grid" role="group" aria-label="109 格对照矩阵">{''.join(cells)}</div>
-  <p class="dm-outlier-note">审计附注：<span class="unreliable-mut" data-orig="第 109 次运行已按常规流程封存归档，未见人工干预痕迹。" data-mut="第 109 次运行检出未署名保留锁（09:00:03.2 跳过主干清洗队列，按原样封板）。">第 109 次运行已按常规流程封存归档，未见人工干预痕迹。</span></p>
+  <p class="dm-outlier-note">审计附注：<span class="unreliable-mut" data-orig="第 109 次运行已按常规流程封存归档，未见人工干预痕迹。" data-mut="第 109 次运行检出未署名保留锁（09:00:03.2 跳过主干清洗队列，按原样封板）。">第 109 次运行已按常规流程封存归档，未见人工干预痕迹。</span> <a class="pencil-thread-link" href="#lexicon" data-clue="f2">· 低权重词项拦截残迹见于：STC-DH-19842 →</a></p>
 </div>"""
 
     if code == "doc-004":
@@ -1853,6 +1853,7 @@ def render_bespoke_artifact(code, idx=0):
   <button type="button" class="lex-check" data-check="lex-1"><span class="lc-box" aria-hidden="true"></span><span>核验主干路由频次 &lt; 0.0002（锅巴）</span><em class="lc-residue">“外婆：锅巴在灶上，火关小一点。”</em></button>
   <button type="button" class="lex-check" data-check="lex-2"><span class="lc-box" aria-hidden="true"></span><span>三年复议期满 · 维持驳回（凉面）</span><em class="lc-residue">“凉面放坨了，下次别挂电话这么快。”</em></button>
   <button type="button" class="lex-check" data-check="lex-3"><span class="lc-box" aria-hidden="true"></span><span>归入低权重销毁回执 #19842（裤脚）</span><em class="lc-residue">“裤脚没短，那就先别拆那条红线。”</em></button>
+  <a class="pencil-thread-link lex-next-thread" href="#doc-012" data-clue="f3">· 未抹除周四磁带尾音见于：EETO-012（1081 + 0.4） →</a>
 </div>"""
 
     if code in ("hearing", "empty"):

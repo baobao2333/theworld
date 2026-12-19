@@ -589,16 +589,17 @@ body:not(.dark) .drawer-panel {
 .dr-item.seen::before { content: "·"; color: var(--gold); margin-right: 6px; }
 .dr-item:hover, .dr-item.is-current { opacity: 1; color: var(--gold); transform: translateX(5px); }
 
-/* Whisper-quiet 5-dot margin slip sigil (hidden until >=1 trace found) */
+/* Whisper-quiet 5-dot margin slip sigil (invisible on empty hub; faint 0.26 outline in inner pages) */
 .slips-sigil {
   display: inline-flex;
   align-items: center;
   gap: 3px;
   height: 22px;
   padding: 2px 3px;
-  opacity: 0.72;
-  transition: opacity 0.3s var(--ease);
+  opacity: 0.78;
+  transition: opacity 0.35s var(--ease);
 }
+.slips-sigil.is-dormant { opacity: 0.26; }
 .slips-sigil:hover { opacity: 1; }
 .slips-sigil i {
   display: block;
@@ -606,12 +607,18 @@ body:not(.dark) .drawer-panel {
   height: 3px;
   border-radius: 50%;
   background: currentColor;
-  opacity: 0.24;
+  opacity: 0.28;
   transition: opacity 0.4s var(--ease), background-color 0.4s var(--ease);
 }
 .slips-sigil i.is-lit {
   background: var(--gold);
-  opacity: 0.92;
+  opacity: 0.94;
+}
+.pd-empty {
+  padding: 12px 0;
+  font: 400 13.5px/1.85 var(--serif);
+  color: inherit;
+  opacity: 0.56;
 }
 
 /* Borderless floating paper desk for encountered margin slips */
@@ -1147,19 +1154,86 @@ body:not(.dark) .pt-tick span { color: rgba(40, 44, 62, 0.46); }
    Dive-In Reading Transitions & ZERO-Specificity Artifact Resets
    (src/themes/** owns ALL per-work materials, columns, fonts, masks & colors)
    ========================================================================== */
+/* Keep prologue stage pure until Beat 3 fades UI layers in */
+html.prologue-active .world-hud,
+html.prologue-active .phase-thread,
+html.prologue-active .live-ephemeris,
+html.prologue-active .world-hint {
+  pointer-events: none;
+}
+
 @keyframes worldEmerge {
-  from { opacity: 0; transform: translate3d(0, 18px, 0) scale(0.972); }
+  from { opacity: 0; transform: translate3d(0, 14px, 0) scale(0.974); }
   to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+@keyframes worldZoomIn {
+  from { opacity: 0; transform: scale(0.91); }
+  to { opacity: 1; transform: scale(1); }
+}
+@keyframes pageZoomOutToAtlas {
+  from { opacity: 1; transform: scale(1); }
+  to { opacity: 0; transform: scale(0.93); }
+}
+@keyframes pagePeerIn {
+  from { opacity: 0; transform: scale(1.028); }
+  to { opacity: 1; transform: scale(1); }
+}
+@keyframes pagePeerOut {
+  from { opacity: 1; transform: scale(1); }
+  to { opacity: 0; transform: scale(0.962); }
 }
 @keyframes phaseDissolve {
   from { opacity: 0; transform: translate3d(0, 10px, 0); }
   to { opacity: 1; transform: translate3d(0, 0, 0); }
 }
-main > section.article.current.is-entering {
-  animation: worldEmerge 0.56s var(--ease-warp) both;
+main > section.current.is-entering {
+  animation: worldEmerge 0.46s var(--ease-warp) both;
+}
+main > section.current.is-entering-zoom {
+  transform-origin: var(--zoom-ox, 50%) var(--zoom-oy, 46%);
+  animation: worldZoomIn 0.40s var(--ease-warp) both;
+}
+main > section.current.is-entering-peer {
+  transform-origin: 50% 38vh;
+  animation: pagePeerIn 0.28s var(--ease) both;
+}
+main > section.is-leaving-to-atlas {
+  display: block !important;
+  position: fixed !important;
+  left: 0;
+  right: 0;
+  width: 100%;
+  z-index: 4;
+  pointer-events: none !important;
+  transform-origin: 50% 44vh;
+  animation: pageZoomOutToAtlas 0.34s var(--ease-warp) forwards;
+}
+main > section.is-leaving-peer {
+  display: block !important;
+  position: fixed !important;
+  left: 0;
+  right: 0;
+  width: 100%;
+  z-index: 4;
+  pointer-events: none !important;
+  transform-origin: 50% 38vh;
+  animation: pagePeerOut 0.25s var(--ease) forwards;
 }
 .offset-pane.is-shifting {
   animation: phaseDissolve 0.48s var(--ease) both;
+}
+:where(.pencil-thread-link) {
+  display: inline-block;
+  margin-top: 8px;
+  font: 400 12px/1.6 var(--mono);
+  letter-spacing: 0.08em;
+  color: var(--gold);
+  opacity: 0.62;
+  transition: opacity 0.28s var(--ease), transform 0.28s var(--ease);
+}
+:where(.pencil-thread-link:hover) {
+  opacity: 0.96;
+  transform: translateX(3px);
 }
 
 /* Zero-specificity defaults so src/themes/** NEVER fights specificity */
@@ -1351,6 +1425,8 @@ main > section.article.current.is-entering {
 .plate .plate-btn { display: block; width: 100%; overflow: hidden; }
 .plate img { display: block; width: 100%; height: auto; }
 .plate figcaption { padding: 8px 0 0; font: 400 12px var(--ui); color: var(--quiet); }
+#canon .folio-grid figcaption { display: flex; justify-content: space-between; align-items: baseline; gap: 1em; }
+#canon .folio-grid .plate-btn img { border-radius: 3px; opacity: 0.94; }
 .spoiler-plate[data-revealed="false"] .plate-btn { filter: blur(22px) brightness(0.7); pointer-events: none; }
 .spoiler-plate[data-revealed="true"] .spoiler-veil { display: none; }
 .spoiler-veil {

@@ -931,35 +931,99 @@ body:not(.dark) .redact {
 .article.work .plate-object figcaption {
   text-align: center;
 }
-/* doc-001 / doc-006 / doc-009 展板右栏工整垂直节奏 */
+/* 通用双栏展板（覆盖 observatory-dossier、terminal-log 等全部原型！） */
+.article.work .exhibit-gallery {
+  display: grid;
+  grid-template-columns: minmax(210px, 260px) minmax(0, 1fr);
+  gap: 24px 40px;
+  align-items: center;
+  margin: 2em 0;
+  max-width: 52em;
+}
+.article.work .exhibit-gallery.ex-aido {
+  grid-template-columns: minmax(220px, 290px) minmax(0, 1fr);
+}
+.article.work .exhibit-gallery > .ex-soft:first-child {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  margin: 0;
+}
 .article.work .exhibit-gallery .ex-right {
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: 1.35em;
+  align-items: flex-start;
+  gap: 1.25em;
   min-width: 0;
 }
-.article.work .exhibit-gallery .ex-soft {
+.article.work .exhibit-gallery .ex-right > .ex-soft {
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
+  flex-direction: row;
+  align-items: center;
+  gap: 16px;
+  text-align: left;
   margin: 0;
 }
-.article.work .exhibit-gallery .ex-soft .ex-frame img[src*="flowers_only"],
-.article.work .exhibit-gallery .ex-soft .ex-frame img[data-offimg*="flowers_only"] {
-  max-width: 148px;
-  max-height: 148px;
+.article.work .exhibit-gallery .ex-right > .ex-soft .ex-frame img[src*="flowers_only"],
+.article.work .exhibit-gallery .ex-right > .ex-soft .ex-frame img[data-offimg*="flowers_only"] {
+  max-width: 108px;
+  max-height: 118px;
 }
-.article.work .exhibit-gallery .ex-soft .ex-frame img[src*="rabbit_only"],
-.article.work .exhibit-gallery .ex-soft .ex-frame img[data-offimg*="rabbit_only"] {
-  max-width: 184px;
-  max-height: 120px;
+.article.work .exhibit-gallery .ex-right > .ex-soft .ex-frame img[src*="rabbit_only"],
+.article.work .exhibit-gallery .ex-right > .ex-soft .ex-frame img[data-offimg*="rabbit_only"] {
+  max-width: 132px;
+  max-height: 86px;
 }
-.article.work .exhibit-gallery .ex-soft figcaption {
-  margin-top: 0.5em;
+.article.work .exhibit-gallery .ex-right > .ex-soft figcaption {
+  margin-top: 0;
 }
 .article.work .exhibit-gallery .archival-note {
   margin: 0;
+  width: 100%;
+}
+.article.work .axioms-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1em 2em;
+  margin: 1.25em 0;
+}
+.article.work .axioms-row.two-col {
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+}
+.article.work .axioms-row > div > span,
+.article.work .axioms-row > div > b,
+.article.work .axioms-row > div > small {
+  display: block;
+  margin-bottom: 0.25em;
+}
+.article.work .axioms-row > div > span {
+  font-family: var(--t-mono), var(--t-sans);
+  font-size: 0.68rem;
+  letter-spacing: 0.14em;
+  color: var(--t-accent);
+}
+.article.work .axioms-row > div > b {
+  font-family: var(--t-serif);
+  font-size: 1rem;
+  font-weight: 500;
+  color: var(--t-ink);
+}
+.article.work .axioms-row > div > small {
+  font-size: 0.82rem;
+  line-height: 1.65;
+  color: var(--t-ink-soft);
+}
+@media (max-width: 760px) {
+  .article.work .exhibit-gallery,
+  .article.work .exhibit-gallery.ex-aido {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.2em;
+  }
+  .article.work .exhibit-gallery .ex-right {
+    align-items: flex-start;
+  }
 }
 
 /* 3. 全新专属设定原画 Banner（四边羽化直铺首屏，零 blur） & 极淡氛围底图 */
@@ -996,31 +1060,62 @@ body:not(.dark) .redact {
   mask-size: 100% 100%;
 }
 
-/* 5. ARG 全局线索：::selection 反白显影隐墨 / 二周目回响 / 隐藏频段链 / 剔除残影 */
+/* 5. 克制暖铅笔旁批 & 主线细链（零任务/步骤字眼，纯档案交叉脚标） */
 .ghost-ink {
-  margin-top: 1.6em;
+  margin-top: 1.8em;
   font-family: var(--t-mono), var(--t-sans);
   font-size: 0.78rem;
-  line-height: 1.7;
-  color: rgba(235, 231, 222, 0.045);
+  line-height: 1.75;
+  color: rgba(235, 224, 198, 0.48);
   user-select: text;
   transition: color 0.3s var(--t-ease);
 }
 body:not(.dark) .ghost-ink,
 .paper-ivory .ghost-ink,
 [data-theme="doc-001"] .offset-pane[data-offset-pane="0"] .ghost-ink {
-  color: rgba(36, 31, 26, 0.06);
+  color: rgba(58, 46, 34, 0.52);
 }
 .ghost-ink::selection {
   background: #f2c97a;
   color: #161822;
 }
 .ghost-ink:hover {
-  color: rgba(235, 231, 222, 0.14);
+  color: rgba(244, 228, 190, 0.94);
 }
 .paper-ivory .ghost-ink:hover,
 [data-theme="doc-001"] .offset-pane[data-offset-pane="0"] .ghost-ink:hover {
-  color: rgba(36, 31, 26, 0.18);
+  color: rgba(46, 34, 22, 0.94);
+}
+.pencil-thread-link {
+  display: inline-block;
+  margin-top: 0.5em;
+  margin-left: 0.4em;
+  font-family: var(--t-mono), var(--t-sans);
+  font-size: 0.74rem;
+  letter-spacing: 0.04em;
+  color: #e6c47e;
+  opacity: 0.74;
+  border-bottom: 1px dotted rgba(230, 196, 126, 0.45);
+  transition: opacity 0.28s var(--t-ease), transform 0.28s var(--t-ease);
+}
+.paper-ivory .pencil-thread-link,
+[data-theme="doc-001"] .offset-pane[data-offset-pane="0"] .pencil-thread-link,
+[data-theme="lexicon"] .pencil-thread-link,
+body:not(.dark) .pencil-thread-link {
+  color: #7e5219;
+  border-bottom-color: rgba(126, 82, 25, 0.45);
+}
+.pencil-thread-link:hover {
+  opacity: 1;
+  transform: translateX(3px);
+}
+.lex-next-thread {
+  display: block;
+  margin: 0.4em 0 0 0;
+  opacity: 0.42;
+}
+.artifact-formchecks:has(.lex-check.is-checked) .lex-next-thread {
+  opacity: 0.96;
 }
 
 .revisit-echo {
@@ -1935,22 +2030,7 @@ body:not(.dark) .article.work[data-archetype="observatory-dossier"] {
     linear-gradient(to bottom, color-mix(in srgb, var(--t-accent-alert) 5.5%, transparent) 1px, transparent 1px);
 }
 
-/* 插图画廊：工整平衡的双栏展板，零断列散落与白底贴纸 */
-[data-archetype="observatory-dossier"] .exhibit-gallery {
-  display: grid;
-  grid-template-columns: minmax(210px, 260px) minmax(0, 1fr);
-  gap: 24px 40px;
-  align-items: center;
-  margin: 2em 0;
-  max-width: 52em;
-}
-[data-archetype="observatory-dossier"] .exhibit-gallery.ex-aido {
-  grid-template-columns: minmax(210px, 300px) minmax(0, 1fr);
-}
-[data-archetype="observatory-dossier"] .exhibit-gallery .ex-soft:first-child {
-  align-items: center;
-  text-align: center;
-}
+/* 插图画廊：通用双栏对齐规则已上提至 _tokens.css 以覆盖 terminal-log (#doc-006) 等全部原型 */
 [data-archetype="observatory-dossier"] .exhibit-stack {
   margin: 0.9em 0 1.6em;
   max-width: 42em;
@@ -2015,14 +2095,6 @@ body:not(.dark) .article.work[data-archetype="observatory-dossier"] {
   [data-archetype="observatory-dossier"] .hr-note {
     margin: 0;
     font-size: 0.62rem;
-  }
-  [data-archetype="observatory-dossier"] .exhibit-gallery {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 1.4em;
-  }
-  [data-archetype="observatory-dossier"] .exhibit-gallery .ex-soft {
-    align-items: center;
-    text-align: center;
   }
   /* 移动端档案原画紧凑展示，透明抠像人物保持完整比例绝不切耳！ */
   [data-archetype="observatory-dossier"] .exhibit-stack .gallery-plate img {
@@ -4796,7 +4868,29 @@ body:not(.dark) .article.work[data-theme="wake"] {
   --t-accent: #3d544c;
   --t-edge-glow: rgba(201,216,210, 0.07);
 }
-[data-theme="wake"] .stone-ripples { width: 42px; height: 42px; border-radius: 50%; border: 1px solid rgba(201,216,210,0.34); margin-bottom: 0.7em; }
+.article.work[data-theme="wake"] .stone-slab {
+  position: relative;
+  overflow: hidden;
+}
+.article.work[data-theme="wake"] .stone-ripples {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 48px;
+  height: 48px;
+  margin: -24px 0 0 -24px;
+  border-radius: 50%;
+  border: 1px solid rgba(201, 216, 210, 0.42);
+  pointer-events: none;
+  opacity: 0;
+}
+.article.work[data-theme="wake"] .stone-slab.knock-pulse .stone-ripples {
+  animation: wakeRipple 0.72s ease-out forwards;
+}
+@keyframes wakeRipple {
+  0% { opacity: 0.72; transform: scale(0.4); }
+  100% { opacity: 0; transform: scale(2.8); }
+}
 
 
 /* --- work:will --- */

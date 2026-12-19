@@ -82,8 +82,26 @@ window.Aido = (function () {
   let hoveredDustIdx = -1;
   let lastProjList = []; // latest frame projections for canonical pickStarAt & debugSnapshot
   let lastSanctuary = { cx: 0, cy: 0, rx: 0, ry: 0, active: false };
+  let lastSpan = 600;
   let lastWhisperRect = null;
   let lastHeroStrength = 1;
+  let nebulaHovered = false;
+  let nebulaGlow = 0;
+  let diveBoost = 0;
+
+  // One-shot cold-open prologue: lone star -> Zoom-Out -> Aido nebula -> UI layers
+  const PROLOGUE_DUR = 2.9;
+  let prologueActive = false;
+  let prologueDone = false;
+  let prologueT = 0;
+  const NEBULA_PORTAL = {
+    id: '__nebula_eeto001__',
+    group: 'core',
+    doc_id: 'EETO-001',
+    form: '核心入口',
+    title: '梦境现实改写实体“艾朵”',
+    deck: '轻点星云 · 推入核心封存档',
+  };
 
   // Cached DOM references
   const atlasNodesEl = el('atlasNodes');
@@ -95,6 +113,9 @@ window.Aido = (function () {
   const heroOverlayEl = el('heroOverlay');
   const worldWhisperEl = el('worldWhisper');
   const worldHintEl = el('worldHint');
+  const hudEl = el('topbar');
+  const phaseThreadEl = el('phaseThread');
+  const ephemerisEl = el('liveEphemeris');
   const echoEls = {};
   const echoLastOp = {};
   let whisperLastKey = '';
@@ -726,6 +747,76 @@ window.Aido = (function () {
     return String(s || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   }
 
+  function isPointInNebulaCore(clientX, clientY) {
+    if (mode !== 'atlas' || prologueActive || lastHeroStrength <= 0.38 || !lastSanctuary.active) return false;
+    const dx = (clientX - canvasLeft) - lastSanctuary.cx;
+    const dy = (clientY - canvasTop) - lastSanctuary.cy;
+    const rx = Math.max(48, lastSpan * 0.17);
+    const ry = Math.max(66, lastSpan * 0.25);
+    return (dx * dx) / (rx * rx) + (dy * dy) / (ry * ry) <= 1.0;
+  }
+
+  function applyPrologueChrome(uiReveal) {
+    const o = String(Math.round(uiReveal * 1000) / 1000);
+    const ty = Math.round((1 - uiReveal) * 140) / 10;
+    if (heroOverlayEl) {
+      heroOverlayEl.style.opacity = o;
+      heroOverlayEl.style.transform = `translate3d(0,${ty}px,0)`;
+      heroOverlayEl.style.pointerEvents = uiReveal > 0.6 ? '' : 'none';
+      heroOverlayEl.classList.toggle('is-dismissed', uiReveal <= 0.6);
+    }
+    if (hudEl) {
+      hudEl.style.opacity = o;
+      hudEl.style.transform = `translate3d(0,${(-ty * 0.6).toFixed(1)}px,0)`;
+    }
+    if (phaseThreadEl) {
+      phaseThreadEl.style.opacity = o;
+      phaseThreadEl.style.transform = `translateX(-50%) translate3d(0,${ty}px,0)`;
+    }
+    if (ephemerisEl) ephemerisEl.style.opacity = o;
+    if (worldHintEl) worldHintEl.style.opacity = o;
+  }
+
+  function clearPrologueChrome() {
+    root.classList.remove('prologue-active');
+    if (hudEl) { hudEl.style.opacity = ''; hudEl.style.transform = ''; }
+    if (phaseThreadEl) { phaseThreadEl.style.opacity = ''; phaseThreadEl.style.transform = ''; }
+    if (ephemerisEl) ephemerisEl.style.opacity = '';
+    if (worldHintEl) worldHintEl.style.opacity = '';
+    heroLastOp = -1;
+    heroLastTy = -999;
+    heroLastPe = '';
+  }
+
+  function finishPrologue() {
+    if (!prologueActive && prologueDone) return;
+    prologueActive = false;
+    prologueDone = true;
+    prologueT = PROLOGUE_DUR;
+    clearPrologueChrome();
+    paint();
+    wake();
+  }
+
+  function easeOutExpo(x) {
+    if (x <= 0) return 0;
+    if (x >= 1) return 1;
+    return (1 - Math.pow(2, -4.2 * x)) / (1 - Math.pow(2, -4.2));
+  }
+
+  function startPrologue() {
+    if (still || mode !== 'atlas' || prologueDone) {
+      prologueDone = true;
+      return;
+    }
+    prologueActive = true;
+    prologueT = 0;
+    root.classList.add('prologue-active');
+    applyPrologueChrome(0);
+    paint();
+    wake();
+  }
+
   // Paint a single serene frame for reading/index/timeline modes (ultra-cheap <0.4ms!)
   function paintCalmBackground() {
     ensureSkyCache();
@@ -760,13 +851,28 @@ window.Aido = (function () {
       : (clamp(1 - Math.abs(tau - 0.72) / 0.14, 0, 1) * smoothstep(0.14, 0.34, camZ));
     const inAbyss = clamp(1 - Math.abs(tau - 0.43) / 0.11, 0, 1);
     const speedScale = 1 - inAbyss * 0.68;
-    const dim = ambientDim;
+    const pOn = prologueActive;
+    const pt = pOn ? prologueT : PROLOGUE_DUR;
+    const bgReveal = pOn ? smoothstep(0.55, 1.85, pt) : 1;
+    const zoomP = pOn ? clamp((pt - 0.55) / 1.75, 0, 1) : 1;
+    const zEased = pOn ? easeOutExpo(zoomP) : 1;
+    const nodeReveal = pOn ? smoothstep(1.75, 2.45, pt) : 1;
+    const uiReveal = pOn ? smoothstep(2.05, 2.85, pt) : 1;
+    const dim = ambientDim * mix(0.08, 1, bgReveal);
 
     // 1. Single blitted pre-baked sky + nebulae
     ensureSkyCache();
     ctx.globalCompositeOperation = 'source-over';
     ctx.globalAlpha = 1;
-    ctx.drawImage(skyCache, 0, 0, w, h);
+    if (pOn && bgReveal < 0.99) {
+      ctx.fillStyle = lightMode ? '#f3eee2' : '#030510';
+      ctx.fillRect(0, 0, w, h);
+      ctx.globalAlpha = bgReveal;
+      ctx.drawImage(skyCache, 0, 0, w, h);
+      ctx.globalAlpha = 1;
+    } else {
+      ctx.drawImage(skyCache, 0, 0, w, h);
+    }
 
     // 5 faint vertical light-slits when drifting into "Elsewhere" (tau > 0.85)
     const elseVis = smoothstep(0.84, 0.94, tau) * smoothstep(0.14, 0.36, camZ);
@@ -783,7 +889,7 @@ window.Aido = (function () {
     // Core 12-star outer astrolabe crown ring
     const zoom = mix(0.68, 2.15, clamp(camZ, 0, 1.15) ** 1.04);
     const unit = worldScale();
-    const coreRingAlpha = smoothstep(0.12, 0.36, camZ) * (lightMode ? 0.14 : 0.10) * dim;
+    const coreRingAlpha = smoothstep(0.12, 0.36, camZ) * (lightMode ? 0.14 : 0.10) * dim * nodeReveal;
     if (coreRingAlpha > 0.01) {
       const cx = w * 0.5 - camX * unit * zoom * 0.96;
       const cy = h * 0.48 - camY * unit * zoom * 0.96;
@@ -799,36 +905,46 @@ window.Aido = (function () {
     // Single additive batch pass for all stars, motes, silhouette & threads!
     ctx.globalCompositeOperation = lightMode ? 'source-over' : 'lighter';
 
-    // 2. Deep-field 3D parallax stars (bokeh depth-of-field on far layer)
+    // 2. Deep-field 3D parallax stars (bokeh depth-of-field on far layer; radial Zoom-Out in prologue)
     const bgCount = Math.round(bgStars.length * qualityScale);
-    for (let i = 0; i < bgCount; i++) {
-      const s = bgStars[i];
-      const scaleZ = 0.45 + s.z * 0.55 * mix(0.85, 1.25, camZ);
-      const sx = ((w * 0.5 + (s.x - camX * s.z * 0.34) * w * 0.52 * scaleZ + px * 14 * s.z) % w + w) % w;
-      const sy = ((h * 0.5 + (s.y - camY * s.z * 0.34) * h * 0.56 * scaleZ + py * 10 * s.z) % h + h) % h;
-      const tw = still ? 0.9 : (0.74 + 0.26 * Math.sin(t * 0.68 + s.phase));
-      stamp(sx, sy, s.size, s.alpha * tw * dim * (lightMode ? 0.4 : 0.95), s.tint, s.bokeh ? 1 : 0);
+    const bgPrologueScale = pOn ? mix(3.2, 1.0, zEased) : 1.0;
+    const bgPrologueAlpha = pOn ? smoothstep(0.50, 1.55, pt) : 1.0;
+    if (bgPrologueAlpha > 0.01) {
+      for (let i = 0; i < bgCount; i++) {
+        const s = bgStars[i];
+        const scaleZ = (0.45 + s.z * 0.55 * mix(0.85, 1.25, camZ)) * bgPrologueScale;
+        const sx = pOn
+          ? w * 0.5 + s.x * w * 0.52 * scaleZ
+          : ((w * 0.5 + (s.x - camX * s.z * 0.34) * w * 0.52 * scaleZ + px * 14 * s.z) % w + w) % w;
+        const sy = pOn
+          ? h * 0.46 + s.y * h * 0.56 * scaleZ
+          : ((h * 0.5 + (s.y - camY * s.z * 0.34) * h * 0.56 * scaleZ + py * 10 * s.z) % h + h) % h;
+        const tw = still ? 0.9 : (0.74 + 0.26 * Math.sin(t * 0.68 + s.phase));
+        stamp(sx, sy, s.size, s.alpha * tw * ambientDim * bgPrologueAlpha * (lightMode ? 0.4 : 0.95), s.tint, s.bokeh ? 1 : 0);
+      }
     }
 
     // 3. Ambient cosmic motes (reverse gravity above/below XK-31017 white seam!)
     const dualGrav = seamVis > 0.25;
     const moteCount = Math.round(ambientMotes.length * qualityScale);
-    for (let i = 0; i < moteCount; i++) {
-      const m = ambientMotes[i];
-      const dirY = dualGrav ? (m.y < 0.5 ? -1 : 1) * Math.abs(m.vy) * 1.55 : m.vy;
-      let mx = (((m.x + t * m.vx * speedScale - camX * 0.08 * m.depth) % 1) + 1) % 1 * w;
-      let my = (((m.y + t * dirY * speedScale - camY * 0.08 * m.depth) % 1) + 1) % 1 * h;
-      if (!still && mouseX >= 0) {
-        const dx = mx - mouseX, dy = my - mouseY, d2 = dx * dx + dy * dy;
-        if (d2 < 20000 && d2 > 1) {
-          const push = (1 - d2 / 20000) * 14 * m.depth;
-          const d = Math.sqrt(d2);
-          mx += (dx / d) * push;
-          my += (dy / d) * push;
+    if (bgPrologueAlpha > 0.05) {
+      for (let i = 0; i < moteCount; i++) {
+        const m = ambientMotes[i];
+        const dirY = dualGrav ? (m.y < 0.5 ? -1 : 1) * Math.abs(m.vy) * 1.55 : m.vy;
+        let mx = (((m.x + t * m.vx * speedScale - camX * 0.08 * m.depth) % 1) + 1) % 1 * w;
+        let my = (((m.y + t * dirY * speedScale - camY * 0.08 * m.depth) % 1) + 1) % 1 * h;
+        if (!still && mouseX >= 0) {
+          const dx = mx - mouseX, dy = my - mouseY, d2 = dx * dx + dy * dy;
+          if (d2 < 20000 && d2 > 1) {
+            const push = (1 - d2 / 20000) * 14 * m.depth;
+            const d = Math.sqrt(d2);
+            mx += (dx / d) * push;
+            my += (dy / d) * push;
+          }
         }
+        const tw = still ? 0.85 : (0.65 + 0.35 * Math.sin(t * (0.7 + m.depth * 0.5) + m.phase));
+        stamp(mx, my, m.r * 2.2, m.a * tw * ambientDim * bgPrologueAlpha * (lightMode ? 0.32 : 0.85), m.tint, 1);
       }
-      const tw = still ? 0.85 : (0.65 + 0.35 * Math.sin(t * (0.7 + m.depth * 0.5) + m.phase));
-      stamp(mx, my, m.r * 2.2, m.a * tw * dim * (lightMode ? 0.32 : 0.85), m.tint, 1);
     }
 
     // 4. All 3 morphing clouds from stars.json (portrait <-> window <-> letter) + Sanctuary Ellipse
@@ -837,8 +953,24 @@ window.Aido = (function () {
     const span = small
       ? Math.min(w * 0.96, h * 0.62) * mix(1, 1.08, smoothstep(0.1, 0.5, camZ))
       : Math.min(780, Math.min(w * 0.52, h * 0.74)) * mix(1, 1.08, smoothstep(0.1, 0.5, camZ));
+    lastSpan = span;
     const baseCx = w * 0.5 + px * 7 - camX * 140;
     const baseCy = h * (small ? 0.42 : 0.45) + py * 5 + (still ? 0 : Math.sin(t * 0.7) * 2.5) - camY * 100;
+
+    // Beat 1 & early Beat 2: lone warm-white star breathing in pure black void
+    if (pOn && pt < 1.65) {
+      const soloFade = 1 - smoothstep(0.95, 1.62, pt);
+      const breath = 1 + 0.1 * Math.sin(pt * 5.2);
+      const soloScale = mix(1.0, 1.75, smoothstep(0.42, 0.88, pt)) * mix(1.0, 0.62, smoothstep(0.88, 1.55, pt));
+      stamp(baseCx, baseCy, 92 * soloScale * breath, soloFade * 0.92, 4, 2);
+      stamp(baseCx, baseCy, 22 * soloScale * breath, soloFade * 1.0, 0, 0);
+    }
+
+    // Gentle rose-gold nebula portal bloom when hovering Aido's core silhouette
+    if (!pOn && nebulaGlow > 0.015 && heroStrength > 0.25) {
+      stamp(baseCx, baseCy - span * 0.03, span * 0.52, nebulaGlow * 0.20 * heroStrength * (lightMode ? 0.45 : 1), 2, 1);
+      stamp(baseCx, baseCy - span * 0.02, span * 0.34, nebulaGlow * 0.24 * heroStrength * (lightMode ? 0.45 : 1), 4, 2);
+    }
 
     // Real-time Sanctuary Ellipse tightly protecting Aido's head, ears, hair & torso!
     const sanctuary = {
@@ -899,6 +1031,14 @@ window.Aido = (function () {
 
         let x = baseCx + span * (u + baseSpread * (p.dx * cos - p.dy * sin)) + (still ? 0 : wave * wobble) + px * parallax;
         let y = baseCy + span * (v + baseSpread * (p.dy * cos + p.dx * sin)) + (still ? 0 : orbit * wobble) + py * parallax;
+        let pAlphaMul = 1;
+        if (pOn) {
+          const delay = p.depth * 0.24;
+          const pZoom = easeOutExpo(clamp((zoomP - delay * 0.55) / (1 - delay * 0.55), 0, 1));
+          x = mix(baseCx, x, pZoom);
+          y = mix(baseCy, y, pZoom);
+          pAlphaMul = smoothstep(0.55, 1.05, pt) * (0.28 + 0.72 * pZoom);
+        }
 
         if (!still && mouseX >= 0) {
           const dx = x - mouseX, dy = y - mouseY, d2 = dx * dx + dy * dy;
@@ -936,7 +1076,7 @@ window.Aido = (function () {
         let intensity = (0.3 + 0.88 * glow) * p.power * twinkle * tierBoost;
         if (p.isCore && cA === 0 && morph < 0.25) intensity = 1.0;
         else if (p.isIris && cA === 0 && morph < 0.25) intensity = mix(intensity, 0.92, 0.5);
-        intensity = (intensity + 0.42 * ring) * heroStrength * (lightMode ? 0.46 : 1);
+        intensity = (intensity + 0.42 * ring) * heroStrength * pAlphaMul * (1 + nebulaGlow * 0.16) * (lightMode ? 0.46 : 1);
 
         const baseSize = p.isCore && cA === 0 && morph < 0.25 ? 15 : (p.isIris ? 4.4 + p.size * 0.28 : p.size * (0.76 + 0.42 * glow));
         const diameter = baseSize * density * (1 + ring * 0.8);
@@ -991,7 +1131,7 @@ window.Aido = (function () {
       else phaseVis = Math.max(0.17, phaseVis);
 
       const inSanc = sanctuary.active && pointInEllipse(pr.sx, pr.sy, sanctuary, 6);
-      let vis = mix(n.group === 'core' ? 0.36 : (n.unlisted ? 0.85 : 0.20), phaseVis, entryFade);
+      let vis = mix(n.group === 'core' ? 0.36 : (n.unlisted ? 0.85 : 0.20), phaseVis, entryFade) * nodeReveal;
       const isSrc = n.id === activeFocus;
       const isLinked = !!(focusLinks && focusLinks.has(n.id));
       const isHit = !searchFilter || searchFilter.has(n.id);
@@ -1144,11 +1284,16 @@ window.Aido = (function () {
     ctx.globalAlpha = 1;
 
     // 12. Update echo backdrop, strict collision-free labels & decoupled #nodeWhisper
-    updateAtlasDOM(projList, entryFade, seamVis, true, sanctuary, projMap);
+    if (pOn) {
+      applyPrologueChrome(uiReveal);
+      updateAtlasDOM(projList, entryFade, seamVis, nodeReveal > 0.04, sanctuary, projMap, true);
+    } else {
+      updateAtlasDOM(projList, entryFade, seamVis, true, sanctuary, projMap, false);
+    }
   }
 
-  function updateAtlasDOM(projList, entryFade, seamVis, atAtlas, sanctuary, projMap) {
-    if (heroOverlayEl) {
+  function updateAtlasDOM(projList, entryFade, seamVis, atAtlas, sanctuary, projMap, skipHero) {
+    if (heroOverlayEl && !skipHero) {
       const heroOp = atAtlas ? Math.round(clamp(1 - entryFade * 1.45, 0, 1) * 100) / 100 : 0;
       const heroTy = Math.round(entryFade * -340) / 10;
       const dismissed = heroOp <= 0.2;
@@ -1223,6 +1368,19 @@ window.Aido = (function () {
       focusProj.labelRect = focusRect;
       occupied.push([focusRect.x0 - margin, focusRect.y0 - margin, focusRect.x1 + margin, focusRect.y1 + margin]);
       updateWhisperCard(fn, focusProj, focusRect, projList, sanctuary, true);
+      if (lastWhisperRect) {
+        occupied.push([
+          lastWhisperRect.x0 - margin,
+          lastWhisperRect.y0 - margin,
+          lastWhisperRect.x1 + margin,
+          lastWhisperRect.y1 + margin,
+        ]);
+      }
+    } else if (nebulaHovered && !skipHero && lastSanctuary.active) {
+      // Quiet flank whisper for Aido nebula portal (avoids H1 title & outer stars!)
+      const flankX = Math.min(w - 264, lastSanctuary.cx + lastSpan * 0.23);
+      const flankY = clamp(lastSanctuary.cy - 52, 82, Math.max(82, h - 220));
+      updateWhisperCard(NEBULA_PORTAL, { sx: flankX - 36, sy: flankY }, null, projList, { ...sanctuary, active: false }, true);
       if (lastWhisperRect) {
         occupied.push([
           lastWhisperRect.x0 - margin,
@@ -1375,7 +1533,11 @@ window.Aido = (function () {
 
     if (!still && mode === 'atlas') {
       t += dt;
-      if (!lightMode && t > nextMeteor && !meteor) {
+      if (prologueActive) {
+        prologueT += dt;
+        if (prologueT >= PROLOGUE_DUR) finishPrologue();
+      }
+      if (!lightMode && !prologueActive && t > nextMeteor && !meteor) {
         meteor = { x: w * (0.14 + rand() * 0.68), y: h * (0.06 + rand() * 0.28), vx: 210 + rand() * 140, vy: 82 + rand() * 68, t0: t, dur: 0.9 + rand() * 0.4 };
         nextMeteor = t + 8 + rand() * 10;
       }
@@ -1389,7 +1551,9 @@ window.Aido = (function () {
       velY *= damp;
     }
 
-    const cLerp = still ? 1 : (1 - Math.exp(-dt * 7.8));
+    const cLerp = still ? 1 : (1 - Math.exp(-dt * (diveBoost > 0.05 ? 11.5 : 7.8)));
+    if (diveBoost > 0) diveBoost = Math.max(0, diveBoost - dt * 2.4);
+    nebulaGlow = mix(nebulaGlow, (nebulaHovered && mode === 'atlas' && !prologueActive) ? 1 : 0, still ? 1 : (1 - Math.exp(-dt * 5.5)));
     const prevTau = tau;
     camX = mix(camX, tgtX, cLerp);
     camY = mix(camY, tgtY, cLerp);
@@ -1525,6 +1689,7 @@ window.Aido = (function () {
   const hubEl = () => el('hub');
 
   window.addEventListener('pointerdown', e => {
+    if (prologueActive) { finishPrologue(); return; }
     if (mode !== 'atlas' || suspended || isHudChrome(e.target)) return;
     const hb = hubEl();
     if (!hb || !hb.contains(e.target)) return;
@@ -1613,18 +1778,23 @@ window.Aido = (function () {
     aimX = clamp((mouseX - w * 0.5) / Math.max(1, w) * 2, -1, 1);
     aimY = clamp((mouseY - h * 0.5) / Math.max(1, h) * 2, -1, 1);
 
-    // Unified canonical hit-test for hover (ZERO DOM overlay hijack!)
-    if (!isHudChrome(e.target)) {
+    // Unified canonical hit-test for hover (outer stars ALWAYS win before Aido nebula core!)
+    if (!isHudChrome(e.target) && !prologueActive) {
       const hit = pickStarAt(e.clientX, e.clientY);
       const nextH = hit ? hit.id : '';
-      if (nextH !== hoveredId) {
+      const nextNeb = !hit && isPointInNebulaCore(e.clientX, e.clientY);
+      if (nextH !== hoveredId || nextNeb !== nebulaHovered) {
         hoveredId = nextH;
+        nebulaHovered = nextNeb;
         const hb = hubEl();
-        if (hb) hb.style.cursor = nextH ? 'pointer' : 'grab';
+        if (hb) hb.style.cursor = (nextH || nextNeb) ? 'pointer' : 'grab';
         wake();
       }
-    } else if (hoveredId) {
+    } else if (hoveredId || nebulaHovered) {
       hoveredId = '';
+      nebulaHovered = false;
+      const hb = hubEl();
+      if (hb) hb.style.cursor = 'grab';
       wake();
     }
 
@@ -1688,7 +1858,13 @@ window.Aido = (function () {
           wake();
           return;
         }
-        if (cb.selectNode) cb.selectNode(hit.id, true);
+        if (cb.selectNode) cb.selectNode(hit.id, true, { ox: e.clientX, oy: e.clientY });
+        return;
+      }
+      if (isPointInNebulaCore(e.clientX, e.clientY)) {
+        markGesture();
+        diveBoost = 1;
+        if (cb.selectNode) cb.selectNode('doc-001', true, { ox: e.clientX, oy: e.clientY, fromNebula: true });
         return;
       }
       const dIdx = hitTestDust(e.clientX, e.clientY);
@@ -1728,6 +1904,7 @@ window.Aido = (function () {
 
   // Wheel zoom (z) / Shift+wheel time phase (tau)
   window.addEventListener('wheel', e => {
+    if (prologueActive) { finishPrologue(); return; }
     if (mode !== 'atlas' || suspended) return;
     if (e.target && e.target.closest && e.target.closest('#worldSearch, #drawer, #toc, #prefs')) return;
     e.preventDefault();
@@ -1816,13 +1993,15 @@ window.Aido = (function () {
       cachedSkyMode = '';
       tgtAmbientDim = nextMode === 'atlas' ? 1.0 : nextMode === 'reading' ? 0.30 : 0.36;
       if (nextMode !== 'atlas') {
+        if (prologueActive) finishPrologue();
         clearTimeout(gazeTimer);
         gazeGather = false;
         pressed = false;
         hoveredId = '';
+        nebulaHovered = false;
         if (dustEchoEl) dustEchoEl.hidden = true;
         readingSleepReady = false;
-        readingFramesLeft = still ? 0 : 12;
+        readingFramesLeft = still ? 0 : 22;
         if (still) { ambientDim = tgtAmbientDim; paint(); return; }
       }
       wake();
@@ -1897,19 +2076,34 @@ window.Aido = (function () {
       if (mode === 'atlas') savedCam = { x: tgtX, y: tgtY, z: Math.max(0.38, tgtZ), tau: tgtTau };
       tgtX = clamp(n.wx * 0.92, -1.35, 1.35);
       tgtY = clamp(n.wy * 0.92, -0.88, 0.88);
-      tgtZ = dive ? 0.92 : 0.56;
+      tgtZ = dive ? 1.04 : 0.56;
+      if (dive) diveBoost = 1;
       tgtTau = n.tau;
       if (still) { camX = tgtX; camY = tgtY; camZ = tgtZ; tau = tgtTau; cachedSkyTau = -99; paint(); }
       wake();
     },
-    restoreFromReading() {
+    restoreFromReading(fromZoomOut = false) {
+      if (fromZoomOut && !still) {
+        camZ = Math.max(camZ, 0.86);
+        diveBoost = 0.85;
+      }
       tgtX = savedCam.x;
       tgtY = savedCam.y;
-      tgtZ = Math.max(0.36, savedCam.z);
+      tgtZ = Math.max(0.24, savedCam.z);
       tgtTau = savedCam.tau;
       gravityForced = false;
       if (still) { camX = tgtX; camY = tgtY; camZ = tgtZ; tau = tgtTau; cachedSkyTau = -99; paint(); }
       wake();
+    },
+    startPrologue,
+    finishPrologue,
+    prologueState() {
+      return {
+        active: prologueActive,
+        done: prologueDone,
+        t: Math.round(prologueT * 1000) / 1000,
+        progress: prologueActive ? Math.round(clamp(prologueT / PROLOGUE_DUR, 0, 1) * 1000) / 1000 : 1,
+      };
     },
     triggerWarpPulse(fromId, toId) {
       if (mode !== 'atlas') return;
@@ -1981,6 +2175,14 @@ window.Aido = (function () {
         camZ,
         heroStrength: lastHeroStrength,
         hoveredId,
+        nebulaHovered,
+        nebulaCenter: {
+          cx: Math.round(lastSanctuary.cx * 10) / 10,
+          cy: Math.round(lastSanctuary.cy * 10) / 10,
+          rx: Math.round(Math.max(48, lastSpan * 0.17) * 10) / 10,
+          ry: Math.round(Math.max(66, lastSpan * 0.25) * 10) / 10,
+        },
+        prologue: this.prologueState(),
         secretUnlocked,
         readingSleepReady,
         sanctuary: { ...lastSanctuary },

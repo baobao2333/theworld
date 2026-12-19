@@ -76,7 +76,9 @@
   function syncSlipsUI() {
     if (!slipsBtn) return;
     const count = discoveredFrags.size;
-    slipsBtn.hidden = count === 0;
+    // Completely invisible on empty landing cosmos; faint 0.26 unlit dots inside reading pages
+    slipsBtn.hidden = (count === 0 && currentMode === 'atlas');
+    slipsBtn.classList.toggle('is-dormant', count === 0);
     const dots = slipsBtn.querySelectorAll('i');
     dots.forEach((dot, i) => dot.classList.toggle('is-lit', discoveredFrags.has(String(i + 1))));
     if (slipsList) {
@@ -88,7 +90,7 @@
             '<span class="pd-slip-text">' + escapeHtml(s.text) + '</span>' +
           '</a>'
         ).join('');
-      slipsList.innerHTML = html;
+      slipsList.innerHTML = html || '<p class="pd-empty">页间尚无折痕。在档案背面、窗扣与收音机刻度旁留心看。</p>';
     }
   }
 
@@ -906,15 +908,34 @@
     return { pageId: 'hub', zone: 'entry', subId: '', offsetIdx: 0 };
   }
 
+  let transitionTimer = 0;
+  let enterTimer = 0;
+  let enteringPageEl = null;
+  let leavingPageEl = null;
+
+  function clearPageTransition() {
+    if (transitionTimer) { clearTimeout(transitionTimer); transitionTimer = 0; }
+    if (enterTimer) { clearTimeout(enterTimer); enterTimer = 0; }
+    if (enteringPageEl) {
+      enteringPageEl.classList.remove('is-entering', 'is-entering-zoom', 'is-entering-peer');
+      enteringPageEl = null;
+    }
+    if (leavingPageEl) {
+      leavingPageEl.classList.remove('is-leaving-to-atlas', 'is-leaving-peer', 'current');
+      leavingPageEl.style.top = '';
+      leavingPageEl = null;
+    }
+  }
+
   function navigateTo(hash, opts) {
     rememberPosition();
     if (location.hash !== hash) {
       try { history.pushState({}, '', hash); } catch (_) { location.hash = hash; }
     }
-    jump(hash.slice(1), opts && opts.y, !(opts && opts.instant), !!(opts && opts.fromSearch), !(opts && opts.noAnim));
+    jump(hash.slice(1), opts && opts.y, !(opts && opts.instant), !!(opts && opts.fromSearch), !(opts && opts.noAnim), opts && opts.origin);
   }
 
-  function jump(where, y, smooth, searchJump, animateEnter) {
+  function jump(where, y, smooth, searchJump, animateEnter, zoomOrigin) {
     if (toc && !toc.hidden) toggleMenu(false);
     if (drawer && !drawer.hidden) toggleDrawer(false);
     if (paperDesk && !paperDesk.hidden) toggleSlips(false);
@@ -930,23 +951,59 @@
     current = pageId;
     currentMode = nextMode;
     const page = id(current);
+    const prevPage = previous ? id(previous) : null;
+    const allowMotion = !!animateEnter && !!previous && previous !== current && !(scene && scene.paused());
 
     locked = true;
-    const prevPage = previous ? id(previous) : null;
+    clearPageTransition();
+    const prevScrollY = window.scrollY || 0;
+
     root.classList.toggle('at-home', home);
     root.dataset.worldMode = nextMode;
     body.dataset.worldMode = nextMode;
-    if (prevPage && prevPage !== page) {
-      prevPage.classList.remove('current', 'is-entering');
-    } else if (!prevPage) {
-      // First boot only: hide any pre-marked current section other than target
-      pages.forEach(p => { if (p !== page) p.classList.remove('current', 'is-entering'); });
-    }
-    page.classList.add('current');
-    page.classList.remove('is-entering');
 
-    if (animateEnter && !home && previous && previous !== current && !(scene && scene.paused())) {
-      page.classList.add('is-entering');
+    if (prevPage && prevPage !== page) {
+      prevPage.classList.remove('is-entering', 'is-entering-zoom', 'is-entering-peer');
+      if (allowMotion && !home && prevMode !== 'atlas') {
+        prevPage.style.top = (-prevScrollY) + 'px';
+        prevPage.classList.add('is-leaving-peer');
+        leavingPageEl = prevPage;
+        transitionTimer = setTimeout(clearPageTransition, 265);
+      } else if (allowMotion && home && prevMode !== 'atlas') {
+        prevPage.style.top = (-prevScrollY) + 'px';
+        prevPage.classList.add('is-leaving-to-atlas');
+        leavingPageEl = prevPage;
+        transitionTimer = setTimeout(clearPageTransition, 355);
+      } else {
+        prevPage.classList.remove('current');
+      }
+    } else if (!prevPage) {
+      pages.forEach(p => { if (p !== page) p.classList.remove('current', 'is-entering', 'is-entering-zoom', 'is-entering-peer'); });
+    }
+
+    page.classList.add('current');
+    page.classList.remove('is-entering', 'is-entering-zoom', 'is-entering-peer', 'is-leaving-to-atlas', 'is-leaving-peer');
+    page.style.top = '';
+
+    if (allowMotion && !home) {
+      enteringPageEl = page;
+      if (prevMode === 'atlas') {
+        const ox = zoomOrigin && isFinite(zoomOrigin.ox) ? zoomOrigin.ox : window.innerWidth * 0.5;
+        const oy = zoomOrigin && isFinite(zoomOrigin.oy) ? zoomOrigin.oy : window.innerHeight * 0.46;
+        page.style.setProperty('--zoom-ox', Math.round(ox) + 'px');
+        page.style.setProperty('--zoom-oy', Math.round(oy) + 'px');
+        page.classList.add('is-entering-zoom');
+        enterTimer = setTimeout(() => {
+          page.classList.remove('is-entering-zoom');
+          if (enteringPageEl === page) enteringPageEl = null;
+        }, 440);
+      } else {
+        page.classList.add('is-entering-peer');
+        enterTimer = setTimeout(() => {
+          page.classList.remove('is-entering-peer');
+          if (enteringPageEl === page) enteringPageEl = null;
+        }, 310);
+      }
     }
 
     if (page.dataset.hasOffsets) setOffset(page, offsetIdx, false, false, false);
@@ -967,6 +1024,7 @@
       save(true);
     }
     syncReadMarks();
+    syncSlipsUI();
     if (current === 'catalog') runSearch();
 
     // Narrative trick: reveal revisit echoes & fragment veil state on entry
@@ -989,7 +1047,7 @@
       if (home) {
         scene.setActiveId('');
         if (prevMode === 'reading' && zone === 'entry' && previous && previous !== 'hub') {
-          scene.restoreFromReading();
+          scene.restoreFromReading(allowMotion);
         } else if (zone) {
           scene.focusZone(zone);
         }
@@ -1168,8 +1226,8 @@
 
     if (scene && scene.setCallbacks) {
       scene.setCallbacks({
-        selectNode(nodeId, fromCanvas) {
-          navigateTo('#' + nodeId, { instant: !fromCanvas });
+        selectNode(nodeId, fromCanvas, origin) {
+          navigateTo('#' + nodeId, { instant: !fromCanvas, origin });
         },
         phaseChange(tVal) {
           renderPhase(tVal);
@@ -1404,14 +1462,16 @@
     }
     const clueEl = e.target.closest('[data-clue], .dm-outlier');
     if (clueEl) {
-      recordClue(clueEl.dataset.clue || (clueEl.classList.contains('dm-outlier') ? 'c2' : 'clue'));
+      const cid = clueEl.dataset.clue || (clueEl.classList.contains('dm-outlier') ? 'c2' : 'clue');
+      recordClue(cid);
       if (clueEl.classList.contains('dm-outlier')) {
         recordFragment('2');
         const box = clueEl.closest('section.article') || document;
         const note = box.querySelector('.dm-secret-note');
         if (note) note.hidden = false;
       } else {
-        recordFragment('4');
+        const fragMap = { c4: '4', f1: '1', f2: '2', f3: '3', c5: '5' };
+        recordFragment(fragMap[cid] || '4');
       }
     }
     const bandBtn = e.target.closest('[data-band]');
@@ -1622,6 +1682,9 @@
 
   // Keyboard shortcuts for fluid 4D navigation
   document.addEventListener('keydown', e => {
+    if (scene && scene.prologueState && scene.prologueState().active) {
+      scene.finishPrologue();
+    }
     const tag = (e.target && e.target.tagName) || '';
     const typing = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
 
@@ -1851,5 +1914,9 @@
   initToyBridge();
   initLiveEphemeris();
   appearance();
+  const initialRaw = (location.hash || '').replace(/^#?\/+|^#/, '');
   jump(location.hash.slice(1), history.state ? history.state.y : undefined, false, false, false);
+  if ((!initialRaw || initialRaw === 'hub') && scene && scene.startPrologue && !scene.paused()) {
+    scene.startPrologue();
+  }
 })();
