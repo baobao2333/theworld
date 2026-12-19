@@ -1,15 +1,38 @@
-/* Work theme · surveyor (academic-folio / serif) */
+/* Work theme · surveyor (38910 东域农垦双栏月报 + 土壤休谟对比柱图) */
 .article.work[data-theme="surveyor"] {
   --t-accent: #e4be76;
   --t-accent-2: #9cb0c4;
-  --t-edge-glow: rgba(228,190,118, 0.11);
+  --t-edge-glow: rgba(228, 190, 118, 0.09);
   --wash-x: 26%;
   --wash-y: 22%;
-  --t-measure: 60em;
+  --t-measure: 64em;
+  max-width: min(1440px, 100vw);
 }
 body:not(.dark) .article.work[data-theme="surveyor"] {
   --t-accent: #825818;
-  --t-edge-glow: rgba(228,190,118, 0.07);
+  --t-edge-glow: rgba(228, 190, 118, 0.08);
 }
-.article.work[data-theme="surveyor"]::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: linear-gradient(90deg, rgba(228,190,118,0.065), transparent 45%, rgba(156,176,196,0.055) 100%); }
-[data-theme="surveyor"] .artifact-stamp { --t-stamp-color: #d8a254; --stamp-rot: -1.8deg; }
+.article.work[data-theme="surveyor"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(90deg, rgba(228, 190, 118, 0.065), transparent 46%, rgba(156, 176, 196, 0.055) 100%);
+}
+.article.work[data-theme="surveyor"] .artifact-soilbars {
+  margin: 0.6em 0 1.8em;
+  max-width: 360px;
+  padding: 0.85em 1.1em;
+  border-left: 2px solid rgba(228, 190, 118, 0.45);
+  background: rgba(228, 190, 118, 0.045);
+}
+.article.work[data-theme="surveyor"] .artifact-soilbars svg {
+  width: 100%;
+  display: block;
+  margin-top: 0.55em;
+}
+.article.work[data-theme="surveyor"] .artifact-stamp {
+  --t-stamp-color: #d8a254;
+  --stamp-rot: -1.8deg;
+}

@@ -12,4 +12,17 @@ body:not(.dark) .article.work[data-theme="empty"] {
   --t-edge-glow: rgba(216,184,150, 0.07);
 }
 @media (min-width: 960px) { .article.work[data-theme="empty"] .prose { margin-left: 2%; } }
-[data-theme="empty"] .prose dl { border-top: 1px dashed rgba(216,184,150,0.28); padding-top: 0.8em; }
+.article.work[data-theme="empty"] {
+  max-width: min(1300px, 100vw);
+}
+.article.work[data-theme="empty"] .artifact-wavebar svg {
+  width: 100%;
+  max-width: 460px;
+  color: var(--t-accent-2);
+  margin: 0.4em 0 1.4em;
+  display: block;
+}
+.article.work[data-theme="empty"] .prose dl {
+  border-top: 1px dashed rgba(216, 184, 150, 0.28);
+  padding-top: 0.8em;
+}

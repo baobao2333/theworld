@@ -1,16 +1,76 @@
-/* Work theme · doc-012 (tactical-relay / mono) */
+/* Work theme · doc-012 (西垣周四夜半波段收音机 · 模拟调谐频段盘与磁带转轮) */
 .article.work[data-theme="doc-012"] {
   --t-accent: #e8b872;
-  --t-accent-2: #8fd2d8;
-  --t-edge-glow: rgba(232,184,114, 0.11);
-  --wash-x: 28%;
-  --wash-y: 24%;
-  --t-measure: 40em;
+  --t-accent-2: #76d8ee;
+  --t-edge-glow: rgba(232, 184, 114, 0.11);
+  --wash-x: 34%;
+  --wash-y: 22%;
+  --t-measure: 44em;
+  max-width: min(1360px, 100vw);
 }
 body:not(.dark) .article.work[data-theme="doc-012"] {
   --t-accent: #8f5c1a;
-  --t-edge-glow: rgba(232,184,114, 0.07);
+  --t-accent-2: #126a7d;
+  --t-edge-glow: rgba(143, 92, 26, 0.08);
 }
-[data-theme="doc-012"] .dossier-main::before { content: ""; position: absolute; left: -12px; top: 0; bottom: 0; width: 4px; background: repeating-linear-gradient(180deg, rgba(232,184,114,0.34) 0 1px, transparent 1px 11px, rgba(232,184,114,0.16) 11px 12px, transparent 12px 22px); pointer-events: none; }
-[data-theme="doc-012"] .offset-pane[data-offset-pane="1"] { --t-accent: #90d8f0; --t-accent-2: #e8b872; }
-[data-theme="doc-012"] .offset-pane[data-offset-pane="1"] .work-title { text-shadow: 4px 1px 0 rgba(144,216,240,0.18); }
+
+.article.work[data-theme="doc-012"] .artifact-radio {
+  margin: 0.9em 0 2em;
+  padding: 1em 1.4em;
+  max-width: 560px;
+  background: linear-gradient(90deg, rgba(44, 32, 18, 0.46), rgba(18, 16, 14, 0.16) 80%, transparent);
+  border-left: 2.5px solid #e8b872;
+}
+body:not(.dark) .article.work[data-theme="doc-012"] .artifact-radio {
+  background: linear-gradient(90deg, rgba(234, 222, 198, 0.72), transparent 90%);
+}
+.article.work[data-theme="doc-012"] .artifact-radio svg {
+  width: 100%;
+  display: block;
+}
+.article.work[data-theme="doc-012"] .radio-bands {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6em 1.2em;
+  margin-bottom: 0.7em;
+}
+.article.work[data-theme="doc-012"] .band-chip {
+  font-family: var(--t-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  color: var(--t-ink-faint);
+  padding: 0.18em 0;
+  border-bottom: 1px solid transparent;
+  cursor: pointer;
+}
+.article.work[data-theme="doc-012"] .band-chip.is-active {
+  color: var(--t-accent);
+  border-bottom-color: var(--t-accent);
+}
+.article.work[data-theme="doc-012"] .radio-reels {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 0.65em;
+  font-family: var(--t-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  color: var(--t-accent);
+}
+.article.work[data-theme="doc-012"] .dossier-main::before {
+  content: "";
+  position: absolute;
+  left: -12px;
+  top: 0;
+  bottom: 0;
+  width: 4px;
+  background: repeating-linear-gradient(180deg, rgba(232, 184, 114, 0.34) 0 1px, transparent 1px 11px, rgba(232, 184, 114, 0.16) 11px 12px, transparent 12px 22px);
+  pointer-events: none;
+}
+.article.work[data-theme="doc-012"] .offset-pane[data-offset-pane="1"] {
+  --t-accent: #76d8ee;
+  --t-accent-2: #e8b872;
+}
+.article.work[data-theme="doc-012"] .offset-pane[data-offset-pane="1"] .artifact-radio {
+  border-left-color: #76d8ee;
+  background: linear-gradient(90deg, rgba(16, 46, 58, 0.46), rgba(10, 20, 28, 0.16) 80%, transparent);
+}

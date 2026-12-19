@@ -1,31 +1,45 @@
-/* Work theme · chart (oral-confession / serif) */
+/* Work theme · chart (2168.11 乔岑的最后一张海图 · 宽幅青蓝海图网格与等深线) */
 .article.work[data-theme="chart"] {
   --t-accent: #8dbcd4;
   --t-accent-2: #e4c99a;
-  --t-edge-glow: rgba(141, 188, 212, 0.11);
-  --wash-x: 22%;
+  --t-edge-glow: rgba(20, 62, 86, 0.22);
+  --wash-x: 34%;
   --wash-y: 30%;
-  --t-measure: 31em;
+  --t-measure: 36em;
+  max-width: min(1460px, 100vw);
 }
 body:not(.dark) .article.work[data-theme="chart"] {
   --t-accent: #215068;
-  --t-edge-glow: rgba(141, 188, 212, 0.07);
+  --t-edge-glow: rgba(141, 188, 212, 0.09);
+}
+.article.work[data-theme="chart"] .mirror-shell {
+  background-image:
+    linear-gradient(to right, rgba(141, 188, 212, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(141, 188, 212, 0.045) 1px, transparent 1px);
+  background-size: 72px 72px;
+  padding: clamp(20px, 3vw, 44px) clamp(16px, 3vw, 48px);
+}
+.article.work[data-theme="chart"] .artifact-contours svg {
+  width: 240px;
+  display: block;
+  margin-bottom: 1.2em;
+  opacity: 0.9;
 }
 .article.work[data-theme="chart"]::after {
   content: "38°51′N  121°34′E";
   position: absolute;
-  right: clamp(16px, 5vw, 72px);
+  right: clamp(16px, 4vw, 64px);
   top: 140px;
   writing-mode: vertical-rl;
   font-family: var(--t-mono);
   font-size: 0.68rem;
   letter-spacing: 0.28em;
-  color: rgba(141, 188, 212, 0.34);
+  color: rgba(141, 188, 212, 0.36);
   pointer-events: none;
 }
 .article.work[data-theme="chart"] .prose > p + p {
-  margin-top: 1.48em;
+  margin-top: 1.44em;
 }
 body:not(.dark) .article.work[data-theme="chart"]::after {
-  color: rgba(33, 80, 104, 0.3);
+  color: rgba(33, 80, 104, 0.32);
 }

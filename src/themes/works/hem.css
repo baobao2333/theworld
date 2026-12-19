@@ -11,4 +11,22 @@ body:not(.dark) .article.work[data-theme="hem"] {
   --t-accent: #2d4c7c;
   --t-edge-glow: rgba(156,182,224, 0.07);
 }
-[data-theme="hem"] .prose { border-left: 1px dashed rgba(156,182,224,0.34); padding-left: 1.4em; }
+.article.work[data-theme="hem"] .prose {
+  border-left: 1.5px dashed rgba(156, 182, 224, 0.42);
+  padding-left: 1.4em;
+}
+.article.work[data-theme="hem"] .artifact-swatchstub {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7em;
+  margin-bottom: 1.2em;
+  font-family: var(--t-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  color: var(--t-accent);
+}
+.article.work[data-theme="hem"] .sw-chip {
+  width: 34px;
+  height: 14px;
+  background: linear-gradient(105deg, #1d3258, #3d64a6);
+}

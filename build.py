@@ -774,8 +774,9 @@ def render_dossier_offsets(code, offsets, resolve, tinfo):
             f'data-unlocked="{"true" if idx == 0 else "false"}">'
             f'<span class="off-num">Offset {idx}</span><span class="off-lbl">{sealed_lbl}</span></button>'
         )
-        ruler = visuals.render_hume_ruler(code, idx)
+        ruler = "" if code in ("doc-008", "doc-004", "doc-002", "doc-001") else visuals.render_hume_ruler(code, idx)
         acs = visuals.render_acs_header(code, idx, off, doc_id, resolve)
+        bespoke = visuals.render_bespoke_artifact(code, idx)
         exhibit = visuals.render_dossier_exhibit(code, idx, resolve)
         next_idx = (idx + 1) % total
         btn_text = f"折跃 Offset {next_idx}" if idx + 1 < total else f"返回初版 Offset {next_idx}"
@@ -804,14 +805,16 @@ def render_dossier_offsets(code, offsets, resolve, tinfo):
                 break
         clean_raw = "\n".join(body_lines[cut:]).strip()
         hidden_attr = "" if idx == 0 else " hidden"
+        bespoke_attr = ' data-bespoke="true"' if bespoke else ""
         panes.append(
             f'<div class="offset-pane" data-offset-pane="{idx}" data-offset-skin="{skin}" '
             f'data-archetype="{esc(tinfo["archetype"])}" data-font-voice="{esc(tinfo["font_voice"])}" '
-            f'data-doc="{code}"{hidden_attr}>'
-            f'<div class="dossier-layout">'
+            f'data-doc="{code}"{bespoke_attr}{hidden_attr}>'
+            f'<div class="dossier-layout{" has-bespoke" if bespoke else ""}">'
             f'{ruler}'
             f'<div class="dossier-main">'
             f'{acs}'
+            f'{bespoke}'
             f'<div class="prose">{render_blocks(clean_raw)}</div>'
             f'{exhibit}'
             f'{gate}'
@@ -872,6 +875,7 @@ def article(code, resolve, offline=False):
     hero_pos = plate_info[2] if plate_info else "center 50%"
     plate_html = visuals.render_story_plate(code, resolve)
     widget_html = visuals.render_story_widget(code, resolve)
+    story_bespoke = visuals.render_bespoke_artifact(code, 0)
     ctx_html = (
         f'<div class="context"><b>{"直接关联" if code in direct_shelves else "间接关联"}</b>'
         f'<span>{esc(cat["connection"][code])}</span></div>'
@@ -894,6 +898,7 @@ def article(code, resolve, offline=False):
   </header>
   <div class="spread-wrap spread-left-rail">
     <div class="spread-main">
+      {story_bespoke}
       <div class="prose">{prose_html}</div>
       {pdf_banner}
       <div class="endmark" aria-hidden="true">·</div>
@@ -924,6 +929,7 @@ def article(code, resolve, offline=False):
     </aside>
     <div class="chronicle-scroll">
       {ctx_html}
+      {story_bespoke}
       <div class="prose">{prose_html}</div>
       {pdf_banner}
       <div class="endmark" aria-hidden="true">·</div>
@@ -1042,6 +1048,7 @@ def article(code, resolve, offline=False):
     </header>
     <div class="spread-wrap spread-right-rail">
       <div class="spread-main">
+        {story_bespoke}
         <div class="prose">{prose_html}</div>
         {pdf_banner}
         <div class="endmark" aria-hidden="true">·</div>
@@ -1081,19 +1088,69 @@ def search_payload():
     return json.dumps(rows, ensure_ascii=False, separators=(",", ":"))
 
 
-CORE_SHORT_TITLES = {
-    "doc-001": "梦境实体“艾朵”",
-    "doc-002": "科技人格“宁”",
-    "doc-003": "共享梦路协议",
-    "doc-004": "XK-31017 大归乡",
-    "doc-005": "40237 校订令评估",
-    "doc-006": "代办实体 AI DO",
-    "doc-007": "铁骸灯塔 #70003",
-    "doc-008": "下一站网阵列",
-    "doc-009": "活扣领结悬案",
-    "doc-010": "典籍锁冻结协议",
-    "doc-011": "扭曲者断代考",
-    "doc-012": "西垣周四收音机",
+STAR_SHORT_TITLES = {
+    "doc-001": "实体“艾朵”",
+    "doc-002": "人格体“宁”",
+    "doc-003": "梦路协议",
+    "doc-004": "XK-31017",
+    "doc-005": "校订令评估",
+    "doc-006": "AI DO",
+    "doc-007": "铁骸灯塔",
+    "doc-008": "下一站网",
+    "doc-009": "活扣领结",
+    "doc-010": "典籍锁",
+    "doc-011": "扭曲者断代",
+    "doc-012": "周四收音机",
+    "window": "没有窗",
+    "leave": "四十分钟",
+    "green": "过街",
+    "ice": "两人份",
+    "morning": "明早九点",
+    "rain": "借伞人",
+    "fiftythird": "五十三站",
+    "pocket": "收信口袋",
+    "hem": "反面",
+    "play": "周四停服",
+    "empty": "满舱空船",
+    "scrap": "不合格品",
+    "electric": "夜里用电",
+    "doors": "梦门公约",
+    "staff": "月牙杖",
+    "delay": "供电争议",
+    "will": "旁路磁带",
+    "clip": "兔云发夹",
+    "chalk": "校服两寸",
+    "postcard": "雾崖凉面",
+    "nextstop": "下一站号",
+    "letters": "窗下长信",
+    "spider": "七段航程",
+    "summer": "二个夏天",
+    "wake": "临时营业",
+    "return": "大归乡",
+    "counter": "取件须知",
+    "seamwar": "白缝裁天",
+    "work": "工场与屋",
+    "bridge": "申报须知",
+    "hearing": "替我填格",
+    "ashschool": "沸锅断桥",
+    "port": "双份许可",
+    "clipper": "152 附件",
+    "noonblade": "切昼之刃",
+    "misha": "九分钟",
+    "beacon": "停服传真",
+    "vigil": "请假一栏",
+    "redbuoy": "零点休谟",
+    "clock": "严禁跳水",
+    "spelling": "Eeto / Edo",
+    "last": "最后改写",
+    "chart": "最后海图",
+    "lexicon": "词项剔除",
+    "surveyor": "绝收调岗",
+    "bell": "二楼停下",
+    "hotel": "明天客满",
+    "airfield": "禁降选手",
+    "curtain": "勿谢幕",
+    "scissor": "第十三点",
 }
 
 PHASE_EPOCHS = [
@@ -1109,6 +1166,22 @@ PHASE_EPOCHS = [
 ]
 
 
+def _push_outside_sanctuary(pos):
+    """Push initial 3D node coords gracefully outside the central portrait ellipse (Rx=0.60, Ry=0.52)."""
+    import math
+    x, y, z = float(pos[0]), float(pos[1]), float(pos[2])
+    rx, ry = 0.60, 0.52
+    d2 = (x / rx) ** 2 + (y / ry) ** 2
+    if d2 < 1.0:
+        if d2 < 1e-4:
+            ang = 0.78
+            x, y = math.cos(ang) * rx * 1.06, math.sin(ang) * ry * 1.06
+        else:
+            scale = 1.06 / math.sqrt(d2)
+            x, y = x * scale, y * scale
+    return [round(x, 3), round(y, 3), round(z, 3)]
+
+
 def worlddata_payload():
     works_out = []
     for code in order:
@@ -1116,10 +1189,7 @@ def worlddata_payload():
         grp = group_of(code)
         tinfo = get_theme_info(code)
         doc_id = cat["core_tags"][code][0] if grp == "core" else ""
-        if grp == "core":
-            short_title = CORE_SHORT_TITLES.get(code, title.split("\u3000", 1)[-1])
-        else:
-            short_title = title if len(title) <= 11 else title[:10] + "…"
+        short_title = STAR_SHORT_TITLES.get(code, title[:6])
         offsets_raw = parse_offsets(texts[code]) if code in texts else None
         offs_meta = (
             [
@@ -1149,7 +1219,7 @@ def worlddata_payload():
                 "year": tinfo["year"],
                 "tau": tinfo["tau"],
                 "off_axis": tinfo["off_axis"],
-                "pos": tinfo["pos"],
+                "pos": _push_outside_sanctuary(tinfo["pos"]),
                 "archetype": tinfo["archetype"],
                 "theme": code,
                 "font_voice": tinfo["font_voice"],
@@ -1364,7 +1434,7 @@ class Check(HTMLParser):
             tcss = read(root / "assets/themes.css")
             for m in re.finditer(r"url\(['\"]?([^'\")]+)['\"]?\)", tcss):
                 u = m.group(1)
-                if u.startswith(("data:", "http://", "https://")):
+                if u.startswith(("data:", "http://", "https://", "#", "%23")):
                     continue
                 resolved = (root / "assets" / u).resolve()
                 assert resolved.is_file(), f"Missing font/asset referenced by themes.css: {u} -> {resolved}"

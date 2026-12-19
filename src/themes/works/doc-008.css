@@ -1,16 +1,132 @@
-/* Work theme · doc-008 (lithic-stele / serif) */
+/* Work theme · doc-008 (深空无源共振阵列“下一站网” · 宽幅左侧 sticky 极坐标声呐遥测台) */
 .article.work[data-theme="doc-008"] {
-  --t-accent: #a6cce6;
-  --t-accent-2: #d8c49e;
-  --t-edge-glow: rgba(166,204,230, 0.11);
-  --wash-x: 50%;
-  --wash-y: 28%;
-  --t-measure: 34em;
+  --t-accent: #7cdce8;
+  --t-accent-2: #f0c980;
+  --t-accent-alert: #e26876;
+  --t-edge-glow: rgba(12, 42, 54, 0.24);
+  --wash-x: 42%;
+  --wash-y: 26%;
+  --t-measure: 62em;
+  max-width: min(1480px, 100vw);
 }
 body:not(.dark) .article.work[data-theme="doc-008"] {
-  --t-accent: #2d5570;
-  --t-edge-glow: rgba(166,204,230, 0.07);
+  --t-accent: #135c69;
+  --t-accent-2: #8a5b14;
+  --t-edge-glow: rgba(19, 92, 105, 0.09);
 }
-[data-theme="doc-008"] .dossier-layout { display: block; max-width: 44em; margin: 0 auto; }
-[data-theme="doc-008"] .hume-ruler { display: flex; align-items: center; gap: 1em; margin: 0.4em 0 1.2em; }
-[data-theme="doc-008"] .hr-track { display: none; }
+
+.article.work[data-theme="doc-008"] .dossier-head {
+  max-width: none;
+  margin-bottom: 1.2em;
+}
+.article.work[data-theme="doc-008"] .work-title {
+  font-family: var(--t-sans);
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  max-width: 28em;
+}
+.article.work[data-theme="doc-008"] .dossier-layout.has-bespoke {
+  display: block;
+  max-width: none;
+}
+
+/* 宽屏左右双区：左侧 sticky 极坐标声呐盘，右侧规程与节点频谱表 */
+@media (min-width: 1080px) {
+  .article.work[data-theme="doc-008"] .dossier-main {
+    display: grid;
+    grid-template-columns: 340px minmax(0, 1fr);
+    gap: 1.2em clamp(32px, 4vw, 60px);
+    align-items: start;
+  }
+  .article.work[data-theme="doc-008"] .folio-acs,
+  .article.work[data-theme="doc-008"] .offset-gate,
+  .article.work[data-theme="doc-008"] .resonance-threads,
+  .article.work[data-theme="doc-008"] .exhibit-stack {
+    grid-column: 1 / -1;
+  }
+  .article.work[data-theme="doc-008"] .artifact-sonar {
+    position: sticky;
+    top: 76px;
+    grid-column: 1;
+    display: block;
+    margin: 0.4em 0 0;
+  }
+  .article.work[data-theme="doc-008"] .prose {
+    grid-column: 2;
+    max-width: none;
+    column-count: 2;
+    column-gap: clamp(28px, 3vw, 48px);
+    column-rule: 1px solid rgba(124, 220, 232, 0.12);
+    font-family: var(--t-sans);
+    font-size: 15px;
+    line-height: 1.84;
+  }
+  .article.work[data-theme="doc-008"] .prose h2,
+  .article.work[data-theme="doc-008"] .prose .table-wrap,
+  .article.work[data-theme="doc-008"] .prose blockquote,
+  .article.work[data-theme="doc-008"] .prose .artifact-stamp {
+    column-span: all;
+  }
+}
+
+.article.work[data-theme="doc-008"] .artifact-sonar {
+  padding: 1.2em 1.2em 1.4em;
+  background: radial-gradient(ellipse 78% 72% at 50% 38%, rgba(10, 38, 48, 0.56), rgba(6, 16, 24, 0.14) 72%, transparent 98%);
+  border-left: 2px solid rgba(124, 220, 232, 0.42);
+}
+body:not(.dark) .article.work[data-theme="doc-008"] .artifact-sonar {
+  background: radial-gradient(ellipse 78% 72% at 50% 38%, rgba(208, 226, 232, 0.62), transparent 90%);
+  border-left-color: rgba(19, 92, 105, 0.45);
+}
+.article.work[data-theme="doc-008"] .sonar-dial svg {
+  width: 100%;
+  max-width: 286px;
+  margin: 0 auto 0.9em;
+  display: block;
+}
+.article.work[data-theme="doc-008"] .sonar-pulse svg {
+  width: 100%;
+  margin: 0.7em 0 1em;
+  display: block;
+}
+.article.work[data-theme="doc-008"] .sonar-kpis {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.8em 1.2em;
+}
+.article.work[data-theme="doc-008"] .sonar-kpis small {
+  display: block;
+  font-family: var(--t-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.1em;
+  color: var(--t-ink-faint);
+}
+.article.work[data-theme="doc-008"] .sonar-kpis b {
+  font-family: var(--t-mono);
+  font-size: 1.05rem;
+  font-weight: 500;
+  color: var(--t-accent-2);
+}
+.article.work[data-theme="doc-008"] .artifact-stamp {
+  --t-stamp-color: #7cdce8;
+  --stamp-rot: 0deg;
+  letter-spacing: 0.18em;
+}
+@media (max-width: 1079px) {
+  .article.work[data-theme="doc-008"] .artifact-sonar {
+    display: grid;
+    grid-template-columns: minmax(180px, 240px) minmax(0, 1fr);
+    gap: 1.4em;
+    align-items: center;
+    margin: 1em 0 1.8em;
+  }
+}
+@media (max-width: 680px) {
+  .article.work[data-theme="doc-008"] .artifact-sonar {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 0.8em 0 0.8em 0.9em;
+  }
+  .article.work[data-theme="doc-008"] .sonar-dial svg {
+    max-width: 210px;
+  }
+}

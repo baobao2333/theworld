@@ -1,62 +1,100 @@
-/* Work theme · doc-004 (31017 实时收容失效急电告警态 & 双重力白缝裂隙法典) */
+/* Work theme · doc-004 (31017 大归乡 · 全宽上下水平裂隙双轨急电，零 box-shadow) */
 .article.work[data-theme="doc-004"] {
   --t-accent: #f27c8e;
   --t-accent-2: #8ecaf8;
   --t-accent-alert: #ff6b7a;
-  --t-edge-glow: rgba(242, 124, 142, 0.14);
+  --t-edge-glow: rgba(242, 124, 142, 0.1);
   --wash-x: 50%;
-  --wash-y: 36%;
-  --t-measure: 44em;
+  --wash-y: 30%;
+  --t-measure: 72em;
+  max-width: min(1520px, 100vw);
 }
 body:not(.dark) .article.work[data-theme="doc-004"] {
   --t-accent: #9c2438;
   --t-accent-2: #1f5580;
-  --t-edge-glow: rgba(156, 36, 56, 0.09);
+  --t-edge-glow: rgba(156, 36, 56, 0.08);
 }
 
-/* 等宽警示抬头与水平白缝裂隙光带 */
+.article.work[data-theme="doc-004"] .dossier-layout.has-bespoke {
+  display: block;
+}
 .article.work[data-theme="doc-004"] .work-title {
   font-family: var(--t-sans);
   font-weight: 700;
   letter-spacing: 0.04em;
-  max-width: 18em;
+  max-width: 24em;
 }
 .article.work[data-theme="doc-004"] .dossier-head {
   position: relative;
-  padding-left: 14px;
-  border-left: 2.5px solid var(--t-accent-alert);
+  padding-left: 16px;
+  border-left: 3px solid var(--t-accent-alert);
 }
-.article.work[data-theme="doc-004"]::after {
-  content: "";
-  position: absolute;
-  left: 3%;
-  right: 3%;
-  top: 26%;
-  height: 1.5px;
-  z-index: -1;
-  pointer-events: none;
-  background: linear-gradient(
-    90deg,
-    transparent,
-    rgba(242, 124, 142, 0.35) 18%,
-    rgba(255, 255, 255, 0.52) 50%,
-    rgba(142, 202, 248, 0.35) 82%,
-    transparent
-  );
-  box-shadow: 0 0 18px rgba(255, 255, 255, 0.16);
+
+/* 全宽双重力白缝裂隙横幅（纯渐变光带，零 box-shadow） */
+.article.work[data-theme="doc-004"] .artifact-seamhorizon {
+  margin: 1.2em 0 2.2em;
+  display: grid;
+  grid-template-rows: auto auto auto;
+  overflow: hidden;
 }
-.article.work[data-theme="doc-004"] .prose {
-  font-family: var(--t-mono), var(--t-sans);
-  font-size: clamp(14.5px, 1.05vw, 16px);
-  line-height: 1.84;
+.article.work[data-theme="doc-004"] .sh-upper,
+.article.work[data-theme="doc-004"] .sh-lower {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.4em 1.2em;
+  padding: 0.78em 1.2em;
+  font-family: var(--t-mono);
+  font-size: 0.76rem;
+  letter-spacing: 0.1em;
 }
+.article.work[data-theme="doc-004"] .sh-upper {
+  color: #f4b2ba;
+  background: linear-gradient(90deg, rgba(132, 34, 48, 0.34), rgba(62, 22, 34, 0.18) 65%, transparent);
+}
+.article.work[data-theme="doc-004"] .sh-lower {
+  color: #9ad4fa;
+  background: linear-gradient(90deg, rgba(22, 72, 112, 0.34), rgba(14, 34, 58, 0.18) 65%, transparent);
+}
+.article.work[data-theme="doc-004"] .sh-cut {
+  position: relative;
+  text-align: center;
+  padding: 0.16em 0;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.72) 22%, rgba(255, 255, 255, 0.94) 50%, rgba(255, 255, 255, 0.72) 78%, transparent);
+  color: #101420;
+  font-family: var(--t-mono);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.24em;
+}
+body:not(.dark) .article.work[data-theme="doc-004"] .sh-upper { color: #7e1c2c; }
+body:not(.dark) .article.work[data-theme="doc-004"] .sh-lower { color: #194b72; }
+
 .article.work[data-theme="doc-004"] .folio-acs {
   border-left-color: var(--t-accent-alert) !important;
   background: linear-gradient(90deg, rgba(242, 124, 142, 0.08), transparent 72%) !important;
 }
+.article.work[data-theme="doc-004"] .prose {
+  font-family: var(--t-mono), var(--t-sans);
+  font-size: clamp(14.5px, 1.02vw, 15.8px);
+  line-height: 1.84;
+}
+@media (min-width: 980px) {
+  .article.work[data-theme="doc-004"] .prose {
+    column-count: 2;
+    column-gap: clamp(32px, 4vw, 60px);
+    column-rule: 1px solid rgba(255, 255, 255, 0.1);
+  }
+  .article.work[data-theme="doc-004"] .prose h2,
+  .article.work[data-theme="doc-004"] .prose blockquote,
+  .article.work[data-theme="doc-004"] .prose .table-wrap,
+  .article.work[data-theme="doc-004"] .prose .artifact-stamp {
+    column-span: all;
+  }
+}
 .article.work[data-theme="doc-004"] .offset-pane[data-offset-pane="1"] .prose {
   font-family: var(--t-sans);
-  font-size: clamp(15.5px, 1.1vw, 17.5px);
+  font-size: clamp(15.5px, 1.08vw, 17.2px);
 }
 .article.work[data-theme="doc-004"] .seam-frame {
   position: relative;
@@ -78,7 +116,4 @@ body:not(.dark) .article.work[data-theme="doc-004"] {
   font-size: 0.68rem;
   letter-spacing: 0.12em;
   color: var(--t-ink-faint);
-}
-body:not(.dark) .article.work[data-theme="doc-004"]::after {
-  background: linear-gradient(90deg, transparent, rgba(156, 36, 56, 0.28) 50%, rgba(31, 85, 128, 0.28) 80%, transparent);
 }

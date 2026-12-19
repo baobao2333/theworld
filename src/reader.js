@@ -185,83 +185,98 @@
 
     const needLayout = items.some(n => n.wx === null || !isFinite(n.wx) || Math.abs(n.wx) > 2.2);
     if (needLayout) {
-      // 12-star Core Astrolabe Ring (30° intervals, crisp monument!)
+      // 12-star Core Astrolabe Outer Crown Ring (30° intervals, framing Aido's Sanctuary!)
       buckets.core.forEach((n, i) => {
         if (n.wx !== null && isFinite(n.wx) && Math.abs(n.wx) <= 1.8) return;
         const ang = (i / Math.max(1, buckets.core.length)) * Math.PI * 2 - Math.PI * 0.5;
-        n.wx = Math.cos(ang) * 0.34;
-        n.wy = Math.sin(ang) * 0.34 - 0.02;
+        n.wx = Math.cos(ang) * 0.64;
+        n.wy = Math.sin(ang) * 0.52 - 0.02;
         n.wz = 0.55;
       });
-      // Season 1 winding stream (left-upper arc)
+      // Season 1 winding stream (left wing outside Sanctuary)
       buckets.one.forEach((n, i) => {
         if (n.wx !== null && isFinite(n.wx) && Math.abs(n.wx) <= 1.8) return;
         const k = i / Math.max(1, buckets.one.length - 1);
-        n.wx = -0.82 + k * 0.44 + Math.sin(i * 1.9) * 0.09;
-        n.wy = -0.34 + k * 0.62;
-        n.wz = 0.68;
+        n.wx = -1.04 + k * 0.36 + Math.sin(i * 1.9) * 0.06;
+        n.wy = -0.38 + k * 0.72;
+        n.wz = 0.66;
       });
       buckets.shelf1.forEach((n, i) => {
         if (n.wx !== null && isFinite(n.wx) && Math.abs(n.wx) <= 1.8) return;
-        const ang = -2.4 + (i / Math.max(1, buckets.shelf1.length)) * 2.6;
-        const rad = 0.64 + (i % 3) * 0.14;
-        n.wx = Math.cos(ang) * rad - 0.28;
-        n.wy = Math.sin(ang) * rad * 0.68;
+        const ang = Math.PI * 0.62 + (i / Math.max(1, buckets.shelf1.length)) * Math.PI * 0.78;
+        const rad = 0.78 + (i % 3) * 0.14;
+        n.wx = Math.cos(ang) * rad - 0.16;
+        n.wy = Math.sin(ang) * rad * 0.62;
         n.wz = 0.36;
       });
-      // Season 2 mirrored arc across the 31017 White Seam (right-deep nebula)
+      // Season 2 mirrored arc (right wing outside Sanctuary)
       buckets.two.forEach((n, i) => {
         if (n.wx !== null && isFinite(n.wx) && Math.abs(n.wx) <= 1.8) return;
         const k = i / Math.max(1, buckets.two.length - 1);
-        n.wx = 0.46 + k * 0.42 + Math.cos(i * 1.7) * 0.09;
-        n.wy = -0.34 + k * 0.64;
-        n.wz = 0.72;
+        n.wx = 0.68 + k * 0.36 + Math.cos(i * 1.7) * 0.06;
+        n.wy = -0.38 + k * 0.72;
+        n.wz = 0.70;
       });
       buckets.shelf2.forEach((n, i) => {
         if (n.wx !== null && isFinite(n.wx) && Math.abs(n.wx) <= 1.8) return;
-        const ang = -0.9 + (i / Math.max(1, buckets.shelf2.length)) * 2.9;
-        const rad = 0.66 + (i % 3) * 0.14;
-        n.wx = Math.cos(ang) * rad + 0.26;
-        n.wy = Math.sin(ang) * rad * 0.72;
+        const ang = -Math.PI * 0.38 + (i / Math.max(1, buckets.shelf2.length)) * Math.PI * 0.78;
+        const rad = 0.78 + (i % 3) * 0.14;
+        n.wx = Math.cos(ang) * rad + 0.16;
+        n.wy = Math.sin(ang) * rad * 0.64;
         n.wz = 0.40;
       });
-      // 5 Elsewhere Vertical-Slit Halo
+      // 5 Elsewhere Vertical-Slit Halo (outer lower/upper arc)
       buckets.else.forEach((n, i) => {
         if (n.wx !== null && isFinite(n.wx) && Math.abs(n.wx) <= 1.8) return;
-        n.wx = -0.64 + i * 0.32;
-        n.wy = 0.18 + ((i % 2) ? -0.22 : 0.16);
-        n.wz = 0.80;
+        const ang = Math.PI * 0.18 + (i / Math.max(1, buckets.else.length - 1)) * Math.PI * 0.64;
+        n.wx = Math.cos(ang) * 0.92;
+        n.wy = Math.sin(ang) * 0.64;
+        n.wz = 0.76;
       });
     } else {
-      // Gently normalize external coordinates into [-1.08, 1.08] x [-0.66, 0.66]
+      // Gently normalize external coordinates into [-1.22, 1.22] x [-0.68, 0.68]
       let maxAbsX = 0.01, maxAbsY = 0.01;
       items.forEach(n => {
         if (Math.abs(n.wx) > maxAbsX) maxAbsX = Math.abs(n.wx);
         if (Math.abs(n.wy) > maxAbsY) maxAbsY = Math.abs(n.wy);
       });
-      const sx = maxAbsX > 1.08 ? 1.02 / maxAbsX : 1;
-      const sy = maxAbsY > 0.68 ? 0.62 / maxAbsY : 1;
+      const sx = maxAbsX > 1.22 ? 1.16 / maxAbsX : 1;
+      const sy = maxAbsY > 0.70 ? 0.64 / maxAbsY : 1;
       items.forEach(n => { n.wx *= sx; n.wy *= sy; });
     }
 
-    // Light deterministic repulsion pass so nodes never sit literally on top of each other
-    for (let step = 0; step < 12; step++) {
+    // Dual-layer Sanctuary protection (world space): keep ALL stars outside Aido's central portrait ellipse!
+    const sancRx = 0.56, sancRy = 0.48;
+    const enforceSanctuary = n => {
+      const nx = n.wx / sancRx, ny = n.wy / sancRy;
+      const r = Math.hypot(nx, ny);
+      if (r < 1.04) {
+        const ang = r > 0.001 ? Math.atan2(ny, nx) : (n.group === 'one' || n.group === 'shelf1' ? Math.PI : 0);
+        n.wx = Math.cos(ang) * sancRx * 1.08;
+        n.wy = Math.sin(ang) * sancRy * 1.08;
+      }
+    };
+    items.forEach(enforceSanctuary);
+
+    // Deterministic repulsion pass + sanctuary re-clamp so nodes breathe harmoniously
+    for (let step = 0; step < 16; step++) {
       for (let i = 0; i < items.length; i++) {
         for (let j = i + 1; j < items.length; j++) {
           const a = items[i], b = items[j];
           const dx = b.wx - a.wx, dy = b.wy - a.wy;
           const d = Math.hypot(dx, dy);
-          const minD = (a.group === 'core' && b.group === 'core') ? 0.13 : 0.115;
+          const minD = (a.group === 'core' && b.group === 'core') ? 0.16 : 0.135;
           if (d < minD && d > 0.0001) {
-            const push = (minD - d) * 0.32;
+            const push = (minD - d) * 0.34;
             const nx = dx / d, ny = dy / d;
-            a.wx = clamp(a.wx - nx * push, -1.06, 1.06);
-            a.wy = clamp(a.wy - ny * push, -0.62, 0.62);
-            b.wx = clamp(b.wx + nx * push, -1.06, 1.06);
-            b.wy = clamp(b.wy + ny * push, -0.62, 0.62);
+            a.wx = clamp(a.wx - nx * push, -1.24, 1.24);
+            a.wy = clamp(a.wy - ny * push, -0.72, 0.72);
+            b.wx = clamp(b.wx + nx * push, -1.24, 1.24);
+            b.wy = clamp(b.wy + ny * push, -0.72, 0.72);
           }
         }
       }
+      items.forEach(enforceSanctuary);
     }
     return items;
   }
@@ -750,13 +765,18 @@
     const page = id(current);
 
     locked = true;
+    const prevPage = previous ? id(previous) : null;
     root.classList.toggle('at-home', home);
     root.dataset.worldMode = nextMode;
     body.dataset.worldMode = nextMode;
-    pages.forEach(p => {
-      p.classList.toggle('current', p === page);
-      p.classList.remove('is-entering');
-    });
+    if (prevPage && prevPage !== page) {
+      prevPage.classList.remove('current', 'is-entering');
+    } else if (!prevPage) {
+      // First boot only: hide any pre-marked current section other than target
+      pages.forEach(p => { if (p !== page) p.classList.remove('current', 'is-entering'); });
+    }
+    page.classList.add('current');
+    page.classList.remove('is-entering');
 
     if (animateEnter && !home && previous && previous !== current && !(scene && scene.paused())) {
       page.classList.add('is-entering');
@@ -827,30 +847,45 @@
 
     requestAnimationFrame(() => {
       locked = false;
+      refreshScrollCache();
       measure();
     });
     window.dispatchEvent(new CustomEvent('aido:world', { detail: { mode: nextMode, doc: current, tau: scene ? scene.getTau() : 0 } }));
   }
 
+  // Cached scrollHeight + rAF-throttled GPU scaleX #progress (ZERO layout thrash / ZERO :root writes!)
+  const progressBar = id('progress');
+  let cachedMaxScroll = 1;
+  let scrollRaf = 0;
+
+  function refreshScrollCache() {
+    cachedMaxScroll = Math.max(1, root.scrollHeight - window.innerHeight);
+  }
+  if ('ResizeObserver' in window) {
+    try {
+      const ro = new ResizeObserver(() => {
+        if (currentMode !== 'atlas') refreshScrollCache();
+      });
+      if (id('worldMain')) ro.observe(id('worldMain'));
+    } catch (_) {}
+  }
+
   function measure() {
     if (locked || currentMode === 'atlas') {
-      if (id('progress')) id('progress').style.width = '0';
-      root.style.setProperty('--scroll-p', '0');
+      if (progressBar) progressBar.style.transform = 'scaleX(0)';
       return;
     }
-    const h = Math.max(1, root.scrollHeight - window.innerHeight);
-    const pct = clamp(window.scrollY / h, 0, 1);
-    root.style.setProperty('--scroll-p', pct.toFixed(3));
+    const y = window.scrollY;
+    const pct = clamp(y / cachedMaxScroll, 0, 1);
     const page = id(current);
     const reading = page && page.classList.contains('work');
-    if (id('progress')) id('progress').style.width = reading ? (pct * 100).toFixed(1) + '%' : '0';
+    if (progressBar) {
+      progressBar.style.transform = reading ? ('scaleX(' + pct.toFixed(4) + ')') : 'scaleX(0)';
+    }
 
     if (reading) {
-      state.y = window.scrollY;
-      // Mark read when reaching near bottom OR seeing .endmark / .resonance-threads
-      const em = page.querySelector('.endmark, .resonance-threads');
-      const done = (pct > 0.88) || (em && em.getBoundingClientRect().top < window.innerHeight);
-      if (done && !state.read.includes(current)) {
+      state.y = y;
+      if (pct > 0.86 && !state.read.includes(current)) {
         state.read.push(current);
         save(true);
         syncReadMarks();
@@ -859,8 +894,16 @@
     clearTimeout(timer);
     timer = setTimeout(() => {
       if (!locked) rememberPosition();
-      save();
-    }, 180);
+      save(false);
+    }, 220);
+  }
+
+  function onScroll() {
+    if (scrollRaf) return;
+    scrollRaf = requestAnimationFrame(() => {
+      scrollRaf = 0;
+      measure();
+    });
   }
 
   // 4D Time-Phase Thread (#phaseThread)
@@ -1088,6 +1131,42 @@
       } else {
         box.classList.add('aido-fired');
         if (reply) reply.textContent = '桌面已擦净，热茶已备好。按半步协约第四款，按下确认须由您本人完成。';
+      }
+      return;
+    }
+    const flipBtn = e.target.closest('[data-flip]');
+    if (flipBtn) {
+      const target = flipBtn.closest('[data-flip-card], .flip-card') || flipBtn;
+      const on = target.classList.toggle('is-flipped');
+      target.dataset.flipped = String(on);
+      if (flipBtn.tagName === 'BUTTON') {
+        flipBtn.setAttribute('aria-pressed', String(on));
+        if (flipBtn.dataset.labelA && flipBtn.dataset.labelB) {
+          flipBtn.textContent = on ? flipBtn.dataset.labelB : flipBtn.dataset.labelA;
+        }
+      }
+      return;
+    }
+    const checkBtn = e.target.closest('[data-check]');
+    if (checkBtn) {
+      const on = checkBtn.classList.toggle('is-checked');
+      checkBtn.setAttribute('aria-checked', String(on));
+      checkBtn.setAttribute('aria-pressed', String(on));
+      return;
+    }
+    const bandBtn = e.target.closest('[data-band]');
+    if (bandBtn) {
+      const grp = bandBtn.closest('[data-band-group], .radio-tuner') || bandBtn.parentElement;
+      const val = bandBtn.dataset.band || '';
+      if (grp) {
+        grp.dataset.activeBand = val;
+        grp.querySelectorAll('[data-band]').forEach(b => {
+          const active = b === bandBtn;
+          b.classList.toggle('is-active', active);
+          b.setAttribute('aria-pressed', String(active));
+        });
+        const ro = grp.querySelector('[data-band-readout]');
+        if (ro && (bandBtn.dataset.bandNote || val)) ro.textContent = bandBtn.dataset.bandNote || val;
       }
       return;
     }
@@ -1337,7 +1416,8 @@
   if (queryInput) queryInput.addEventListener('input', runSearch);
   window.addEventListener('popstate', e => jump(location.hash.slice(1), e.state && typeof e.state.y === 'number' ? e.state.y : undefined, false, false, false));
   window.addEventListener('hashchange', () => jump(location.hash.slice(1), undefined, false, false, true));
-  window.addEventListener('scroll', measure, { passive: true });
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', () => { if (currentMode !== 'atlas') refreshScrollCache(); }, { passive: true });
   window.addEventListener('pagehide', () => save(false));
 
   // Boot 4D World Engine

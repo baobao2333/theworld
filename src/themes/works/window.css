@@ -1,17 +1,51 @@
-/* Work theme · window (dream-scatter / serif) */
+/* Work theme · window (2022.07 这游戏没有窗 · 宽屏窗格分栏与十字窗棂光隙) */
 .article.work[data-theme="window"] {
   --t-accent: #f2c4dc;
   --t-accent-2: #9cd4ff;
-  --t-edge-glow: rgba(156,212,255, 0.11);
-  --wash-x: 62%;
-  --wash-y: 28%;
-  --t-measure: 29em;
+  --t-edge-glow: rgba(156, 212, 255, 0.12);
+  --wash-x: 58%;
+  --wash-y: 26%;
+  --t-measure: 36em;
+  max-width: min(1400px, 100vw);
 }
 body:not(.dark) .article.work[data-theme="window"] {
   --t-accent: #8a3c66;
-  --t-edge-glow: rgba(156,212,255, 0.07);
+  --t-accent-2: #245c88;
+  --t-edge-glow: rgba(36, 92, 136, 0.08);
 }
-@media (min-width: 960px) { .article.work[data-theme="window"] .prose { margin-left: 8%; } }
-[data-theme="window"] .threshold-hero { position: relative; max-width: 780px; margin-bottom: 2em; }
-[data-theme="window"] .th-bg { max-height: 290px; object-fit: cover; }
-[data-theme="window"] .prose > p:first-of-type { font-size: 1.08em; color: var(--t-ink); }
+.article.work[data-theme="window"] .threshold-hero {
+  position: relative;
+  max-width: min(1040px, 100%);
+  margin-bottom: 2.2em;
+}
+.article.work[data-theme="window"] .th-bg {
+  max-height: 310px;
+  object-fit: cover;
+}
+@media (min-width: 980px) {
+  .article.work[data-theme="window"] .spread-wrap {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(240px, 0.72fr);
+    gap: clamp(28px, 4vw, 64px);
+    align-items: start;
+  }
+  .article.work[data-theme="window"] .spread-wrap::before {
+    content: "";
+    position: absolute;
+    left: 65%;
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background: linear-gradient(180deg, rgba(156, 212, 255, 0.28), rgba(242, 196, 220, 0.12) 60%, transparent);
+    pointer-events: none;
+  }
+  .article.work[data-theme="window"] .spread-rail {
+    position: sticky;
+    top: 84px;
+  }
+}
+.article.work[data-theme="window"] .prose > p:first-of-type {
+  font-size: 1.08em;
+  color: var(--t-ink);
+}

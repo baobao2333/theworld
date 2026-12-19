@@ -1,18 +1,62 @@
-/* Work theme · chalk (scrapbook-collage / serif) */
+/* Work theme · chalk (2019.09 语文备课本夹页 · 真实米白暖纸 + 红笔批注 + 软尺刻度) */
 .article.work[data-theme="chalk"] {
-  --t-accent: #e8d4ad;
-  --t-accent-2: #e37e72;
-  --t-edge-glow: rgba(232,212,173, 0.11);
-  --wash-x: 28%;
-  --wash-y: 24%;
-  --t-measure: 34em;
+  --t-ink: #2a241d;
+  --t-ink-soft: rgba(42, 36, 29, 0.78);
+  --t-ink-faint: rgba(42, 36, 29, 0.5);
+  --t-accent: #8c5e2c;
+  --t-accent-2: #b53028;
+  --t-surface-rgb: 244, 236, 218;
+  --t-edge-glow: rgba(244, 236, 218, 0.16);
+  --wash-x: 42%;
+  --wash-y: 30%;
+  --t-measure: 38em;
+  max-width: min(1240px, 100vw);
 }
-body:not(.dark) .article.work[data-theme="chalk"] {
-  --t-accent: #9e382d;
-  --t-edge-glow: rgba(232,212,173, 0.07);
+.article.work[data-theme="chalk"] .mirror-shell {
+  padding: clamp(28px, 4vw, 56px) clamp(24px, 4.6vw, 68px);
+  background:
+    linear-gradient(90deg, transparent 0%, rgba(244, 236, 218, 0.94) 4%, rgba(247, 241, 226, 0.96) 94%, transparent 100%),
+    linear-gradient(180deg, transparent 0%, rgba(244, 236, 218, 0.94) 3%, rgba(244, 236, 218, 0.94) 96%, transparent 100%);
+  color: #2a241d;
 }
-[data-theme="chalk"] .prose { position: relative; padding: 1.2em 1.2em 1.4em 2.2em; background-image: linear-gradient(to bottom, rgba(232,212,173,0.06) 1px, transparent 1px); background-size: 100% 35.6px; }
-[data-theme="chalk"] .prose::before { content: ""; position: absolute; left: 10px; top: 0; bottom: 0; width: 8px; background: repeating-linear-gradient(180deg, rgba(232,212,173,0.26) 0 1px, transparent 1px 10px, rgba(232,212,173,0.42) 10px 11px, transparent 11px 20px); pointer-events: none; }
-[data-theme="chalk"] .marginalia { color: #ef8a7e; border-left-color: rgba(239,138,126,0.62); }
-body:not(.dark) [data-theme="chalk"] .prose { background-image: linear-gradient(to bottom, rgba(140,104,58,0.09) 1px, transparent 1px); background-size: 100% 35.6px; }
-body:not(.dark) [data-theme="chalk"] .marginalia { color: #a82c22; }
+.article.work[data-theme="chalk"] .work-title {
+  color: #211c16;
+  font-family: var(--t-serif);
+}
+.article.work[data-theme="chalk"] .artifact-rulerstrip svg {
+  width: 100%;
+  max-width: 440px;
+  display: block;
+  margin-bottom: 1em;
+}
+.article.work[data-theme="chalk"] .prose {
+  position: relative;
+  color: #2a241d;
+  padding: 0.4em 1.2em 1.4em 2.2em;
+  background-image: linear-gradient(to bottom, rgba(140, 104, 58, 0.12) 1px, transparent 1px);
+  background-size: 100% 35.6px;
+}
+.article.work[data-theme="chalk"] .prose::before {
+  content: "";
+  position: absolute;
+  left: 10px;
+  top: 0;
+  bottom: 0;
+  width: 8px;
+  background: repeating-linear-gradient(180deg, rgba(140, 104, 58, 0.34) 0 1px, transparent 1px 10px, rgba(140, 104, 58, 0.52) 10px 11px, transparent 11px 20px);
+  pointer-events: none;
+}
+.article.work[data-theme="chalk"] .marginalia {
+  color: #b53028;
+  border-left-color: rgba(181, 48, 40, 0.58);
+}
+.article.work[data-theme="chalk"] .artifact-stamp {
+  --t-stamp-color: #b53028;
+  --stamp-rot: -2.2deg;
+}
+.article.work[data-theme="chalk"] .resonance-thread {
+  color: rgba(42, 36, 29, 0.8);
+}
+.article.work[data-theme="chalk"] .resonance-thread:hover {
+  color: #15120f;
+}

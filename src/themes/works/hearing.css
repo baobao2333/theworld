@@ -11,4 +11,16 @@ body:not(.dark) .article.work[data-theme="hearing"] {
   --t-accent: #3a4c6e;
   --t-edge-glow: rgba(196,208,230, 0.07);
 }
-[data-theme="hearing"] .prose blockquote { border-left-color: rgba(232,188,136,0.58); }
+.article.work[data-theme="hearing"] {
+  max-width: min(1320px, 100vw);
+}
+.article.work[data-theme="hearing"] .artifact-wavebar svg {
+  width: 100%;
+  max-width: 480px;
+  color: var(--t-accent);
+  margin: 0.4em 0 1.4em;
+  display: block;
+}
+.article.work[data-theme="hearing"] .prose blockquote {
+  border-left-color: rgba(232, 188, 136, 0.58);
+}

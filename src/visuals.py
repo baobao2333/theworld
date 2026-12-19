@@ -1583,3 +1583,235 @@ def render_story_plate(code, resolve, extra_cls=""):
         f'<figcaption>{esc(cap)}</figcaption>'
         f'</figure>'
     )
+
+
+def render_bespoke_artifact(code, idx=0):
+    """Unique non-CSS HTML + pure-vector SVG physical artifacts breaking template sameness (zero blur/feTurbulence)."""
+    if code == "doc-008":
+        import math
+        buoys = []
+        for i in range(28):
+            ang = i * 2.39996 + (0.2 if idx else 0.0)
+            rad = 48 + (i % 7) * 16 + (idx * 6 % 10)
+            bx = 180 + math.cos(ang) * rad
+            by = 180 + math.sin(ang) * rad
+            op = 0.42 + (i % 5) * 0.11
+            fill = "#f0c980" if i in (2, 11, 21) else "#7cdce8"
+            buoys.append(f'<circle cx="{bx:.1f}" cy="{by:.1f}" r="{2.4 if i in (2,11,21) else 1.5}" fill="{fill}" fill-opacity="{op:.2f}"/>')
+        label = "40353 · 第 14,000,000 日孤历回传" if idx else "18888 · 无源机械浮标阵 4,108 枚"
+        return f"""
+<div class="artifact-panel artifact-sonar" aria-label="深空无源共振阵列极坐标图">
+  <div class="sonar-dial">
+    <svg viewBox="0 0 360 360" fill="none" role="img" aria-label="无源声呐极坐标浮标图与三百米禁入红圈">
+      <circle cx="180" cy="180" r="160" stroke="rgba(124,220,232,.14)" stroke-width="1"/>
+      <circle cx="180" cy="180" r="120" stroke="rgba(124,220,232,.16)" stroke-width="1"/>
+      <circle cx="180" cy="180" r="88" stroke="rgba(226,104,118,.68)" stroke-width="1.2" stroke-dasharray="5 4"/>
+      <circle cx="180" cy="180" r="46" stroke="rgba(124,220,232,.22)" stroke-width="1"/>
+      <line x1="20" y1="180" x2="340" y2="180" stroke="rgba(124,220,232,.1)" stroke-width="1"/>
+      <line x1="180" y1="20" x2="180" y2="340" stroke="rgba(124,220,232,.1)" stroke-width="1"/>
+      <path d="M180 180 L292 68 A160 160 0 0 1 336 180 Z" fill="rgba(124,220,232,.07)"/>
+      {''.join(buoys)}
+      <circle cx="180" cy="180" r="4.5" fill="#f4d68c"/>
+      <text x="186" y="34" fill="rgba(124,220,232,.55)" font-size="10" font-family="monospace">000°</text>
+      <text x="304" y="176" fill="rgba(124,220,232,.55)" font-size="10" font-family="monospace">090°</text>
+      <text x="186" y="334" fill="rgba(124,220,232,.55)" font-size="10" font-family="monospace">180°</text>
+      <text x="26" y="176" fill="rgba(124,220,232,.55)" font-size="10" font-family="monospace">270°</text>
+      <text x="188" y="98" fill="rgba(240,124,136,.88)" font-size="10" font-family="monospace">R=300m</text>
+    </svg>
+  </div>
+  <div class="sonar-side">
+    <span class="ui-tag">{label}</span>
+    <div class="sonar-pulse">
+      <svg viewBox="0 0 320 48" fill="none" aria-label="0.65 秒三连低频机械脉冲波形">
+        <line x1="0" y1="30" x2="320" y2="30" stroke="rgba(124,220,232,.2)" stroke-width="1"/>
+        <path d="M0 30 L34 30 L42 8 L48 40 L56 30 L118 30 L126 11 L132 39 L140 30 L202 30 L210 7 L216 42 L224 30 L320 30" stroke="#7cdce8" stroke-width="1.6"/>
+        <text x="42" y="47" fill="rgba(240,201,128,.72)" font-size="9" font-family="monospace">T+0.00s</text>
+        <text x="122" y="47" fill="rgba(240,201,128,.72)" font-size="9" font-family="monospace">+0.65s</text>
+        <text x="206" y="47" fill="rgba(240,201,128,.72)" font-size="9" font-family="monospace">+1.30s</text>
+      </svg>
+    </div>
+    <div class="sonar-kpis">
+      <div><small>浮标总数</small><b>4,108 枚</b></div>
+      <div><small>禁入红线</small><b>300 m</b></div>
+      <div><small>脉冲间隔</small><b>0.65 s</b></div>
+      <div><small>尾迹读数</small><b>106.2 Hm</b></div>
+    </div>
+  </div>
+</div>"""
+
+    if code == "doc-001":
+        if idx == 0:
+            path_d = "M24 72 L96 64 L172 48 L244 38 L302 22 L348 82"
+            cap = "2003 — 2089 休谟记录曲线（16 岁停滞 · 2076 突变 · 2089 归零）"
+            stroke = "#6f4e37"
+            txt_c = "#4a3e33"
+        else:
+            path_d = "M24 58 L140 58 L220 34 L348 34"
+            cap = "40353 重构态恒定带：120 ± 3 Hm"
+            stroke = "#f0b5d8"
+            txt_c = "#cad2e2"
+        return f"""
+<div class="artifact-panel artifact-casechart">
+  <span class="casechart-cap">{'2089 封存后 336h 康德衰减曲线（108 → 95.0 Hm）' if idx == 0 else '40353 重构态恒定带：120 ± 3 Hm'}</span>
+  <svg viewBox="0 0 380 96" fill="none" aria-label="休谟衰减与自稳记录折线">
+    <line x1="20" y1="78" x2="360" y2="78" stroke="{txt_c}" stroke-opacity=".22" stroke-width="1"/>
+    <line x1="20" y1="42" x2="360" y2="42" stroke="{txt_c}" stroke-opacity=".18" stroke-dasharray="3 4" stroke-width="1"/>
+    <path d="{path_d}" stroke="{stroke}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="96" cy="64" r="3" fill="{stroke}"/>
+    <circle cx="244" cy="38" r="3" fill="{stroke}"/>
+    <circle cx="348" cy="{82 if idx == 0 else 34}" r="3.5" fill="{stroke}"/>
+    <text x="18" y="92" fill="{txt_c}" font-size="9" font-family="monospace">{'0h' if idx == 0 else '2003'}</text>
+    <text x="86" y="92" fill="{txt_c}" font-size="9" font-family="monospace">{'72h' if idx == 0 else '2019'}</text>
+    <text x="232" y="92" fill="{txt_c}" font-size="9" font-family="monospace">{'216h' if idx == 0 else '2076'}</text>
+    <text x="328" y="92" fill="{txt_c}" font-size="9" font-family="monospace">{'336h' if idx == 0 else '40353'}</text>
+  </svg>
+</div>"""
+
+    if code == "doc-002":
+        cells = []
+        for i in range(1, 110):
+            if i == 109:
+                cells.append('<i class="dm-cell dm-outlier" title="#109 · 自发另约次日九点"></i>')
+            elif i <= 104:
+                cells.append('<i class="dm-cell dm-pass" title="对照组 · 通过盲测并复述永生"></i>')
+            else:
+                cells.append('<i class="dm-cell dm-base" title="对照组 · 复述永生（未过盲测）"></i>')
+        return f"""
+<div class="artifact-panel artifact-diffmatrix" aria-label="1 次原案与 108 次平行对照组矩阵">
+  <div class="dm-head">
+    <span class="ui-tag">1 + 108 = 109 次运行状态矩阵</span>
+    <span class="dm-legend"><b>104</b> 盲测通过 · <b>4</b> 未通过 · <em class="dm-key">1</em> 另约次日九点</span>
+  </div>
+  <div class="dm-grid" role="img" aria-label="109 格对照矩阵，仅最后一格高亮为金琥珀色">{''.join(cells)}</div>
+</div>"""
+
+    if code == "doc-004":
+        return """
+<div class="artifact-panel artifact-seamhorizon" aria-hidden="true">
+  <div class="sh-upper"><span>+1.00g</span><span>海港第三泊位 · 降雨倾盆</span><span>XK-31017 // UPPER</span></div>
+  <div class="sh-cut"><span>0.00g 白缝裂隙</span></div>
+  <div class="sh-lower"><span>-1.00g</span><span>冰港第三泊位 · 白雪不落</span><span>INVERTED // LOWER</span></div>
+</div>"""
+
+    if code == "doc-012":
+        second_needle = '<line x1="206" y1="14" x2="206" y2="54" stroke="#76d8ee" stroke-width="1.8" stroke-dasharray="3 2"/><text x="210" y="11" fill="#76d8ee" font-size="8.5" font-family="monospace">1081 (+3.2s)</text>' if idx else ''
+        ticks = []
+        for k in range(25):
+            x = 22 + k * 12.4
+            h = 15 if k % 4 == 0 else 7
+            ticks.append(f'<line x1="{x:.1f}" y1="42" x2="{x:.1f}" y2="{42-h}" stroke="rgba(232,184,114,.55)" stroke-width="1"/>')
+        return f"""
+<div class="artifact-panel artifact-radio">
+  <div class="radio-bands" role="group" aria-label="调谐频段切换">
+    <button type="button" class="band-chip{' is-active' if idx == 0 else ''}" data-band="1078">1078 kHz · 早点声</button>
+    <button type="button" class="band-chip{' is-active' if idx == 1 else ''}" data-band="1081">1081 kHz · 冰港雾笛</button>
+  </div>
+  <svg viewBox="0 0 340 66" fill="none" role="img" aria-label="模拟收音机调谐频段盘 531 至 1602 千赫">
+    <line x1="20" y1="42" x2="320" y2="42" stroke="rgba(232,184,114,.32)" stroke-width="1"/>
+    {''.join(ticks)}
+    <line x1="173" y1="14" x2="173" y2="54" stroke="#f2be6e" stroke-width="2.2"/>
+    <text x="140" y="11" fill="#f2be6e" font-size="9" font-family="monospace">1078 kHz</text>
+    {second_needle}
+    <text x="16" y="60" fill="rgba(235,231,222,.48)" font-size="8.5" font-family="monospace">531</text>
+    <text x="155" y="60" fill="rgba(235,231,222,.48)" font-size="8.5" font-family="monospace">1078</text>
+    <text x="292" y="60" fill="rgba(235,231,222,.48)" font-size="8.5" font-family="monospace">1602 kHz</text>
+  </svg>
+  <div class="radio-reels" aria-hidden="true">
+    <span>○ 14 min 磁带</span>
+    <span>{'○ 40353.04 双载波' if idx else '○ 周四限电夜'}</span>
+  </div>
+</div>"""
+
+    if code == "chalk":
+        return """
+<div class="artifact-panel artifact-rulerstrip" aria-hidden="true">
+  <svg viewBox="0 0 320 26" fill="none">
+    <line x1="0" y1="20" x2="320" y2="20" stroke="#8a6c44" stroke-width="1" stroke-opacity=".5"/>
+    <path d="M20 20V8 M40 20V14 M60 20V8 M80 20V14 M100 20V8 M120 20V14 M140 20V8 M160 20V14 M180 20V8 M200 20V14 M220 20V8 M240 20V14 M260 20V8 M280 20V14 M300 20V8" stroke="#8a6c44" stroke-opacity=".6"/>
+    <text x="16" y="6" fill="#a83228" font-size="7.5" font-family="monospace">94.0 cm · 未长一分</text>
+    <text x="236" y="6" fill="#6b563a" font-size="7.5" font-family="monospace">2019.09</text>
+  </svg>
+</div>"""
+
+    if code == "postcard":
+        return """
+<div class="artifact-panel artifact-postcard-wrap">
+  <div class="artifact-postmark" aria-hidden="true">
+    <svg viewBox="0 0 180 64" fill="none">
+      <circle cx="42" cy="32" r="22" stroke="#8b3f2f" stroke-opacity=".7" stroke-width="1.2"/>
+      <circle cx="42" cy="32" r="18" stroke="#8b3f2f" stroke-opacity=".44" stroke-width="0.8"/>
+      <text x="27" y="30" fill="#8b3f2f" font-size="8" font-family="serif">雾崖</text>
+      <text x="23" y="42" fill="#8b3f2f" font-size="7" font-family="monospace">2039.11</text>
+      <path d="M72 22 Q94 14 116 22 T160 22 M72 32 Q94 24 116 32 T160 32 M72 42 Q94 34 116 42 T160 42" stroke="#8b3f2f" stroke-opacity=".44" stroke-width="1"/>
+    </svg>
+  </div>
+  <button type="button" class="pc-flip-btn" data-flip="postcard">翻看背面邮戳 / 划改栏</button>
+</div>"""
+
+    if code == "lexicon":
+        return """
+<div class="artifact-panel artifact-formchecks" role="group" aria-label="词项核减复核清单">
+  <button type="button" class="lex-check" data-check="lex-1"><span class="lc-box" aria-hidden="true"></span><span>核验主干路由频次 &lt; 0.0002</span></button>
+  <button type="button" class="lex-check" data-check="lex-2"><span class="lc-box" aria-hidden="true"></span><span>三年复议期满 · 维持驳回</span></button>
+  <button type="button" class="lex-check" data-check="lex-3"><span class="lc-box" aria-hidden="true"></span><span>归入低权重销毁回执 #19842</span></button>
+</div>"""
+
+    if code in ("hearing", "empty"):
+        return """
+<div class="artifact-panel artifact-wavebar" aria-hidden="true">
+  <svg viewBox="0 0 380 28" fill="none">
+    <path d="M0 14 H22 L28 6 L34 22 L40 14 H76 L82 4 L88 24 L94 10 L100 18 L106 14 H168 L174 8 L180 20 L186 14 H240 L246 5 L252 23 L258 9 L264 19 L270 14 H380" stroke="currentColor" stroke-opacity=".42" stroke-width="1.1"/>
+  </svg>
+</div>"""
+
+    if code in ("pocket", "hem"):
+        return """
+<div class="artifact-panel artifact-swatchstub" aria-hidden="true">
+  <span class="sw-chip"></span>
+  <span class="sw-meta">靛青斜纹布样 · 双线活扣存根</span>
+</div>"""
+
+    if code == "chart":
+        return """
+<div class="artifact-panel artifact-contours" aria-hidden="true">
+  <svg viewBox="0 0 220 140" fill="none">
+    <path d="M10 120 Q72 80 128 96 T210 38" stroke="rgba(141,188,212,.22)" stroke-width="1"/>
+    <path d="M10 92 Q80 54 142 68 T210 14" stroke="rgba(141,188,212,.16)" stroke-width="1" stroke-dasharray="4 3"/>
+    <circle cx="172" cy="96" r="22" stroke="rgba(141,188,212,.32)" stroke-width="0.9"/>
+    <path d="M172 68 V124 M144 96 H200" stroke="rgba(141,188,212,.28)" stroke-width="0.9"/>
+    <text x="169" y="64" fill="rgba(228,201,154,.72)" font-size="8" font-family="monospace">N</text>
+    <text x="14" y="134" fill="rgba(141,188,212,.52)" font-size="8" font-family="monospace">12m / 18m / 26m 浅水湾</text>
+  </svg>
+</div>"""
+
+    if code == "surveyor":
+        bars = [
+            ("一号", 102.4, 96.2),
+            ("二号", 99.8, 88.7),
+            ("三号", 96.4, 83.4),
+            ("四号", 95.0, 79.2),
+        ]
+        items = []
+        for i, (nm, b0, b1) in enumerate(bars):
+            y = 16 + i * 22
+            w0 = (b0 - 70) * 5.2
+            w1 = (b1 - 70) * 5.2
+            col1 = "#d8645c" if b1 < 89 else "#d8b472"
+            items.append(
+                f'<text x="0" y="{y+9}" fill="#b8b2a6" font-size="9" font-family="sans-serif">{nm}</text>'
+                f'<rect x="34" y="{y}" width="{w0:.1f}" height="5" fill="rgba(228,190,118,.32)"/>'
+                f'<rect x="34" y="{y+6}" width="{w1:.1f}" height="5" fill="{col1}"/>'
+                f'<text x="{40+max(w0,w1):.1f}" y="{y+10}" fill="#d6d0c4" font-size="8.5" font-family="monospace">{b1} Hm</text>'
+            )
+        hx = 34 + (89 - 70) * 5.2
+        return f"""
+<div class="artifact-panel artifact-soilbars">
+  <span class="ui-tag">38907 基准（淡） vs 38910.04 实测（浓）</span>
+  <svg viewBox="0 0 260 106" fill="none" role="img" aria-label="四个监测地块土壤休谟滑坡条形图">
+    <line x1="{hx:.1f}" y1="8" x2="{hx:.1f}" y2="98" stroke="#e06c60" stroke-dasharray="3 3" stroke-width="1"/>
+    <text x="{hx-2:.1f}" y="7" fill="#e06c60" font-size="7.5" font-family="monospace">89 Hm 绝收线</text>
+    {''.join(items)}
+  </svg>
+</div>"""
+
+    return ""
