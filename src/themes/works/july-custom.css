@@ -1,0 +1,38 @@
+/* Work theme · july-custom (4920.08 跨星系民俗考：七月七留窗 · 人类学田野考据图录 + 14mm 黄铜限位剖面) */
+.article.work[data-theme="july-custom"] {
+  --t-accent: #a8c6cc;
+  --t-accent-2: #d8b87c;
+  --t-edge-glow: rgba(168, 198, 204, 0.11);
+  --wash-x: 48%;
+  --wash-y: 22%;
+  --t-measure: 46em;
+  max-width: min(1380px, 100vw);
+}
+body:not(.dark) .article.work[data-theme="july-custom"] {
+  --t-accent: #2c5b64;
+  --t-accent-2: #8a5e1e;
+  --t-edge-glow: rgba(44, 91, 100, 0.08);
+}
+.article.work[data-theme="july-custom"] .spread-main .prose {
+  column-count: 1 !important;
+  max-width: 46em;
+  font-family: var(--t-serif);
+  line-height: 1.98;
+}
+.article.work[data-theme="july-custom"] .artifact-joinery {
+  margin: 0.6em 0 1.4em;
+  padding: 0.9em 1.1em;
+  border-left: 2px solid color-mix(in srgb, var(--t-accent-2) 62%, transparent);
+  background: color-mix(in srgb, var(--t-accent) 7%, transparent);
+}
+.article.work[data-theme="july-custom"] .artifact-joinery svg {
+  width: 100%;
+  display: block;
+  margin-top: 0.45em;
+}
+.article.work[data-theme="july-custom"] .joinery-note {
+  margin: 0.5em 0 0;
+  font-family: var(--t-mono), var(--t-sans);
+  font-size: 0.72rem;
+  color: var(--t-ink-soft);
+}

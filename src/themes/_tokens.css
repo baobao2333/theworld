@@ -500,12 +500,15 @@ body:not(.dark) .redact {
   color: #f2c97a;
 }
 .offset-audit-gap {
-  margin: -0.45em 0 1.45em;
+  display: block;
+  flex-basis: 100%;
+  width: 100%;
+  margin: 0.35em 0 1.25em;
   font-family: var(--t-mono), var(--t-sans);
   font-size: 0.68rem;
   letter-spacing: 0.08em;
   color: var(--t-ink-faint);
-  opacity: 0.68;
+  opacity: 0.72;
 }
 
 /* ---------- 记忆共振星丝（彻底替代 .trail 面包屑 / .actions 上下翻页底栏） ---------- */

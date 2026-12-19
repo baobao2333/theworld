@@ -219,7 +219,7 @@ window.Aido = (function () {
     if (docId === 'doc-001') return offIdx === 2 ? 'doc-001-sub' : 'doc-001';
     if (docId === 'doc-004') return 'doc-004';
     if (docId === 'doc-012') return 'doc-012';
-    if (docId === 'window' || docId === 'chalk' || docId === 'postcard') return 'warm-daily';
+    if (docId === 'window' || docId === 'chalk' || docId === 'postcard' || docId === 'rentnight' || docId === 'bai-notes') return 'warm-daily';
     if (docId === 'unlisted-1081') return 'unlisted-1081';
     return 'calm';
   }
@@ -1895,11 +1895,23 @@ window.Aido = (function () {
         ]);
       }
     } else if (nebulaHovered && !skipHero && lastSanctuary.active) {
-      // Quiet flank whisper for Aido nebula portal (avoids H1 title & outer stars!)
-      const flankX = Math.min(w - 264, lastSanctuary.cx + lastSpan * 0.23);
-      const flankY = clamp(lastSanctuary.cy - 52, 82, Math.max(82, h - 220));
-      updateWhisperCard(NEBULA_PORTAL, { sx: flankX - 36, sy: flankY }, null, projList, { ...sanctuary, active: false }, true);
-      if (lastWhisperRect) {
+      // Strictly anchor nebula whisper OUTSIDE Aido's right sanctuary rim (below on narrow screens) — never over her face!
+      updateWhisperCard(NEBULA_PORTAL, { sx: -9999, sy: -9999 }, null, [], { active: false }, true);
+      if (nodeWhisperEl) {
+        const ww = small ? Math.min(236, w - 24) : whisperCachedW;
+        const wh = whisperCachedH;
+        const nx0 = small
+          ? clamp((w - ww) * 0.5, 12, Math.max(12, w - ww - 12))
+          : clamp(lastSanctuary.cx + Math.max(lastSanctuary.rx + 28, lastSpan * 0.24), 24, Math.max(24, w - ww - 24));
+        const ny0 = small
+          ? clamp(lastSanctuary.cy + lastSanctuary.ry * 0.85, 84, Math.max(84, h - wh - 190))
+          : clamp(lastSanctuary.cy - wh * 0.5 - 12, 76, Math.max(76, h - wh - 148));
+        lastWhisperRect = { x0: nx0, y0: ny0, x1: nx0 + ww, y1: ny0 + wh };
+        const posKey = nx0.toFixed(1) + ',' + ny0.toFixed(1);
+        if (whisperLastPos !== posKey) {
+          nodeWhisperEl.style.transform = `translate3d(${nx0.toFixed(1)}px,${ny0.toFixed(1)}px,0)`;
+          whisperLastPos = posKey;
+        }
         occupied.push([
           lastWhisperRect.x0 - margin,
           lastWhisperRect.y0 - margin,
@@ -2729,6 +2741,24 @@ window.Aido = (function () {
       wake();
     },
     paused() { return still; },
+    paperRustle() {
+      if (!enabled || !audio || audio.state !== 'running' || !masterMix || !pinkNoiseBuf) return;
+      const now = audio.currentTime;
+      try {
+        const src = audio.createBufferSource();
+        src.buffer = pinkNoiseBuf;
+        const flt = audio.createBiquadFilter();
+        flt.type = 'bandpass'; flt.frequency.value = 920; flt.Q.value = 1.2;
+        const g = audio.createGain();
+        g.gain.setValueAtTime(0.0001, now);
+        g.gain.linearRampToValueAtTime(0.022, now + 0.024);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + 0.14);
+        src.connect(flt); flt.connect(g); g.connect(masterMix);
+        trackSource(src);
+        src.start(now, Math.random() * 0.8, 0.16);
+        chime(659.26, 0.04, 0.018);
+      } catch (_) {}
+    },
     setAudioScene(m, docId, offIdx) {
       curAudioMode = m || 'atlas';
       curAudioDoc = docId || '';

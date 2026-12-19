@@ -1,15 +1,122 @@
-/* Work theme · letters (epistolary-fold / serif) */
+/* Work theme · letters (寄往窗下的信 · 月下信摞 + 可轻解丝带展开七万日邮戳 + 错落信笺折页) */
 .article.work[data-theme="letters"] {
   --t-accent: #efd29c;
   --t-accent-2: #f2b8d4;
-  --t-edge-glow: rgba(239,210,156, 0.11);
-  --wash-x: 50%;
-  --wash-y: 26%;
-  --t-measure: 43em;
+  --t-edge-glow: rgba(239, 210, 156, 0.12);
+  --wash-x: 48%;
+  --wash-y: 24%;
+  --t-measure: 45em;
+  max-width: min(1360px, 100vw);
 }
 body:not(.dark) .article.work[data-theme="letters"] {
   --t-accent: #8a6220;
-  --t-edge-glow: rgba(239,210,156, 0.07);
+  --t-accent-2: #8a3456;
+  --t-edge-glow: rgba(138, 98, 32, 0.08);
 }
-[data-theme="letters"] .chronicle-desk .desk-art img { max-height: 220px; object-fit: cover; }
-@media (min-width: 940px) { [data-theme="letters"] .chronicle-split { display: grid; grid-template-columns: 32% minmax(0, 68%); gap: 3em; align-items: start; } [data-theme="letters"] .chronicle-desk { position: sticky; top: 84px; } }
+.article.work[data-theme="letters"] .chronicle-desk .desk-art img {
+  max-height: 250px;
+  object-fit: cover;
+  object-position: center 48%;
+}
+@media (min-width: 940px) {
+  .article.work[data-theme="letters"] .chronicle-split {
+    display: grid;
+    grid-template-columns: minmax(290px, 34%) minmax(0, 1fr);
+    gap: clamp(32px, 4vw, 56px);
+    align-items: start;
+  }
+  .article.work[data-theme="letters"] .chronicle-desk {
+    position: sticky;
+    top: 84px;
+  }
+}
+
+/* 左栏丝带解系微件 & 纪元信笺速跳 */
+.article.work[data-theme="letters"] .letters-ribbon-box {
+  margin-top: 1.2em;
+  padding: 0.9em 0 0.4em;
+  border-top: 1px solid color-mix(in srgb, var(--t-accent) 28%, transparent);
+}
+.article.work[data-theme="letters"] .ribbon-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65em;
+  padding: 0.35em 0;
+  font-family: var(--t-mono), var(--t-sans);
+  font-size: 0.78rem;
+  letter-spacing: 0.1em;
+  color: var(--t-accent);
+  border-bottom: 1px solid color-mix(in srgb, var(--t-accent) 45%, transparent);
+  cursor: pointer;
+  transition: opacity 0.28s var(--ease-morph), transform 0.28s var(--ease-morph);
+}
+.article.work[data-theme="letters"] .ribbon-dot {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #a43b4c;
+  transition: transform 0.45s var(--ease-arrive), background-color 0.45s var(--ease-arrive);
+}
+.article.work[data-theme="letters"].is-untied .ribbon-dot {
+  background: var(--t-accent);
+  transform: scale(1.2);
+}
+.article.work[data-theme="letters"] .ribbon-jumps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45em 0.9em;
+  margin-top: 0.85em;
+}
+.article.work[data-theme="letters"] .ribbon-jumps a {
+  font-family: var(--t-mono), var(--t-sans);
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  color: var(--t-ink-faint);
+  border-bottom: 1px dotted transparent;
+  transition: color 0.24s var(--ease-morph), border-color 0.24s var(--ease-morph);
+}
+.article.work[data-theme="letters"] .ribbon-jumps a:hover {
+  color: var(--t-accent);
+  border-bottom-color: var(--t-accent);
+}
+
+/* 右栏错落信笺折页流 */
+.article.work[data-theme="letters"] .letter-stream {
+  display: flex;
+  flex-direction: column;
+  gap: 1.55em;
+  margin-top: 1.8em;
+}
+.article.work[data-theme="letters"] .letter-entry {
+  position: relative;
+  max-width: 44em;
+  padding: 1.05em 1.2em 1.05em 1.35em;
+  border-left: 1.5px solid color-mix(in srgb, var(--t-accent) 34%, transparent);
+  background: linear-gradient(90deg, rgba(239, 210, 156, 0.055), transparent 82%);
+  transition: border-color 0.35s var(--ease-morph), background-color 0.35s var(--ease-morph), transform 0.35s var(--ease-arrive);
+}
+.article.work[data-theme="letters"] .letter-entry:nth-child(2n) {
+  margin-left: clamp(0px, 2.2vw, 28px);
+}
+.article.work[data-theme="letters"] .letter-entry .letter-day {
+  opacity: 0.42;
+  transition: opacity 0.45s var(--ease-morph), color 0.45s var(--ease-morph);
+}
+.article.work[data-theme="letters"].is-untied .letter-entry {
+  border-left-color: color-mix(in srgb, var(--t-accent) 72%, transparent);
+}
+.article.work[data-theme="letters"].is-untied .letter-entry .letter-day {
+  opacity: 1;
+  color: var(--t-accent);
+}
+.article.work[data-theme="letters"] .envelope-trigger::before {
+  content: "";
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #a63448;
+  margin-right: 0.65em;
+  vertical-align: middle;
+}

@@ -1022,6 +1022,54 @@
         0.76
       ],
       "measure": "44em"
+    },
+    "rentnight": {
+      "archetype": "oral-confession",
+      "font_voice": "serif",
+      "year": 2035,
+      "tau": 0.195,
+      "off_axis": "left",
+      "hume": "95 Hm",
+      "hue": "#f0c47a",
+      "accent2": "#c48462",
+      "pos": [
+        -0.78,
+        0.36,
+        -0.42
+      ],
+      "measure": "44em"
+    },
+    "bai-notes": {
+      "archetype": "epistolary-fold",
+      "font_voice": "serif",
+      "year": 2061,
+      "tau": 0.295,
+      "off_axis": "right",
+      "hume": "95–102 Hm",
+      "hue": "#d8b888",
+      "accent2": "#a4b8a6",
+      "pos": [
+        0.84,
+        0.34,
+        -0.26
+      ],
+      "measure": "44em"
+    },
+    "july-custom": {
+      "archetype": "academic-folio",
+      "font_voice": "serif",
+      "year": 4920,
+      "tau": 0.495,
+      "off_axis": "center",
+      "hume": "95–103 Hm",
+      "hue": "#a8c6cc",
+      "accent2": "#d8b87c",
+      "pos": [
+        -0.86,
+        -0.36,
+        0.16
+      ],
+      "measure": "46em"
     }
   }
 }

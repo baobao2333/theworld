@@ -40,3 +40,6 @@ body:not(.dark) .article.work[data-theme="doc-009"] .offset-pane[data-offset-pan
   background: linear-gradient(180deg, rgba(196, 144, 72, 0.08), rgba(246, 240, 232, 0.26) 72%, transparent);
   border-left-color: rgba(140, 90, 24, 0.45);
 }
+body:not(.dark) .article.work[data-theme="doc-009"] .offset-pane[data-offset-pane="2"] .artifact-stamp {
+  --t-stamp-color: #7c2440;
+}

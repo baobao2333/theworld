@@ -525,12 +525,15 @@ body:not(.dark) .redact {
   color: #f2c97a;
 }
 .offset-audit-gap {
-  margin: -0.45em 0 1.45em;
+  display: block;
+  flex-basis: 100%;
+  width: 100%;
+  margin: 0.35em 0 1.25em;
   font-family: var(--t-mono), var(--t-sans);
   font-size: 0.68rem;
   letter-spacing: 0.08em;
   color: var(--t-ink-faint);
-  opacity: 0.68;
+  opacity: 0.72;
 }
 
 /* ---------- 记忆共振星丝（彻底替代 .trail 面包屑 / .actions 上下翻页底栏） ---------- */
@@ -2633,6 +2636,69 @@ body:not(.dark) .article.work[data-theme="ashschool"] {
 .article.work[data-theme="ashschool"]::after { opacity: 0.65; }
 
 
+/* --- work:bai-notes --- */
+/* Work theme · bai-notes (2022–2061 樟木箱底的备忘簿 · 暖亚麻账本纸四边 22px 羽化 + #03 备用钥匙铜钩) */
+.article.work[data-theme="bai-notes"] {
+  --t-ink: #2a241d;
+  --t-ink-soft: rgba(42, 36, 29, 0.78);
+  --t-ink-faint: rgba(42, 36, 29, 0.52);
+  --t-accent: #7e5226;
+  --t-accent-2: #4f6b56;
+  --t-surface-rgb: 242, 234, 218;
+  --t-edge-glow: rgba(216, 184, 136, 0.14);
+  --wash-x: 42%;
+  --wash-y: 26%;
+  --t-measure: 44em;
+  max-width: min(1340px, 100vw);
+}
+.article.work[data-theme="bai-notes"] .mirror-shell {
+  padding: clamp(44px, 5vw, 68px) clamp(32px, 5vw, 76px);
+  background: linear-gradient(90deg, transparent 0, #f2eada 22px, #f2eada calc(100% - 22px), transparent 100%);
+  color: #2a241d;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 22px, #000 calc(100% - 24px), transparent 100%);
+  mask-image: linear-gradient(180deg, transparent 0, #000 22px, #000 calc(100% - 24px), transparent 100%);
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+}
+.article.work[data-theme="bai-notes"] .artifact-stamp {
+  --t-stamp-color: #8c3b2b;
+  --stamp-rot: -1.8deg;
+}
+.article.work[data-theme="bai-notes"] .work-title {
+  color: #221c15;
+  font-family: var(--t-serif);
+}
+.article.work[data-theme="bai-notes"] .prose {
+  color: #2a241d;
+  font-family: var(--t-serif);
+  font-size: clamp(16px, 1.12vw, 18px);
+  line-height: 2.04;
+  max-width: 44em;
+}
+.article.work[data-theme="bai-notes"] .prose h2,
+.article.work[data-theme="bai-notes"] .prose h3 {
+  color: #6b431e;
+}
+.article.work[data-theme="bai-notes"] .artifact-keyhook {
+  margin: 0.6em 0 1.4em;
+  padding: 0.85em 1.05em;
+  border-left: 2px solid rgba(126, 82, 38, 0.55);
+  background: rgba(126, 82, 38, 0.06);
+}
+.article.work[data-theme="bai-notes"] .artifact-keyhook svg {
+  width: 100%;
+  max-width: 240px;
+  display: block;
+  margin-top: 0.4em;
+}
+.article.work[data-theme="bai-notes"] .resonance-thread {
+  color: rgba(42, 36, 29, 0.82);
+}
+.article.work[data-theme="bai-notes"] .resonance-thread:hover {
+  color: #16120d;
+}
+
+
 /* --- work:beacon --- */
 /* Work theme · beacon (observatory-dossier / mono) */
 .article.work[data-theme="beacon"] {
@@ -3009,6 +3075,21 @@ body:not(.dark) .article.work[data-theme="doc-001"] .offset-pane[data-offset-pan
   background: linear-gradient(180deg, rgba(196, 144, 72, 0.085), rgba(246, 240, 228, 0.28) 72%, transparent);
   border-left-color: rgba(140, 77, 36, 0.45);
 }
+body:not(.dark) .article.work[data-theme="doc-001"] .offset-pane[data-offset-pane="2"] .artifact-stamp {
+  --t-stamp-color: #8c3422;
+}
+body:not(.dark) .article.work[data-theme="doc-001"] .offset-pane[data-offset-pane="2"] .probe-pulse-lbl {
+  fill: #8c5812;
+}
+body:not(.dark) .article.work[data-theme="doc-001"] .offset-pane[data-offset-pane="2"] .probe-sub-lbl {
+  fill: #94461d;
+}
+body:not(.dark) .article.work[data-theme="doc-001"] .offset-pane[data-offset-pane="2"] .probe-surf-lbl {
+  fill: #1c5f72;
+}
+body:not(.dark) .article.work[data-theme="doc-001"] .offset-pane[data-offset-pane="2"] .probe-axis-lbl {
+  fill: #5a4e42;
+}
 .article.work[data-theme="doc-001"] .artifact-casechart,
 .article.work[data-theme="doc-001"] .artifact-floorplan {
   padding: 0.9em 1.1em;
@@ -3279,6 +3360,9 @@ body:not(.dark) .article.work[data-theme="doc-004"] .offset-pane[data-offset-pan
   --t-accent-2: #8c5a18;
   background: linear-gradient(180deg, rgba(196, 148, 72, 0.085), rgba(244, 240, 232, 0.28) 70%, transparent);
   border-left-color: rgba(140, 90, 24, 0.45);
+}
+body:not(.dark) .article.work[data-theme="doc-004"] .offset-pane[data-offset-pane="7"] .artifact-stamp {
+  --t-stamp-color: #7a4c16;
 }
 
 /* 单行冻结切片遥测条（Offset 0–3, 5–7） */
@@ -3689,6 +3773,9 @@ body:not(.dark) .article.work[data-theme="doc-009"] .offset-pane[data-offset-pan
   --t-accent-2: #8c5a18;
   background: linear-gradient(180deg, rgba(196, 144, 72, 0.08), rgba(246, 240, 232, 0.26) 72%, transparent);
   border-left-color: rgba(140, 90, 24, 0.45);
+}
+body:not(.dark) .article.work[data-theme="doc-009"] .offset-pane[data-offset-pane="2"] .artifact-stamp {
+  --t-stamp-color: #7c2440;
 }
 
 
@@ -4169,6 +4256,47 @@ body:not(.dark) .article.work[data-theme="ice"] {
 [data-theme="ice"] .prose { letter-spacing: 0.025em; }
 
 
+/* --- work:july-custom --- */
+/* Work theme · july-custom (4920.08 跨星系民俗考：七月七留窗 · 人类学田野考据图录 + 14mm 黄铜限位剖面) */
+.article.work[data-theme="july-custom"] {
+  --t-accent: #a8c6cc;
+  --t-accent-2: #d8b87c;
+  --t-edge-glow: rgba(168, 198, 204, 0.11);
+  --wash-x: 48%;
+  --wash-y: 22%;
+  --t-measure: 46em;
+  max-width: min(1380px, 100vw);
+}
+body:not(.dark) .article.work[data-theme="july-custom"] {
+  --t-accent: #2c5b64;
+  --t-accent-2: #8a5e1e;
+  --t-edge-glow: rgba(44, 91, 100, 0.08);
+}
+.article.work[data-theme="july-custom"] .spread-main .prose {
+  column-count: 1 !important;
+  max-width: 46em;
+  font-family: var(--t-serif);
+  line-height: 1.98;
+}
+.article.work[data-theme="july-custom"] .artifact-joinery {
+  margin: 0.6em 0 1.4em;
+  padding: 0.9em 1.1em;
+  border-left: 2px solid color-mix(in srgb, var(--t-accent-2) 62%, transparent);
+  background: color-mix(in srgb, var(--t-accent) 7%, transparent);
+}
+.article.work[data-theme="july-custom"] .artifact-joinery svg {
+  width: 100%;
+  display: block;
+  margin-top: 0.45em;
+}
+.article.work[data-theme="july-custom"] .joinery-note {
+  margin: 0.5em 0 0;
+  font-family: var(--t-mono), var(--t-sans);
+  font-size: 0.72rem;
+  color: var(--t-ink-soft);
+}
+
+
 /* --- work:last --- */
 /* Work theme · last (oral-confession / serif) */
 .article.work[data-theme="last"] {
@@ -4204,21 +4332,128 @@ body:not(.dark) .article.work[data-theme="leave"] {
 
 
 /* --- work:letters --- */
-/* Work theme · letters (epistolary-fold / serif) */
+/* Work theme · letters (寄往窗下的信 · 月下信摞 + 可轻解丝带展开七万日邮戳 + 错落信笺折页) */
 .article.work[data-theme="letters"] {
   --t-accent: #efd29c;
   --t-accent-2: #f2b8d4;
-  --t-edge-glow: rgba(239,210,156, 0.11);
-  --wash-x: 50%;
-  --wash-y: 26%;
-  --t-measure: 43em;
+  --t-edge-glow: rgba(239, 210, 156, 0.12);
+  --wash-x: 48%;
+  --wash-y: 24%;
+  --t-measure: 45em;
+  max-width: min(1360px, 100vw);
 }
 body:not(.dark) .article.work[data-theme="letters"] {
   --t-accent: #8a6220;
-  --t-edge-glow: rgba(239,210,156, 0.07);
+  --t-accent-2: #8a3456;
+  --t-edge-glow: rgba(138, 98, 32, 0.08);
 }
-[data-theme="letters"] .chronicle-desk .desk-art img { max-height: 220px; object-fit: cover; }
-@media (min-width: 940px) { [data-theme="letters"] .chronicle-split { display: grid; grid-template-columns: 32% minmax(0, 68%); gap: 3em; align-items: start; } [data-theme="letters"] .chronicle-desk { position: sticky; top: 84px; } }
+.article.work[data-theme="letters"] .chronicle-desk .desk-art img {
+  max-height: 250px;
+  object-fit: cover;
+  object-position: center 48%;
+}
+@media (min-width: 940px) {
+  .article.work[data-theme="letters"] .chronicle-split {
+    display: grid;
+    grid-template-columns: minmax(290px, 34%) minmax(0, 1fr);
+    gap: clamp(32px, 4vw, 56px);
+    align-items: start;
+  }
+  .article.work[data-theme="letters"] .chronicle-desk {
+    position: sticky;
+    top: 84px;
+  }
+}
+
+/* 左栏丝带解系微件 & 纪元信笺速跳 */
+.article.work[data-theme="letters"] .letters-ribbon-box {
+  margin-top: 1.2em;
+  padding: 0.9em 0 0.4em;
+  border-top: 1px solid color-mix(in srgb, var(--t-accent) 28%, transparent);
+}
+.article.work[data-theme="letters"] .ribbon-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65em;
+  padding: 0.35em 0;
+  font-family: var(--t-mono), var(--t-sans);
+  font-size: 0.78rem;
+  letter-spacing: 0.1em;
+  color: var(--t-accent);
+  border-bottom: 1px solid color-mix(in srgb, var(--t-accent) 45%, transparent);
+  cursor: pointer;
+  transition: opacity 0.28s var(--ease-morph), transform 0.28s var(--ease-morph);
+}
+.article.work[data-theme="letters"] .ribbon-dot {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #a43b4c;
+  transition: transform 0.45s var(--ease-arrive), background-color 0.45s var(--ease-arrive);
+}
+.article.work[data-theme="letters"].is-untied .ribbon-dot {
+  background: var(--t-accent);
+  transform: scale(1.2);
+}
+.article.work[data-theme="letters"] .ribbon-jumps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45em 0.9em;
+  margin-top: 0.85em;
+}
+.article.work[data-theme="letters"] .ribbon-jumps a {
+  font-family: var(--t-mono), var(--t-sans);
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  color: var(--t-ink-faint);
+  border-bottom: 1px dotted transparent;
+  transition: color 0.24s var(--ease-morph), border-color 0.24s var(--ease-morph);
+}
+.article.work[data-theme="letters"] .ribbon-jumps a:hover {
+  color: var(--t-accent);
+  border-bottom-color: var(--t-accent);
+}
+
+/* 右栏错落信笺折页流 */
+.article.work[data-theme="letters"] .letter-stream {
+  display: flex;
+  flex-direction: column;
+  gap: 1.55em;
+  margin-top: 1.8em;
+}
+.article.work[data-theme="letters"] .letter-entry {
+  position: relative;
+  max-width: 44em;
+  padding: 1.05em 1.2em 1.05em 1.35em;
+  border-left: 1.5px solid color-mix(in srgb, var(--t-accent) 34%, transparent);
+  background: linear-gradient(90deg, rgba(239, 210, 156, 0.055), transparent 82%);
+  transition: border-color 0.35s var(--ease-morph), background-color 0.35s var(--ease-morph), transform 0.35s var(--ease-arrive);
+}
+.article.work[data-theme="letters"] .letter-entry:nth-child(2n) {
+  margin-left: clamp(0px, 2.2vw, 28px);
+}
+.article.work[data-theme="letters"] .letter-entry .letter-day {
+  opacity: 0.42;
+  transition: opacity 0.45s var(--ease-morph), color 0.45s var(--ease-morph);
+}
+.article.work[data-theme="letters"].is-untied .letter-entry {
+  border-left-color: color-mix(in srgb, var(--t-accent) 72%, transparent);
+}
+.article.work[data-theme="letters"].is-untied .letter-entry .letter-day {
+  opacity: 1;
+  color: var(--t-accent);
+}
+.article.work[data-theme="letters"] .envelope-trigger::before {
+  content: "";
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #a63448;
+  margin-right: 0.65em;
+  vertical-align: middle;
+}
 
 
 /* --- work:lexicon --- */
@@ -4586,6 +4821,52 @@ body:not(.dark) .article.work[data-theme="redbuoy"] {
   --t-edge-glow: rgba(123,226,238, 0.07);
 }
 [data-theme="redbuoy"] .prose p::before { content: "|"; font-size: 0.82em; opacity: 0.55; }
+
+
+/* --- work:rentnight --- */
+/* Work theme · rentnight (2035.12 荷包蛋与电费卡 · 暖钨丝厨房餐桌 + 11.50 元硬币凑单电表条) */
+.article.work[data-theme="rentnight"] {
+  --t-accent: #f0c47a;
+  --t-accent-2: #d48c6a;
+  --t-edge-glow: rgba(240, 196, 122, 0.14);
+  --wash-x: 46%;
+  --wash-y: 28%;
+  --t-measure: 44em;
+  max-width: min(1320px, 100vw);
+}
+body:not(.dark) .article.work[data-theme="rentnight"] {
+  --t-accent: #8c5a18;
+  --t-accent-2: #8a442c;
+  --t-edge-glow: rgba(140, 90, 24, 0.09);
+}
+.article.work[data-theme="rentnight"] .work-title {
+  font-family: var(--t-serif);
+  font-weight: 500;
+  letter-spacing: 0.05em;
+}
+.article.work[data-theme="rentnight"] .prose {
+  font-family: var(--t-serif);
+  font-size: clamp(16px, 1.12vw, 18.2px);
+  line-height: 2.02;
+  max-width: 44em;
+}
+.article.work[data-theme="rentnight"] .artifact-meter-slip {
+  margin: 0.6em 0 1.4em;
+  padding: 0.9em 1.1em;
+  border-left: 2px solid color-mix(in srgb, var(--t-accent) 62%, transparent);
+  background: color-mix(in srgb, var(--t-accent) 7%, transparent);
+}
+.article.work[data-theme="rentnight"] .artifact-meter-slip svg {
+  width: 100%;
+  display: block;
+  margin-top: 0.45em;
+}
+.article.work[data-theme="rentnight"] .meter-foot {
+  margin: 0.55em 0 0;
+  font-family: var(--t-mono), var(--t-sans);
+  font-size: 0.72rem;
+  color: var(--t-ink-soft);
+}
 
 
 /* --- work:return --- */

@@ -1859,6 +1859,35 @@
       if (envBody) envBody.hidden = !open;
       const act = envBtn.querySelector('.env-act');
       if (act) act.textContent = open ? '合上' : '拆封';
+      if (open && scene && scene.paperRustle) scene.paperRustle();
+      return;
+    }
+    const untieBtn = e.target.closest('[data-untie-letters]');
+    if (untieBtn) {
+      const host = untieBtn.closest('.letters-bundle, section.article') || id('letters');
+      if (host) {
+        const untied = host.classList.toggle('is-untied');
+        untieBtn.setAttribute('aria-pressed', String(untied));
+        const lblA = untieBtn.dataset.labelA || '解开丝带 · 展开全部邮戳';
+        const lblB = untieBtn.dataset.labelB || '收拢丝带 · 折好信摞';
+        const lblNode = untieBtn.querySelector('.ribbon-lbl') || untieBtn;
+        lblNode.textContent = untied ? lblB : lblA;
+        if (untied && scene && scene.paperRustle) scene.paperRustle();
+      }
+      return;
+    }
+    const letterJump = e.target.closest('[data-letter-jump]');
+    if (letterJump) {
+      const targetId = letterJump.dataset.letterJump;
+      const rawTarget = targetId && id(targetId);
+      const targetEl = (rawTarget && rawTarget.hidden && rawTarget.closest('.envelope-wrap'))
+        ? rawTarget.closest('.envelope-wrap')
+        : rawTarget;
+      if (targetEl) {
+        e.preventDefault();
+        targetEl.scrollIntoView({ behavior: (scene && scene.paused()) ? 'auto' : 'smooth', block: 'center' });
+        if (scene && scene.paperRustle) scene.paperRustle();
+      }
       return;
     }
 
@@ -1895,11 +1924,21 @@
     if (b && b.dataset.font) state.font = b.dataset.font;
     if (b && pref && pref.contains(b)) { appearance(); save(true); measure(); return; }
 
-    // Internal hash navigation (supports .resonance-thread, .crossref, #homeAnchor, #start, etc.)
+    // Internal hash navigation (supports in-page anchors inside current section + routes)
     const a = e.target.closest('a[href^="#"]');
     if (!a || a.classList.contains('world-node') || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
     e.preventDefault();
     const where = a.hash.slice(1);
+    const firstSeg = where.split('/')[0].split('?')[0];
+    if (firstSeg && !routes.has(firstSeg) && !zoneAnchors[firstSeg] && !firstSeg.startsWith('era-') && firstSeg !== 'submit' && firstSeg !== 'folio') {
+      const inPageEl = id(firstSeg);
+      const curPageEl = current ? id(current) : null;
+      if (inPageEl && curPageEl && curPageEl.contains(inPageEl)) {
+        inPageEl.scrollIntoView({ behavior: (scene && scene.paused()) ? 'auto' : 'smooth', block: 'center' });
+        if (scene && scene.paperRustle) scene.paperRustle();
+        return;
+      }
+    }
     const fromSearch = !!a.closest('#matches') && !!lastQuery;
     const dest = a.id === 'start' && state.last === where && !state.read.includes(where) ? state.y : undefined;
     navigateTo(a.hash, { y: dest, fromSearch });

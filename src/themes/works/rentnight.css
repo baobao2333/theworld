@@ -1,0 +1,43 @@
+/* Work theme · rentnight (2035.12 荷包蛋与电费卡 · 暖钨丝厨房餐桌 + 11.50 元硬币凑单电表条) */
+.article.work[data-theme="rentnight"] {
+  --t-accent: #f0c47a;
+  --t-accent-2: #d48c6a;
+  --t-edge-glow: rgba(240, 196, 122, 0.14);
+  --wash-x: 46%;
+  --wash-y: 28%;
+  --t-measure: 44em;
+  max-width: min(1320px, 100vw);
+}
+body:not(.dark) .article.work[data-theme="rentnight"] {
+  --t-accent: #8c5a18;
+  --t-accent-2: #8a442c;
+  --t-edge-glow: rgba(140, 90, 24, 0.09);
+}
+.article.work[data-theme="rentnight"] .work-title {
+  font-family: var(--t-serif);
+  font-weight: 500;
+  letter-spacing: 0.05em;
+}
+.article.work[data-theme="rentnight"] .prose {
+  font-family: var(--t-serif);
+  font-size: clamp(16px, 1.12vw, 18.2px);
+  line-height: 2.02;
+  max-width: 44em;
+}
+.article.work[data-theme="rentnight"] .artifact-meter-slip {
+  margin: 0.6em 0 1.4em;
+  padding: 0.9em 1.1em;
+  border-left: 2px solid color-mix(in srgb, var(--t-accent) 62%, transparent);
+  background: color-mix(in srgb, var(--t-accent) 7%, transparent);
+}
+.article.work[data-theme="rentnight"] .artifact-meter-slip svg {
+  width: 100%;
+  display: block;
+  margin-top: 0.45em;
+}
+.article.work[data-theme="rentnight"] .meter-foot {
+  margin: 0.55em 0 0;
+  font-family: var(--t-mono), var(--t-sans);
+  font-size: 0.72rem;
+  color: var(--t-ink-soft);
+}

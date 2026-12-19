@@ -498,6 +498,9 @@ STORY_SKINS = {
     "scissor": "voidhunt",
     "chalk": "tailor",
     "postcard": "rain",
+    "rentnight": "tailor",
+    "bai-notes": "tailor",
+    "july-custom": "archive",
     "chart": "transit",
     "lexicon": "archive",
     "surveyor": "eclipse",
@@ -521,6 +524,9 @@ STORY_LAYOUT = {
     "pocket": "chronicle",
     "summer": "chronicle",
     "clock": "chronicle",
+    "rentnight": "mirror",
+    "bai-notes": "mirror",
+    "july-custom": "mirror",
     "morning": "meridian",
     "play": "meridian",
     "electric": "meridian",
@@ -564,9 +570,12 @@ STORY_PLATES = {
     "green": ("assets/web/plates/rainstop.webp", "2032 · 榕洲夏夜", "center 45%"),
     "ice": ("assets/web/plates/dessert.webp", "2034—2037 · 甜品店", "center 50%"),
     "morning": ("assets/web/plates/dessert.webp", "2056.04 · 河皋长信，次日上午九点", "center 52%"),
-    "rain": ("assets/web/plates/rainstop.webp", "2063 · 北榆雨夜", "center 50%"),
-    "fiftythird": ("assets/web/plates/rainstop.webp", "2075—2077 · 空站台", "center 54%"),
-    "pocket": ("assets/web/plates/windowsill.webp", "2087.10 · 第七万格", "center 50%"),
+    "rain": ("assets/web/plates/rain_blue_umbrella.webp", "2063 · 北榆雨夜旧蓝伞", "center 50%"),
+    "fiftythird": ("assets/web/plates/fiftythird_platform.webp", "2075—2077 · 第五十三站雾夜高架台", "center 52%"),
+    "pocket": ("assets/web/plates/pocket_bunny.webp", "2087.10 · 第七万格歪纸兔与旧剪刀", "center 50%"),
+    "rentnight": ("assets/web/plates/rentnight_egg.webp", "2035.12 · 榕洲三楼小厨房与最后半个焦边蛋", "center 52%"),
+    "bai-notes": ("assets/web/plates/bai_notes_tea.webp", "2022—2061 · 北榆戏服铺秋窗与两杯茶", "center 48%"),
+    "july-custom": ("assets/web/plates/july_custom_window.webp", "4920.08 · 七月七夜留缝半寸的北窗与旧木筷", "center 50%"),
     "staff": ("assets/web/crops/staff_only.webp", "月牙杖", "center center"),
     "hem": ("assets/web/plates/tailor.webp", "2025 · 北榆夜航改衣铺", "center 48%"),
     "clip": ("assets/web/plates/tailor.webp", "2025—2128 · 靛青衣领", "center 44%"),
@@ -577,7 +586,7 @@ STORY_PLATES = {
     "delay": ("assets/web/plates/archive_desk.webp", "2060 · 调解庭卷宗", "center 50%"),
     "will": ("assets/web/plates/archive_desk.webp", "2056.04.14 · 河皋机房旁路带 TAP-HG-205604-K04", "center 48%"),
     "nextstop": ("assets/web/plates/harbor_boat.webp", "2112—2113 · 下一站号", "center 50%"),
-    "letters": ("assets/web/plates/windowsill.webp", "2214—40353 · 窗下两百封信", "center 46%"),
+    "letters": ("assets/web/plates/letters_bundle.webp", "2214—40353 · 星光拱窗下蓝与酒红丝带信摞", "center 48%"),
     "spider": ("assets/web/plates/windowsill.webp", "2214—40161 · 第 14,000,000 日前的七段航程", "center 46%"),
     "summer": ("assets/web/plates/pool_summer.webp", "40161 · 市立第六泳池", "center 50%"),
     "wake": ("assets/web/plates/windowsill.webp", "40353.03.18 · 北榆第七层城基下", "center 44%"),
@@ -585,7 +594,7 @@ STORY_PLATES = {
     "seamwar": ("assets/web/plates/seamwar.webp", "40353.03.29 · 沧连第六校订区十公里白缝", "center 50%"),
     "return": ("assets/web/plates/homecoming.webp", "40353.03 · 重叠海岸", "center 50%"),
     "work": ("assets/web/plates/misha_sails.webp", "2360—2861 · 近地轨道七号工场", "center 50%"),
-    "bridge": ("assets/web/plates/harbor_boat.webp", "6812—14901 · 跨十一光年梦路", "center 50%"),
+    "bridge": ("assets/web/plates/bridge_dream_road.webp", "6812—14901 · 跨十一光年梦路灯桥", "center 50%"),
     "hearing": ("assets/web/plates/archive_desk.webp", "25979 · 星际听证会", "center 48%"),
     "ashschool": ("assets/web/plates/ashschool.webp", "30891 · 白杨四号港第七故乡学校", "center 52%"),
     "port": ("assets/web/plates/homecoming.webp", "31017.09.06 · 第三泊位", "center 50%"),
@@ -615,9 +624,12 @@ STORY_PLATES = {
 DOSSIER_BANNERS = {
     "doc-001": ("assets/web/plates/doc001_memorial.webp", "2089 · 北榆夜航改衣铺二楼阁楼封存实录", "center 46%"),
     "doc-002": ("assets/web/plates/doc002_ning_chamber.webp", "河皋光学观测厅 · 108 + 1 次记忆柱阵列", "center 45%"),
+    "doc-003": ("assets/web/plates/doc003_dream_gate.webp", "14901 · 无墙独立木门框内外的两片天光", "center 50%"),
     "doc-004": ("assets/web/plates/homecoming.webp", "31017.09.06 · 沧连第三泊位海港与倒置冰港", "center 50%"),
     "doc-005": ("assets/web/plates/doc005_eclipse_anchor.webp", "40237 · 黑镜海面银环日蚀与校订锚碑", "center 46%"),
+    "doc-007": ("assets/web/plates/doc007_blackiron_star.webp", "33418 · 黑铁锚星深空铁环与守夜孤灯", "center 50%"),
     "doc-008": ("assets/web/plates/nextstop_array.webp", "深空暗礁无源机械浮标阵 · 下一站网", "center 48%"),
+    "doc-009": ("assets/web/plates/doc009_bowtie_steps.webp", "40353.03.19 · 黎明前门缝暖光与酒红活扣", "center 52%"),
     "doc-010": ("assets/web/plates/lexicon_archive.webp", "东寰星海典籍锁路由字库档案厅", "center 48%"),
     "doc-011": ("assets/web/plates/doc005_eclipse_anchor.webp", "三代原生现实扭曲者断代光谱碑", "center 48%"),
     "doc-012": ("assets/web/plates/radio_thursday.webp", "西垣老街周四夜半波段晶体管收音机", "center 48%"),
@@ -1057,11 +1069,11 @@ def render_dossier_exhibit(code, idx, resolve):
 </div>"""
 
     if code == "doc-003" and idx == 0:
-        img = resolve("assets/web/plates/harbor_boat.webp")
+        img = resolve("assets/web/plates/doc003_dream_gate.webp")
         return f"""
 <div class="exhibit-stack">
   <figure class="gallery-plate">
-    <img src="{img}" alt="跨恒星共享梦路启航" loading="lazy">
+    <img src="{img}" alt="无墙独立木门框内外的两片天光" loading="lazy">
     <figcaption>跨恒星共享梦路 · 14901 现行</figcaption>
   </figure>
 </div>"""
@@ -1177,11 +1189,11 @@ def render_dossier_exhibit(code, idx, resolve):
 </div>"""
 
     if code == "doc-007" and idx == 0:
-        img = resolve("assets/web/plates/misha_sails.webp")
+        img = resolve("assets/web/plates/doc007_blackiron_star.webp")
         return f"""
 <div class="exhibit-stack">
   <figure class="gallery-plate">
-    <img src="{img}" alt="黑铁锚星铁骸灯塔与梦潮风暴" loading="lazy">
+    <img src="{img}" alt="黑铁锚星深空铁环与守夜灯" loading="lazy">
     <figcaption>铁骸灯塔 #70003 · 静滞王座收容失效（33418.04）</figcaption>
   </figure>
   <div class="archival-note note-rose">
@@ -1263,11 +1275,11 @@ def render_dossier_exhibit(code, idx, resolve):
 </div>"""
 
     if code == "doc-009" and idx == 1:
-        img = resolve("assets/web/plates/archive_desk.webp")
+        img = resolve("assets/web/plates/doc009_bowtie_steps.webp")
         return f"""
 <div class="exhibit-stack">
   <figure class="gallery-plate">
-    <img src="{img}" alt="夜航试营业第七日柜台铅笔字鉴识案卷" loading="lazy">
+    <img src="{img}" alt="黎明前门缝暖光与青石阶上的酒红活扣" loading="lazy">
     <figcaption>未决悬案 #001-R · 5 级综合战略席总评（40353.03.26）</figcaption>
   </figure>
   <div class="archival-note note-rose">
@@ -1449,7 +1461,75 @@ def render_story_widget(code, resolve):
 </div>"""
 
     if code == "letters":
-        return ""
+        return """
+<div class="letters-ribbon-box">
+  <button type="button" class="ribbon-btn" data-untie-letters aria-pressed="false" data-label-a="解开丝带 · 展开全部邮戳" data-label-b="收拢丝带 · 折好信摞">
+    <span class="ribbon-dot" aria-hidden="true"></span>
+    <span class="ribbon-lbl">解开丝带 · 展开全部邮戳</span>
+  </button>
+  <nav class="ribbon-jumps" aria-label="信笺年代速跳">
+    <a href="#letter-fold-1" data-letter-jump="letter-fold-1">第 1 封</a>
+    <a href="#letter-fold-32" data-letter-jump="letter-fold-32">第 32 封</a>
+    <a href="#letter-fold-88" data-letter-jump="letter-fold-88">第 88 封</a>
+    <a href="#letter-fold-125" data-letter-jump="letter-fold-125">第 125 封</a>
+    <a href="#letter-fold-160" data-letter-jump="letter-fold-160">第 160 封</a>
+    <a href="#letter-200" data-letter-jump="letter-200">第 200 封</a>
+  </nav>
+</div>"""
+
+    if code == "rentnight":
+        return """
+<div class="artifact-panel artifact-meter-slip" aria-label="榕洲 301 室预付费电表硬币凑单条">
+  <span class="ui-tag">2035.12 · 榕洲 301 室预付费电表</span>
+  <svg viewBox="0 0 280 56" fill="none" role="img" aria-label="沙发缝 7.20 元与旧外套 4.30 元凑成 11.50 元电费小票">
+    <line x1="6" y1="22" x2="274" y2="22" stroke="var(--t-accent)" stroke-opacity=".34" stroke-dasharray="3 3"/>
+    <text x="8" y="15" fill="var(--t-accent)" font-size="9" font-family="monospace">沙发缝 · 7.20 CNY</text>
+    <text x="150" y="15" fill="var(--t-accent-2)" font-size="9" font-family="monospace">靛青外套 · 4.30 CNY</text>
+    <rect x="8" y="30" width="166" height="8" rx="1" fill="var(--t-accent)" fill-opacity=".68"/>
+    <rect x="176" y="30" width="96" height="8" rx="1" fill="var(--t-accent-2)" fill-opacity=".72"/>
+    <text x="8" y="51" fill="var(--t-ink-soft)" font-size="8.5" font-family="monospace">合计 11.50 元 · 可购夜间谷电 ~19.2 kWh</text>
+  </svg>
+  <p class="meter-foot">误充卡号：隔壁 302（次日敲门换回）</p>
+</div>"""
+
+    if code == "bai-notes":
+        return """
+<div class="artifact-panel artifact-keyhook" aria-label="北榆戏服铺柜台第三个铜钩示意">
+  <span class="ui-tag">北榆戏服铺 · 柜台 #03 铜钩</span>
+  <svg viewBox="0 0 220 82" fill="none" role="img" aria-label="三枚黄铜钥匙钩，第三枚挂着夜航后门备用钥匙">
+    <line x1="16" y1="16" x2="204" y2="16" stroke="#7e5226" stroke-width="2" stroke-opacity=".55"/>
+    <circle cx="52" cy="16" r="4" fill="#7e5226" fill-opacity=".45"/>
+    <path d="M52 20 V38 Q52 46 60 44" stroke="#7e5226" stroke-width="1.6" stroke-opacity=".5"/>
+    <circle cx="110" cy="16" r="4" fill="#7e5226" fill-opacity=".45"/>
+    <path d="M110 20 V38 Q110 46 118 44" stroke="#7e5226" stroke-width="1.6" stroke-opacity=".5"/>
+    <circle cx="168" cy="16" r="4.5" fill="#9a5c22"/>
+    <path d="M168 20 V38 Q168 46 176 44" stroke="#9a5c22" stroke-width="1.8"/>
+    <circle cx="168" cy="54" r="6" stroke="#9a5c22" stroke-width="1.6"/>
+    <line x1="168" y1="60" x2="168" y2="75" stroke="#9a5c22" stroke-width="1.6"/>
+    <line x1="168" y1="69" x2="174" y2="69" stroke="#9a5c22" stroke-width="1.5"/>
+    <line x1="168" y1="73" x2="172" y2="73" stroke="#9a5c22" stroke-width="1.5"/>
+    <text x="128" y="76" fill="#6b431e" font-size="8" font-family="monospace">#03 · 留了 32 年</text>
+  </svg>
+</div>"""
+
+    if code == "july-custom":
+        return """
+<div class="artifact-panel artifact-joinery" aria-label="14 毫米北窗半寸黄铜限位木作剖面图">
+  <span class="ui-tag">北窗半寸 · 14 mm 黄铜限位剖面</span>
+  <svg viewBox="0 0 280 96" fill="none" role="img" aria-label="旧木窗框留出十四毫米通风缝并由黄铜限位榫止位">
+    <rect x="20" y="18" width="96" height="58" stroke="var(--t-accent)" stroke-opacity=".58" stroke-width="1.4"/>
+    <rect x="130" y="18" width="96" height="58" stroke="var(--t-accent)" stroke-opacity=".58" stroke-width="1.4"/>
+    <rect x="116" y="42" width="14" height="10" fill="var(--t-accent-2)" fill-opacity=".72"/>
+    <line x1="116" y1="10" x2="130" y2="10" stroke="var(--t-accent-2)" stroke-width="1.4"/>
+    <line x1="116" y1="6" x2="116" y2="14" stroke="var(--t-accent-2)" stroke-width="1.2"/>
+    <line x1="130" y1="6" x2="130" y2="14" stroke="var(--t-accent-2)" stroke-width="1.2"/>
+    <text x="108" y="9" fill="var(--t-accent-2)" font-size="8" font-family="monospace">14 mm ≈ 半寸</text>
+    <text x="34" y="51" fill="var(--t-ink-soft)" font-size="8" font-family="sans-serif">固定木梃</text>
+    <text x="148" y="51" fill="var(--t-ink-soft)" font-size="8" font-family="sans-serif">北窗活扇</text>
+    <text x="20" y="90" fill="var(--t-accent)" font-size="7.5" font-family="monospace">外风 → 窗缝不锁死 · 廊置旧木筷一双</text>
+  </svg>
+  <p class="joinery-note">考据编号：FIELD-ANT-4920-0707 · 归类：Explained</p>
+</div>"""
 
     if code == "spider":
         return """
@@ -1834,12 +1914,12 @@ def render_bespoke_artifact(code, idx=0):
     <line x1="20" y1="64" x2="360" y2="64" stroke="#8ec8d8" stroke-opacity=".55" stroke-dasharray="4 4" stroke-width="1.3"/>
     <path d="M24 28 L294 28 L298 14 L302 31 L306 28 L356 28" stroke="#e09a72" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
     <circle cx="298" cy="14" r="3" fill="#f2c97a"/>
-    <text x="28" y="21" fill="#e09a72" font-size="7.8" font-family="monospace">KC-BY-SUB02 · 108.0 Hm</text>
-    <text x="28" y="58" fill="#8ec8d8" font-size="7.8" font-family="monospace">KC-BY-SURF · 95.0 Hm</text>
-    <text x="238" y="11" fill="#f2c97a" font-size="7.5" font-family="monospace">23:39:12 · 28 dB</text>
-    <text x="18" y="88" fill="#b8b2a6" font-size="8" font-family="monospace">12.15</text>
-    <text x="148" y="88" fill="#b8b2a6" font-size="8" font-family="monospace">12.21</text>
-    <text x="282" y="88" fill="#f2c97a" font-size="8" font-family="monospace">12.28 23:39</text>
+    <text x="28" y="21" class="probe-sub-lbl" fill="#e09a72" font-size="7.8" font-family="monospace">KC-BY-SUB02 · 108.0 Hm</text>
+    <text x="28" y="58" class="probe-surf-lbl" fill="#8ec8d8" font-size="7.8" font-family="monospace">KC-BY-SURF · 95.0 Hm</text>
+    <text x="238" y="11" class="probe-pulse-lbl" fill="#f2c97a" font-size="7.5" font-family="monospace">23:39:12 · 28 dB</text>
+    <text x="18" y="88" class="probe-axis-lbl" fill="#b8b2a6" font-size="8" font-family="monospace">12.15</text>
+    <text x="148" y="88" class="probe-axis-lbl" fill="#b8b2a6" font-size="8" font-family="monospace">12.21</text>
+    <text x="282" y="88" class="probe-pulse-lbl" fill="#f2c97a" font-size="8" font-family="monospace">12.28 23:39</text>
   </svg>
 </div>"""
 

@@ -100,6 +100,21 @@ body:not(.dark) .article.work[data-theme="doc-001"] .offset-pane[data-offset-pan
   background: linear-gradient(180deg, rgba(196, 144, 72, 0.085), rgba(246, 240, 228, 0.28) 72%, transparent);
   border-left-color: rgba(140, 77, 36, 0.45);
 }
+body:not(.dark) .article.work[data-theme="doc-001"] .offset-pane[data-offset-pane="2"] .artifact-stamp {
+  --t-stamp-color: #8c3422;
+}
+body:not(.dark) .article.work[data-theme="doc-001"] .offset-pane[data-offset-pane="2"] .probe-pulse-lbl {
+  fill: #8c5812;
+}
+body:not(.dark) .article.work[data-theme="doc-001"] .offset-pane[data-offset-pane="2"] .probe-sub-lbl {
+  fill: #94461d;
+}
+body:not(.dark) .article.work[data-theme="doc-001"] .offset-pane[data-offset-pane="2"] .probe-surf-lbl {
+  fill: #1c5f72;
+}
+body:not(.dark) .article.work[data-theme="doc-001"] .offset-pane[data-offset-pane="2"] .probe-axis-lbl {
+  fill: #5a4e42;
+}
 .article.work[data-theme="doc-001"] .artifact-casechart,
 .article.work[data-theme="doc-001"] .artifact-floorplan {
   padding: 0.9em 1.1em;

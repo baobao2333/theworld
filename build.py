@@ -457,7 +457,7 @@ def correspondence():
             if n in ref_map:
                 ref = ref_map[n]
                 ref_link = f'<a class="letter-ref" href="#{ref}">随信 · 《{meta[ref][0]}》</a>'
-            block = f'<article class="letter-entry">{stamp}<p>{esc(line)}</p>{ref_link}</article>'
+            block = f'<article class="letter-entry" id="letter-fold-{n}">{stamp}<p>{esc(line)}</p>{ref_link}</article>'
         opening += block
     opening += "</div>"
     return opening
@@ -1398,6 +1398,9 @@ STAR_SHORT_TITLES = {
     "curtain": "勿谢幕",
     "scissor": "第十三点",
     "unlisted-1081": "零号底稿",
+    "rentnight": "荷包蛋与电费",
+    "bai-notes": "樟木箱备忘",
+    "july-custom": "七月七留窗",
 }
 
 PHASE_EPOCHS = [

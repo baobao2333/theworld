@@ -1,0 +1,60 @@
+/* Work theme · bai-notes (2022–2061 樟木箱底的备忘簿 · 暖亚麻账本纸四边 22px 羽化 + #03 备用钥匙铜钩) */
+.article.work[data-theme="bai-notes"] {
+  --t-ink: #2a241d;
+  --t-ink-soft: rgba(42, 36, 29, 0.78);
+  --t-ink-faint: rgba(42, 36, 29, 0.52);
+  --t-accent: #7e5226;
+  --t-accent-2: #4f6b56;
+  --t-surface-rgb: 242, 234, 218;
+  --t-edge-glow: rgba(216, 184, 136, 0.14);
+  --wash-x: 42%;
+  --wash-y: 26%;
+  --t-measure: 44em;
+  max-width: min(1340px, 100vw);
+}
+.article.work[data-theme="bai-notes"] .mirror-shell {
+  padding: clamp(44px, 5vw, 68px) clamp(32px, 5vw, 76px);
+  background: linear-gradient(90deg, transparent 0, #f2eada 22px, #f2eada calc(100% - 22px), transparent 100%);
+  color: #2a241d;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 22px, #000 calc(100% - 24px), transparent 100%);
+  mask-image: linear-gradient(180deg, transparent 0, #000 22px, #000 calc(100% - 24px), transparent 100%);
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+}
+.article.work[data-theme="bai-notes"] .artifact-stamp {
+  --t-stamp-color: #8c3b2b;
+  --stamp-rot: -1.8deg;
+}
+.article.work[data-theme="bai-notes"] .work-title {
+  color: #221c15;
+  font-family: var(--t-serif);
+}
+.article.work[data-theme="bai-notes"] .prose {
+  color: #2a241d;
+  font-family: var(--t-serif);
+  font-size: clamp(16px, 1.12vw, 18px);
+  line-height: 2.04;
+  max-width: 44em;
+}
+.article.work[data-theme="bai-notes"] .prose h2,
+.article.work[data-theme="bai-notes"] .prose h3 {
+  color: #6b431e;
+}
+.article.work[data-theme="bai-notes"] .artifact-keyhook {
+  margin: 0.6em 0 1.4em;
+  padding: 0.85em 1.05em;
+  border-left: 2px solid rgba(126, 82, 38, 0.55);
+  background: rgba(126, 82, 38, 0.06);
+}
+.article.work[data-theme="bai-notes"] .artifact-keyhook svg {
+  width: 100%;
+  max-width: 240px;
+  display: block;
+  margin-top: 0.4em;
+}
+.article.work[data-theme="bai-notes"] .resonance-thread {
+  color: rgba(42, 36, 29, 0.82);
+}
+.article.work[data-theme="bai-notes"] .resonance-thread:hover {
+  color: #16120d;
+}

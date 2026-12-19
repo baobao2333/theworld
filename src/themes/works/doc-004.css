@@ -129,6 +129,9 @@ body:not(.dark) .article.work[data-theme="doc-004"] .offset-pane[data-offset-pan
   background: linear-gradient(180deg, rgba(196, 148, 72, 0.085), rgba(244, 240, 232, 0.28) 70%, transparent);
   border-left-color: rgba(140, 90, 24, 0.45);
 }
+body:not(.dark) .article.work[data-theme="doc-004"] .offset-pane[data-offset-pane="7"] .artifact-stamp {
+  --t-stamp-color: #7a4c16;
+}
 
 /* 单行冻结切片遥测条（Offset 0–3, 5–7） */
 .article.work[data-theme="doc-004"] .doc004-slice-bar {
