@@ -190,6 +190,7 @@
           "不眠旅店",
           "明天客满",
           "顺安旅社",
+          "16号房",
           "307"
         ],
         "concepts": [
@@ -200,7 +201,7 @@
         ]
       },
       "lockedLabel": "别处 · 旅店登记簿",
-      "clueHint": "顺安旅社"
+      "clueHint": "16号房"
     },
     "curtain": {
       "initial": false,
@@ -209,6 +210,7 @@
         "exact": [],
         "aliases": [
           "灰幕城",
+          "旧剧场",
           "今晚请勿谢幕",
           "请勿谢幕"
         ],
@@ -220,7 +222,7 @@
         ]
       },
       "lockedLabel": "别处 · 剧场节目单",
-      "clueHint": "灰幕城"
+      "clueHint": "旧剧场"
     },
     "delay": {
       "initial": false,
@@ -1121,7 +1123,7 @@
         ]
       },
       "lockedLabel": "40161.07 来信记录",
-      "clueHint": "第一百九十九封信"
+      "clueHint": "第二个夏天"
     },
     "wake": {
       "initial": false,
@@ -1244,7 +1246,7 @@
         ]
       },
       "lockedLabel": "40353.03 语文学听证",
-      "clueHint": "0412"
+      "clueHint": "#0412"
     },
     "doc-009": {
       "initial": false,

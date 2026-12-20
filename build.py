@@ -43,6 +43,8 @@ def data_uri(path, mime="image/webp"):
 cat = json.loads(read("src/catalog.json"))
 arg_config = json.loads(read("src/arg_config.json"))
 mail_data = json.loads(read("src/mail_data.json"))
+photo_data = json.loads(read("src/photos.json"))
+photo_works = {code for group in photo_data.values() for photo in group["photos"].values() for code in photo["works"]}
 arg_works = arg_config["works"]
 letters = json.loads(read("src/letters.json"))
 timeline = json.loads(read("src/timeline.json"))
@@ -166,6 +168,13 @@ def validate_archive():
     def code_key(value):
         return re.sub(r"[-\s_:#]", "", normalize(value))
 
+    def matches(value, discover):
+        return (
+            any(code_key(value) == code_key(key) for key in discover["exact"])
+            or value in map(normalize, discover["aliases"])
+            or any(all(normalize(key) in value for key in group) for group in discover["concepts"])
+        )
+
     for code, work in arg_works.items():
         assert work["level"] in ("L0", "L1", "L2", "L3", "L4")
         offsets = parse_offsets(texts.get(code, "")) or []
@@ -176,9 +185,13 @@ def validate_archive():
             discover = work["discover"]
             assert any(discover.values()) and work["lockedLabel"] and work["clueHint"], code
             for stop in map(normalize, arg_config["stopWords"]):
-                assert not any(code_key(stop) == code_key(key) for key in discover["exact"]), code
-                assert not any(stop == normalize(key) for key in discover["aliases"]), code
-                assert not any(all(normalize(key) in stop for key in group) for group in discover["concepts"]), code
+                assert not matches(stop, discover), code
+            hint = normalize(work["clueHint"])
+            matched = [
+                target for target, entry in arg_works.items() if not entry["initial"]
+                and matches(hint, entry["discover"])
+            ]
+            assert matched == [code], f"Ambiguous discovery hint for {code}: {matched}"
 
 
 def ordinal(date):
@@ -1041,9 +1054,12 @@ def render_dossier_offsets(code, offsets, resolve, tinfo):
         if idx == 0 and code in visuals.DOSSIER_BANNERS and code != "doc-004":
             brel, bcap, bpos = visuals.DOSSIER_BANNERS[code]
             bsrc = resolve(brel)
+            banner_img = f'<img src="{bsrc}" alt="{esc(bcap)}" style="object-position:{bpos}" loading="lazy">'
+            if code in photo_works:
+                banner_img = visuals.render_plate_zoom(brel, bcap, banner_img)
             banner_html = (
                 f'<figure class="work-banner-art">'
-                f'<img src="{bsrc}" alt="{esc(bcap)}" style="object-position:{bpos}" loading="lazy">'
+                f'{banner_img}'
                 f'<figcaption>{esc(bcap)}</figcaption>'
                 f'</figure>'
             )
@@ -1258,6 +1274,8 @@ def article(code, resolve, offline=False):
     hero_cap = esc(plate_info[1]) if plate_info else ""
     hero_pos = plate_info[2] if plate_info else "center 50%"
     plate_html = visuals.render_story_plate(code, resolve)
+    if code == "empty":
+        plate_html += visuals.render_story_plate("play", resolve)
     widget_html = visuals.render_story_widget(code, resolve)
     story_bespoke = visuals.render_bespoke_artifact(code, 0)
     ctx_html = (
@@ -1279,6 +1297,7 @@ def article(code, resolve, offline=False):
     cls = f"{base_cls} story-layout-{layout}"
 
     if layout == "threshold":
+        rail_html = plate_html + widget_html if code in photo_works else widget_html
         return f"""
 <section class="{cls}" id="{code}" {data_attrs} data-layout="{layout}">
   <header class="threshold-hero">
@@ -1298,7 +1317,7 @@ def article(code, resolve, offline=False):
       {threads_html}
     </div>
     <aside class="spread-rail">
-      {widget_html}
+      {rail_html}
       {ctx_html}
       <p class="rail-caption">{hero_cap}</p>
     </aside>
@@ -1306,12 +1325,15 @@ def article(code, resolve, offline=False):
 </section>"""
 
     if layout == "chronicle":
+        desk_img = f'<img src="{hero_img}" alt="{hero_cap}" style="object-position:{hero_pos}" loading="lazy">'
+        if code in photo_works:
+            desk_img = visuals.render_plate_zoom(plate_info[0], plate_info[1], desk_img)
         return f"""
 <section class="{cls}" id="{code}" {data_attrs} data-layout="{layout}">
   <div class="chronicle-split">
     <aside class="chronicle-desk">
       <div class="desk-art">
-        <img src="{hero_img}" alt="{hero_cap}" style="object-position:{hero_pos}" loading="lazy">
+        {desk_img}
       </div>
       <div class="desk-inner">
         {kicker}
@@ -1770,6 +1792,7 @@ def render(offline=False, themes_css=None):
         VAULTDATA=json_payload({rec["id"]: encode_json_text(json_payload(rec)) for rec in records if not arg_works[rec["id"]]["initial"]}),
         ARGDATA=json_payload(arg_config),
         MAILDATA=json_payload(mail_data),
+        PHOTODATA=json_payload(photo_data),
         WORLDDATA=worlddata_payload().replace("</", "<\\/"),
         OFFLINEASSETS=offline_tag,
         WINDOW=read("src/window.svg").strip(),
@@ -1892,6 +1915,7 @@ class Check(HTMLParser):
         assert all(json.loads(base64.b64decode(value))["id"] == code for code, value in vault.items())
         assert json.loads(page.split('id="argdata">', 1)[1].split("</script>", 1)[0]) == arg_config
         assert json.loads(page.split('id="maildata">', 1)[1].split("</script>", 1)[0]) == mail_data
+        assert json.loads(page.split('id="photodata">', 1)[1].split("</script>", 1)[0]) == photo_data
         for secret_tok in ("KC-BY-SUB02", "FOR-009-RAW-0618", "AUTO_DEDUP_CONFLICT_PURGE", "31,402,819"):
             assert secret_tok not in sd_raw, f"Hidden offset leaked into #searchdata: {secret_tok}"
         if 'data-hidden-offset=' in page:

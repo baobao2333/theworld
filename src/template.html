@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#050714">
 <meta name="description" content="艾朵中心页。七万日，别处的艾朵，以及一只从来没有醒过的白兔。">
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23050714'/%3E%3Cpath d='M32 48C27 32 17 10 10 16S22 40 32 44C42 40 54 10 47 16S37 32 32 48Z' fill='none' stroke='%23e6c58a' stroke-width='2.4'/%3E%3Cpath d='M32 10Q32 22 40 24Q32 26 32 38Q32 26 24 24Q32 22 32 10Z' fill='%23e6c58a'/%3E%3C/svg%3E">
-<title>艾朵中心页</title>
+<link id="worldFavicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23050714'/%3E%3Cpath d='M41 12A22 22 0 1 0 51 46A23 23 0 0 1 41 12Z' fill='%23e6c58a'/%3E%3C/svg%3E">
+<title>艾朵世界</title>
 %%CSS%%
 <noscript><style>.world-hud,.phase-thread,.world-hint,.enter-cosmos,.morph-tabs,.spoiler-veil,.offset-bar,.world-search,.atlas-nodes{display:none!important}main>section,.offset-pane,.atlas-semantic-reservoir{display:block!important;opacity:1!important;transform:none!important}.spoiler-plate .plate-btn{filter:none!important;pointer-events:auto!important}.envelope-body{display:block!important;max-height:none!important;opacity:1!important}</style></noscript>
 </head>
@@ -125,6 +125,7 @@
       <button type="button" data-desk-tab="mail" aria-pressed="true">站内信</button>
       <button type="button" data-desk-tab="cases" aria-pressed="false">证据墙</button>
       <button type="button" data-desk-tab="slips" aria-pressed="false">夹页旧纸条</button>
+      <button type="button" data-desk-tab="terminal" aria-pressed="false">观测终端</button>
     </div>
     <div id="inboxPane" class="inbox-pane" data-desk-pane="mail">
       <div id="mailList" class="mail-list" aria-label="来信列表"></div>
@@ -136,6 +137,20 @@
       <div class="pd-foot">
         <a class="pd-zero-link" href="#unlisted-1081">翻至第 00 页 ·《零号底稿》→</a>
       </div>
+    </div>
+    <div id="terminalPane" data-desk-pane="terminal" hidden>
+      <p class="term-intro">研究员，输入终端指令即可查询档案、权限和短波信号。</p>
+      <div class="desk-actions term-chips" aria-label="常用指令">
+        <button type="button" class="desk-action" data-term-command="help">help</button>
+        <button type="button" class="desk-action" data-term-command="status">status</button>
+        <button type="button" class="desk-action" data-term-command="signal 1081.4">signal 1081.4</button>
+      </div>
+      <form id="termForm">
+        <label for="termInput">指令</label>
+        <input id="termInput" type="text" autocomplete="off" spellcheck="false" placeholder="verify 空船">
+        <button type="submit" class="desk-action is-primary">执行</button>
+      </form>
+      <div id="termLog" role="log" aria-label="终端输出" aria-live="polite"></div>
     </div>
   </div>
 </aside>
@@ -292,6 +307,14 @@
   <figure class="lb-stage">
     <img id="lbImg" alt="">
     <figcaption id="lbCap"></figcaption>
+    <div class="lb-forensics" hidden>
+      <div class="lb-modes" role="group" aria-label="照片检视方式">
+        <button type="button" data-lb-mode="front" aria-pressed="true">正面原图</button>
+        <button type="button" data-lb-mode="back" aria-pressed="false">翻看背面</button>
+        <button type="button" data-lb-mode="compare" aria-pressed="false">双图对比</button>
+      </div>
+      <div id="lbInspection"></div>
+    </div>
   </figure>
 </div>
 
@@ -301,6 +324,7 @@
 <script type="application/json" id="vaultdata">%%VAULTDATA%%</script>
 <script type="application/json" id="argdata">%%ARGDATA%%</script>
 <script type="application/json" id="maildata">%%MAILDATA%%</script>
+<script type="application/json" id="photodata">%%PHOTODATA%%</script>
 <script type="application/json" id="worlddata">%%WORLDDATA%%</script>
 %%OFFLINEASSETS%%
 %%JS%%

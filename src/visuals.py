@@ -1775,6 +1775,13 @@ def render_story_widget(code, resolve):
     return ""
 
 
+def render_plate_zoom(full_ref, cap, image_html):
+    return (
+        f'<button type="button" class="plate-btn lb-trigger" data-full="{esc(full_ref)}" data-caption="{esc(cap)}" aria-label="查看原图">'
+        f'{image_html}</button>'
+    )
+
+
 def render_story_plate(code, resolve, extra_cls=""):
     if code not in STORY_PLATES:
         return ""
@@ -1788,11 +1795,10 @@ def render_story_plate(code, resolve, extra_cls=""):
         else ""
     )
     cls = f"gallery-plate {'ex-paper plate-object ' if is_crop else ''}{extra_cls}".strip()
+    image_html = f'<img src="{src}"{cutout_attrs} alt="{esc(cap)}" style="object-position:{pos}" loading="lazy">'
     return (
         f'<figure class="{cls}">'
-        f'<button type="button" class="plate-btn" data-full="{esc(full_ref)}" data-caption="{esc(cap)}" aria-label="查看原图">'
-        f'<img src="{src}"{cutout_attrs} alt="{esc(cap)}" style="object-position:{pos}" loading="lazy">'
-        f'</button>'
+        f'{render_plate_zoom(full_ref, cap, image_html)}'
         f'<figcaption>{esc(cap)}</figcaption>'
         f'</figure>'
     )

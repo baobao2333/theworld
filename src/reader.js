@@ -31,6 +31,7 @@
   const ws = id('worldSearch'), wsInput = id('wsQuery'), wsClear = id('wsClear'), wsResults = id('wsResults'), wsCount = id('wsCount');
   const queryInput = id('query'), clearBtn = id('clearQuery');
   const lb = id('lightbox'), lbImg = id('lbImg'), lbCap = id('lbCap');
+  const lbForensics = lb.querySelector('.lb-forensics'), lbInspection = id('lbInspection');
   const catRows = list('#matches .cat-row');
 
   function parseJsonEl(elId, fallback) {
@@ -44,6 +45,9 @@
   const searchRecords = parseJsonEl('searchdata', []);
   const rawWorldData = parseJsonEl('worlddata', null);
   const offlineAssets = parseJsonEl('offlineassets', null);
+  const photoSets = JSON.parse(id('photodata').textContent);
+  const photoEntries = new Map(Object.values(photoSets).flatMap(group =>
+    Object.entries(group.photos).map(([stem, photo]) => [stem, { group, photo }])));
 
   let visitedDoc002Off1 = false;
   let discoveredFrags = new Set();
@@ -936,6 +940,8 @@
   function syncMailUI() {
     const st = Archive.getState(), quiet = st.mode === 'read';
     mailBtn.hidden = clearanceBadge.hidden = quiet;
+    mailDesk.querySelector('[data-desk-tab="terminal"]').hidden = quiet;
+    if (quiet) id('terminalPane').hidden = true;
     if (operatorCluster) operatorCluster.hidden = quiet;
     const levelKey = st.endingReached ? 'L0' : st.clearance;
     clearanceBadge.textContent = LEVEL_LABELS[levelKey] || st.clearance;
@@ -943,6 +949,7 @@
     const count = Archive.getUnreadCount();
     id('mailBadge').textContent = count;
     id('mailBadge').hidden = count === 0;
+    syncBrowserSignals();
     if (quiet && !paperDesk.hidden) toggleSlips(false);
     if (quiet && guideModal && !guideModal.hidden) toggleGuideModal(false);
     if (!paperDesk.hidden) renderDesk();
@@ -1060,6 +1067,11 @@
     const mails = Archive.getMails();
     const arrived = mails.filter(mail => !deliveredIds.has(mail.id));
     if (st.mode === 'arg' && lastArchiveState.mode === 'arg' && !['reset', 'import'].includes(event.type)) {
+      if ((st.endingReached && !lastArchiveState.endingReached) || (st.clearance === 'L4' && lastArchiveState.clearance !== 'L4')) {
+        console.info('[宁] 窗外开始落雪了。');
+      } else if (st.clearance > lastArchiveState.clearance) {
+        console.info('[002] ' + researcherTitle() + '，权限已更新，那份记录我替你留着了。');
+      }
       if (st.endingReached && !lastArchiveState.endingReached) showToast('\u25c7 调阅权限已升至 L0 · 窗外', 3, 'cases');
       else if (st.clearance > lastArchiveState.clearance) showToast('\u25c7 调阅权限已升至 ' + st.clearance, 3, 'cases');
       else if (arrived.length) showToast('\u2709 收到' + (arrived.length === 1 ? '一封' : arrived.length + ' 封') + '站内信 · 点击查看', 2, 'mail');
@@ -1162,6 +1174,11 @@
     if (scene && scene.applyArchiveState) scene.applyArchiveState({ visibleIds, clearance: archiveState.clearance, endingReached: archiveState.endingReached });
     syncSnowUI();
     syncMailUI();
+    syncPhotoTriggers();
+    if (!lb.hidden) {
+      if (archiveState.mode === 'read') renderPhotoMode('front');
+      else renderPhotoMode(lb.dataset.mode);
+    }
     syncQuestArticles();
     list('#drawer .dr-item[data-code], #preface [data-code]').forEach(el => {
       el.hidden = Archive.isKnown(el.dataset.code) && !Archive.isVisible(el.dataset.code);
@@ -1223,6 +1240,60 @@
   function syncSnowUI() {
     scene.setSnowLevel(Archive.getMode() === 'read' && quietWindowUnlatched ? 5 : Archive.getSnowLevel());
   }
+  const exhibitVisits = new Set();
+  const exhibitNotes = {
+    window: { selector: '.interactive-window', evidence: 'window:opened', label: '木窗留缝', note: '木窗留缝已记录，可以继续检索七月七的北窗。', terms: ['七月七'] },
+    play: { selector: '.bar-lanterns', note: '停服记录与实地岸灯读数不同。可以检索空船货签和短波接力原件。', terms: ['空船', '短波接力'] },
+    postcard: { selector: '.artifact-postcard-wrap', note: '收件栏的划改可以和茶桌旧件对照。请查未寄出的体检表。', terms: ['TAP-HG-205604-K04', '验收表第30题'] },
+    'doc-002': { selector: '.artifact-diffmatrix', always: true, note: '第 109 号格的保留锁与低权重词项复核记录有关。', terms: ['DH-19842-0031', 'TAP-HG-205604-K04'] },
+    'doc-006': { selector: '.aido-widget', note: '本人确认的立场已核对，可以继续核查验收表第30题。', terms: ['验收表第30题'] },
+    lexicon: { selector: '.artifact-formchecks', evidence: 'ev_lexicon_pencil', label: '词项铅笔划痕', note: '划掉的铅笔痕指向拼写核定案 #0412 与典籍锁协议。', terms: ['#0412', '典籍锁'] },
+    wake: { selector: '.stone-slab', evidence: 'ev_wake_three_knocks', label: '石面三声回音', note: '三声回音已记录。关联记录指向 19.4 秒雨夜开灯与归乡时刻。', terms: ['19.4秒', '大归乡'] },
+    clock: { selector: '.footprint-audit', evidence: 'ev_clock_year7', label: '第七年足印', note: '第七年足印增量归零。关联线索指向《第二个夏天》。', terms: ['第二个夏天'] },
+    spelling: { selector: '.spelling-switch', evidence: 'ev_spelling_edo', label: 'Eeto / Edo 拼写分叉', note: 'Eeto / Edo 拼写分叉已核对，现可直接检索「别处的艾朵」关联卷宗。', terms: ['16号房', '旧剧场', '第十三点'] },
+    bell: { selector: '.elevator-panel', note: '2F 门开无声、5F 通向天台。可顺着旅馆门牌或剧场帷幕继续检索。', terms: ['16号房', '旧剧场'] },
+    hotel: { selector: '.hotel-corridor', evidence: 'ev_hotel_door16', label: '16 号房门缝星光', note: '16 号房门缝星光已记录，关联线索指向《旧剧场》与《第十三点》。', terms: ['旧剧场', '第十三点'] },
+    airfield: { selector: '.margin-folio', always: true, note: '飞行记录与别处的剧场和钟楼记录同属一组卷宗。可以继续检索。', terms: ['第十三点', '旧剧场'] },
+    curtain: { selector: '.stage-playbill', note: '节目单列有六个声部。可以顺着旅馆门牌和钟楼记录查找关联卷宗。', terms: ['16号房', '第十三点'] },
+    scissor: { selector: '.shear-cadence', note: '三剪的时序已列出。可对照旧剧场的节目单和旅馆记录。', terms: ['旧剧场', '16号房'] },
+    ashschool: { selector: '.battle-telemetry', note: '粮运走廊读数变动已列出。可核对寄养船听证记录和典籍锁路由。', terms: ['寄养船孤儿', '典籍锁'] },
+    noonblade: { selector: '.battle-telemetry', note: '聚光与抽吸的读数可以和弥沙的遮光帆及断镜暗礁遥测对照。', terms: ['遮光帆', 'DSA-36412-RB09'] },
+    redbuoy: { selector: '.battle-telemetry', note: '母钟漂移和主动改写读数已列出。可查无源共振阵列及航录。', terms: ['ARCHLICH', 'LOG-NS-002'] },
+    seamwar: { selector: '.battle-telemetry', note: '三个战区的重力读数已列出。可继续核对重复岸线与大归乡。', terms: ['重复岸线', '大归乡'] },
+    letters: { selector: '.letters-ribbon-box', note: '信笺按年代展开，可检索第一百五十二封信的附件和第二个夏天。', terms: ['第一百五十二封信', '第二个夏天'] },
+    nextstop: { selector: '.margin-folio', always: true, note: '测量船的航程有一份关联海图记录。可以继续查乔岑。', terms: ['乔岑'] },
+    doors: { selector: '.mirror-rail .gallery-plate', always: true, note: '共同母港后续听证保留了孩子的证词。可以检索寄养船孤儿。', terms: ['寄养船孤儿'] },
+    port: { selector: '.margin-folio', always: true, note: '双重力岸线的测绘记录有后续调岗申请。可查第七测绘站。', terms: ['DY-FARM-38910-04'] }
+  };
+  function syncExhibitNotes() {
+    const st = Archive.getState();
+    for (const [code, note] of Object.entries(exhibitNotes)) {
+      const allowed = st.mode === 'arg' && Archive.isVisible(code) &&
+        (note.always || exhibitVisits.has(code) || st.evidence.includes(note.evidence));
+      for (const anchor of id(code).querySelectorAll(note.selector)) {
+        let strip = anchor.nextElementSibling;
+        if (!strip?.classList.contains('exhibit-arg-note')) {
+          if (!allowed) continue;
+          strip = document.createElement('aside');
+          strip.className = 'exhibit-arg-note';
+          strip.innerHTML = '<p>研究员，' + escapeHtml(note.note) + '</p><div class="desk-actions">' +
+            searchActions(note.terms) + '</div>';
+          anchor.after(strip);
+        }
+        strip.hidden = !allowed;
+      }
+    }
+  }
+  function revealExhibitNote(code) {
+    if (Archive.getMode() !== 'arg') return;
+    const note = exhibitNotes[code];
+    if (note.evidence) Archive.recordEvidence(note.evidence);
+    else {
+      exhibitVisits.add(code);
+      syncExhibitNotes();
+    }
+  }
+
   function syncQuestArticles() {
     const st = Archive.getState();
     for (const [code, evidence, label, indexes] of evidenceBars) {
@@ -1251,6 +1322,7 @@
     }
     syncRadioUI();
     syncFinalWindow();
+    syncExhibitNotes();
   }
   function syncFinalWindow() {
     const st = Archive.getState();
@@ -1302,6 +1374,9 @@
     if (event.type === 'evidence') syncEvidence();
     const replaced = ['mode', 'reset', 'import', 'storage'].includes(event.type);
     if (replaced) {
+      closeLightbox();
+      exhibitVisits.clear();
+      id('termLog').replaceChildren();
       offsetSwapToken++;
       positions[previousArchiveMode] = { last: state.last, y: state.y };
       previousArchiveMode = Archive.getMode();
@@ -2065,8 +2140,7 @@
       }
     }
 
-    const h1 = page.querySelector('h1');
-    document.title = home ? '艾朵中心页' : ((h1 ? h1.textContent.trim() : current) + ' · 艾朵中心页');
+    syncBrowserSignals();
     if (current !== 'unlisted-1081') body.classList.remove('is-dawn-unlatched');
 
     list('.tools .hud-link').forEach(a => {
@@ -2351,6 +2425,95 @@
   }
 
   // Lightbox
+  let activePhoto = null;
+  function photoForTrigger(trigger) {
+    const stem = trigger.dataset.full.match(/(?:^|\/)plates\/([^/]+)\.webp$/)?.[1];
+    const entry = photoEntries.get(stem);
+    return entry && entry.photo.works.includes(trigger.closest('section.work')?.id) ? entry : null;
+  }
+  function syncPhotoTriggers() {
+    const quiet = Archive.getMode() === 'read';
+    list('[data-full]').forEach(trigger => {
+      const entry = photoForTrigger(trigger);
+      if (!entry) return;
+      let badge = trigger.querySelector('.lb-photo-badge');
+      if (!badge) {
+        badge = document.createElement('span');
+        badge.className = 'lb-photo-badge';
+        badge.textContent = '可翻看背面与对比';
+        trigger.append(badge);
+      }
+      badge.hidden = quiet;
+      trigger.setAttribute('aria-label', quiet ? '查看原图' : '查看原图，' + badge.textContent);
+    });
+  }
+  function searchActions(terms = []) {
+    return terms.map(term => deskAction({ searchTerm: term }, '带入检索：' + term)).join('');
+  }
+  function photoLevelAllowed(record) {
+    return !record.level || Number(Archive.getState().clearance.slice(1)) >= record.level;
+  }
+  function photoInspectionDetails(record) {
+    if (!photoLevelAllowed(record)) return '<p>' + escapeHtml(record.lockedNote) + '</p>';
+    const stamp = record.stamp ? '<strong class="lb-stamp">' + escapeHtml(record.stamp) + '</strong>' : '';
+    const evidence = record.evidence;
+    const checked = evidence && Archive.getState().evidence.includes(evidence.id);
+    return stamp + '<p>' + escapeHtml(record.note) + '</p><div class="desk-actions">' +
+      searchActions(record.searchTerms) +
+      (evidence ? '<button type="button" class="desk-action" data-lb-evidence="' + evidence.id + '"' +
+        (checked ? ' disabled' : '') + '>' + escapeHtml(evidence.label) + '</button>' : '') +
+      '</div>' + (checked ? '<p role="status">研究员，已核入证据墙。</p>' : '');
+  }
+  function renderPhotoMode(mode) {
+    const enabled = activePhoto && Archive.getMode() === 'arg';
+    lbForensics.hidden = !enabled;
+    lb.dataset.mode = enabled ? mode : 'front';
+    lbImg.hidden = lbCap.hidden = enabled && mode !== 'front';
+    lbInspection.replaceChildren();
+    if (!enabled) return;
+    const { group, photo } = activePhoto;
+    lbForensics.querySelector('[data-lb-mode="compare"]').hidden = !group.compare;
+    lbForensics.querySelectorAll('[data-lb-mode]').forEach(button => {
+      button.setAttribute('aria-pressed', String(button.dataset.lbMode === mode));
+    });
+    if (mode === 'front') {
+      lbInspection.innerHTML = '<div class="lb-hotspots" role="group" aria-label="检视热点"><span>检视热点</span>' +
+        photo.hotspots.map((spot, i) => '<button type="button" data-lb-hotspot="' + i +
+          '" aria-pressed="false">' + escapeHtml(spot.label) + '</button>').join('') +
+        '</div><p id="lbHotspotNote" role="status">研究员，选择检视热点查看记录。</p>';
+    } else if (mode === 'back') {
+      lbInspection.innerHTML = '<div class="lb-photo-back">' + photoInspectionDetails(group.back) + '</div>';
+    } else {
+      const compare = group.compare;
+      if (photoLevelAllowed(compare) || compare.preview) {
+        const grid = document.createElement('div');
+        grid.className = 'lb-compare-grid';
+        for (const [stem, entry] of Object.entries(group.photos)) {
+          const figure = document.createElement('figure');
+          const img = document.createElement('img');
+          const path = 'assets/web/plates/' + stem + '.webp';
+          img.src = offlineAssets ? offlineAssets[path] : path;
+          img.alt = entry.label;
+          const caption = document.createElement('figcaption');
+          caption.textContent = entry.label;
+          figure.append(img, caption);
+          grid.append(figure);
+        }
+        lbInspection.append(grid);
+      }
+      const note = document.createElement('div');
+      note.className = 'lb-compare-note';
+      note.innerHTML = photoInspectionDetails(compare);
+      lbInspection.append(note);
+    }
+    if (group.metadata && photoLevelAllowed(group.metadata)) {
+      const metadata = document.createElement('div');
+      metadata.className = 'lb-metadata';
+      metadata.innerHTML = '<strong>已恢复元数据 · L' + group.metadata.level + '</strong>' +
+        photoInspectionDetails(group.metadata);
+      lbInspection.append(metadata);
+    }
+  }
   function openLightbox(trigger) {
     lastTrigger = trigger;
     const thumb = trigger.querySelector('img');
@@ -2361,6 +2524,8 @@
     lbImg.alt = trigger.dataset.caption || (thumb ? thumb.alt : '');
     lbImg.onerror = () => { if (thumb && lbImg.src !== thumb.src) lbImg.src = thumb.src; };
     lbCap.textContent = trigger.dataset.caption || '';
+    activePhoto = photoForTrigger(trigger);
+    renderPhotoMode('front');
     lb.hidden = false;
     root.classList.add('lb-open');
     const closeBtn = lb.querySelector('.lb-close');
@@ -2369,6 +2534,8 @@
   function closeLightbox() {
     if (lb.hidden) return;
     lb.hidden = true;
+    activePhoto = null;
+    renderPhotoMode('front');
     lbImg.removeAttribute('src');
     root.classList.remove('lb-open');
     if (lastTrigger) lastTrigger.focus({ preventScroll: true });
@@ -2424,6 +2591,26 @@
     const lbOpenBtn = e.target.closest('[data-full]');
     if (lbOpenBtn) { openLightbox(lbOpenBtn); return; }
     if (e.target.closest('[data-close-lb]')) { closeLightbox(); return; }
+    const photoMode = e.target.closest('[data-lb-mode]');
+    if (photoMode) { renderPhotoMode(photoMode.dataset.lbMode); return; }
+    const hotspot = e.target.closest('[data-lb-hotspot]');
+    if (hotspot) {
+      lbInspection.querySelectorAll('[data-lb-hotspot]').forEach(button => {
+        button.setAttribute('aria-pressed', String(button === hotspot));
+      });
+      id('lbHotspotNote').textContent = activePhoto.photo.hotspots[Number(hotspot.dataset.lbHotspot)].note;
+      return;
+    }
+    const photoEvidence = e.target.closest('[data-lb-evidence]');
+    if (photoEvidence) {
+      const compare = activePhoto.group.compare;
+      if (Archive.getMode() === 'arg' && photoLevelAllowed(compare) && compare.evidence.id === photoEvidence.dataset.lbEvidence) {
+        Archive.recordEvidence(compare.evidence.id);
+        renderPhotoMode('compare');
+        lbForensics.querySelector('[data-lb-mode="compare"]').focus();
+      }
+      return;
+    }
 
     // Floating search
     if (e.target.closest('#searchTrigger')) { toggleWorldSearch(ws.hidden); return; }
@@ -2482,11 +2669,18 @@
     }
     const tabBtn = e.target.closest('[data-desk-tab]');
     if (tabBtn) { selectDeskTab(tabBtn.dataset.deskTab); return; }
+    const termCommand = e.target.closest('[data-term-command]');
+    if (termCommand) {
+      id('termInput').value = termCommand.dataset.termCommand;
+      runTerminalCommand(termCommand.dataset.termCommand);
+      return;
+    }
     const mailEntry = e.target.closest('[data-mail-id]');
     if (mailEntry) { selectMail(mailEntry.dataset.mailId); return; }
     if (e.target.closest('[data-mail-back]')) { selectMail(''); return; }
     const deskSearch = e.target.closest('[data-desk-search]');
     if (deskSearch) {
+      if (lb.contains(deskSearch)) closeLightbox();
       wsInput.value = deskSearch.dataset.deskSearch;
       toggleWorldSearch(true, true);
       return;
@@ -2559,7 +2753,7 @@
       box.dataset.open = String(open);
       latchBtn.setAttribute('aria-pressed', String(open));
       latchBtn.textContent = open ? '合上这扇窗' : '推开这扇窗';
-      if (open) { Archive.recordEvidence('window:opened'); recordFragment('1'); }
+      if (open) { revealExhibitNote('window'); recordFragment('1'); }
       return;
     }
     const lanternBtn = e.target.closest('.lantern-toggle');
@@ -2570,12 +2764,16 @@
       box.dataset.lanterns = alt ? 'checked' : 'waiting';
       if (note) note.textContent = alt ? '十点零五分，两盏灯还挂在岸上。自动发船已停用，等本人亲手解缆。' : '报表显示停服。岸上两盏灯仍亮着。';
       if (lanternBtn.closest('#play') && Archive.isVisible('beacon')) Archive.recordEvidence('ev_shore_lantern');
+      if (alt && lanternBtn.closest('#play')) revealExhibitNote('play');
       return;
     }
     const aidoBtn = e.target.closest('.aido-try-btn');
     if (aidoBtn) {
       const box = aidoBtn.closest('.aido-widget');
-      if (aidoBtn.closest('#doc-006')) Archive.recordEvidence('ev_self_consent');
+      if (aidoBtn.closest('#doc-006')) {
+        Archive.recordEvidence('ev_self_consent');
+        revealExhibitNote('doc-006');
+      }
       const reply = box.querySelector('.aido-reply');
       if (box.dataset.aidoMode === 'raw') {
         const num = box.querySelector('.aido-counters b');
@@ -2599,6 +2797,7 @@
         const lblB = flipBtn.dataset.labelB || '翻回正面 · 雾崖夜雨';
         flipBtn.textContent = on ? lblB : lblA;
       }
+      if (on && flipBtn.closest('#postcard')) revealExhibitNote('postcard');
       return;
     }
     const checkBtn = e.target.closest('[data-check]');
@@ -2606,7 +2805,11 @@
       const on = checkBtn.classList.toggle('is-checked');
       checkBtn.setAttribute('aria-checked', String(on));
       checkBtn.setAttribute('aria-pressed', String(on));
-      if (on && checkBtn.closest('#lexicon')) { recordClue('c3'); recordFragment('3'); }
+      if (on && checkBtn.closest('#lexicon')) {
+        recordClue('c3');
+        recordFragment('3');
+        revealExhibitNote('lexicon');
+      }
       return;
     }
     const fragEl = e.target.closest('[data-frag]');
@@ -2657,7 +2860,11 @@
       return;
     }
     const stoneSlab = e.target.closest('.stone-slab');
-    if (stoneSlab && stoneSlab.dataset.awake !== 'true') {
+    if (stoneSlab) {
+      if (stoneSlab.dataset.awake === 'true') {
+        revealExhibitNote('wake');
+        return;
+      }
       const next = Math.min(3, (Number(stoneSlab.dataset.knocks) || 0) + 1);
       stoneSlab.dataset.knocks = String(next);
       stoneSlab.classList.remove('knock-pulse');
@@ -2669,6 +2876,7 @@
         else {
           stoneSlab.dataset.awake = 'true';
           st.textContent = '……';
+          revealExhibitNote('wake');
           setTimeout(() => {
             stoneSlab.classList.add('stone-answered');
             st.textContent = '石棺内壁传来了三声轻敲。';
@@ -2696,6 +2904,7 @@
       };
       const out = box.querySelector('.fp-readout');
       if (out) out.textContent = notes[yr] || '';
+      if (yr === 7) revealExhibitNote('clock');
       return;
     }
     const spBtn = e.target.closest('.sp-btn');
@@ -2706,6 +2915,7 @@
       box.querySelectorAll('.sp-btn').forEach(b => b.setAttribute('aria-pressed', String(b === spBtn)));
       const note = box.querySelector('.sp-note');
       if (note) note.textContent = f === 'eeto' ? '北榆清脆调，夹在铁丝绳最右边那张信封上的拼写。' : '海风隔半海里呼喊时清塞音浊化，留在了冰港帆布铺门框上。';
+      if (f === 'edo') revealExhibitNote('spelling');
       return;
     }
     const elBtn = e.target.closest('.el-btn');
@@ -2724,6 +2934,7 @@
       };
       const msg = box.querySelector('.el-msg');
       if (msg) msg.textContent = msgs[fl] || '';
+      if (fl === 2 || fl === 5) revealExhibitNote('bell');
       return;
     }
     const htBtn = e.target.closest('.ht-door');
@@ -2734,6 +2945,7 @@
       box.dataset.starbeam = String(num === '16');
       const msg = box.querySelector('.ht-msg');
       if (msg) msg.textContent = num === '16' ? '16 号房门微开，门缝漏出淡银色星光。' : num + ' 号房门紧闭，门后是平稳的呼吸声。';
+      if (num === '16') revealExhibitNote('hotel');
       return;
     }
     const stBtn = e.target.closest('.st-stand');
@@ -2743,6 +2955,7 @@
       const head = stBtn.querySelector('em') ? stBtn.querySelector('em').textContent : '';
       const note = box.querySelector('.pb-note');
       if (note) note.textContent = '第' + head + '声部：' + stBtn.dataset.stand;
+      revealExhibitNote('curtain');
       return;
     }
     const btBtn = e.target.closest('.bt-step');
@@ -2753,6 +2966,7 @@
       if (box.querySelector('.bt-val')) box.querySelector('.bt-val').textContent = btBtn.dataset.btVal || '';
       if (box.querySelector('.bt-bar i')) box.querySelector('.bt-bar i').style.width = (btBtn.dataset.btPct || '50') + '%';
       if (box.querySelector('.bt-note')) box.querySelector('.bt-note').textContent = btBtn.dataset.btNote || '';
+      revealExhibitNote(btBtn.closest('section.work').id);
       return;
     }
     const scBtn = e.target.closest('.sc-cut');
@@ -2761,6 +2975,7 @@
       box.querySelectorAll('.sc-cut').forEach(b => b.setAttribute('aria-pressed', String(b === scBtn)));
       const note = box.querySelector('.sc-note');
       if (note) note.textContent = scBtn.dataset.scNote || '';
+      revealExhibitNote('scissor');
       return;
     }
     const unveil = e.target.closest('.unveil-btn');
@@ -2803,6 +3018,7 @@
         const lblNode = untieBtn.querySelector('.ribbon-lbl') || untieBtn;
         lblNode.textContent = untied ? lblB : lblA;
         if (untied && scene && scene.paperRustle) scene.paperRustle();
+        if (untied && untieBtn.closest('#letters')) revealExhibitNote('letters');
       }
       return;
     }
@@ -2897,6 +3113,16 @@
       return;
     }
 
+    if (!lb.hidden && e.key === 'Tab') {
+      const controls = Array.from(lb.querySelectorAll('button:not(:disabled)')).filter(b => b.getClientRects().length);
+      const index = controls.indexOf(document.activeElement);
+      const next = index === -1 ? (e.shiftKey ? controls.length - 1 : 0) :
+        (index + controls.length + (e.shiftKey ? -1 : 1)) % controls.length;
+      e.preventDefault();
+      controls[next].focus();
+      return;
+    }
+
     if (e.key === 'Tab' && toc && !toc.hidden) {
       const links = [id('menu'), ...toc.querySelectorAll('a')].filter(Boolean);
       const i = links.indexOf(document.activeElement);
@@ -2908,6 +3134,12 @@
     if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229 && (e.target === wsInput || e.target === queryInput)) {
       e.preventDefault();
       if (e.target === wsInput) runWorldSearch(true); else runSearch(true);
+      return;
+    }
+
+    if ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('stone-slab')) {
+      e.preventDefault();
+      e.target.click();
       return;
     }
 
@@ -3146,21 +3378,109 @@
       }
   }, { passive: false });
 
-  // Tab-blur meta-narrative title whisper (director/writer voice)
-  let savedTitle = document.title;
-  document.addEventListener('visibilitychange', () => {
-    if (document.hidden) {
-      savedTitle = document.title;
-      const whisperMap = {
-        window: '别替我关掉这扇窗。',
-        'doc-004': '0.00g · 有人在缝对面等着。',
-        'doc-002': '你离开时，第 109 次草稿还在运行。',
-        'unlisted-1081': '第 00 页 · 窗未上锁',
-      };
-      document.title = whisperMap[current] || '这扇窗还开着。';
-    } else if (savedTitle) {
-      document.title = savedTitle;
+  const crescentIcon = '<path d="M41 12A22 22 0 1 0 51 46A23 23 0 0 1 41 12Z" fill="#e6c58a"/>';
+  const faviconStates = {
+    crescent: crescentIcon,
+    unread: crescentIcon + '<circle cx="49" cy="15" r="7" fill="#f5e6bb"/>',
+    twin: '<circle cx="23" cy="32" r="16" fill="none" stroke="#e6c58a" stroke-width="5"/><circle cx="41" cy="32" r="16" fill="none" stroke="#9ed6e4" stroke-width="5"/>',
+    snow: '<path d="M32 9V55M12 20L52 44M12 44L52 20M23 14L32 24L41 14M23 50L32 40L41 50" stroke="#e7f1fa" stroke-width="4" stroke-linecap="round" fill="none"/>',
+    dawn: '<path d="M9 43H55M13 51H51M17 43A15 15 0 0 1 47 43M32 10V19M11 21L18 28M53 21L46 28" stroke="#e6c58a" stroke-width="4" stroke-linecap="round" fill="none"/>'
+  };
+  let faviconState = '';
+  function syncBrowserSignals() {
+    const st = Archive.getState();
+    const quiet = st.mode === 'read';
+    const unread = Archive.getUnreadCount();
+    const h1 = current && current !== 'hub' ? id(current).querySelector('h1') : null;
+    const currentTitle = current && current !== 'hub' ? (h1 ? h1.textContent.trim() : current) : '';
+    let title = currentTitle ? currentTitle + ' · 艾朵世界' : '艾朵世界';
+    if (!quiet) {
+      if (unread) title = '(' + unread + ') ' + title;
+      if (!currentTitle) {
+        if (Archive.canOpenClimax() || st.endingReached || st.windowUnlatched) title += ' · 窗外正在下雪';
+        else if (st.clearance === 'L3') title += ' · 校勘本 02';
+      }
     }
+    document.title = title;
+    const next = quiet ? 'crescent' : st.windowUnlatched ? 'dawn' :
+      st.endingReached || st.clearance === 'L4' ? 'snow' : st.clearance === 'L3' ? 'twin' :
+      unread ? 'unread' : 'crescent';
+    if (next === faviconState) return;
+    faviconState = next;
+    const svg = '<svg xmlns="http://www.w3.org/2000/svg" id="' + next + '" viewBox="0 0 64 64">' +
+      '<rect width="64" height="64" rx="12" fill="#050714"/>' + faviconStates[next] + '</svg>';
+    id('worldFavicon').href = 'data:image/svg+xml,' + encodeURIComponent(svg);
+  }
+
+  function initConsoleNing() {
+    const commands = {
+      help() {
+        return '研究员，可使用以下四条指令：\n' +
+          'archive.help() — 查看指令\narchive.status() — 查看调查进度\n' +
+          'archive.signal(1081.4) — 查询短波信号（1078 / 1081 / 1081.4 kHz）\n' +
+          'archive.verify("空船") — 检索并核验隐藏档案\n' +
+          '观测终端内直接输入 help、status、signal 1081.4 或 verify 空船。';
+      },
+      status() {
+        const st = Archive.getState();
+        const labels = new Map(Archive.getCases().flatMap(c => c.items.map(item => [item.id, item.label])));
+        Object.values(exhibitNotes).forEach(note => {
+          if (note.evidence) labels.set(note.evidence, note.label);
+        });
+        const verified = st.evidence.filter(item => labels.has(item)).map(item => labels.get(item));
+        return researcherTitle() + '，当前终端：' + operatorName + '\n' +
+          '调阅权限：' + (st.endingReached ? 'L0' : st.clearance) +
+          '\n已显影：' + st.discovered.length + '/67\n已核验证据：' + (verified.join('、') || '暂无') +
+          '\n未读站内信：' + Archive.getUnreadCount() + '\n下一步：' + buildProgressGuidance().body;
+      },
+      signal(value) {
+        const freq = Number(String(value).trim().replace(/\s*kHz$/i, ''));
+        if (freq === 1078) return '研究员，1078 kHz 是公开频段，已检出周四夜的限电底噪。可前往 #doc-012 调谐。';
+        if (freq === 1081 && Archive.canAccessOffset('doc-012', 1)) return '研究员，1081 kHz 载波平稳，已检出远海雾笛。可前往 #doc-012 修订页调谐。';
+        if (freq === 1081 && !Archive.canAccessOffset('doc-012', 1)) return '研究员，1081 kHz 修订记录需 L4 权限。' + buildProgressGuidance().body;
+        if (freq !== 1081.4) return '研究员，请输入 1078、1081 或 1081.4 kHz。';
+        if (Archive.canOpenClimax()) return '研究员，1081.4 kHz 的核验证据已齐。请前往 #doc-012，将收音机调至 1081.4 kHz，亲自完成最后的选择。';
+        return '研究员，1081.4 kHz 检出微弱信号，当前还缺以下核验：\n' + Archive.getClimaxMissing().join('\n');
+      },
+      verify(query) {
+        if (!String(query ?? '').trim()) return '研究员，请在 verify 后输入档案编号或检索词。';
+        const result = Archive.search(query, { commit: true });
+        if (result.captured) return '研究员，已显影新档案《' + result.captured.title + '》。';
+        if (result.restricted) return '研究员，检出受限记录（需 ' + result.restricted.neededLevel + '），已存入待核验列表。';
+        return '研究员，未匹配隐藏词条，可查现有可见卷宗：' +
+          (result.hits.map(rec => '《' + rec.title + '》').join('、') || '暂无匹配，请换一个检索词。');
+      }
+    };
+    window.archive = Object.freeze(Object.fromEntries(Object.entries(commands).map(([name, command]) => [name, (...args) => {
+      const output = Archive.getMode() === 'arg' ? command(...args) : '研究员，请切换到调查模式使用观测终端。';
+      if (Archive.getMode() === 'arg') console.info(output);
+      return output;
+    }])));
+    if (Archive.getMode() === 'arg') console.info('[DAEMON-RABBITCLOUD-002] 档案守护进程在线。研究员，输入 archive.help() 可查看终端指令。');
+  }
+
+  function runTerminalCommand(raw) {
+    if (Archive.getMode() !== 'arg') return;
+    const input = raw.trim();
+    if (!input) return;
+    const [, name, argument = ''] = input.match(/^(\S+)(?:\s+([\s\S]*))?$/);
+    const cmd = name.toLowerCase();
+    const output = Object.hasOwn(window.archive, cmd) ? window.archive[cmd](argument) :
+      '研究员，未识别这条指令。输入 help 查看可用指令。';
+    const entry = document.createElement('div');
+    entry.className = 'term-entry';
+    const prompt = document.createElement('strong');
+    prompt.textContent = '> ' + input;
+    const response = document.createElement('p');
+    response.textContent = output;
+    entry.append(prompt, response);
+    id('termLog').append(entry);
+    entry.scrollIntoView({ block: 'nearest' });
+  }
+  id('termForm').addEventListener('submit', e => {
+    e.preventDefault();
+    runTerminalCommand(id('termInput').value);
+    id('termInput').select();
   });
 
   // Keyboard reveal for veiled fragments
@@ -3171,10 +3491,7 @@
     }
   });
 
-  // Single clean F12 director slate-note handshake (zero warn/error)
-  if (typeof console !== 'undefined' && typeof console.info === 'function') {
-    console.info('00 / 未编目底稿：在 2022.07.07 之前，这里只有一块没点亮的屏幕，和一扇还没画出来的窗。');
-  }
+  initConsoleNing();
 
   // Boot 4D World Engine
   if (scene && scene.initWorld) {
