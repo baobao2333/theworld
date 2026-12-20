@@ -42,6 +42,7 @@ def data_uri(path, mime="image/webp"):
 # ---------------------------------------------------------------------------
 cat = json.loads(read("src/catalog.json"))
 arg_config = json.loads(read("src/arg_config.json"))
+mail_data = json.loads(read("src/mail_data.json"))
 arg_works = arg_config["works"]
 letters = json.loads(read("src/letters.json"))
 timeline = json.loads(read("src/timeline.json"))
@@ -1768,6 +1769,7 @@ def render(offline=False, themes_css=None):
         SEARCHDATA=json_payload([rec for rec in records if arg_works[rec["id"]]["initial"]]),
         VAULTDATA=json_payload({rec["id"]: encode_json_text(json_payload(rec)) for rec in records if not arg_works[rec["id"]]["initial"]}),
         ARGDATA=json_payload(arg_config),
+        MAILDATA=json_payload(mail_data),
         WORLDDATA=worlddata_payload().replace("</", "<\\/"),
         OFFLINEASSETS=offline_tag,
         WINDOW=read("src/window.svg").strip(),
@@ -1889,6 +1891,7 @@ class Check(HTMLParser):
         assert set(vault) == set(arg_works) - initial_ids
         assert all(json.loads(base64.b64decode(value))["id"] == code for code, value in vault.items())
         assert json.loads(page.split('id="argdata">', 1)[1].split("</script>", 1)[0]) == arg_config
+        assert json.loads(page.split('id="maildata">', 1)[1].split("</script>", 1)[0]) == mail_data
         for secret_tok in ("KC-BY-SUB02", "FOR-009-RAW-0618", "AUTO_DEDUP_CONFLICT_PURGE", "31,402,819"):
             assert secret_tok not in sd_raw, f"Hidden offset leaked into #searchdata: {secret_tok}"
         if 'data-hidden-offset=' in page:

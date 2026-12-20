@@ -2005,7 +2005,7 @@ def render_bespoke_artifact(code, idx=0):
   <div class="radio-top">
     <div class="radio-bands" role="group" aria-label="已登记参考频点">
       <button type="button" class="band-chip{' is-active' if idx == 0 else ''}" data-band="1078.0">1078.0 kHz · 早点声</button>
-      <button type="button" class="band-chip{' is-active' if idx == 1 else ''}" data-band="1081.0">1081.0 kHz · 冰港雾笛</button>
+      <button type="button" class="band-chip{' is-active' if idx == 1 else ''}" data-band="1081.0"{' hidden' if idx == 0 else ''}>1081.0 kHz · 冰港雾笛</button>
     </div>
     <div class="radio-eye-cluster" aria-hidden="true">
       <span class="magic-eye-tube" title="翠绿猫眼调谐指示管"></span>
@@ -2037,7 +2037,7 @@ def render_bespoke_artifact(code, idx=0):
     <span>○ 14 min 磁带</span>
     <span>{'○ 40353.04 双载波' if idx else '○ 周四限电夜'}</span>
   </div>
-  <a class="secret-carrier-link" href="#unlisted-1081" hidden>翻阅第 00 页 · 零号底稿 →</a>
+  <div class="radio-climax-panel" hidden></div>
 </div>"""
 
     if code == "chalk":

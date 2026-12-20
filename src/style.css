@@ -679,31 +679,6 @@ body:not(.dark) .drawer-panel {
 .dr-item.seen::before { content: "·"; color: var(--gold); margin-right: 6px; }
 .dr-item:hover, .dr-item.is-current { opacity: 1; color: var(--gold); transform: translateX(5px); }
 
-/* Whisper-quiet 5-dot margin slip sigil (invisible on empty hub; faint 0.26 outline in inner pages) */
-.slips-sigil {
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
-  height: 22px;
-  padding: 2px 3px;
-  opacity: 0.78;
-  transition: opacity 0.35s var(--ease);
-}
-.slips-sigil.is-dormant { opacity: 0.26; }
-.slips-sigil:hover { opacity: 1; }
-.slips-sigil i {
-  display: block;
-  width: 3px;
-  height: 3px;
-  border-radius: 50%;
-  background: currentColor;
-  opacity: 0.28;
-  transition: opacity 0.4s var(--ease), background-color 0.4s var(--ease);
-}
-.slips-sigil i.is-lit {
-  background: var(--gold);
-  opacity: 0.94;
-}
 .pd-empty {
   padding: 12px 0;
   font: 400 13.5px/1.85 var(--serif);
@@ -711,7 +686,7 @@ body:not(.dark) .drawer-panel {
   opacity: 0.56;
 }
 
-/* Borderless floating paper desk for encountered margin slips */
+/* Correspondence desk, using the archive's paper and starlight palette. */
 #paperDesk {
   position: fixed;
   inset: 0;
@@ -731,12 +706,15 @@ body:not(.dark) .pd-backdrop {
 .pd-sheet {
   position: relative;
   z-index: 2;
-  width: min(560px, 100%);
-  max-height: min(76vh, 640px);
-  overflow-y: auto;
-  padding: 28px 34px 24px;
+  width: min(860px, 100%);
+  max-height: min(82dvh, 780px);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+  padding: 24px 30px;
   color: rgba(242, 238, 228, 0.9);
-  background: radial-gradient(ellipse 96% 96% at 50% 48%, rgba(16, 19, 34, 0.96) 0%, rgba(11, 14, 26, 0.92) 76%, rgba(8, 10, 20, 0.56) 100%);
+  background: radial-gradient(ellipse 96% 96% at 50% 48%, rgba(16, 19, 34, 0.98) 0%, rgba(11, 14, 26, 0.97) 76%, rgba(8, 10, 20, 0.94) 100%);
   box-shadow: 0 28px 80px rgba(0, 0, 0, 0.46);
 }
 body:not(.dark) .pd-sheet {
@@ -751,8 +729,8 @@ body:not(.dark) .pd-sheet {
   margin-bottom: 20px;
 }
 .pd-title {
-  font: 400 13px/1.2 var(--serif);
-  letter-spacing: 0.24em;
+  font: 400 19px/1.3 var(--serif);
+  letter-spacing: 0.12em;
   color: var(--gold);
   opacity: 0.9;
 }
@@ -809,6 +787,115 @@ body:not(.dark) .pd-slip {
   transition: opacity 0.25s;
 }
 .pd-zero-link:hover { opacity: 1; }
+
+#mailBtn, #clearanceBadge { opacity: .92; white-space: nowrap; }
+#clearanceBadge { font-family: var(--mono); letter-spacing: 0; color: var(--gold); }
+#mailBadge {
+  display: inline-grid; place-items: center; min-width: 16px; height: 16px;
+  padding: 0 4px; border-radius: 10px; background: var(--gold); color: var(--void);
+  font: 10px/1 var(--mono); letter-spacing: 0;
+}
+body:not(.dark) #mailBadge { color: #fff; }
+#mailDesk, #mailDesk *, #mailBtn, #clearanceBadge, #argToast,
+.arg-evidence-bar, .arg-evidence-bar *, .radio-climax-panel, .radio-climax-panel *,
+.first-letter-loop, .first-letter-loop * {
+  -webkit-user-select: none; user-select: none; -webkit-user-drag: none;
+}
+.desk-tabs { display: flex; gap: 20px; border-bottom: 1px solid var(--hair); flex: none; margin-bottom: 16px; }
+.desk-tabs button { padding: 8px 2px 10px; font: 14px/1.4 var(--ui); color: var(--quiet); border-bottom: 2px solid transparent; }
+.desk-tabs button[aria-pressed="true"] { color: var(--gold); border-bottom-color: var(--gold); }
+[data-desk-pane] { min-height: 0; overflow-y: auto; overflow-wrap: anywhere; }
+[data-desk-pane], .mail-list, .mail-detail { scrollbar-width: thin; scrollbar-color: var(--quiet) transparent; }
+#evidenceWall { scrollbar-gutter: stable; padding-right: 5px; }
+.inbox-pane {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  min-height: min(400px, 46dvh); border: 1px solid var(--hair); overflow: hidden;
+}
+.mail-list, .mail-detail { overflow-y: auto; min-width: 0; }
+.mail-list { border-right: 1px solid var(--hair); }
+.mail-entry {
+  display: grid; gap: 5px; width: 100%; padding: 12px 16px 12px 20px; text-align: left;
+  position: relative; border-bottom: 1px solid var(--hair); font: 14px/1.45 var(--ui);
+}
+.mail-entry[aria-pressed="true"], .mail-entry:hover { background: rgba(170, 155, 125, .10); }
+.mail-entry.is-unread::before {
+  content: ""; position: absolute; width: 6px; height: 6px; top: 18px; left: 7px; background: var(--gold); border-radius: 50%;
+}
+.mail-entry small, .mail-meta { color: var(--quiet); font: 11.5px/1.5 var(--mono); }
+.mail-entry strong { font-weight: 500; }
+.mail-detail { padding: 24px; }
+.mail-detail h2 { font: 500 23px/1.4 var(--serif); margin: 0 0 8px; }
+.mail-meta { margin: 0 0 18px; padding-bottom: 14px; border-bottom: 1px solid var(--hair); }
+.mail-body { font: 16px/1.95 var(--serif); white-space: pre-line; margin: 0 0 18px; }
+.mail-back { display: none; }
+.desk-actions { display: flex; gap: 8px 14px; flex-wrap: wrap; align-items: baseline; }
+.desk-action {
+  color: var(--gold); border-bottom: 1px solid var(--hair); padding: 3px 0;
+  white-space: normal; text-align: left; overflow-wrap: anywhere; font: 13px/1.5 var(--ui);
+}
+.desk-action:hover, .desk-action:focus-visible { border-color: currentColor; }
+.desk-pending { border-top: 1px solid var(--hair); padding-top: 12px; margin-top: 16px; display: grid; gap: 6px; }
+.desk-pending h3 { font: 500 13px/1.5 var(--ui); color: var(--quiet); margin: 0 0 4px; }
+.desk-pending .desk-action { justify-self: start; }
+.ev-case { border-bottom: 1px solid var(--hair); padding: 15px 0; }
+.ev-case:first-child { padding-top: 5px; }
+.ev-case header { display: flex; gap: 10px; justify-content: space-between; align-items: baseline; }
+.ev-case h3 { font: 500 16px/1.55 var(--serif); margin: 0; }
+.ev-case header small { color: var(--quiet); font: 11px/1.5 var(--ui); white-space: nowrap; }
+.ev-case ul { margin: 9px 0; padding: 0; list-style: none; }
+.ev-case li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; font: 13px/1.75 var(--ui); color: var(--quiet); }
+.ev-case li.is-verified, .ev-stamp { color: var(--gold); }
+.case-hints { font: 13px/1.75 var(--ui); border-left: 1px solid var(--gold); padding-left: 12px; margin: 10px 0; }
+.case-hints p { margin: 5px 0 10px; }
+.arg-evidence-bar, .radio-climax-panel, .first-letter-loop {
+  border-top: 1px solid var(--hair); border-bottom: 1px solid var(--hair);
+  margin: 20px 0; padding: 12px 14px; font: 13px/1.75 var(--ui);
+  color: var(--ink); overflow-wrap: anywhere;
+}
+.arg-evidence-bar { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: baseline; }
+.arg-evidence-bar small, .first-letter-loop small { color: var(--quiet); font: 11px/1.6 var(--mono); }
+.arg-evidence-btn { font: inherit; color: var(--gold); text-align: left; white-space: normal; }
+.arg-evidence-btn:hover:not(:disabled) { text-decoration: underline; }
+.arg-evidence-btn:disabled { color: var(--quiet); cursor: default; }
+.radio-climax-panel h3 { margin: 0 0 8px; font: 500 15px/1.5 var(--serif); }
+.radio-climax-panel p, .first-letter-loop p { margin: 0 0 10px; }
+.radio-climax-panel ul { margin: 4px 0; padding-left: 20px; }
+.first-letter-loop .desk-actions { justify-content: center; }
+#argToast[data-desk-tab]:not([data-desk-tab=""]) { cursor: pointer; }
+
+/* Reading stays on the settled canvas; only a faint composited edge veil drifts. */
+body[data-world-mode="reading"][data-snow="on"]::before {
+  content: ""; position: fixed; inset: -38px 0 0; z-index: 3; pointer-events: none;
+  opacity: var(--snow-level, 0);
+  background: radial-gradient(circle at 17px 12px, #edf1f9 1px, transparent 2px) 0 0 / 113px 79px,
+              radial-gradient(circle at 53px 41px, #ced7e8 .7px, transparent 1.7px) 0 0 / 131px 103px;
+  mask-image: linear-gradient(90deg, #000 0%, transparent 15%, transparent 85%, #000 100%);
+  animation: edge-snow 16s linear infinite alternate;
+}
+body:not(.dark)[data-world-mode="reading"][data-snow="on"]::before {
+  background: radial-gradient(circle at 17px 12px, #8e9ab2 1px, transparent 2px) 0 0 / 113px 79px,
+              radial-gradient(circle at 53px 41px, #adbbd0 .7px, transparent 1.7px) 0 0 / 131px 103px;
+}
+@keyframes edge-snow { to { transform: translateY(38px); } }
+@media (prefers-reduced-motion: reduce) { body[data-world-mode="reading"][data-snow="on"]::before { animation: none; } }
+html:has(#motion[aria-pressed="true"]) body[data-world-mode="reading"][data-snow="on"]::before { animation: none; }
+@media (max-width: 640px) {
+  #paperDesk { padding: max(18px, var(--sat)) max(12px, var(--sar)) max(18px, var(--sab)) max(12px, var(--sal)); }
+  .pd-sheet { padding: 16px; max-height: 88dvh; }
+  .desk-tabs { gap: 12px; }
+  .inbox-pane { display: block; min-height: 0; overflow-y: auto; }
+  .mail-list { border-right: 0; }
+  .mail-detail { display: none; padding: 18px 14px; }
+  .inbox-pane.has-mail-detail .mail-list { display: none; }
+  .inbox-pane.has-mail-detail .mail-detail { display: block; }
+  .mail-back { display: inline-block; margin-bottom: 16px; }
+  .world-hud .tools { gap: 8px; }
+  .world-hud .tools button { letter-spacing: 0; }
+  .world-hud .word { gap: 4px; }
+  .world-hud .word-back { font-size: 11px; letter-spacing: 0; }
+  #mailBadge { min-width: 13px; height: 13px; padding: 0 3px; font-size: 9px; }
+  #clearanceBadge { font-size: 10px; }
+}
 
 /* Soft dawn-horizon warmth when the final copper latch is opened (opacity-only, zero blur) */
 body::after {

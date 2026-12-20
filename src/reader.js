@@ -25,7 +25,7 @@
   const Archive = window.EetoArchive;
 
   const pref = id('prefs'), toc = id('toc'), drawer = id('drawer'), paperDesk = id('paperDesk');
-  const slipsBtn = id('slipsBtn'), slipsList = id('slipsList');
+  const mailDesk = id('mailDesk'), mailBtn = id('mailBtn'), clearanceBadge = id('clearanceBadge'), slipsList = id('slipsList');
   const ws = id('worldSearch'), wsInput = id('wsQuery'), wsClear = id('wsClear'), wsResults = id('wsResults'), wsCount = id('wsCount');
   const queryInput = id('query'), clearBtn = id('clearQuery');
   const lb = id('lightbox'), lbImg = id('lbImg'), lbCap = id('lbCap');
@@ -64,15 +64,7 @@
   ];
 
   function syncSlipsUI() {
-    if (!slipsBtn) return;
-    const count = discoveredFrags.size;
-    // Completely invisible on empty landing cosmos; faint 0.26 unlit dots inside reading pages
-    slipsBtn.hidden = (count === 0 && currentMode === 'atlas');
-    slipsBtn.classList.toggle('is-dormant', count === 0);
-    const dots = slipsBtn.querySelectorAll('i');
-    dots.forEach((dot, i) => dot.classList.toggle('is-lit', discoveredFrags.has(String(i + 1))));
-    if (slipsList) {
-      const html = SLIP_DEFS
+    const html = SLIP_DEFS
         .filter(s => discoveredFrags.has(s.id) && Archive.isVisible(s.href.slice(1)))
         .map(s =>
           '<a class="pd-slip" href="' + s.href + '">' +
@@ -80,11 +72,11 @@
             '<span class="pd-slip-text">' + escapeHtml(s.text) + '</span>' +
           '</a>'
         ).join('');
-      slipsList.innerHTML = html || '<p class="pd-empty">页间尚无折痕。在档案背面、窗扣与收音机刻度旁留心看。</p>';
-    }
+    slipsList.innerHTML = html || '<p class="pd-empty">页间尚无折痕。在档案背面、窗扣与收音机刻度旁留心看。</p>';
   }
 
   function recordFragment(fid) {
+    if (Archive.getMode() !== 'arg') return;
     const k = String(fid);
     if (!k) return;
     if (!discoveredFrags.has(k)) {
@@ -92,10 +84,6 @@
       Archive.recordEvidence('fragment:' + k);
     }
     syncSlipsUI();
-  }
-
-  function unlockSecret() {
-    Archive.search('1081.4', { commit: true });
   }
 
   function syncFragmentVeils(page) {
@@ -581,21 +569,96 @@
     }
   }
 
-  function toggleSlips(open) {
-    if (!paperDesk) return;
+  let selectedMail = '';
+  function deskAction(action, label = action.label) {
+    const text = escapeHtml(label);
+    if (action.href) {
+      const [work, offset = '0'] = action.href.slice(1).split('?offset=');
+      if (Archive.canAccessOffset(work, Number(offset))) return '<a class="desk-action" href="' + action.href + '">' + text + '</a>';
+    }
+    if (action.searchTerm) return '<button type="button" class="desk-action" data-desk-search="' +
+      escapeHtml(action.searchTerm) + '">' + text + '</button>';
+    return '';
+  }
+  function pendingQueryActions() {
+    const pending = Archive.getState().pendingQueries;
+    if (!pending.length) return '';
+    return '<div class="desk-pending"><h3>待核验受限检索</h3>' + pending.map(item =>
+      deskAction({ searchTerm: item.query }, item.query + ' · 重新核验（' + item.neededLevel + '）')).join('') + '</div>';
+  }
+  function renderDesk() {
+    const mails = Archive.getMails();
+    const mail = mails.find(m => m.id === selectedMail);
+    id('mailList').innerHTML = mails.slice().reverse().map(m =>
+      '<button type="button" class="mail-entry' + (m.read ? '' : ' is-unread') + '" data-mail-id="' + m.id +
+      '" aria-pressed="' + (m.id === selectedMail) + '"><small>' + escapeHtml(m.sender) +
+      '</small><strong>' + escapeHtml(m.subject) + '</strong><small>' + escapeHtml(m.date) + '</small></button>').join('');
+    id('inboxPane').classList.toggle('has-mail-detail', !!mail);
+    id('mailDetail').innerHTML = mail ? '<button type="button" class="desk-action mail-back" data-mail-back>← 返回信箱</button>' +
+      '<h2>' + escapeHtml(mail.subject) + '</h2><p class="mail-meta">' + escapeHtml(mail.sender) + ' · ' +
+      escapeHtml(mail.date) + '</p><p class="mail-body">' + escapeHtml(mail.body) + '</p><div class="desk-actions">' +
+      (mail.actions || []).map(action => deskAction(action)).join('') + '</div>' +
+      (mail.pending ? pendingQueryActions() : '') : '<p class="pd-empty">选择一封来信</p>';
+    id('evidenceWall').innerHTML = Archive.getCases().map(c => {
+      const items = c.items.map(item => '<li class="' + (item.checked ? 'is-verified' : '') + '"><span>' +
+        (item.checked ? '\u2713 ' : '\u25c7 ') + escapeHtml(item.label) + '</span>' +
+        (c.available ? '<div class="desk-actions">' + item.sources.map(source =>
+          deskAction(source, (Archive.isVisible(source.href.slice(1).split('?')[0]) ? '回到原文' : '带入检索') + ' · ' + source.label)).join('') + '</div>' : '') + '</li>').join('');
+      const hints = c.hints.slice(0, c.hintLevel).map(h => '<p>' + escapeHtml(h.text) +
+        '<span class="desk-actions">' + deskAction(h, h.searchTerm ? '带入检索' : '回到原文') +
+        (h.actions || []).map(a => deskAction(a)).join('') + '</span></p>').join('');
+      return '<section class="ev-case"><header><h3>' + escapeHtml(c.title) + '</h3><small>' +
+        (c.complete ? '已复核' : c.available ? (c.verified ? '等待应答' : c.rule === 'any' ? '任选一份核验' : '逐项核验') : '待调阅') +
+        '</small></header><ul>' + items + '</ul>' + (hints ? '<div class="case-hints">' + hints + '</div>' : '') +
+        (c.available && c.hintLevel < 4 ? '<button type="button" class="desk-action" data-hint-case="' + c.id +
+          '">请求宁协助' + (c.hintLevel ? ' · ' + (c.hintLevel + 1) + '/4' : '') + '</button>' : '') +
+        (c.to === 'L0' && c.verified && !c.complete ? '<div class="desk-actions">' + deskAction({ href: '#doc-012' }, '前往 2038 收音机') + '</div>' : '') + '</section>';
+    }).join('') + pendingQueryActions();
+    syncSlipsUI();
+  }
+  function selectDeskTab(tab) {
+    list('[data-desk-tab]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.deskTab === tab)));
+    list('[data-desk-pane]').forEach(p => { p.hidden = p.dataset.deskPane !== tab; });
+    renderDesk();
+  }
+  function selectMail(mailId) {
+    selectedMail = mailId;
+    if (mailId) Archive.markMailRead(mailId);
+    renderDesk();
+  }
+  function syncMailUI() {
+    const st = Archive.getState(), quiet = st.mode === 'read';
+    mailBtn.hidden = clearanceBadge.hidden = quiet;
+    clearanceBadge.textContent = st.endingReached ? 'L0 · 窗外' : st.clearance + ' · ' + st.discovered.length + '/67';
+    const count = Archive.getUnreadCount();
+    id('mailBadge').textContent = count;
+    id('mailBadge').hidden = count === 0;
+    if (quiet && !paperDesk.hidden) toggleSlips(false);
+    if (!paperDesk.hidden) renderDesk();
+  }
+  function toggleSlips(open, tab = 'mail') {
+    if (open && Archive.getMode() === 'read') return;
     if (open) {
+      if (scene.prologueState().active) scene.finishPrologue();
+      if (toast.dataset.deskTab) { toast.hidden = true; toastPriority = 0; }
       if (!toc.hidden) toggleMenu(false);
       if (drawer && !drawer.hidden) toggleDrawer(false);
       toggleWorldSearch(false);
       settings(false);
-      syncSlipsUI();
+      selectedMail = '';
+      selectDeskTab(tab);
     }
     paperDesk.hidden = !open;
-    if (slipsBtn) slipsBtn.setAttribute('aria-expanded', String(open));
+    mailDesk.hidden = !open;
+    mailBtn.setAttribute('aria-expanded', String(open));
+    clearanceBadge.setAttribute('aria-expanded', String(open));
     root.classList.toggle('slips-open', open);
     if (open) {
-      const first = paperDesk.querySelector('.pd-slip, .pd-zero-link');
-      if (first) first.focus({ preventScroll: true });
+      if (tab === 'mail' && !matchMedia('(max-width: 640px)').matches) {
+        const mails = Archive.getMails().slice().reverse();
+        selectMail((mails.find(m => !m.read) || mails[0]).id);
+      }
+      mailDesk.querySelector('[data-desk-tab="' + tab + '"]').focus({ preventScroll: true });
     }
   }
 
@@ -663,14 +726,33 @@
 
   const toast = id('argToast');
   let toastTimer = 0;
+  let toastPriority = 0;
   function hideToastLater() {
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => { toast.hidden = true; }, 3000);
+    toastTimer = setTimeout(() => { toast.hidden = true; toastPriority = 0; }, 3200);
   }
-  function showToast(message) {
+  function showToast(message, priority = 0, tab = '') {
+    if (!toast.hidden && priority > 0 && priority < toastPriority) return;
+    toastPriority = priority;
+    toast.dataset.deskTab = tab;
     toast.textContent = message;
     toast.hidden = false;
     hideToastLater();
+  }
+  let lastArchiveState = Archive.getState();
+  let deliveredIds = new Set(Archive.getMails().map(mail => mail.id));
+  function notifyArchiveProgress(event) {
+    const st = Archive.getState();
+    const mails = Archive.getMails();
+    const arrived = mails.filter(mail => !deliveredIds.has(mail.id));
+    if (st.mode === 'arg' && lastArchiveState.mode === 'arg' && !['reset', 'import'].includes(event.type)) {
+      if (st.endingReached && !lastArchiveState.endingReached) showToast('\u25c7 调阅权限已升至 L0 · 窗外', 3, 'cases');
+      else if (st.clearance > lastArchiveState.clearance) showToast('\u25c7 调阅权限已升至 ' + st.clearance, 3, 'cases');
+      else if (arrived.length) showToast('\u2709 收到' + (arrived.length === 1 ? '一封' : arrived.length + ' 封') + '站内信 · 点击查看', 2, 'mail');
+      else if (event.type === 'discover') showToast('\u2726 新档案显影 · ' + Archive.getRecord(event.id).title, 1, 'cases');
+    }
+    deliveredIds = new Set(mails.map(mail => mail.id));
+    lastArchiveState = st;
   }
   toast.addEventListener('mouseenter', () => clearTimeout(toastTimer));
   toast.addEventListener('mouseleave', hideToastLater);
@@ -764,6 +846,9 @@
     const archiveState = Archive.getState();
     const visibleIds = Archive.visibleIds();
     if (scene && scene.applyArchiveState) scene.applyArchiveState({ visibleIds, clearance: archiveState.clearance, endingReached: archiveState.endingReached });
+    syncSnowUI();
+    syncMailUI();
+    syncQuestArticles();
     list('#drawer .dr-item[data-code], #preface [data-code]').forEach(el => {
       el.hidden = Archive.isKnown(el.dataset.code) && !Archive.isVisible(el.dataset.code);
     });
@@ -788,7 +873,7 @@
     });
     list('#preface .pdf-quiet').forEach(el => { el.hidden = !Archive.isVisible('return'); });
     list('#drawer .dr-group:not(.dr-util)').forEach(group => { group.hidden = !group.querySelector('.dr-item:not([hidden])'); });
-    list('.secret-carrier-link, .pd-zero-link').forEach(el => { el.hidden = !Archive.isVisible('unlisted-1081'); });
+    list('.pd-zero-link').forEach(el => { el.hidden = !Archive.isVisible('unlisted-1081'); });
     id('archiveNotice').hidden = archiveState.mode === 'read' || visibleIds.length === 67;
     list('[data-archive-mode]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.archiveMode === archiveState.mode)));
     id('argImport').disabled = id('argReset').disabled = archiveState.mode === 'read';
@@ -803,8 +888,80 @@
   function syncEvidence() {
     const evidence = Archive.getState().evidence;
     discoveredFrags = new Set(evidence.filter(e => e.startsWith('fragment:')).map(e => e.slice(9)));
-    if (scene && scene.setMemoryAwakened) scene.setMemoryAwakened(evidence.includes('memory:awakened'));
+    if (scene && scene.setMemoryAwakened) scene.setMemoryAwakened(Archive.getMode() === 'arg' && evidence.includes('memory:awakened'));
     syncSlipsUI();
+  }
+
+  const evidenceBars = [
+    ['empty', 'ev_cargo_contradiction', '核对矛盾：07:59 满舱 / 08:00 候补未装'],
+    ['electric', 'ev_power_contradiction', '核对记录：KF-2040-118 合规打勾却切停助行器'],
+    ['will', 'ev_109_outlier', '核对实验：1 次原始验收与 108 次复跑对照'],
+    ['morning', 'ev_self_consent', '核对立场：拒绝代办，保留本人确认'],
+    ['port', 'ev_dual_sign', '核对双签：00:59:58.2 与 01:00:00.0 并存记录'],
+    ['beacon', 'ev_shore_lantern', '核对原件：2030 停服传真与 33418 活体岸灯同源'],
+    ['doc-007', 'ev_shore_lantern', '核对原件：2030 停服传真与 33418 活体岸灯同源'],
+    ['doc-012', 'ev_radio_phase_3_2s', '记录相位延迟：+3.2 s 跨层回声', [1]],
+    ['doc-011', 'ev_phase_2056_backfill', '反时性回填：将 40353.03.18（98.7% 同相）核入 2056.04.14 河皋记录', [1]],
+    ['last', 'ev_phase_2056_backfill', '反时性回填：将 40353.03.18（98.7% 同相）核入 2056.04.14 河皋记录'],
+    ['doc-009', 'ev_bowtie_knot_diff', '核对双照：2089 死结与 40353.03.19 活扣差异', [0, 1, 2]]
+  ];
+  let quietWindowUnlatched = false, quietRadioFreq = 1078, loopDeferred = false;
+  function syncSnowUI() {
+    scene.setSnowLevel(Archive.getMode() === 'read' && quietWindowUnlatched ? 5 : Archive.getSnowLevel());
+  }
+  function syncQuestArticles() {
+    const st = Archive.getState();
+    for (const [code, evidence, label, indexes] of evidenceBars) {
+      const page = id(code);
+      const scopes = page.dataset.hasOffsets ? page.querySelectorAll('[data-offset-pane]') : [page];
+      for (const scope of scopes) {
+        const idx = Number(scope.dataset.offsetPane || 0);
+        const allowed = st.mode === 'arg' && Archive.canAccessOffset(code, idx) && (!indexes || indexes.includes(idx));
+        let bar = scope.querySelector('.arg-evidence-bar');
+        if (!allowed && !bar) continue;
+        if (!bar) {
+          bar = document.createElement('div');
+          bar.className = 'arg-evidence-bar';
+          bar.innerHTML = '<small>档案核验</small><button type="button" class="arg-evidence-btn" data-evidence="' +
+            evidence + '">' + escapeHtml(label) + '</button><span class="ev-stamp" aria-live="polite"></span>';
+          const prose = scope.querySelector('.prose');
+          if (prose) prose.after(bar);
+          else scope.append(bar);
+        }
+        bar.hidden = !allowed;
+        const checked = st.evidence.includes(evidence);
+        bar.querySelector('button').disabled = checked;
+        bar.classList.toggle('is-verified', checked);
+        bar.querySelector('.ev-stamp').textContent = checked ? '\u2713 已核入证据墙' : '';
+      }
+    }
+    syncRadioUI();
+    syncFinalWindow();
+  }
+  function syncFinalWindow() {
+    const st = Archive.getState();
+    const quiet = st.mode === 'read';
+    const open = quiet ? quietWindowUnlatched : st.windowUnlatched;
+    const box = id('unlisted-1081').querySelector('.final-window-latch');
+    const latch = box.querySelector('[data-final-latch]');
+    latch.setAttribute('aria-pressed', String(open));
+    latch.querySelector('.latch-label').textContent = open ? '铜搭扣 · 已拨开' : '铜搭扣 · 未上锁';
+    box.classList.toggle('is-unlatched', open);
+    if (current === 'unlisted-1081') body.classList.toggle('is-dawn-unlatched', open);
+    const note = box.querySelector('.latch-dawn-note');
+    note.hidden = !open;
+    if (open) note.textContent = '窗已推开半寸 · 自 2022.07.07 至今第 ' + getElapsedDays().toLocaleString('en-US') + ' 日，风还在吹。';
+    let panel = box.querySelector('.first-letter-loop');
+    if (!panel) {
+      panel = document.createElement('div');
+      panel.className = 'first-letter-loop';
+      box.append(panel);
+    }
+    panel.hidden = quiet || !open || (loopDeferred && !st.loopSent);
+    panel.innerHTML = panel.hidden ? '' : st.loopSent ? '<p>已寄回 2022 入口 · 窗外正在下雪</p>' :
+      '<small>公元 40353.03.30 · 原信</small><p>“窗扣不用拧紧。留一点缝就好。”</p>' +
+      '<div class="desk-actions"><button type="button" class="desk-action" data-loop-action="send">送回入口，完成闭环</button>' +
+      '<button type="button" class="desk-action" data-loop-action="later">稍后再寄</button></div>';
   }
 
   function syncRevisitNotes(scope = document) {
@@ -816,9 +973,19 @@
   }
 
   function onArchiveChange(event) {
-    if (event.type === 'evidence') { syncEvidence(); return; }
-    if (event.type === 'offset' || event.type === 'pending') return;
+    const levelChanged = Archive.getState().clearance !== lastArchiveState.clearance;
+    notifyArchiveProgress(event);
     if (event.type === 'read') { syncReadMarks(); return; }
+    if (event.type === 'offset') return;
+    if (['mail', 'hint', 'pending'].includes(event.type)) { syncMailUI(); return; }
+    if (['radio', 'proxy'].includes(event.type)) { syncRadioUI(); return; }
+    if (event.type === 'evidence' && !levelChanged) {
+      syncEvidence();
+      syncMailUI();
+      syncQuestArticles();
+      return;
+    }
+    if (event.type === 'evidence') syncEvidence();
     const replaced = ['mode', 'reset', 'import', 'storage'].includes(event.type);
     if (replaced) {
       offsetSwapToken++;
@@ -829,6 +996,10 @@
       Object.assign(state, positions[previousArchiveMode]);
       if (event.type === 'mode' && previousArchiveMode === 'arg') flushPendingToyCloud();
       visitedDoc002Off1 = false;
+      quietWindowUnlatched = false;
+      quietRadioFreq = 1078;
+      loopDeferred = false;
+      if (Archive.getMode() === 'read') { toast.hidden = true; toastPriority = 0; }
       list('.unreliable-mut').forEach(el => { el.textContent = el.dataset.orig; });
       list('[data-manual-open]').forEach(el => { delete el.dataset.manualOpen; });
       syncEvidence();
@@ -838,9 +1009,8 @@
       if (clue) clue.remove();
     }
     syncArchiveUI();
-    if (event.type === 'discover') {
+    if (event.type === 'discover' || event.type === 'climax') {
       if (scene && scene.igniteNode) scene.igniteNode(event.id);
-      showToast('\u2726 新档案显影 · ' + Archive.getRecord(event.id).title);
     }
     if (replaced && current) {
       const page = id(current);
@@ -916,7 +1086,7 @@
     if (result.captured) {
       el.innerHTML = '\u2726 新档案显影 · <a href="#' + result.captured.id + '">' + escapeHtml(result.captured.title) + '</a>';
     } else if (result.restricted) {
-      el.textContent = '〔检出 1 条受限记录 · 需 ' + result.restricted.neededLevel + ' 权限〕';
+      el.textContent = '〔检出 1 条受限记录 · ' + (result.restricted.hint || '需 ' + result.restricted.neededLevel + ' 权限') + '〕';
     } else {
       el.textContent = '';
     }
@@ -1291,6 +1461,9 @@
 
       if (isHiddenSlice) Archive.recordOffset(page.id, safe);
       if (page.id === 'doc-001' && safe === 2) awakenMemory();
+      if (page.id === 'doc-004' && safe === 7) Archive.recordEvidence('ev_dual_sign');
+      if (page.id === 'doc-009' && safe === 2) Archive.recordEvidence('ev_bowtie_knot_diff');
+      syncQuestArticles();
 
       // Unreliable document silent text mutation (#doc-002 Off 1 -> Off 0)
       if (page.id === 'doc-002') {
@@ -1490,6 +1663,7 @@
     const prevMode = currentMode;
     current = pageId;
     currentMode = nextMode;
+    if (current === 'unlisted-1081' && previous !== current) loopDeferred = false;
     const page = id(current);
     const prevPage = previous ? id(previous) : null;
     const allowMotion = !!animateEnter && !!previous && previous !== current && !(scene && scene.paused());
@@ -1595,6 +1769,7 @@
     if (current === 'catalog') runSearch();
 
     if (isWork) {
+      syncQuestArticles();
       syncRevisitNotes(page);
       if (page.querySelector('[data-revisit-after]:not([hidden])')) recordFragment('1');
       if (page.id === 'unlisted-1081') syncFragmentVeils(page);
@@ -1961,33 +2136,67 @@
       return;
     }
 
-    // Drawer & margin slips paper desk
+    // Drawer & correspondence desk
     if (e.target.closest('#drawerBtn')) { toggleDrawer(drawer.hidden); return; }
     if (e.target.closest('[data-close-drawer]')) { toggleDrawer(false); return; }
-    if (e.target.closest('#slipsBtn')) { toggleSlips(paperDesk ? paperDesk.hidden : false); return; }
+    if (e.target.closest('#mailBtn')) { toggleSlips(paperDesk.hidden); return; }
+    if (e.target.closest('#clearanceBadge')) { toggleSlips(true, 'cases'); return; }
     if (e.target.closest('[data-close-slips]')) { toggleSlips(false); return; }
+    if (e.target.closest('#argToast')) {
+      const tab = toast.dataset.deskTab;
+      toast.hidden = true;
+      toastPriority = 0;
+      if (tab) toggleSlips(true, tab);
+      return;
+    }
+    const tabBtn = e.target.closest('[data-desk-tab]');
+    if (tabBtn) { selectDeskTab(tabBtn.dataset.deskTab); return; }
+    const mailEntry = e.target.closest('[data-mail-id]');
+    if (mailEntry) { selectMail(mailEntry.dataset.mailId); return; }
+    if (e.target.closest('[data-mail-back]')) { selectMail(''); return; }
+    const deskSearch = e.target.closest('[data-desk-search]');
+    if (deskSearch) {
+      wsInput.value = deskSearch.dataset.deskSearch;
+      toggleWorldSearch(true, true);
+      return;
+    }
+    const hintBtn = e.target.closest('[data-hint-case]');
+    if (hintBtn) { Archive.advanceHint(hintBtn.dataset.hintCase); return; }
+    const evidenceBtn = e.target.closest('.arg-evidence-btn');
+    if (evidenceBtn) {
+      const page = evidenceBtn.closest('section.work');
+      const pane = evidenceBtn.closest('[data-offset-pane]');
+      if (Archive.canAccessOffset(page.id, pane ? Number(pane.dataset.offsetPane) : 0))
+        Archive.recordEvidence(evidenceBtn.dataset.evidence);
+      return;
+    }
+    const climaxBtn = e.target.closest('[data-climax-action]');
+    if (climaxBtn) {
+      const action = climaxBtn.dataset.climaxAction;
+      if (action === 'proxy') Archive.tryProxyConfirm();
+      else if (action === 'withdraw') Archive.withdrawProxyConfirm();
+      else if (action === 'reserve' && Archive.completeClimax()) { recordClue('c5'); recordFragment('5'); }
+      return;
+    }
+    const loopBtn = e.target.closest('[data-loop-action]');
+    if (loopBtn) {
+      if (loopBtn.dataset.loopAction === 'send') Archive.sendFirstLetterBack();
+      else { loopDeferred = true; syncFinalWindow(); }
+      return;
+    }
 
     // Final window copper latch (#unlisted-1081)
     const finalLatch = e.target.closest('[data-final-latch]');
     if (finalLatch) {
-      const box = finalLatch.closest('.final-window-latch');
-      const open = finalLatch.getAttribute('aria-pressed') !== 'true';
-      finalLatch.setAttribute('aria-pressed', String(open));
-      if (box) box.classList.toggle('is-unlatched', open);
-      body.classList.toggle('is-dawn-unlatched', open);
-      const lbl = finalLatch.querySelector('.latch-label');
-      if (lbl) lbl.textContent = open ? '铜搭扣 · 已拨开' : '铜搭扣 · 未上锁';
-      const note = box && box.querySelector('.latch-dawn-note');
-      if (note) {
-        if (open) {
-          note.textContent = '窗已推开半寸 · 自 2022.07.07 至今第 ' + getElapsedDays().toLocaleString('en-US') + ' 日，风还在吹。';
-          note.hidden = false;
-          awakenMemory();
-          if (scene && scene.triggerDawnChord) scene.triggerDawnChord();
-        } else {
-          note.hidden = true;
-        }
+      const quiet = Archive.getMode() === 'read';
+      if (quiet) quietWindowUnlatched = !quietWindowUnlatched;
+      else { loopDeferred = false; Archive.unlatchFinalWindow(); }
+      if (quiet ? quietWindowUnlatched : Archive.getState().windowUnlatched) {
+        awakenMemory();
+        if (scene && scene.triggerDawnChord) scene.triggerDawnChord();
       }
+      syncSnowUI();
+      syncFinalWindow();
       return;
     }
 
@@ -2019,7 +2228,7 @@
       box.dataset.open = String(open);
       latchBtn.setAttribute('aria-pressed', String(open));
       latchBtn.textContent = open ? '合上这扇窗' : '推开这扇窗';
-      if (open) recordFragment('1');
+      if (open) { Archive.recordEvidence('window:opened'); recordFragment('1'); }
       return;
     }
     const lanternBtn = e.target.closest('.lantern-toggle');
@@ -2029,11 +2238,13 @@
       const alt = box.dataset.lanterns === 'waiting';
       box.dataset.lanterns = alt ? 'checked' : 'waiting';
       if (note) note.textContent = alt ? '十点零五分，两盏灯还挂在岸上。自动发船已停用，等本人亲手解缆。' : '报表显示停服。岸上两盏灯仍亮着。';
+      if (lanternBtn.closest('#play') && Archive.isVisible('beacon')) Archive.recordEvidence('ev_shore_lantern');
       return;
     }
     const aidoBtn = e.target.closest('.aido-try-btn');
     if (aidoBtn) {
       const box = aidoBtn.closest('.aido-widget');
+      if (aidoBtn.closest('#doc-006')) Archive.recordEvidence('ev_self_consent');
       const reply = box.querySelector('.aido-reply');
       if (box.dataset.aidoMode === 'raw') {
         const num = box.querySelector('.aido-counters b');
@@ -2082,6 +2293,7 @@
       const cid = clueEl.dataset.clue || (clueEl.classList.contains('dm-outlier') ? 'c2' : 'clue');
       recordClue(cid);
       if (clueEl.classList.contains('dm-outlier')) {
+        if (clueEl.closest('#doc-002')) Archive.recordEvidence('ev_109_outlier');
         recordFragment('2');
         const box = clueEl.closest('section.article') || document;
         const note = box.querySelector('.dm-secret-note');
@@ -2110,11 +2322,6 @@
         });
         const ro = grp.querySelector('[data-band-readout]');
         if (ro && (bandBtn.dataset.bandNote || val)) ro.textContent = bandBtn.dataset.bandNote || val;
-      }
-      if (val === '1081.4' || bandBtn.dataset.unlockSecret) {
-        recordClue('c5');
-        recordFragment('5');
-        unlockSecret();
       }
       return;
     }
@@ -2482,11 +2689,11 @@
 
   // Analog shortwave vernier radio tuner (#doc-012)
   let lastRadioCueAt = 0;
-  function applyRadioFreq(box, rawFreq, emitAudio) {
-    if (!box) return;
-    const freq = Math.round(clamp(rawFreq, 1076.0, 1083.0) * 10) / 10;
+  function renderRadioFreq(box, freq, emitAudio) {
     const prevLocked = box.classList.contains('is-locked');
     const isLocked = Math.abs(freq - 1081.4) <= 0.15;
+    const st = Archive.getState();
+    const quiet = st.mode === 'read';
     box.dataset.freq = freq.toFixed(1);
     box.classList.toggle('is-locked', isLocked);
 
@@ -2513,6 +2720,7 @@
     // Highlight matching registered preset chips
     box.querySelectorAll('[data-band]').forEach(btn => {
       const bf = parseFloat(btn.dataset.band || '');
+      if (bf === 1081) btn.hidden = !Archive.canAccessOffset('doc-012', 1);
       const active = isFinite(bf) && Math.abs(freq - bf) <= 0.05;
       btn.classList.toggle('is-active', active);
       btn.setAttribute('aria-pressed', String(active));
@@ -2520,8 +2728,10 @@
 
     const whisper = box.querySelector('[data-radio-whisper], .radio-whisper');
     if (whisper) {
-      if (isLocked) {
+      if (isLocked && (quiet || st.endingReached)) {
         whisper.textContent = freq.toFixed(1) + ' kHz · “喂——听得见吗？听得见我就把窗开着了，不锁。”';
+      } else if (isLocked) {
+        whisper.textContent = freq.toFixed(1) + ' kHz · 落雪底噪。';
       } else if (Math.abs(freq - 1081.4) <= 0.32) {
         whisper.textContent = freq.toFixed(1) + ' kHz · 沙沙声渐轻，底噪里似乎有人吸了口气……';
       } else if (Math.abs(freq - 1078.0) <= 0.15) {
@@ -2533,7 +2743,7 @@
       }
     }
 
-    if (scene && scene.setRadioTune) {
+    if (current === 'doc-012' && !box.closest('[data-offset-pane]').hidden && scene && scene.setRadioTune) {
       scene.setRadioTune(freq, isLocked);
     }
     if (emitAudio && scene && scene.radioCue) {
@@ -2544,11 +2754,32 @@
       }
     }
 
-    if (isLocked) {
-      recordClue('c5');
-      recordFragment('5');
-      unlockSecret();
+    const panel = box.querySelector('.radio-climax-panel');
+    panel.hidden = quiet || (!isLocked && !st.endingReached);
+    if (panel.hidden) panel.innerHTML = '';
+    else if (st.endingReached) {
+      panel.innerHTML = '<p>L0 · 窗外 · 双端应答已留位</p><a class="desk-action" href="#unlisted-1081">翻阅《零号底稿：两场真雪》→</a>';
+    } else if (Archive.canOpenClimax()) {
+      panel.innerHTML = '<h3>《双端应答记录》</h3><p>第一端：已收到<br>第二端：等待本人确认<br>当前调阅权限：L4</p>' +
+        (st.proxyTried ? '<p>记录已经补齐。但这一行没有她的字迹。</p>' +
+          '<button type="button" class="desk-action" data-climax-action="withdraw">撤回代办</button>' :
+          '<button type="button" class="desk-action" data-climax-action="proxy">代为完成确认</button>') +
+        ' <button type="button" class="desk-action" data-climax-action="reserve">保留应答位置</button>';
+    } else {
+      panel.innerHTML = '<p>1081.4 kHz 检测到微弱落雪底噪，双端应答尚未就绪。</p><ul>' +
+        Archive.getClimaxMissing().map(item => '<li>' + escapeHtml(item) + '</li>').join('') + '</ul>';
     }
+  }
+  function syncRadioUI() {
+    const st = Archive.getState();
+    const freq = st.mode === 'read' ? quietRadioFreq : st.radioFreq;
+    list('#doc-012 .artifact-radio').forEach(box => renderRadioFreq(box, freq, false));
+  }
+  function applyRadioFreq(box, rawFreq, emitAudio) {
+    const freq = Math.round(clamp(rawFreq, 1076.0, 1083.0) * 10) / 10;
+    renderRadioFreq(box, freq, emitAudio);
+    if (Archive.getMode() === 'read') quietRadioFreq = freq;
+    else Archive.setRadioFreq(freq);
   }
 
   document.addEventListener('input', e => {
@@ -2560,8 +2791,9 @@
 
   // Scoped non-passive wheel strictly on .artifact-radio (never blocks global page scroll!)
   const radioWheelAccum = new WeakMap();
-  list('.artifact-radio').forEach(box => {
-    box.addEventListener('wheel', e => {
+  id('doc-012').addEventListener('wheel', e => {
+      const box = e.target.closest('.artifact-radio');
+      if (!box) return;
       if (e.ctrlKey || e.metaKey || Math.abs(e.deltaY) < 4) return;
       const cur = parseFloat(box.dataset.freq || '1078.0');
       // Release wheel cleanly at min/max bounds so normal scrolling never traps
@@ -2580,16 +2812,7 @@
         e.preventDefault();
         applyRadioFreq(box, next, true);
       }
-    }, { passive: false });
-  });
-
-  // Sync initial magic-eye state ONLY on active radio pane (don't let hidden pane clobber audio state!)
-  const initRadioPage = id('doc-012');
-  const activeRadioBox = initRadioPage && (initRadioPage.querySelector('[data-offset-pane]:not([hidden]) .artifact-radio') || initRadioPage.querySelector('.artifact-radio'));
-  if (activeRadioBox) {
-    const initF = parseFloat(activeRadioBox.dataset.freq || '1078.0');
-    if (isFinite(initF)) applyRadioFreq(activeRadioBox, initF, false);
-  }
+  }, { passive: false });
 
   // Tab-blur meta-narrative title whisper (director/writer voice)
   let savedTitle = document.title;
@@ -2629,6 +2852,15 @@
   syncEvidence();
   syncArchiveUI();
   syncSlipsUI();
+  if (Archive.getMode() === 'arg' && !Archive.getState().welcomeSeen) {
+    setTimeout(() => {
+      if (Archive.getMode() === 'arg' && !Archive.getState().welcomeSeen &&
+          Archive.getMails().some(mail => mail.id === 'mail-welcome' && !mail.read)) {
+        showToast('\u2709 收到一封站内信 · 点击查看', 2, 'mail');
+        Archive.markWelcomeSeen();
+      }
+    }, 1200);
+  }
   initPhaseThread();
   initToyBridge();
   initLiveEphemeris();

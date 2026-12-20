@@ -3,6 +3,7 @@
   'use strict';
   const payload = id => JSON.parse(document.getElementById(id).textContent);
   const config = payload('argdata');
+  const mailData = payload('maildata');
   const works = config.works;
   const ids = Object.keys(works);
   const initial = ids.filter(id => works[id].initial);
@@ -45,10 +46,20 @@
   const unique = values => Array.from(new Set(values));
   const knownIds = values => unique(values.filter(id => typeof id === 'string' && Object.hasOwn(works, id)));
   const fresh = () => ({
-    version: 2, mode: 'arg', clearance: 'L1', endingReached: false,
+    version: 2, mode: 'arg', endingReached: false,
     discovered: initial.slice(), read: [], evidence: [], offsets: {},
-    pendingQueries: [], recentDiscovered: []
+    pendingQueries: [], recentDiscovered: [], mailRead: [], hintLevels: {},
+    radioFreq: 1078, proxyTried: false, windowUnlatched: false, loopSent: false, welcomeSeen: false
   });
+  let clearanceFloor = 'L1';
+  function computeClearance(value) {
+    const ev = new Set(value.evidence);
+    const hasL2 = ev.has('ev_cargo_contradiction') || ev.has('ev_power_contradiction');
+    const hasL3 = hasL2 && ev.has('ev_109_outlier') && ev.has('ev_self_consent');
+    const hasL4 = hasL3 && (ev.has('ev_dual_sign') || ev.has('ev_shore_lantern'));
+    const level = hasL4 ? 'L4' : hasL3 ? 'L3' : hasL2 ? 'L2' : 'L1';
+    return rank[clearanceFloor] > rank[level] ? clearanceFloor : level;
+  }
   function normalize(raw) {
     let query = String(raw || '').normalize('NFKC').toLowerCase().trim().replace(/\s+/g, ' ');
     for (const [from, to] of Object.entries(config.synonyms)) query = query.split(from).join(to);
@@ -63,7 +74,7 @@
   }
   function validate(value) {
     if (!value || value.version !== 2 || !['arg', 'read'].includes(value.mode) ||
-        !Object.hasOwn(rank, value.clearance) || typeof value.endingReached !== 'boolean')
+        typeof value.endingReached !== 'boolean')
       throw new TypeError('观测记录格式无效');
     for (const key of ['discovered', 'read', 'recentDiscovered']) {
       if (!Array.isArray(value[key]) || value[key].some(id => typeof id !== 'string' || !Object.hasOwn(works, id)))
@@ -85,11 +96,22 @@
           !Number.isFinite(item.ts)) throw new TypeError('待检索记录无效');
       pending.set(codeKey(item.query), { query: item.query, neededLevel: item.neededLevel, ts: item.ts });
     }
-    const discovered = unique([...initial, ...value.discovered]);
-    return { version: 2, mode: value.mode, clearance: value.clearance, endingReached: value.endingReached,
+    const defaults = fresh();
+    const { mailRead, hintLevels, radioFreq, proxyTried, windowUnlatched, loopSent, welcomeSeen } = { ...defaults, ...value };
+    if (!Array.isArray(mailRead) || mailRead.some(id => !mailData.mails.some(mail => mail.id === id)) ||
+        !hintLevels || Array.isArray(hintLevels) || typeof hintLevels !== 'object' ||
+        Object.entries(hintLevels).some(([id, level]) => !mailData.cases.some(c => c.id === id) ||
+          !Number.isInteger(level) || level < 0 || level > 4) ||
+        !Number.isFinite(radioFreq) || radioFreq < 1076 || radioFreq > 1083 ||
+        [proxyTried, windowUnlatched, loopSent, welcomeSeen].some(flag => typeof flag !== 'boolean'))
+      throw new TypeError('站内信观测记录格式无效');
+    const discovered = unique([...initial, ...value.discovered, ...(value.endingReached ? ['unlisted-1081'] : [])]);
+    return { version: 2, mode: value.mode, endingReached: value.endingReached,
       discovered, read: unique(value.read),
-      evidence: unique(value.evidence), offsets, pendingQueries: [...pending.values()],
-      recentDiscovered: unique(value.recentDiscovered).filter(id => discovered.includes(id)) };
+      evidence: unique(value.evidence), offsets, pendingQueries: [...pending.values()].filter(item =>
+        !discovered.some(id => works[id].discover && matches(normalize(item.query), works[id].discover))),
+      recentDiscovered: unique(value.recentDiscovered).filter(id => discovered.includes(id)),
+      mailRead: unique(mailRead), hintLevels, radioFreq, proxyTried, windowUnlatched, loopSent, welcomeSeen };
   }
   function validatedSave(saved = savedJson(saveKey, null)) {
     if (!saved) return null;
@@ -103,8 +125,13 @@
   function mergeStates(previous, next) {
     const offsets = { ...previous.offsets };
     for (const [id, indexes] of Object.entries(next.offsets)) offsets[id] = unique([...(offsets[id] || []), ...indexes]);
-    return validate({ ...next, clearance: rank[next.clearance] > rank[previous.clearance] ? next.clearance : previous.clearance,
+    const hintLevels = { ...previous.hintLevels };
+    for (const [id, level] of Object.entries(next.hintLevels)) hintLevels[id] = Math.max(hintLevels[id] || 0, level);
+    return validate({ ...next,
       endingReached: next.endingReached || previous.endingReached, offsets,
+      mailRead: [...previous.mailRead, ...next.mailRead], hintLevels,
+      windowUnlatched: previous.windowUnlatched || next.windowUnlatched,
+      loopSent: previous.loopSent || next.loopSent, welcomeSeen: previous.welcomeSeen || next.welcomeSeen,
       discovered: [...previous.discovered, ...next.discovered], read: [...previous.read, ...next.read],
       evidence: [...previous.evidence, ...next.evidence], pendingQueries: [...previous.pendingQueries, ...next.pendingQueries],
       recentDiscovered: [...next.recentDiscovered, ...previous.recentDiscovered] });
@@ -171,7 +198,7 @@
       syncQuietRead(savedQuietRead());
     }
   });
-  if (!restored) store(saveKey, JSON.stringify(state));
+  if (!restored && mode === 'arg') store(saveKey, JSON.stringify(state));
   const records = new Map(payload('searchdata').map(rec => [rec.id, rec]));
   const vault = payload('vaultdata');
   function decode(encoded) {
@@ -185,7 +212,7 @@
     const levels = works[id].offset_levels;
     if (!levels) return idx === 0;
     if (!Object.hasOwn(levels, idx)) return false;
-    return mode === 'read' || rank[state.clearance] >= rank[levels[idx]];
+    return mode === 'read' || rank[computeClearance(state)] >= rank[levels[idx]];
   }
   function getRecord(id) {
     if (!isVisible(id)) return null;
@@ -199,12 +226,11 @@
     }
     return result;
   }
-  function discoverWork(id, specialFinalUnlock = false, query) {
+  function discoverWork(id) {
     if (!prepareArgWrite() || !Object.hasOwn(works, id) || discovered.has(id)) return false;
     const level = works[id].level;
-    if (level === 'L0' ? !state.endingReached && !specialFinalUnlock : rank[level] > rank[state.clearance]) return false;
-    if (level === 'L0') state.endingReached = true;
-    if (query !== undefined) state.pendingQueries = state.pendingQueries.filter(item => codeKey(item.query) !== codeKey(query));
+    if (level === 'L0' ? !state.endingReached : rank[level] > rank[computeClearance(state)]) return false;
+    state.pendingQueries = state.pendingQueries.filter(item => !matches(normalize(item.query), works[id].discover));
     discovered.add(id);
     state.discovered.push(id);
     state.recentDiscovered.unshift(id);
@@ -233,15 +259,14 @@
     let captured = null, restricted = null;
     if (commit && query.length >= 2 && !stops.has(query) && prepareArgWrite()) {
       const matchesHidden = ids.filter(id => !discovered.has(id) && matches(query, works[id].discover));
-      const specialFinalUnlock = ['1081.4', '1081.4khz'].includes(codeKey(query));
       const target = matchesHidden.find(id => works[id].level === 'L0'
-        ? state.endingReached || specialFinalUnlock : rank[works[id].level] <= rank[state.clearance]);
+        ? state.endingReached : rank[works[id].level] <= rank[computeClearance(state)]);
       if (target) {
-        if (discoverWork(target, specialFinalUnlock, query)) captured = getRecord(target);
+        if (discoverWork(target)) captured = getRecord(target);
       } else if (matchesHidden.length) {
         const neededLevel = matchesHidden.map(id => works[id].level)
           .sort((a, b) => (rank[a] || 5) - (rank[b] || 5))[0];
-        restricted = { neededLevel, query };
+        restricted = { neededLevel, query, ...(neededLevel === 'L0' ? { hint: '需完成 L4 终局应答后显影' } : {}) };
         addPendingQuery(query, neededLevel);
       }
     }
@@ -255,13 +280,109 @@
     if (captured && !hits.some(rec => rec.id === captured.id)) hits.unshift(captured);
     return { hits, captured, restricted };
   }
+  function getClimaxMissing() {
+    const missing = [];
+    if (computeClearance(state) !== 'L4') missing.push('L4 · 调阅权限');
+    for (const item of mailData.cases[3].items) {
+      if (!state.evidence.includes(item.id)) missing.push(item.label);
+    }
+    return missing;
+  }
+  function canOpenClimax() {
+    return mode === 'arg' && getClimaxMissing().length === 0;
+  }
+  function getMails() {
+    if (mode === 'read') return [];
+    const level = computeClearance(state);
+    const triggers = {
+      welcome: true,
+      firstSnow: state.evidence.includes('window:opened') || state.discovered.length > initial.length || rank[level] >= 4,
+      outlier: state.evidence.includes('ev_109_outlier'),
+      offset: discovered.has('doc-004'),
+      ready: canOpenClimax(),
+      ending: state.endingReached,
+      loop: state.loopSent
+    };
+    return mailData.mails.filter(mail => mail.trigger === 'clearance' ? rank[level] >= rank[mail.level] : triggers[mail.trigger])
+      .map(mail => ({
+        ...mail,
+        date: mail.id === 'mail-first-snow' && state.windowUnlatched ? '公元 40353.03.30' : mail.date,
+        read: state.mailRead.includes(mail.id)
+      }));
+  }
+  function getCases() {
+    if (mode === 'read') return [];
+    const level = computeClearance(state);
+    return mailData.cases.map(c => {
+      const items = c.items.map(item => ({ ...item, checked: state.evidence.includes(item.id) }));
+      const verified = c.rule === 'any' ? items.some(item => item.checked) : items.every(item => item.checked);
+      return { ...c, items, available: rank[level] >= rank[c.from], verified,
+        complete: c.to === 'L0' ? state.endingReached : rank[level] >= rank[c.to], hintLevel: state.hintLevels[c.id] || 0 };
+    });
+  }
   window.EetoArchive = {
-    getState: () => JSON.parse(JSON.stringify({ ...state, mode })),
+    getState: () => JSON.parse(JSON.stringify({ ...state, mode, clearance: computeClearance(state) })),
     getMode: () => mode,
     visibleIds: () => ids.filter(isVisible),
     isKnown: id => Object.hasOwn(works, id),
     getMeta: id => works[id],
     getRecord, isVisible, canAccessOffset, discoverWork, recordEvidence, recordOffset, addPendingQuery, search,
+    getMails, getCases, canOpenClimax, getClimaxMissing,
+    getUnreadCount: () => getMails().filter(mail => !mail.read).length,
+    markMailRead(id) {
+      if (!prepareArgWrite() || !getMails().some(mail => mail.id === id && !mail.read)) return;
+      state.mailRead.push(id);
+      if (id === 'mail-welcome') state.welcomeSeen = true;
+      persist('mail');
+    },
+    markWelcomeSeen() {
+      if (!prepareArgWrite() || state.welcomeSeen) return;
+      state.welcomeSeen = true;
+      persist('mail');
+    },
+    advanceHint(caseId) {
+      if (!prepareArgWrite()) return;
+      const c = getCases().find(c => c.id === caseId);
+      if (!c || !c.available || c.hintLevel === 4) return;
+      state.hintLevels[caseId] = c.hintLevel + 1;
+      persist('hint', caseId);
+    },
+    setRadioFreq(freq) {
+      if (!prepareArgWrite() || !Number.isFinite(freq) || freq < 1076 || freq > 1083 || state.radioFreq === freq) return;
+      state.radioFreq = freq;
+      persist('radio');
+    },
+    tryProxyConfirm() {
+      if (!prepareArgWrite() || !canOpenClimax() || state.endingReached || state.proxyTried) return;
+      state.proxyTried = true;
+      persist('proxy');
+    },
+    withdrawProxyConfirm() {
+      if (!prepareArgWrite() || !state.proxyTried) return;
+      state.proxyTried = false;
+      persist('proxy');
+    },
+    completeClimax() {
+      if (!prepareArgWrite() || !canOpenClimax() || state.endingReached) return false;
+      state.endingReached = true;
+      discovered.add('unlisted-1081');
+      state.discovered.push('unlisted-1081');
+      state.recentDiscovered.unshift('unlisted-1081');
+      state.pendingQueries = state.pendingQueries.filter(item => item.neededLevel !== 'L0');
+      persist('climax', 'unlisted-1081');
+      return true;
+    },
+    unlatchFinalWindow() {
+      if (!prepareArgWrite() || !state.endingReached || state.windowUnlatched) return;
+      state.windowUnlatched = true;
+      persist('window');
+    },
+    sendFirstLetterBack() {
+      if (!prepareArgWrite() || !state.windowUnlatched || state.loopSent) return;
+      state.loopSent = true;
+      persist('loop');
+    },
+    getSnowLevel: () => mode === 'read' ? 0 : state.endingReached || state.windowUnlatched ? 5 : rank[computeClearance(state)],
     getRead: () => (mode === 'read' ? quietRead : state.read).slice(),
     recordRead(id) {
       if (mode === 'read') syncQuietRead(unique([...quietRead, ...savedQuietRead()]));
@@ -293,9 +414,9 @@
       persist('mode');
     },
     setClearance(level) {
-      if (!prepareArgWrite() || !Object.hasOwn(rank, level) || rank[level] <= rank[state.clearance]) return;
-      state.clearance = level;
-      persist('clearance');
+      if (!prepareArgWrite() || !Object.hasOwn(rank, level) || rank[level] <= rank[computeClearance(state)]) return;
+      clearanceFloor = level;
+      notify('clearance');
     },
     exportSave: () => JSON.stringify(state, null, 2),
     importSave(jsonStr, { merge = false } = {}) {
@@ -306,12 +427,14 @@
         next = mergeStates(state, next);
       }
       state = { ...next, mode };
+      if (!merge) clearanceFloor = 'L1';
       discovered = new Set(state.discovered);
       persist('import');
       return true;
     },
     resetArgSave() {
       if (mode !== 'arg') return;
+      clearanceFloor = 'L1';
       state = fresh();
       discovered = new Set(state.discovered);
       persist('reset');

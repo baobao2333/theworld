@@ -50,6 +50,8 @@ window.Aido = (function () {
   let atlasExitFade = 0;
   let resizeRaf = 0;
   let memAwakened = false;
+  let snowLevel = 0;
+  const snowCounts = [0, 12, 24, 40, 64, 96];
 
   // 4D Camera state & targets
   let camX = 0, camY = 0, camZ = 0, tau = 0.06;
@@ -1261,9 +1263,10 @@ window.Aido = (function () {
       if ('inert' in heroOverlayEl) heroOverlayEl.inert = lockInert;
     }
     if (hudEl) {
-      hudEl.style.opacity = o;
-      hudEl.style.transform = `translate3d(0,${(-ty * 0.6).toFixed(1)}px,0)`;
-      if ('inert' in hudEl) hudEl.inert = lockInert;
+      const inboxAvailable = !el('mailBtn').hidden;
+      hudEl.style.opacity = inboxAvailable ? '1' : o;
+      hudEl.style.transform = inboxAvailable ? '' : `translate3d(0,${(-ty * 0.6).toFixed(1)}px,0)`;
+      if ('inert' in hudEl) hudEl.inert = !inboxAvailable && lockInert;
     }
     if (phaseThreadEl) {
       phaseThreadEl.style.opacity = o;
@@ -1340,6 +1343,21 @@ window.Aido = (function () {
     }
     ctx.globalAlpha = 1;
     updateAtlasDOM([], 0, 0, false);
+  }
+
+  function paintSnow(sanctuary) {
+    if (!snowLevel || prologueActive) return;
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.fillStyle = lightMode ? '#9ea9be' : '#e9edf7';
+    ctx.globalAlpha = 0.28 + snowLevel * 0.045;
+    for (let i = 0; i < snowCounts[snowLevel]; i++) {
+      const x = w * ((i * 0.61803398875 + 0.024 * Math.sin(i + t * 0.24)) % 1 + 1) % w;
+      const y = h * ((i * 0.38196601125 + t * (0.012 + (i % 5) * 0.003)) % 1);
+      if (sanctuary.active && pointInEllipse(x, y, sanctuary, 20)) continue;
+      const size = 0.8 + (i % 3) * 0.5;
+      ctx.fillRect(x, y, size, size);
+    }
+    ctx.globalAlpha = 1;
   }
 
   // Main Atlas Paint Pass
@@ -1808,6 +1826,7 @@ window.Aido = (function () {
 
     ctx.globalAlpha = 1;
 
+    paintSnow(sanctuary);
     // 12. Update echo backdrop, strict collision-free labels & decoupled #nodeWhisper
     if (pOn) {
       applyPrologueChrome(uiReveal);
@@ -2755,6 +2774,14 @@ window.Aido = (function () {
       NEBULA_PORTAL.deck = memAwakened ? '窗栓是从里面拨开的 · 风还在吹' : '轻点星云 · 推入核心封存档';
       whisperLastKey = '';
       if (mode === 'atlas') wake();
+    },
+    setSnowLevel(level) {
+      const next = Math.round(clamp(level, 0, 5));
+      if (next === snowLevel) return;
+      snowLevel = next;
+      document.body.style.setProperty('--snow-level', next >= 2 ? String((next - 1) * 0.095) : '0');
+      document.body.dataset.snow = next >= 2 ? 'on' : 'off';
+      if (mode === 'atlas') { paint(); wake(); }
     },
     nudgeCamera(dx, dy) {
       markGesture();

@@ -42,7 +42,8 @@
     </button>
     <button type="button" id="set" aria-controls="prefs" aria-expanded="false" title="阅读字境" aria-label="阅读字境">字境</button>
     <button type="button" id="drawerBtn" aria-controls="drawer" aria-expanded="false" title="全书星目" aria-label="打开全书星目">星目</button>
-    <button type="button" id="slipsBtn" class="slips-sigil" hidden aria-controls="paperDesk" aria-expanded="false" aria-label="书页间拾到的旧纸条" title="夹页旧纸条"><i></i><i></i><i></i><i></i><i></i></button>
+    <button type="button" id="mailBtn" aria-controls="mailDesk" aria-expanded="false">信箱 <span id="mailBadge" hidden></span></button>
+    <button type="button" id="clearanceBadge" aria-controls="mailDesk" aria-expanded="false" title="查看证据墙">L1 · 20/67</button>
     <button type="button" id="menu" aria-controls="toc" aria-expanded="false" aria-label="打开全站索引"><i></i><i></i></button>
   </div>
   <div id="prefs" hidden>
@@ -110,16 +111,28 @@
   </div>
 </aside>
 
-<aside id="paperDesk" hidden aria-label="夹页旧纸条">
+<aside id="paperDesk" hidden aria-label="站内信与证据墙">
   <div class="pd-backdrop" data-close-slips></div>
-  <div class="pd-sheet" role="dialog" aria-modal="true" aria-label="夹页旧纸条">
+  <div id="mailDesk" class="pd-sheet" hidden role="dialog" aria-modal="true" aria-label="站内信与证据墙">
     <div class="pd-head">
-      <span class="pd-title">夹页旧纸条</span>
-      <button type="button" class="pd-close" data-close-slips aria-label="收起纸条">×</button>
+      <span class="pd-title">调阅信箱</span>
+      <button type="button" class="pd-close" data-close-slips aria-label="收起信箱">×</button>
     </div>
-    <div id="slipsList" class="pd-list"></div>
-    <div class="pd-foot">
-      <a class="pd-zero-link" href="#unlisted-1081">翻至第 00 页 ·《零号底稿》→</a>
+    <div class="desk-tabs" role="group" aria-label="信箱分栏">
+      <button type="button" data-desk-tab="mail" aria-pressed="true">站内信</button>
+      <button type="button" data-desk-tab="cases" aria-pressed="false">证据墙</button>
+      <button type="button" data-desk-tab="slips" aria-pressed="false">夹页旧纸条</button>
+    </div>
+    <div id="inboxPane" class="inbox-pane" data-desk-pane="mail">
+      <div id="mailList" class="mail-list" aria-label="来信列表"></div>
+      <div id="mailDetail" class="mail-detail"></div>
+    </div>
+    <div id="evidenceWall" data-desk-pane="cases" hidden></div>
+    <div data-desk-pane="slips" hidden>
+      <div id="slipsList" class="pd-list"></div>
+      <div class="pd-foot">
+        <a class="pd-zero-link" href="#unlisted-1081">翻至第 00 页 ·《零号底稿》→</a>
+      </div>
     </div>
   </div>
 </aside>
@@ -259,11 +272,12 @@
   </figure>
 </div>
 
-<div id="argToast" role="status" aria-live="polite" hidden></div>
+<button type="button" id="argToast" role="status" aria-live="polite" hidden></button>
 <script type="application/json" id="stardata">%%SEEDS%%</script>
 <script type="application/json" id="searchdata">%%SEARCHDATA%%</script>
 <script type="application/json" id="vaultdata">%%VAULTDATA%%</script>
 <script type="application/json" id="argdata">%%ARGDATA%%</script>
+<script type="application/json" id="maildata">%%MAILDATA%%</script>
 <script type="application/json" id="worlddata">%%WORLDDATA%%</script>
 %%OFFLINEASSETS%%
 %%JS%%
