@@ -72,6 +72,19 @@ REQUIRED_SYMBOLS = (
     "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"
 )
 
+
+def clean_search_text(text):
+    plain = OFFSET_RE.sub("", text)
+    plain = re.sub(r"^(?:##?|!!?|>|=|\^\^|~|-)\s*", "", plain, flags=re.M)
+    return (
+        plain.replace("||", "")
+        .replace("|", " ")
+        .replace("**", "")
+        .replace("~~", "")
+        .replace("`", "")
+    )
+
+
 meta, texts, plain_texts, theme_overrides = {}, {}, {}, {}
 for f in sorted(Path("works").glob("*.txt")):
     raw_file = read(f).strip()
@@ -105,16 +118,7 @@ for f in sorted(Path("works").glob("*.txt")):
         searchable_body = "\n\n".join(pub_chunks)
     else:
         searchable_body = body.strip()
-    plain = OFFSET_RE.sub("", searchable_body)
-    plain = re.sub(r"^(?:##?|!!?|>|=|\^\^|~|-)\s*", "", plain, flags=re.M)
-    plain = (
-        plain.replace("||", "")
-        .replace("|", " ")
-        .replace("**", "")
-        .replace("~~", "")
-        .replace("`", "")
-    )
-    plain_texts[code] = plain
+    plain_texts[code] = clean_search_text(searchable_body)
 
 meta["letters"] = (
     "寄往窗下的信",
@@ -529,7 +533,7 @@ def correspondence():
             ref_link = ""
             if n in ref_map:
                 ref = ref_map[n]
-                ref_link = f'<a class="letter-ref" href="#{ref}">随信 · 《{meta[ref][0]}》</a>'
+                ref_link = f'<a class="letter-ref" href="#{ref}" data-target="{ref}" data-real-title="{meta[ref][0]}">随信 · 《{meta[ref][0]}》</a>'
             block = f'<article class="letter-entry" id="letter-fold-{n}">{stamp}<p>{esc(line)}</p>{ref_link}</article>'
         opening += block
     opening += "</div>"
@@ -1475,9 +1479,9 @@ def search_payload():
         offsets = parse_offsets(texts.get(code, ""))
         if offsets:
             levels = arg_works[code]["offset_levels"]
-            rec["text"] = "\n\n".join(off["raw"] for off in offsets if not off["hidden"] and levels[str(off["idx"])] == arg_works[code]["level"])
+            rec["text"] = "\n\n".join(clean_search_text(off["raw"]) for off in offsets if not off["hidden"] and levels[str(off["idx"])] == arg_works[code]["level"])
             rec["slices"] = {
-                str(off["idx"]): encode_json_text(off["raw"])
+                str(off["idx"]): encode_json_text(clean_search_text(off["raw"]))
                 for off in offsets if not off["hidden"] and levels[str(off["idx"])] != arg_works[code]["level"]
             }
         rows.append(rec)

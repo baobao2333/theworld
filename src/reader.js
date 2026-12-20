@@ -10,6 +10,7 @@
 
   const pages = list('main > section');
   const routes = new Set(pages.map(p => p.id));
+  const eraRoutes = new Set(list('#timeline .tl-era[id]').map(era => era.id));
   const zoneAnchors = {
     hub: 'entry',
     hero: 'entry',
@@ -438,12 +439,12 @@
   function scheduleCloudSync() {
     const toy = window.toy;
     if (!toy || typeof toy.setCloudStorage !== 'function') return;
-    const payload = JSON.stringify({ theme: state.theme, size: state.size, font: state.font, read: Archive.getState().read, last: positions.arg.last });
-    if (payload === cloudLastJson) return;
     clearTimeout(cloudTimer);
     cloudTimer = setTimeout(() => {
       toySupported('setCloudStorage').then(ok => {
         if (!ok) return;
+        const payload = JSON.stringify({ theme: state.theme, size: state.size, font: state.font, read: Archive.getState().read, last: positions.arg.last });
+        if (payload === cloudLastJson) return;
         try {
           Promise.resolve(toy.setCloudStorage({ key, value: payload }))
             .then(() => { cloudLastJson = payload; cloudRetries = 0; })
@@ -483,8 +484,8 @@
             if (parsed.theme === 'dark' || parsed.theme === 'light') state.theme = parsed.theme;
             if ([16, 18, 21].includes(Number(parsed.size))) state.size = Number(parsed.size);
             if (parsed.font === 'serif' || parsed.font === 'kai') state.font = parsed.font;
+            if (Array.isArray(parsed.read)) Archive.mergeLegacyRead(parsed.read);
             if (Archive.getMode() === 'arg') {
-              if (Array.isArray(parsed.read)) parsed.read.forEach(code => Archive.recordRead(code));
               if (parsed.last && !positions.arg.last && Archive.isVisible(parsed.last)) state.last = parsed.last;
             }
             cloudLastJson = JSON.stringify({ theme: state.theme, size: state.size, font: state.font, read: Archive.getState().read, last: positions.arg.last });
@@ -647,7 +648,7 @@
   toast.addEventListener('mouseleave', hideToastLater);
 
   function syncSealedLinks(scope = document) {
-    scope.querySelectorAll('.crossref[data-target], .resonance-thread[data-target]').forEach(link => {
+    scope.querySelectorAll('.crossref[data-target], .resonance-thread[data-target], .letter-ref[data-target]').forEach(link => {
       const target = link.dataset.target;
       const visible = Archive.isVisible(target);
       const meta = Archive.getMeta(target);
@@ -660,6 +661,8 @@
       if (link.classList.contains('resonance-thread')) {
         link.querySelector('span').textContent = visible ? link.dataset.realTitle : meta.lockedLabel;
         link.querySelector('small').hidden = !visible;
+      } else if (link.classList.contains('letter-ref')) {
+        link.textContent = '随信 · ' + (visible ? '《' + link.dataset.realTitle + '》' : meta.lockedLabel);
       }
     });
   }
@@ -776,11 +779,20 @@
     syncSlipsUI();
   }
 
+  function syncRevisitNotes(scope = document) {
+    const read = Archive.getRead();
+    scope.querySelectorAll('[data-revisit-after]').forEach(el => {
+      const reqs = el.dataset.revisitAfter.split(',').map(s => s.trim()).filter(Boolean);
+      el.hidden = !(read.length >= 3 || reqs.some(r => read.includes(r)));
+    });
+  }
+
   function onArchiveChange(event) {
     if (event.type === 'evidence') { syncEvidence(); return; }
     if (event.type === 'offset' || event.type === 'pending') return;
     if (event.type === 'read') { syncReadMarks(); return; }
-    if (event.type === 'mode' || event.type === 'reset' || event.type === 'import') {
+    const replaced = ['mode', 'reset', 'import', 'storage'].includes(event.type);
+    if (replaced) {
       offsetSwapToken++;
       positions[previousArchiveMode] = { last: state.last, y: state.y };
       previousArchiveMode = Archive.getMode();
@@ -791,6 +803,7 @@
       list('[data-manual-open]').forEach(el => { delete el.dataset.manualOpen; });
       syncEvidence();
       syncFragmentVeils(id('unlisted-1081'));
+      syncRevisitNotes();
       const clue = id('archiveClue');
       if (clue) clue.remove();
     }
@@ -799,7 +812,7 @@
       if (scene && scene.igniteNode) scene.igniteNode(event.id);
       showToast('\u2726 新档案显影 · ' + Archive.getRecord(event.id).title);
     }
-    if (['mode', 'reset', 'import'].includes(event.type) && current) {
+    if (replaced && current) {
       const page = id(current);
       if (current === 'archiveGate' || (Archive.isKnown(current) && !Archive.isVisible(current)) ||
           (page.dataset.hasOffsets && !Archive.canAccessOffset(current, Number(page.dataset.activeOffset)))) {
@@ -1361,7 +1374,7 @@
     if (zoneAnchors[clean]) return { pageId: 'hub', zone: zoneAnchors[clean], subId: '', offsetIdx: 0 };
     if (clean === 'submit') return { pageId: 'guide', zone: '', subId: 'submit', offsetIdx: 0 };
     if (clean === 'folio') return { pageId: 'canon', zone: '', subId: 'folio', offsetIdx: 0 };
-    if (clean.startsWith('era-')) return { pageId: 'timeline', zone: '', subId: clean, offsetIdx: 0 };
+    if (eraRoutes.has(clean)) return { pageId: 'timeline', zone: '', subId: clean, offsetIdx: 0 };
     if (routes.has(clean) && (!Archive.isKnown(clean) || Archive.isVisible(clean))) return { pageId: clean, zone: '', subId: '', offsetIdx: parsed.offset };
     return { pageId: 'archiveGate', zone: '', subId: '', offsetIdx: 0 };
   }
@@ -1535,14 +1548,8 @@
     if (current === 'catalog') runSearch();
 
     if (isWork) {
-      page.querySelectorAll('[data-revisit-after]').forEach(el => {
-        const reqs = (el.dataset.revisitAfter || '').split(',').map(s => s.trim()).filter(Boolean);
-        const unlocked = Archive.getRead().length >= 3 || reqs.some(r => Archive.getRead().includes(r));
-        el.hidden = !unlocked;
-        if (unlocked) {
-          recordFragment('1');
-        }
-      });
+      syncRevisitNotes(page);
+      if (page.querySelector('[data-revisit-after]:not([hidden])')) recordFragment('1');
       if (page.id === 'unlisted-1081') syncFragmentVeils(page);
     }
 
@@ -2269,7 +2276,7 @@
     e.preventDefault();
     const where = a.hash.slice(1);
     const firstSeg = where.split('/')[0].split('?')[0];
-    if (firstSeg && !routes.has(firstSeg) && !zoneAnchors[firstSeg] && !firstSeg.startsWith('era-') && firstSeg !== 'submit' && firstSeg !== 'folio') {
+    if (firstSeg && !routes.has(firstSeg) && !zoneAnchors[firstSeg] && !eraRoutes.has(firstSeg) && firstSeg !== 'submit' && firstSeg !== 'folio') {
       const inPageEl = id(firstSeg);
       const curPageEl = current ? id(current) : null;
       if (inPageEl && curPageEl && curPageEl.contains(inPageEl)) {

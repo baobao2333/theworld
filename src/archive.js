@@ -91,15 +91,28 @@
       evidence: unique(value.evidence), offsets, pendingQueries: [...pending.values()],
       recentDiscovered: unique(value.recentDiscovered).filter(id => discovered.includes(id)) };
   }
-  let state = fresh();
-  const saved = savedJson(saveKey, null);
-  if (saved) {
-    try { state = validate(saved); }
+  function validatedSave(saved = savedJson(saveKey, null)) {
+    if (!saved) return null;
+    try { return validate(saved); }
     catch (error) {
       if (!(error instanceof TypeError)) throw error;
       console.warn(error.message);
+      return null;
     }
-  } else {
+  }
+  function mergeStates(previous, next) {
+    const offsets = { ...previous.offsets };
+    for (const [id, indexes] of Object.entries(next.offsets)) offsets[id] = unique([...(offsets[id] || []), ...indexes]);
+    return validate({ ...next, clearance: rank[next.clearance] > rank[previous.clearance] ? next.clearance : previous.clearance,
+      endingReached: next.endingReached || previous.endingReached, offsets,
+      discovered: [...previous.discovered, ...next.discovered], read: [...previous.read, ...next.read],
+      evidence: [...previous.evidence, ...next.evidence], pendingQueries: [...previous.pendingQueries, ...next.pendingQueries],
+      recentDiscovered: [...next.recentDiscovered, ...previous.recentDiscovered] });
+  }
+  const saved = savedJson(saveKey, null);
+  const restored = validatedSave(saved);
+  let state = restored || fresh();
+  if (!saved) {
     const legacy = savedJson('aido.v1', savedJson('theworld.aido.read.v1', {})) || {};
     if (Array.isArray(legacy.read)) state.read = knownIds(legacy.read);
     else if (Array.isArray(legacy)) state.read = knownIds(legacy);
@@ -113,9 +126,13 @@
       state.discovered.push('unlisted-1081');
     }
   }
-  let mode = new URLSearchParams(location.search).get('mode') === 'read' ? 'read' : state.mode;
-  const quietSaved = savedJson(quietKey, []);
-  let quietRead = Array.isArray(quietSaved) ? knownIds(quietSaved) : [];
+  let sessionRead = new URLSearchParams(location.search).get('mode') === 'read';
+  let mode = sessionRead ? 'read' : state.mode;
+  function savedQuietRead() {
+    const saved = savedJson(quietKey, []);
+    return Array.isArray(saved) ? knownIds(saved) : [];
+  }
+  let quietRead = savedQuietRead();
   let discovered = new Set(state.discovered);
   const listeners = new Set();
   function notify(type, id) {
@@ -125,7 +142,36 @@
     store(saveKey, JSON.stringify(state));
     notify(type, id);
   }
-  store(saveKey, JSON.stringify(state));
+  function syncState(next) {
+    if (JSON.stringify(next) === JSON.stringify(state)) return;
+    state = next;
+    discovered = new Set(state.discovered);
+    mode = sessionRead ? 'read' : state.mode;
+    notify('storage');
+  }
+  function refreshArg() {
+    const latest = validatedSave();
+    if (latest) syncState(mergeStates(state, latest));
+  }
+  function prepareArgWrite() {
+    if (mode !== 'arg') return false;
+    refreshArg();
+    return mode === 'arg';
+  }
+  function syncQuietRead(next) {
+    if (JSON.stringify(next) === JSON.stringify(quietRead)) return;
+    quietRead = next;
+    notify('read');
+  }
+  window.addEventListener('storage', event => {
+    if (event.key === saveKey) {
+      const latest = validatedSave();
+      if (latest) syncState(latest);
+    } else if (event.key === quietKey) {
+      syncQuietRead(savedQuietRead());
+    }
+  });
+  if (!restored) store(saveKey, JSON.stringify(state));
   const records = new Map(payload('searchdata').map(rec => [rec.id, rec]));
   const vault = payload('vaultdata');
   function decode(encoded) {
@@ -153,11 +199,12 @@
     }
     return result;
   }
-  function discoverWork(id, specialFinalUnlock = false) {
-    if (mode !== 'arg' || !Object.hasOwn(works, id) || discovered.has(id)) return false;
+  function discoverWork(id, specialFinalUnlock = false, query) {
+    if (!prepareArgWrite() || !Object.hasOwn(works, id) || discovered.has(id)) return false;
     const level = works[id].level;
     if (level === 'L0' ? !state.endingReached && !specialFinalUnlock : rank[level] > rank[state.clearance]) return false;
     if (level === 'L0') state.endingReached = true;
+    if (query !== undefined) state.pendingQueries = state.pendingQueries.filter(item => codeKey(item.query) !== codeKey(query));
     discovered.add(id);
     state.discovered.push(id);
     state.recentDiscovered.unshift(id);
@@ -165,34 +212,32 @@
     return true;
   }
   function recordEvidence(evidence) {
-    if (mode !== 'arg' || typeof evidence !== 'string' || state.evidence.includes(evidence)) return;
+    if (!prepareArgWrite() || typeof evidence !== 'string' || state.evidence.includes(evidence)) return;
     state.evidence.push(evidence);
     persist('evidence');
   }
   function recordOffset(id, idx) {
-    if (mode !== 'arg' || !Number.isInteger(idx) || !canAccessOffset(id, idx) || !works[id].offset_levels) return;
+    if (!prepareArgWrite() || !Number.isInteger(idx) || !canAccessOffset(id, idx) || !works[id].offset_levels) return;
     const indexes = state.offsets[id] || (state.offsets[id] = []);
     if (indexes.includes(idx)) return;
     indexes.push(idx);
     persist('offset', id);
   }
   function addPendingQuery(query, neededLevel) {
-    if (mode !== 'arg' || state.pendingQueries.some(item => codeKey(item.query) === codeKey(query))) return;
+    if (!prepareArgWrite() || state.pendingQueries.some(item => codeKey(item.query) === codeKey(query))) return;
     state.pendingQueries.push({ query, neededLevel, ts: Date.now() });
     persist('pending');
   }
   function search(rawQuery, { commit = false } = {}) {
     const query = normalize(rawQuery);
     let captured = null, restricted = null;
-    if (commit && mode === 'arg' && query.length >= 2 && !stops.has(query)) {
+    if (commit && query.length >= 2 && !stops.has(query) && prepareArgWrite()) {
       const matchesHidden = ids.filter(id => !discovered.has(id) && matches(query, works[id].discover));
       const specialFinalUnlock = ['1081.4', '1081.4khz'].includes(codeKey(query));
       const target = matchesHidden.find(id => works[id].level === 'L0'
         ? state.endingReached || specialFinalUnlock : rank[works[id].level] <= rank[state.clearance]);
       if (target) {
-        state.pendingQueries = state.pendingQueries.filter(item => codeKey(item.query) !== codeKey(query));
-        discoverWork(target, specialFinalUnlock);
-        captured = getRecord(target);
+        if (discoverWork(target, specialFinalUnlock, query)) captured = getRecord(target);
       } else if (matchesHidden.length) {
         const neededLevel = matchesHidden.map(id => works[id].level)
           .sort((a, b) => (rank[a] || 5) - (rank[b] || 5))[0];
@@ -217,6 +262,8 @@
     getRecord, isVisible, canAccessOffset, discoverWork, recordEvidence, recordOffset, addPendingQuery, search,
     getRead: () => (mode === 'read' ? quietRead : state.read).slice(),
     recordRead(id) {
+      if (mode === 'read') syncQuietRead(unique([...quietRead, ...savedQuietRead()]));
+      else if (!prepareArgWrite()) return;
       if (!isVisible(id)) return;
       const read = mode === 'read' ? quietRead : state.read;
       if (read.includes(id)) return;
@@ -224,8 +271,18 @@
       if (mode === 'read') { store(quietKey, JSON.stringify(quietRead)); notify('read', id); }
       else persist('read', id);
     },
+    mergeLegacyRead(values) {
+      refreshArg();
+      const read = unique([...state.read, ...knownIds(values)]);
+      if (read.length === state.read.length) return;
+      state.read = read;
+      persist('read');
+    },
     setMode(next) {
       if (!['arg', 'read'].includes(next) || next === mode) return;
+      state = validatedSave() || state;
+      discovered = new Set(state.discovered);
+      sessionRead = false;
       mode = next;
       state.mode = next;
       const url = new URL(location.href);
@@ -234,7 +291,7 @@
       persist('mode');
     },
     setClearance(level) {
-      if (mode !== 'arg' || !Object.hasOwn(rank, level) || rank[level] <= rank[state.clearance]) return;
+      if (!prepareArgWrite() || !Object.hasOwn(rank, level) || rank[level] <= rank[state.clearance]) return;
       state.clearance = level;
       persist('clearance');
     },
@@ -243,13 +300,8 @@
       if (mode !== 'arg') return false;
       let next = validate(JSON.parse(jsonStr));
       if (merge) {
-        const offsets = { ...state.offsets };
-        for (const [id, indexes] of Object.entries(next.offsets)) offsets[id] = unique([...(offsets[id] || []), ...indexes]);
-        next = validate({ ...next, clearance: rank[next.clearance] > rank[state.clearance] ? next.clearance : state.clearance,
-          endingReached: next.endingReached || state.endingReached, offsets,
-          discovered: [...state.discovered, ...next.discovered], read: [...state.read, ...next.read],
-          evidence: [...state.evidence, ...next.evidence], pendingQueries: [...state.pendingQueries, ...next.pendingQueries],
-          recentDiscovered: [...next.recentDiscovered, ...state.recentDiscovered] });
+        if (!prepareArgWrite()) return false;
+        next = mergeStates(state, next);
       }
       state = { ...next, mode };
       discovered = new Set(state.discovered);
