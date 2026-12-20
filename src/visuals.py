@@ -1161,7 +1161,7 @@ def render_dossier_exhibit(code, idx, resolve):
         <div><small>周四</small><b>63</b></div>
         <div><small>衣扣</small><b>19</b></div>
       </div>
-      <button type="button" class="enter-link aido-try-btn">请 AI DO 代发今晚的“晚安”</button>
+      <button type="button" class="enter-link aido-try-btn" data-evidence="ev_self_consent">请 AI DO 代发今晚的“晚安”</button>
       <p class="aido-reply" aria-live="polite">待命。</p>
     </div>
   </div>
@@ -1183,7 +1183,7 @@ def render_dossier_exhibit(code, idx, resolve):
     <div class="archival-note aido-widget" data-aido-mode="pact">
       <span class="ui-tag">半步协约</span>
       <p>自公元 2051 年起越权记录：0。</p>
-      <button type="button" class="enter-link aido-try-btn">请 AI DO 替我按下确认</button>
+      <button type="button" class="enter-link aido-try-btn" data-evidence="ev_self_consent">请 AI DO 替我按下确认</button>
       <p class="aido-reply" aria-live="polite">桌面已擦净，热茶已备好。其余部分等待本人到场。</p>
     </div>
   </div>
@@ -1389,14 +1389,9 @@ def render_dossier_exhibit(code, idx, resolve):
 def render_story_widget(code, resolve):
     """Restrained, silent, artistic story touchpoints (ZERO Emoji, ZERO (0/3) counters, ZERO wireframe boxes!)."""
     if code == "window":
-        img = resolve("assets/web/plates/snow_window_dream.webp")
-        return f"""
-<div class="interactive-window" data-open="false">
-  <div class="iw-sky"><img src="{img}" alt="窗外永远下着雪的夜空" loading="lazy"></div>
-  <div class="iw-panes" aria-hidden="true"><div class="iw-leaf iw-left"></div><div class="iw-leaf iw-right"></div></div>
-  <div class="iw-ui">
-    <button type="button" class="enter-link iw-latch-btn" aria-pressed="false">推开这扇窗</button>
-  </div>
+        return """
+<div class="window-observation" data-open="false">
+  <button type="button" class="enter-link iw-latch-btn" data-latch aria-pressed="false">推开这扇窗</button>
 </div>"""
 
     if code == "play":
@@ -1934,7 +1929,7 @@ def render_bespoke_artifact(code, idx=0):
         cells = []
         for i in range(1, 110):
             if i == 109:
-                cells.append('<button type="button" class="dm-cell dm-outlier" data-clue="f1" title="#109 · 未优化的保留项（点击查看底注）"></button>')
+                cells.append('<button type="button" class="dm-cell dm-outlier" data-clue="f1" data-evidence="ev_109_outlier" title="#109 · 未优化的保留项（点击查看底注）"></button>')
             elif i <= 104:
                 cells.append('<i class="dm-cell dm-pass" title="对照组 · 通过盲测并复述永生"></i>')
             else:
@@ -2035,7 +2030,7 @@ def render_bespoke_artifact(code, idx=0):
   </svg>
   <div class="radio-vernier-wrap">
     <span>微调</span>
-    <input type="range" class="radio-vernier" min="1076.0" max="1083.0" step="0.1" value="{init_freq:.1f}" aria-label="短波连续微调旋钮">
+    <input type="range" class="radio-vernier radio-slider" min="1076.0" max="1083.0" step="0.1" value="{init_freq:.1f}" aria-label="短波连续微调旋钮">
     <span>滚轮 ±0.1</span>
   </div>
   <p class="radio-whisper" data-radio-whisper aria-live="polite">{init_msg}</p>

@@ -3,9 +3,10 @@ from pathlib import Path
 from html import escape as esc
 from html.parser import HTMLParser
 from itertools import groupby
+from collections import Counter, defaultdict
+from functools import lru_cache
 import argparse
 import base64
-import hashlib
 from io import BytesIO
 import json
 import os
@@ -154,26 +155,31 @@ def validate_catalog_and_letters(require_all_works=True):
     validate_archive()
 
 
+@lru_cache(maxsize=None)
+def normalize(value):
+    value = " ".join(unicodedata.normalize("NFKC", value).lower().split())
+    for source, target in arg_config["synonyms"].items():
+        value = value.replace(source, target)
+    return value
+
+
+@lru_cache(maxsize=None)
+def code_key(value):
+    return re.sub(r"[-\s_:#]", "", normalize(value))
+
+
+def matches(value, discover):
+    return (
+        any(code_key(value) == code_key(key) for key in discover["exact"])
+        or value in map(normalize, discover["aliases"])
+        or any(all(normalize(key) in value for key in group) for group in discover["concepts"])
+    )
+
+
 def validate_archive():
     assert len(arg_works) == 67 and set(arg_works) == set(all_order)
     expected_initial = set("doc-001 doc-006 doc-011 doc-012 window halfstep play hem leave green ice rentnight postcard chalk bai-notes staff doors july-custom bell airfield".split())
     assert {code for code, work in arg_works.items() if work["initial"]} == expected_initial
-
-    def normalize(value):
-        value = " ".join(unicodedata.normalize("NFKC", value).lower().split())
-        for source, target in arg_config["synonyms"].items():
-            value = value.replace(source, target)
-        return value
-
-    def code_key(value):
-        return re.sub(r"[-\s_:#]", "", normalize(value))
-
-    def matches(value, discover):
-        return (
-            any(code_key(value) == code_key(key) for key in discover["exact"])
-            or value in map(normalize, discover["aliases"])
-            or any(all(normalize(key) in value for key in group) for group in discover["concepts"])
-        )
 
     for code, work in arg_works.items():
         assert work["level"] in ("L0", "L1", "L2", "L3", "L4")
@@ -229,7 +235,6 @@ for src_code, phrase_map in cat["margins"].items():
 # ---------------------------------------------------------------------------
 # Automatic OFL Font Subsetting (Noto Serif SC VF + Noto Sans SC VF) & Themes CSS
 # ---------------------------------------------------------------------------
-FONT_CACHE_PATH = Path("assets/fonts/.subset_cache.json")
 FONT_SOURCES = [
     ("noto-serif-sc.woff2", "NotoSerifSC-VF.ttf", (400, 700)),
     ("noto-sans-sc.woff2", "NotoSansSC-VF.ttf", (400, 700)),
@@ -280,57 +285,28 @@ def collect_corpus_chars():
 
 def ensure_font_subsets():
     corpus = collect_corpus_chars()
-    # Keep the bundled font files stable when their coverage can be completed
-    # by the existing full fallback font embedded as a page-local subset.
-    if all((Path("assets/fonts") / name).is_file() for name, _, _ in FONT_SOURCES) and SUP_FONT_PATH.is_file():
-        from fontTools.ttLib import TTFont
-        fonts = [Path("assets/fonts") / name for name, _, _ in FONT_SOURCES]
-        fonts.extend([SUP_FONT_PATH, SUP_FALLBACK_SRC])
-        coverage = set().union(*(TTFont(str(path)).getBestCmap() for path in fonts))
-        if all(ord(ch) in coverage for ch in corpus if ord(ch) > 127 and not 0xFE00 <= ord(ch) <= 0xFE0F):
-            return corpus
-    src_meta = {}
-    for out_name, src_name, wght_range in FONT_SOURCES:
-        sp = _find_source_font(src_name)
-        if sp:
-            st = sp.stat()
-            src_meta[out_name] = f"{sp}:{st.st_size}:{int(st.st_mtime)}:{wght_range}"
-        else:
-            src_meta[out_name] = "missing"
-    digest = hashlib.sha256(
-        (corpus + "|" + json.dumps(src_meta, sort_keys=True)).encode("utf-8")
-    ).hexdigest()
+    from fontTools.ttLib import TTFont
+    from fontTools.subset import Subsetter, Options
+    from fontTools.varLib.instancer import instantiateVariableFont
 
-    all_outputs_exist = all((Path("assets/fonts") / out_name).is_file() for out_name, _, _ in FONT_SOURCES)
-    cached = {}
-    if FONT_CACHE_PATH.is_file():
-        try:
-            cached = json.loads(read(FONT_CACHE_PATH))
-        except Exception:
-            cached = {}
-    if all_outputs_exist and cached.get("digest") == digest:
-        return corpus
-
-    try:
-        from fontTools.ttLib import TTFont
-        from fontTools.subset import Subsetter, Options
-        from fontTools.varLib.instancer import instantiateVariableFont
-    except ImportError:
-        if all_outputs_exist:
-            print("警告：未安装 fontTools，沿用已有 assets/fonts/*.woff2 子集。")
-            return corpus
-        raise RuntimeError("需要 fontTools + brotli 生成字体子集。")
-
+    required = set(map(ord, corpus))
     Path("assets/fonts").mkdir(parents=True, exist_ok=True)
     for out_name, src_name, wght_range in FONT_SOURCES:
         sp = _find_source_font(src_name)
         out_path = Path("assets/fonts") / out_name
+        existing = TTFont(str(out_path)).getBestCmap() if out_path.is_file() else {}
+        missing = required - existing.keys()
+        if not missing:
+            continue
         if not sp:
             if out_path.is_file():
-                print(f"警告：未找到源字体 {src_name}，沿用 {out_path}。")
+                # The existing supplemental font supplies characters unavailable
+                # in the bundled Noto subsets on machines without source fonts.
                 continue
             raise FileNotFoundError(f"缺少源字体 {src_name}，无法生成 {out_path}")
-        tt = TTFont(str(sp))
+        tt = TTFont(str(sp), recalcTimestamp=False)
+        if existing and not missing.intersection(tt.getBestCmap()):
+            continue
         opts = Options(
             layout_features=["liga", "kern", "halt", "chws", "vert", "vpal"],
             notdef_outline=True,
@@ -345,7 +321,6 @@ def ensure_font_subsets():
         inst.save(str(out_path))
         print(f"字体子集已更新: {out_path} ({out_path.stat().st_size / 1024:.1f} KB)")
 
-    write(FONT_CACHE_PATH, json.dumps({"digest": digest, "char_count": len(corpus)}, ensure_ascii=False, indent=2))
     return corpus
 
 
@@ -1830,6 +1805,259 @@ def render(offline=False, themes_css=None):
 # ---------------------------------------------------------------------------
 # Strict Verification Gate
 # ---------------------------------------------------------------------------
+class ArgArticleControls(HTMLParser):
+    """Collect controls on articles and their publicly switchable offset panes."""
+
+    VOID = set("area base br col embed hr img input link meta param source track wbr".split())
+
+    def __init__(self, page):
+        super().__init__()
+        self.articles = defaultdict(lambda: defaultdict(list))
+        self.stack = []
+        self.work = None
+        self.feed(page)
+
+    def handle_starttag(self, tag, attrs):
+        attrs = dict(attrs)
+        classes = set(attrs.get("class", "").split())
+        if tag == "meta":
+            assert attrs.get("name", "").lower() != "local-host", "ARG page leaks local-host"
+        if tag == "section" and {"article", "work"} <= classes:
+            self.work = attrs["id"]
+        if self.work is None:
+            return
+        offset = self.stack[-1][2] if self.stack else None
+        if "data-offset-pane" in attrs:
+            offset = int(attrs["data-offset-pane"])
+        if tag != "template" and not any(node[0] == "template" for node in self.stack):
+            ancestors = tuple(node[1] for node in self.stack)
+            self.articles[self.work][offset].append((tag, attrs, ancestors))
+        if tag not in self.VOID:
+            self.stack.append((tag, classes, offset))
+
+    def handle_startendtag(self, tag, attrs):
+        self.handle_starttag(tag, attrs)
+        if tag not in self.VOID:
+            self.handle_endtag(tag)
+
+    def handle_endtag(self, tag):
+        for pos in range(len(self.stack) - 1, -1, -1):
+            if self.stack[pos][0] == tag:
+                del self.stack[pos:]
+                if not self.stack:
+                    self.work = None
+                break
+
+    def accessible_scopes(self, code):
+        scopes = self.articles[code]
+        tabs = {
+            int(attrs["data-offset-target"]) for _, attrs, _ in scopes[None]
+            if attrs.get("role") == "tab" and "hidden" not in attrs
+        }
+        for offset, elements in scopes.items():
+            if offset is None or offset in tabs:
+                yield offset, elements
+
+
+def exhibit_anchor(selector, attrs, ancestors):
+    """The reader's exhibit bindings use class selectors and descendants."""
+    parts = [set(part.removeprefix(".").split(".")) for part in selector.split()]
+    if not parts[-1] <= set(attrs.get("class", "").split()):
+        return False
+    remaining = parts[:-1]
+    for classes in reversed(ancestors):
+        if remaining and remaining[-1] <= classes:
+            remaining.pop()
+    return not remaining
+
+
+def check_arg_state_space(index_html):
+    initial = {code for code, work in arg_works.items() if work["initial"]}
+    hidden = set(arg_works) - initial
+    normal = hidden - {"unlisted-1081"}
+    rank = {f"L{i}": i for i in range(1, 5)}
+    assert len(arg_works) == 67 and len(initial) == 20 and len(hidden) == 47
+    assert Counter(arg_works[code]["level"] for code in hidden) == {
+        "L1": 5, "L2": 13, "L3": 19, "L4": 9, "L0": 1,
+    }, "ARG hidden clearance partition changed"
+    assert "{{researcher}}" not in index_html, "Unresolved researcher placeholder"
+
+    def payload(name):
+        return json.loads(index_html.split(f'id="{name}">', 1)[1].split("</script>", 1)[0])
+
+    search_ids = [record["id"] for record in payload("searchdata")]
+    assert len(search_ids) == 20 and set(search_ids) == initial, "ARG public search index leaked or lost records"
+    assert set(payload("vaultdata")) == hidden, "ARG vault partition changed"
+    for code, offset, level in [
+        ("doc-001", 2, "L1"), ("doc-004", 7, "L3"), ("doc-009", 2, "L4"),
+        ("doc-011", 1, "L4"), ("doc-012", 1, "L4"), ("doc-006", 1, "L3"),
+    ]:
+        assert arg_works[code]["offset_levels"][str(offset)] == level, f"ARG offset gate changed: {code}/{offset}"
+
+    stops = set(map(normalize, arg_config["stopWords"]))
+
+    @lru_cache(maxsize=None)
+    def query_matches(term):
+        return frozenset(code for code in hidden if matches(term, arg_works[code]["discover"]))
+
+    for stop in sorted(stops):
+        assert not query_matches(stop), f"ARG stopword leaks: {stop!r} -> {sorted(query_matches(stop))}"
+
+    def allowed(code, clearance, ending):
+        level = arg_works[code]["level"]
+        return ending if level == "L0" else rank[level] <= clearance
+
+    def captures(term):
+        query = normalize(term)
+        if len(query) < 2 or query in stops:
+            return frozenset()
+        return query_matches(query)
+
+    for clearance in rank.values():
+        for term in ("1081.4", "1081.4khz"):
+            unlocked = {code for code in captures(term) if allowed(code, clearance, False)}
+            assert "unlisted-1081" not in unlocked, f"ARG premature ending capture at L{clearance}"
+
+    # Both reader tables are JSON literals consumed directly by its live UI.
+    reader = read("src/reader.js")
+    notes = json.JSONDecoder().raw_decode(reader.split("const exhibitNotes = ", 1)[1])[0]
+    bars = json.JSONDecoder().raw_decode(reader.split("const evidenceBars = ", 1)[1])[0]
+    controls = ArgArticleControls(index_html)
+    assert set(controls.articles) == set(arg_works), "ARG article partition changed"
+    work_actions = defaultdict(list)
+    photo_anchors = defaultdict(set)
+    note_anchors = set()
+    radio = False
+    window_latch = final_latch = False
+
+    def targets(terms):
+        return set().union(*(captures(term) for term in terms))
+
+    for code in arg_works:
+        for offset, elements in controls.accessible_scopes(code):
+            level = rank[arg_works[code]["offset_levels"][str(offset)]] if offset is not None else 1
+            terms, evidence = set(), set()
+            for tag, attrs, ancestors in elements:
+                href = attrs.get("href", "")
+                if tag == "a" and href.startswith("#") and href[1:] in hidden:
+                    terms.add(arg_works[href[1:]]["clueHint"])
+                if "data-desk-search" in attrs:
+                    terms.add(attrs["data-desk-search"])
+                if "data-evidence" in attrs:
+                    evidence.add(attrs["data-evidence"])
+                if "data-full" in attrs:
+                    photo_anchors[Path(attrs["data-full"]).stem].add((code, level))
+                if code in notes and exhibit_anchor(notes[code]["selector"], attrs, ancestors):
+                    note_anchors.add(code)
+                    terms.update(notes[code]["terms"])
+                    if notes[code].get("evidence"):
+                        evidence.add(notes[code]["evidence"])
+                if code == "doc-012" and offset == 0 and tag == "input" and "radio-vernier" in attrs.get("class", "").split():
+                    radio = float(attrs["min"]) <= 1081.4 <= float(attrs["max"])
+                if code == "window" and tag == "button" and "data-latch" in attrs:
+                    window_latch = True
+                if code == "unlisted-1081" and tag == "button" and "data-final-latch" in attrs:
+                    final_latch = True
+            for source, ev, _, *indexes in bars:
+                # Bars for dossiers are mounted inside each accessible pane.
+                if source == code and (offset is not None or "offset_levels" not in arg_works[code]):
+                    if not indexes or (offset or 0) in indexes[0]:
+                        evidence.add(ev)
+            if terms or evidence:
+                work_actions[code].append((level, targets(terms), evidence))
+    assert set(notes) == note_anchors, f"ARG exhibit selector has no accessible anchor: {sorted(set(notes) - note_anchors)}"
+    assert radio, "ARG ending radio is unavailable on a public offset"
+    assert window_latch and final_latch, "ARG window latch control is missing"
+
+    photo_actions = []
+    for group_id, group in photo_data.items():
+        owners = {
+            (code, level) for stem, photo in group["photos"].items()
+            for code, level in photo_anchors[stem] if code in photo["works"]
+        }
+        assert owners, f"ARG photo has no accessible trigger: {group_id}"
+        for face in ("back", "compare", "metadata"):
+            if face in group:
+                record = group[face]
+                evidence = {record["evidence"]["id"]} if "evidence" in record else set()
+                photo_actions.append((group_id, owners, record.get("level", 1),
+                                      targets(record.get("searchTerms", [])), evidence))
+
+    mail_actions = [
+        (mail, targets(action["searchTerm"] for action in mail.get("actions", []) if "searchTerm" in action))
+        for mail in mail_data["mails"]
+    ]
+    proofs = {"ev_radio_phase_3_2s", "ev_phase_2056_backfill", "ev_bowtie_knot_diff"}
+    assert {item["id"] for item in mail_data["cases"][3]["items"]} == proofs, "ARG ending proofs changed"
+
+    def simulate(omitted=None):
+        visible, evidence = set(initial), set()
+        clearance, ending, loop_sent = 1, False, False
+        upstream = defaultdict(set)
+        while True:
+            before = (frozenset(visible), frozenset(evidence), clearance, ending, loop_sent)
+            discovered, verified = set(), set()
+
+            def collect(kind, source, owners, found, checked):
+                verified.update(checked)
+                for target in found:
+                    if target == omitted or not allowed(target, clearance, ending):
+                        continue
+                    discovered.add(target)
+                    if owners - {target} or kind == "mail":
+                        upstream[target].add((kind, source))
+
+            for code in sorted(visible):
+                for level, found, checked in work_actions[code]:
+                    if level <= clearance:
+                        collect("work", code, {code}, found, checked)
+            for group_id, owners, level, found, checked in photo_actions:
+                active = {code for code, needed in owners if code in visible and needed <= clearance}
+                if active and level <= clearance:
+                    collect("photo", group_id, active, found, checked)
+
+            ready = clearance == 4 and proofs <= evidence
+            triggers = {
+                "welcome": True,
+                "firstSnow": "window:opened" in evidence or len(visible) > len(initial) or clearance >= 4,
+                "outlier": "ev_109_outlier" in evidence,
+                "offset": "doc-004" in visible,
+                "ready": ready,
+                "ending": ending,
+                "loop": loop_sent,
+            }
+            for mail, found in mail_actions:
+                active = clearance >= rank[mail["level"]] if mail["trigger"] == "clearance" else triggers[mail["trigger"]]
+                if active:
+                    collect("mail", mail["id"], set(), found, set())
+
+            visible.update(discovered)
+            evidence.update(verified)
+            has_l2 = bool(evidence & {"ev_cargo_contradiction", "ev_power_contradiction"})
+            has_l3 = has_l2 and {"ev_109_outlier", "ev_self_consent"} <= evidence
+            has_l4 = has_l3 and bool(evidence & {"ev_dual_sign", "ev_shore_lantern"})
+            clearance = 4 if has_l4 else 3 if has_l3 else 2 if has_l2 else 1
+            if clearance == 4 and proofs <= evidence and "doc-012" in visible:
+                ending = True
+                if omitted != "unlisted-1081":
+                    visible.add("unlisted-1081")
+            # Once the ending work is open, its latch and send button are usable.
+            loop_sent = ending and "unlisted-1081" in visible
+            if before == (frozenset(visible), frozenset(evidence), clearance, ending, loop_sent):
+                return visible, ending, upstream
+
+    visible, ending, upstream = simulate()
+    assert ending, "ARG blank save cannot reach L0 through visible controls"
+    assert visible == set(arg_works), f"ARG unreachable works: {sorted(set(arg_works) - visible)}"
+    insufficient = {code: sorted(upstream[code]) for code in sorted(normal) if len(upstream[code]) < 2}
+    assert not insufficient, f"ARG works with fewer than two independent sources: {insufficient}"
+    for omitted in sorted(hidden):
+        reachable, _, remaining = simulate(omitted)
+        stranded = sorted(code for code in normal - {omitted} if code not in reachable or not remaining[code])
+        assert not stranded, f"ARG single-work removal {omitted} strands: {stranded}"
+    print("ARG 可达性校验通过：67/67 全部可达，46/46 常规隐藏卷具备 >=2 独立路径，空白档无需控制台/音频/改URL即可直达 L0，停用词 0 泄露")
+
+
 class Check(HTMLParser):
     def __init__(self):
         super().__init__()
@@ -2079,6 +2307,7 @@ if __name__ == "__main__":
     Check().verify(page, offline=False, check_lore=not args.no_lore_check, corpus=corpus)
     if args.check:
         assert page == read("index.html"), "首页尚未更新，请运行 python build.py"
+        check_arg_state_space(page)
     else:
         write("index.html", page)
     if args.offline:

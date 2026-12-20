@@ -28,6 +28,8 @@
   const mailDesk = id('mailDesk'), mailBtn = id('mailBtn'), clearanceBadge = id('clearanceBadge'), slipsList = id('slipsList');
   const operatorCluster = id('operatorCluster'), operatorBadge = id('operatorBadge');
   const guideModal = id('guideModal'), guideMeta = id('guideMeta'), guideConfirmPane = id('guideConfirmPane'), guideResultPane = id('guideResultPane');
+  // Keep the dialog's close control ahead of its decorative backdrop in DOM order.
+  guideModal.append(guideModal.querySelector('.guide-backdrop'));
   const ws = id('worldSearch'), wsInput = id('wsQuery'), wsClear = id('wsClear'), wsResults = id('wsResults'), wsCount = id('wsCount');
   const queryInput = id('query'), clearBtn = id('clearQuery');
   const lb = id('lightbox'), lbImg = id('lbImg'), lbCap = id('lbCap');
@@ -638,7 +640,7 @@
       : '研究员';
   }
   function formatMailBody(text) {
-    return String(text || '').replace(/\{\{researcher\}\}/g, researcherTitle());
+    return String(text || '').replace(/研究员/g, researcherTitle());
   }
   function buildProgressGuidance() {
     const st = Archive.getState();
@@ -1084,13 +1086,16 @@
   toast.addEventListener('mouseleave', hideToastLater);
 
   function syncSealedLinks(scope = document) {
-    scope.querySelectorAll('.crossref[data-target], .resonance-thread[data-target], .letter-ref[data-target]').forEach(link => {
-      const target = link.dataset.target;
+    scope.querySelectorAll('.crossref[data-target], .resonance-thread[data-target], .letter-ref[data-target], section.work a[href^="#"]').forEach(link => {
+      const target = link.dataset.target || link.hash.slice(1);
+      if (!Archive.isKnown(target)) return;
+      link.dataset.target = target;
+      if (link.dataset.realTitle === undefined) link.dataset.realTitle = link.title;
       const visible = Archive.isVisible(target);
       const meta = Archive.getMeta(target);
       link.classList.toggle('is-sealed', !visible);
       if (visible) {
-        link.title = link.dataset.realTitle;
+        if (link.dataset.realTitle) link.title = link.dataset.realTitle;
       } else {
         link.removeAttribute('title');
       }
@@ -1224,17 +1229,17 @@
   }
 
   const evidenceBars = [
-    ['empty', 'ev_cargo_contradiction', '核对矛盾：07:59 满舱 / 08:00 候补未装'],
-    ['electric', 'ev_power_contradiction', '核对记录：KF-2040-118 合规打勾却切停助行器'],
-    ['will', 'ev_109_outlier', '核对实验：1 次原始验收与 108 次复跑对照'],
-    ['morning', 'ev_self_consent', '核对立场：拒绝代办，保留本人确认'],
-    ['port', 'ev_dual_sign', '核对双签：00:59:58.2 与 01:00:00.0 并存记录'],
-    ['beacon', 'ev_shore_lantern', '核对原件：2030 停服传真与 33418 活体岸灯同源'],
-    ['doc-007', 'ev_shore_lantern', '核对原件：2030 停服传真与 33418 活体岸灯同源'],
-    ['doc-012', 'ev_radio_phase_3_2s', '记录相位延迟：+3.2 s 跨层回声', [1]],
-    ['doc-011', 'ev_phase_2056_backfill', '反时性回填：将 40353.03.18（98.7% 同相）核入 2056.04.14 河皋记录', [1]],
-    ['last', 'ev_phase_2056_backfill', '反时性回填：将 40353.03.18（98.7% 同相）核入 2056.04.14 河皋记录'],
-    ['doc-009', 'ev_bowtie_knot_diff', '核对双照：2089 死结与 40353.03.19 活扣差异', [0, 1, 2]]
+    ["empty", "ev_cargo_contradiction", "核对矛盾：07:59 满舱 / 08:00 候补未装"],
+    ["electric", "ev_power_contradiction", "核对记录：KF-2040-118 合规打勾却切停助行器"],
+    ["will", "ev_109_outlier", "核对实验：1 次原始验收与 108 次复跑对照"],
+    ["morning", "ev_self_consent", "核对立场：拒绝代办，保留本人确认"],
+    ["port", "ev_dual_sign", "核对双签：00:59:58.2 与 01:00:00.0 并存记录"],
+    ["beacon", "ev_shore_lantern", "核对原件：2030 停服传真与 33418 活体岸灯同源"],
+    ["doc-007", "ev_shore_lantern", "核对原件：2030 停服传真与 33418 活体岸灯同源"],
+    ["doc-012", "ev_radio_phase_3_2s", "记录相位延迟：+3.2 s 跨层回声", [1]],
+    ["doc-011", "ev_phase_2056_backfill", "反时性回填：将 40353.03.18（98.7% 同相）核入 2056.04.14 河皋记录", [1]],
+    ["last", "ev_phase_2056_backfill", "反时性回填：将 40353.03.18（98.7% 同相）核入 2056.04.14 河皋记录"],
+    ["doc-009", "ev_bowtie_knot_diff", "核对双照：2089 死结与 40353.03.19 活扣差异", [0, 1, 2]]
   ];
   let quietWindowUnlatched = false, quietRadioFreq = 1078, loopDeferred = false;
   function syncSnowUI() {
@@ -1242,28 +1247,33 @@
   }
   const exhibitVisits = new Set();
   const exhibitNotes = {
-    window: { selector: '.interactive-window', evidence: 'window:opened', label: '木窗留缝', note: '木窗留缝已记录，可以继续检索七月七的北窗。', terms: ['七月七'] },
-    play: { selector: '.bar-lanterns', note: '停服记录与实地岸灯读数不同。可以检索空船货签和短波接力原件。', terms: ['空船', '短波接力'] },
-    postcard: { selector: '.artifact-postcard-wrap', note: '收件栏的划改可以和茶桌旧件对照。请查未寄出的体检表。', terms: ['TAP-HG-205604-K04', '验收表第30题'] },
-    'doc-002': { selector: '.artifact-diffmatrix', always: true, note: '第 109 号格的保留锁与低权重词项复核记录有关。', terms: ['DH-19842-0031', 'TAP-HG-205604-K04'] },
-    'doc-006': { selector: '.aido-widget', note: '本人确认的立场已核对，可以继续核查验收表第30题。', terms: ['验收表第30题'] },
-    lexicon: { selector: '.artifact-formchecks', evidence: 'ev_lexicon_pencil', label: '词项铅笔划痕', note: '划掉的铅笔痕指向拼写核定案 #0412 与典籍锁协议。', terms: ['#0412', '典籍锁'] },
-    wake: { selector: '.stone-slab', evidence: 'ev_wake_three_knocks', label: '石面三声回音', note: '三声回音已记录。关联记录指向 19.4 秒雨夜开灯与归乡时刻。', terms: ['19.4秒', '大归乡'] },
-    clock: { selector: '.footprint-audit', evidence: 'ev_clock_year7', label: '第七年足印', note: '第七年足印增量归零。关联线索指向《第二个夏天》。', terms: ['第二个夏天'] },
-    spelling: { selector: '.spelling-switch', evidence: 'ev_spelling_edo', label: 'Eeto / Edo 拼写分叉', note: 'Eeto / Edo 拼写分叉已核对，现可直接检索「别处的艾朵」关联卷宗。', terms: ['16号房', '旧剧场', '第十三点'] },
-    bell: { selector: '.elevator-panel', note: '2F 门开无声、5F 通向天台。可顺着旅馆门牌或剧场帷幕继续检索。', terms: ['16号房', '旧剧场'] },
-    hotel: { selector: '.hotel-corridor', evidence: 'ev_hotel_door16', label: '16 号房门缝星光', note: '16 号房门缝星光已记录，关联线索指向《旧剧场》与《第十三点》。', terms: ['旧剧场', '第十三点'] },
-    airfield: { selector: '.margin-folio', always: true, note: '飞行记录与别处的剧场和钟楼记录同属一组卷宗。可以继续检索。', terms: ['第十三点', '旧剧场'] },
-    curtain: { selector: '.stage-playbill', note: '节目单列有六个声部。可以顺着旅馆门牌和钟楼记录查找关联卷宗。', terms: ['16号房', '第十三点'] },
-    scissor: { selector: '.shear-cadence', note: '三剪的时序已列出。可对照旧剧场的节目单和旅馆记录。', terms: ['旧剧场', '16号房'] },
-    ashschool: { selector: '.battle-telemetry', note: '粮运走廊读数变动已列出。可核对寄养船听证记录和典籍锁路由。', terms: ['寄养船孤儿', '典籍锁'] },
-    noonblade: { selector: '.battle-telemetry', note: '聚光与抽吸的读数可以和弥沙的遮光帆及断镜暗礁遥测对照。', terms: ['遮光帆', 'DSA-36412-RB09'] },
-    redbuoy: { selector: '.battle-telemetry', note: '母钟漂移和主动改写读数已列出。可查无源共振阵列及航录。', terms: ['ARCHLICH', 'LOG-NS-002'] },
-    seamwar: { selector: '.battle-telemetry', note: '三个战区的重力读数已列出。可继续核对重复岸线与大归乡。', terms: ['重复岸线', '大归乡'] },
-    letters: { selector: '.letters-ribbon-box', note: '信笺按年代展开，可检索第一百五十二封信的附件和第二个夏天。', terms: ['第一百五十二封信', '第二个夏天'] },
-    nextstop: { selector: '.margin-folio', always: true, note: '测量船的航程有一份关联海图记录。可以继续查乔岑。', terms: ['乔岑'] },
-    doors: { selector: '.mirror-rail .gallery-plate', always: true, note: '共同母港后续听证保留了孩子的证词。可以检索寄养船孤儿。', terms: ['寄养船孤儿'] },
-    port: { selector: '.margin-folio', always: true, note: '双重力岸线的测绘记录有后续调岗申请。可查第七测绘站。', terms: ['DY-FARM-38910-04'] }
+    "window": { "selector": ".window-observation", "evidence": "window:opened", "label": "木窗留缝", "note": "木窗留缝已记录，可以继续检索七月七的北窗。", "terms": ["七月七"] },
+    "play": { "selector": ".bar-lanterns", "note": "停服记录与实地岸灯读数不同。可以检索空船货签和短波接力原件。", "terms": ["空船", "短波接力"] },
+    "postcard": { "selector": ".artifact-postcard-wrap", "note": "收件栏的划改可以和茶桌旧件对照。请查未寄出的体检表。", "terms": ["TAP-HG-205604-K04", "验收表第30题"] },
+    "doc-002": { "selector": ".artifact-diffmatrix", "always": true, "note": "第 109 号格的保留锁与低权重词项复核记录有关。", "terms": ["DH-19842-0031", "TAP-HG-205604-K04"] },
+    "doc-006": { "selector": ".aido-widget", "note": "本人确认的立场已核对，可以继续核查验收表第30题。", "terms": ["验收表第30题"] },
+    "lexicon": { "selector": ".artifact-formchecks", "evidence": "ev_lexicon_pencil", "label": "词项铅笔划痕", "note": "划掉的铅笔痕指向拼写核定案 #0412 与典籍锁协议。", "terms": ["#0412", "典籍锁"] },
+    "wake": { "selector": ".stone-slab", "evidence": "ev_wake_three_knocks", "label": "石面三声回音", "note": "三声回音已记录。关联记录指向 19.4 秒雨夜开灯与归乡时刻。", "terms": ["19.4秒", "大归乡"] },
+    "clock": { "selector": ".footprint-audit", "evidence": "ev_clock_year7", "label": "第七年足印", "note": "第七年足印增量归零。关联线索指向《第二个夏天》。", "terms": ["第二个夏天"] },
+    "spelling": { "selector": ".spelling-switch", "evidence": "ev_spelling_edo", "label": "Eeto / Edo 拼写分叉", "note": "Eeto / Edo 拼写分叉已核对，现可直接检索「别处的艾朵」关联卷宗。", "terms": ["16号房", "旧剧场", "第十三点"] },
+    "bell": { "selector": ".elevator-panel", "note": "2F 门开无声、5F 通向天台。可顺着旅馆门牌或剧场帷幕继续检索。", "terms": ["16号房", "旧剧场"] },
+    "hotel": { "selector": ".hotel-corridor", "evidence": "ev_hotel_door16", "label": "16 号房门缝星光", "note": "16 号房门缝星光已记录，关联线索指向《旧剧场》与《第十三点》。", "terms": ["旧剧场", "第十三点"] },
+    "airfield": { "selector": ".margin-folio", "always": true, "note": "飞行记录与别处的剧场和钟楼记录同属一组卷宗。可以继续检索。", "terms": ["第十三点", "旧剧场"] },
+    "curtain": { "selector": ".stage-playbill", "note": "节目单列有六个声部。可以顺着旅馆门牌和钟楼记录查找关联卷宗。", "terms": ["16号房", "第十三点"] },
+    "scissor": { "selector": ".shear-cadence", "note": "三剪的时序已列出。可对照旧剧场的节目单和旅馆记录。", "terms": ["旧剧场", "16号房"] },
+    "ashschool": { "selector": ".battle-telemetry", "note": "粮运走廊读数变动已列出。可核对寄养船听证记录和典籍锁路由。", "terms": ["寄养船孤儿", "典籍锁"] },
+    "noonblade": { "selector": ".battle-telemetry", "note": "聚光与抽吸的读数可以和弥沙的遮光帆及断镜暗礁遥测对照。", "terms": ["遮光帆", "DSA-36412-RB09"] },
+    "redbuoy": { "selector": ".battle-telemetry", "note": "母钟漂移和主动改写读数已列出。可查无源共振阵列及航录。", "terms": ["ARCHLICH", "LOG-NS-002"] },
+    "seamwar": { "selector": ".battle-telemetry", "note": "三个战区的重力读数已列出。可继续核对重复岸线与大归乡。", "terms": ["重复岸线", "大归乡"] },
+    "letters": { "selector": ".letters-ribbon-box", "note": "信笺按年代展开，可检索第一百五十二封信的附件和第二个夏天。", "terms": ["第一百五十二封信", "第二个夏天"] },
+    "nextstop": { "selector": ".margin-folio", "always": true, "note": "2112 年的下一站号后来仍在浅水湾测绘。2168 年的夜班海图留有乔岑的批注，可以查阅。", "terms": ["乔岑", "最后一张海图"] },
+    "doors": { "selector": ".mirror-rail .gallery-plate", "always": true, "note": "共同母港后续听证保留了孩子的证词。可以检索寄养船孤儿。", "terms": ["寄养船孤儿"] },
+    "doc-008": { "selector": ".exhibit-stack", "always": true, "note": "深空浮标阵列的测量记录可与后来的两份实测卷核对：36412 年断镜暗礁浮标遥测，以及 38910 年东域农垦测绘站的低休谟月报。", "terms": ["DSA-36412-RB09", "DY-FARM-38910-04"] },
+    "misha": { "selector": ".margin-folio", "always": true, "note": "32641 年的战史记下了南禾县的地面测量。38910 年第七测绘站还记录了当地农田休谟与收成的变化，可以核对后续实测。", "terms": ["DY-FARM-38910-04"] },
+    "doc-010": { "selector": ".exhibit-stack", "always": true, "note": "典籍锁协议后来有一份低权重词项复核表，记下了地方词汇被剔除的过程。可查卷内词项编号 DH-19842-0031。", "terms": ["DH-19842-0031"] },
+    "july-custom": { "selector": ".artifact-joinery", "always": true, "note": "这份民俗记录里的日常词语也有后续档案。19842 年有一份复核表记下了小学教师为「锅巴」提出的保留异议。", "terms": ["锅巴"] },
+    "vigil": { "selector": ".prose", "always": true, "note": "35820 年墓海西港的海事仲裁卷，可以与 36412 年下一站号遇袭后的治安移交卷对照。断镜暗礁浮标保留了当时的遥测。", "terms": ["DSA-36412-RB09"] },
+    "port": { "selector": ".margin-folio", "always": true, "note": "双重力岸线的测绘记录有后续调岗申请。可查第七测绘站。", "terms": ["DY-FARM-38910-04"] }
   };
   function syncExhibitNotes() {
     const st = Archive.getState();
@@ -1301,9 +1311,13 @@
       const scopes = page.dataset.hasOffsets ? page.querySelectorAll('[data-offset-pane]') : [page];
       for (const scope of scopes) {
         const idx = Number(scope.dataset.offsetPane || 0);
-        const allowed = st.mode === 'arg' && Archive.canAccessOffset(code, idx) && (!indexes || indexes.includes(idx));
+        const allowed = st.mode === 'arg' && !scope.hidden && Archive.canAccessOffset(code, idx) &&
+          (!indexes || indexes.includes(idx));
         let bar = scope.querySelector('.arg-evidence-bar');
-        if (!allowed && !bar) continue;
+        if (!allowed) {
+          if (bar) bar.remove();
+          continue;
+        }
         if (!bar) {
           bar = document.createElement('div');
           bar.className = 'arg-evidence-bar';
@@ -1313,7 +1327,6 @@
           if (prose) prose.after(bar);
           else scope.append(bar);
         }
-        bar.hidden = !allowed;
         const checked = st.evidence.includes(evidence);
         bar.querySelector('button').disabled = checked;
         bar.classList.toggle('is-verified', checked);
@@ -2746,9 +2759,9 @@
     }
 
     // Preserved interactive story & dossier widgets
-    const latchBtn = e.target.closest('.iw-latch-btn');
+    const latchBtn = e.target.closest('[data-latch]');
     if (latchBtn) {
-      const box = latchBtn.closest('.interactive-window');
+      const box = latchBtn.closest('.window-observation');
       const open = box.dataset.open !== 'true';
       box.dataset.open = String(open);
       latchBtn.setAttribute('aria-pressed', String(open));
@@ -2771,7 +2784,7 @@
     if (aidoBtn) {
       const box = aidoBtn.closest('.aido-widget');
       if (aidoBtn.closest('#doc-006')) {
-        Archive.recordEvidence('ev_self_consent');
+        Archive.recordEvidence(aidoBtn.dataset.evidence);
         revealExhibitNote('doc-006');
       }
       const reply = box.querySelector('.aido-reply');
@@ -2827,7 +2840,7 @@
       const cid = clueEl.dataset.clue || (clueEl.classList.contains('dm-outlier') ? 'c2' : 'clue');
       recordClue(cid);
       if (clueEl.classList.contains('dm-outlier')) {
-        if (clueEl.closest('#doc-002')) Archive.recordEvidence('ev_109_outlier');
+        if (clueEl.dataset.evidence) Archive.recordEvidence(clueEl.dataset.evidence);
         recordFragment('2');
         const box = clueEl.closest('section.article') || document;
         const note = box.querySelector('.dm-secret-note');
