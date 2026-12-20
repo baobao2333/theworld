@@ -272,7 +272,7 @@
       else persist('read', id);
     },
     mergeLegacyRead(values) {
-      refreshArg();
+      if (!prepareArgWrite()) return;
       const read = unique([...state.read, ...knownIds(values)]);
       if (read.length === state.read.length) return;
       state.read = read;

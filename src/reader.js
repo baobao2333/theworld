@@ -411,10 +411,10 @@
 
   let cloudTimer = 0, cloudLastJson = '', cloudRetries = 0;
 
-  function save(syncCloud) {
+  function save(syncCloud, immediate = false) {
     positions[Archive.getMode()] = { last: state.last, y: state.y };
     try { localStorage.setItem(key, JSON.stringify({ ...state, ...positions.arg })); } catch (_) {}
-    if (syncCloud) scheduleCloudSync();
+    if (syncCloud) scheduleCloudSync(immediate);
   }
 
   function applyToyContainer(info) {
@@ -436,11 +436,11 @@
     catch (_) { return Promise.resolve(false); }
   }
 
-  function scheduleCloudSync() {
+  function scheduleCloudSync(immediate = false) {
     const toy = window.toy;
     if (!toy || typeof toy.setCloudStorage !== 'function') return;
     clearTimeout(cloudTimer);
-    cloudTimer = setTimeout(() => {
+    const sync = () => {
       toySupported('setCloudStorage').then(ok => {
         if (!ok) return;
         const payload = JSON.stringify({ theme: state.theme, size: state.size, font: state.font, read: Archive.getState().read, last: positions.arg.last });
@@ -457,7 +457,9 @@
             });
         } catch (_) {}
       });
-    }, 2800);
+    };
+    if (immediate) sync();
+    else cloudTimer = setTimeout(sync, 2800);
   }
 
   function initToyBridge() {
@@ -484,8 +486,8 @@
             if (parsed.theme === 'dark' || parsed.theme === 'light') state.theme = parsed.theme;
             if ([16, 18, 21].includes(Number(parsed.size))) state.size = Number(parsed.size);
             if (parsed.font === 'serif' || parsed.font === 'kai') state.font = parsed.font;
-            if (Array.isArray(parsed.read)) Archive.mergeLegacyRead(parsed.read);
             if (Archive.getMode() === 'arg') {
+              if (Array.isArray(parsed.read)) Archive.mergeLegacyRead(parsed.read);
               if (parsed.last && !positions.arg.last && Archive.isVisible(parsed.last)) state.last = parsed.last;
             }
             cloudLastJson = JSON.stringify({ theme: state.theme, size: state.size, font: state.font, read: Archive.getState().read, last: positions.arg.last });
@@ -1863,7 +1865,7 @@
     if (e.target.closest('#argResetYes')) {
       id('argResetPrompt').hidden = true;
       Archive.resetArgSave();
-      save(true);
+      save(true, true);
       showToast('观测记录已重置');
       return;
     }
@@ -2319,7 +2321,7 @@
       return;
     }
 
-    if (e.key === 'Enter' && (e.target === wsInput || e.target === queryInput)) {
+    if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229 && (e.target === wsInput || e.target === queryInput)) {
       e.preventDefault();
       if (e.target === wsInput) runWorldSearch(true); else runSearch(true);
       return;
@@ -2380,7 +2382,10 @@
     if (!file) return;
     const json = await file.text();
     try {
-      if (Archive.importSave(json)) showToast('观测记录已导入');
+      if (Archive.importSave(json)) {
+        save(true, true);
+        showToast('观测记录已导入');
+      }
     } catch (error) {
       if (!(error instanceof SyntaxError || error instanceof TypeError)) throw error;
       showToast('观测记录格式无效');
