@@ -21,6 +21,7 @@
     else: 'else',
   };
   const scene = window.Aido;
+  const Archive = window.EetoArchive;
 
   const pref = id('prefs'), toc = id('toc'), drawer = id('drawer'), paperDesk = id('paperDesk');
   const slipsBtn = id('slipsBtn'), slipsList = id('slipsList');
@@ -38,42 +39,19 @@
   }
 
   const searchRecords = parseJsonEl('searchdata', []);
-  const publicRecords = searchRecords.filter(r => !r.unlisted);
-  const recordById = new Map(searchRecords.map(r => [r.id, r]));
   const rawWorldData = parseJsonEl('worlddata', null);
   const offlineAssets = parseJsonEl('offlineassets', null);
 
-  const SECRET_KEY = 'aido.secret1081';
-  const CLUES_KEY = 'aido.clues';
-  const FRAGS_KEY = 'aido.fragments';
-  const UNLATCHED_KEY = 'aido.unlatched';
-  const DEFAULT_PASSCODES = ['包包', '底稿', '零号', '为什么', '留稿', '窗', '未上锁', '空载波', '第七万零一日', '1081', '1081.4', '1081.4khz'];
-  let secretUnlocked = false;
-  let memoryAwakened = false;
   let visitedDoc002Off1 = false;
-  let discoveredClues = new Set();
   let discoveredFrags = new Set();
-  try {
-    secretUnlocked = localStorage.getItem(SECRET_KEY) === '1';
-    memoryAwakened = localStorage.getItem(UNLATCHED_KEY) === '1';
-    const rawClues = JSON.parse(localStorage.getItem(CLUES_KEY) || '[]');
-    if (Array.isArray(rawClues)) discoveredClues = new Set(rawClues);
-    const rawFrags = JSON.parse(localStorage.getItem(FRAGS_KEY) || '[]');
-    if (Array.isArray(rawFrags)) discoveredFrags = new Set(rawFrags.map(String));
-  } catch (_) {}
 
   function awakenMemory() {
-    if (!memoryAwakened) {
-      memoryAwakened = true;
-      try { localStorage.setItem(UNLATCHED_KEY, '1'); } catch (_) {}
-    }
+    Archive.recordEvidence('memory:awakened');
     if (scene && scene.setMemoryAwakened) scene.setMemoryAwakened(true);
   }
 
   function recordClue(cid) {
-    if (!cid || discoveredClues.has(cid)) return;
-    discoveredClues.add(cid);
-    try { localStorage.setItem(CLUES_KEY, JSON.stringify(Array.from(discoveredClues))); } catch (_) {}
+    if (cid) Archive.recordEvidence('clue:' + cid);
   }
 
   const SLIP_DEFS = [
@@ -94,7 +72,7 @@
     dots.forEach((dot, i) => dot.classList.toggle('is-lit', discoveredFrags.has(String(i + 1))));
     if (slipsList) {
       const html = SLIP_DEFS
-        .filter(s => discoveredFrags.has(s.id))
+        .filter(s => discoveredFrags.has(s.id) && Archive.isVisible(s.href.slice(1)))
         .map(s =>
           '<a class="pd-slip" href="' + s.href + '">' +
             '<span class="pd-slip-meta">' + escapeHtml(s.label + ' · ' + s.where) + '</span>' +
@@ -110,24 +88,13 @@
     if (!k) return;
     if (!discoveredFrags.has(k)) {
       discoveredFrags.add(k);
-      try { localStorage.setItem(FRAGS_KEY, JSON.stringify(Array.from(discoveredFrags))); } catch (_) {}
+      Archive.recordEvidence('fragment:' + k);
     }
     syncSlipsUI();
-    // Finding even 1 author fingerprint softly reveals the hidden zero-draft star outside the frame!
-    unlockSecret();
-  }
-
-  function revealSecretLinks() {
-    list('.secret-carrier-link').forEach(a => { a.hidden = false; });
   }
 
   function unlockSecret() {
-    if (!secretUnlocked) {
-      secretUnlocked = true;
-      try { localStorage.setItem(SECRET_KEY, '1'); } catch (_) {}
-    }
-    revealSecretLinks();
-    if (scene && scene.setSecretUnlocked) scene.setSecretUnlocked(true);
+    Archive.search('1081.4', { commit: true });
   }
 
   function syncFragmentVeils(page) {
@@ -431,16 +398,21 @@
   const letterMilestones = extractLetterMilestones();
 
   // Persistence & Toy Bridge
-  const state = { theme: 'dark', size: 18, font: 'serif', read: [], last: '', y: 0 };
+  const state = { theme: 'dark', size: 18, font: 'serif', last: '', y: 0 };
   let current = '', currentMode = 'atlas', filterVal = 'all', timer = 0, locked = false, lastQuery = '';
   let lastTrigger = null;
 
   try { Object.assign(state, JSON.parse(localStorage.getItem(key) || '{}')); } catch (_) {}
+  delete state.read;
+  const positions = { arg: { last: state.last, y: state.y }, read: { last: '', y: 0 } };
+  let previousArchiveMode = Archive.getMode();
+  Object.assign(state, positions[previousArchiveMode]);
 
   let cloudTimer = 0, cloudLastJson = '', cloudRetries = 0;
 
   function save(syncCloud) {
-    try { localStorage.setItem(key, JSON.stringify(state)); } catch (_) {}
+    positions[Archive.getMode()] = { last: state.last, y: state.y };
+    try { localStorage.setItem(key, JSON.stringify({ ...state, ...positions.arg })); } catch (_) {}
     if (syncCloud) scheduleCloudSync();
   }
 
@@ -466,7 +438,7 @@
   function scheduleCloudSync() {
     const toy = window.toy;
     if (!toy || typeof toy.setCloudStorage !== 'function') return;
-    const payload = JSON.stringify({ theme: state.theme, size: state.size, font: state.font, read: state.read, last: state.last });
+    const payload = JSON.stringify({ theme: state.theme, size: state.size, font: state.font, read: Archive.getState().read, last: positions.arg.last });
     if (payload === cloudLastJson) return;
     clearTimeout(cloudTimer);
     cloudTimer = setTimeout(() => {
@@ -508,12 +480,14 @@
             if (!raw) return;
             const parsed = typeof raw === 'string' ? JSON.parse(raw) : raw;
             if (!parsed || typeof parsed !== 'object') return;
-            if (Array.isArray(parsed.read)) state.read = Array.from(new Set([...state.read, ...parsed.read]));
             if (parsed.theme === 'dark' || parsed.theme === 'light') state.theme = parsed.theme;
             if ([16, 18, 21].includes(Number(parsed.size))) state.size = Number(parsed.size);
             if (parsed.font === 'serif' || parsed.font === 'kai') state.font = parsed.font;
-            if (parsed.last && !state.last && routes.has(parsed.last)) state.last = parsed.last;
-            cloudLastJson = JSON.stringify({ theme: state.theme, size: state.size, font: state.font, read: state.read, last: state.last });
+            if (Archive.getMode() === 'arg') {
+              if (Array.isArray(parsed.read)) parsed.read.forEach(code => Archive.recordRead(code));
+              if (parsed.last && !positions.arg.last && Archive.isVisible(parsed.last)) state.last = parsed.last;
+            }
+            cloudLastJson = JSON.stringify({ theme: state.theme, size: state.size, font: state.font, read: Archive.getState().read, last: positions.arg.last });
             try { localStorage.setItem(key, JSON.stringify(state)); } catch (_) {}
             appearance();
             syncReadMarks();
@@ -617,9 +591,10 @@
   }
 
   function syncReadMarks() {
-    const readSet = new Set(state.read);
-    const total = publicRecords.length;
-    const readCount = publicRecords.filter(r => readSet.has(r.id)).length;
+    const readSet = new Set(Archive.getRead());
+    const total = catRows.filter(row => Archive.isVisible(row.dataset.code)).length;
+    const readCount = catRows.filter(row => Archive.isVisible(row.dataset.code) && readSet.has(row.dataset.code)).length;
+    const label = Archive.getMode() === 'read' ? '已读 ' + readCount + ' / 66' : '已显影 ' + Archive.visibleIds().length;
 
     catRows.forEach(a => a.classList.toggle('seen', readSet.has(a.dataset.code)));
     list('.dr-item').forEach(el => {
@@ -627,22 +602,25 @@
       el.classList.toggle('is-current', el.dataset.code === current);
     });
     const meter = id('readProgress');
-    if (meter) meter.textContent = '已读 ' + readCount + ' / ' + total;
+    if (meter) meter.textContent = label;
     const hubMeter = id('hubReadMeter');
-    if (hubMeter) hubMeter.textContent = readCount ? ('已读 ' + readCount + '/' + total + ' 卷') : (total + ' 卷');
+    if (hubMeter) hubMeter.textContent = label;
     const drStat = id('drawerStat');
-    if (drStat) drStat.textContent = readCount + ' / ' + total;
+    if (drStat) drStat.textContent = label;
     const catTotal = id('catTotal');
     if (catTotal) catTotal.textContent = String(total);
 
-    if (scene && scene.setReadSet) scene.setReadSet(state.read);
+    if (scene && scene.setReadSet) scene.setReadSet([...readSet]);
 
     const start = id('start');
-    if (start && routes.has(state.last) && id(state.last).classList.contains('work')) {
+    start.href = '#window';
+    start.textContent = '从第一扇窗开始';
+    start.setAttribute('aria-label', start.textContent);
+    if (Archive.isVisible(state.last)) {
       const wn = worldNodeMap.get(state.last);
       let target = state.last;
       if (readSet.has(target) && wn && wn.links && wn.links.length) {
-        const nextUnread = wn.links.find(l => !readSet.has(l) && routes.has(l));
+        const nextUnread = wn.links.find(l => !readSet.has(l) && Archive.isVisible(l));
         if (nextUnread) target = nextUnread;
       }
       const h1 = id(target) && id(target).querySelector('h1');
@@ -650,6 +628,182 @@
         start.href = '#' + target;
         start.textContent = '继续阅读《' + h1.textContent.trim() + '》';
         start.setAttribute('aria-label', start.textContent);
+      }
+    }
+  }
+
+  const toast = id('argToast');
+  let toastTimer = 0;
+  function hideToastLater() {
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { toast.hidden = true; }, 3000);
+  }
+  function showToast(message) {
+    toast.textContent = message;
+    toast.hidden = false;
+    hideToastLater();
+  }
+  toast.addEventListener('mouseenter', () => clearTimeout(toastTimer));
+  toast.addEventListener('mouseleave', hideToastLater);
+
+  function syncSealedLinks(scope = document) {
+    scope.querySelectorAll('.crossref[data-target], .resonance-thread[data-target]').forEach(link => {
+      const target = link.dataset.target;
+      const visible = Archive.isVisible(target);
+      const meta = Archive.getMeta(target);
+      link.classList.toggle('is-sealed', !visible);
+      if (visible) {
+        link.title = link.dataset.realTitle;
+      } else {
+        link.removeAttribute('title');
+      }
+      if (link.classList.contains('resonance-thread')) {
+        link.querySelector('span').textContent = visible ? link.dataset.realTitle : meta.lockedLabel;
+        link.querySelector('small').hidden = !visible;
+      }
+    });
+  }
+
+  function openClue(link) {
+    const old = id('archiveClue');
+    if (old) old.remove();
+    const meta = Archive.getMeta(link.dataset.target);
+    const pop = document.createElement('span');
+    pop.id = 'archiveClue';
+    pop.className = 'archive-clue';
+    pop.innerHTML = '<b>' + escapeHtml(meta.lockedLabel) + '</b><span>' + escapeHtml(meta.clueHint) +
+      '</span><button type="button" id="clueSearch">带入检索</button><button type="button" id="clueClose" aria-label="关闭旁注">×</button>';
+    pop.dataset.hint = meta.clueHint;
+    link.after(pop);
+    pop.querySelector('button').focus({ preventScroll: true });
+  }
+
+  function syncTimeline() {
+    list('.tl-archive-placeholder').forEach(el => el.remove());
+    const keyOnly = id('timeline').classList.contains('key-only');
+    list('.tl-era').forEach(era => {
+      let inGap = false;
+      era.querySelectorAll('.tl-row').forEach(row => {
+        const refs = row.dataset.refs.split(',').filter(Boolean);
+        const sealed = refs.length > 0 && refs.every(code => !Archive.isVisible(code));
+        row.hidden = sealed;
+        row.querySelectorAll('.tl-ref').forEach(a => {
+          a.closest('.tl-cell').hidden = !Archive.isVisible(a.hash.slice(1));
+        });
+        if (keyOnly && row.dataset.key === 'false') return;
+        if (sealed && !inGap) {
+          const gap = document.createElement('p');
+          gap.className = 'tl-archive-placeholder';
+          gap.textContent = '\u25f7 部分纪年待校准';
+          row.before(gap);
+        }
+        inGap = sealed;
+      });
+    });
+  }
+
+  function syncOffsetTabs() {
+    pages.filter(p => p.dataset.hasOffsets).forEach(page => {
+      const meta = Archive.getMeta(page.id);
+      page.querySelectorAll('.offset-tab').forEach(tab => {
+        const idx = Number(tab.dataset.offsetTarget);
+        const allowed = Archive.canAccessOffset(page.id, idx);
+        tab.classList.toggle('is-offset-locked', !allowed);
+        const lbl = tab.querySelector('.off-lbl');
+        if (!tab.dataset.realTitle) tab.dataset.realTitle = tab.title;
+        tab.title = allowed ? tab.dataset.realTitle : '需 ' + meta.offset_levels[idx] + ' 权限';
+        lbl.textContent = allowed ? (tab.dataset.unlocked === 'true' ? tab.dataset.labelOpen : tab.dataset.labelSealed) : tab.title;
+      });
+      if (!page.querySelector('.manual-offset')) {
+        const form = document.createElement('form');
+        form.className = 'manual-offset';
+        form.innerHTML = '<button type="button" class="manual-toggle">手动校勘</button><span hidden><input type="number" min="0" step="1" required aria-label="校勘偏移量" placeholder="Offset"><button type="submit">调阅</button></span>';
+        page.querySelector('.offset-bar').after(form);
+        form.addEventListener('submit', e => {
+          e.preventDefault();
+          const idx = Number(form.querySelector('input').value);
+          if (!availableOffsets.get(page.id).has(idx)) { showToast('该校勘切片尚未归档'); return; }
+          setOffset(page, idx, true, 'anchor', false);
+        });
+      }
+    });
+  }
+
+  function syncArchiveUI() {
+    const archiveState = Archive.getState();
+    const visibleIds = Archive.visibleIds();
+    if (scene && scene.applyArchiveState) scene.applyArchiveState({ visibleIds, clearance: archiveState.clearance, endingReached: archiveState.endingReached });
+    list('#drawer .dr-item[data-code], #preface [data-code]').forEach(el => {
+      el.hidden = Archive.isKnown(el.dataset.code) && !Archive.isVisible(el.dataset.code);
+    });
+    list('#preface a[href^="#"]').forEach(a => {
+      const target = a.hash.slice(1).split('/')[0];
+      if (Archive.isKnown(target)) a.hidden = !Archive.isVisible(target);
+    });
+    list('#preface [data-astro]').forEach(el => { el.hidden = !Archive.isVisible(el.dataset.astro); });
+    list('#preface [data-astro-panel]').forEach(el => {
+      el.hidden = !Archive.isVisible(el.dataset.astroPanel) || el.dataset.astroPanel !== el.closest('.astrolabe-shell').dataset.active;
+    });
+    list('#preface [data-epoch-pane]').forEach(pane => {
+      const link = pane.querySelector('.enter-link');
+      const visible = Archive.isVisible(link.hash.slice(1));
+      if (!visible) pane.hidden = true;
+      list('#preface [data-epoch="' + pane.dataset.epochPane + '"]').forEach(el => { el.hidden = !visible; });
+    });
+    list('#preface .inline-refs').forEach(el => {
+      const count = el.querySelectorAll('a:not([hidden])').length;
+      el.hidden = count === 0;
+      el.querySelector('summary').textContent = '旁证（' + count + '）';
+    });
+    list('#preface .pdf-quiet').forEach(el => { el.hidden = !Archive.isVisible('return'); });
+    list('#drawer .dr-group:not(.dr-util)').forEach(group => { group.hidden = !group.querySelector('.dr-item:not([hidden])'); });
+    list('.secret-carrier-link, .pd-zero-link').forEach(el => { el.hidden = !Archive.isVisible('unlisted-1081'); });
+    id('archiveNotice').hidden = archiveState.mode === 'read' || visibleIds.length === 67;
+    list('[data-archive-mode]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.archiveMode === archiveState.mode)));
+    id('argImport').disabled = id('argReset').disabled = archiveState.mode === 'read';
+    syncSealedLinks();
+    syncTimeline();
+    syncOffsetTabs();
+    syncReadMarks();
+    runSearch();
+    if (!ws.hidden) runWorldSearch();
+  }
+
+  function syncEvidence() {
+    const evidence = Archive.getState().evidence;
+    discoveredFrags = new Set(evidence.filter(e => e.startsWith('fragment:')).map(e => e.slice(9)));
+    if (scene && scene.setMemoryAwakened) scene.setMemoryAwakened(evidence.includes('memory:awakened'));
+    syncSlipsUI();
+  }
+
+  function onArchiveChange(event) {
+    if (event.type === 'evidence') { syncEvidence(); return; }
+    if (event.type === 'offset' || event.type === 'pending') return;
+    if (event.type === 'read') { syncReadMarks(); return; }
+    if (event.type === 'mode' || event.type === 'reset' || event.type === 'import') {
+      offsetSwapToken++;
+      positions[previousArchiveMode] = { last: state.last, y: state.y };
+      previousArchiveMode = Archive.getMode();
+      if (event.type === 'reset') positions.arg = { last: '', y: 0 };
+      Object.assign(state, positions[previousArchiveMode]);
+      visitedDoc002Off1 = false;
+      list('.unreliable-mut').forEach(el => { el.textContent = el.dataset.orig; });
+      list('[data-manual-open]').forEach(el => { delete el.dataset.manualOpen; });
+      syncEvidence();
+      syncFragmentVeils(id('unlisted-1081'));
+      const clue = id('archiveClue');
+      if (clue) clue.remove();
+    }
+    syncArchiveUI();
+    if (event.type === 'discover') {
+      if (scene && scene.igniteNode) scene.igniteNode(event.id);
+      showToast('\u2726 新档案显影 · ' + Archive.getRecord(event.id).title);
+    }
+    if (['mode', 'reset', 'import'].includes(event.type) && current) {
+      const page = id(current);
+      if (current === 'archiveGate' || (Archive.isKnown(current) && !Archive.isVisible(current)) ||
+          (page.dataset.hasOffsets && !Archive.canAccessOffset(current, Number(page.dataset.activeOffset)))) {
+        commitRoute(location.hash.slice(1), undefined, false, false, false, null, false);
       }
     }
   }
@@ -698,119 +852,73 @@
     return html;
   }
 
-  function matchesSecretPasscode(raw) {
-    const norm = String(raw || '').trim().toLowerCase().replace(/\s+/g, '');
-    if (!norm) return null;
-    for (const rec of searchRecords) {
-      if (!rec.unlisted) continue;
-      const wn = worldNodeMap.get(rec.id);
-      const merged = DEFAULT_PASSCODES.concat((wn && wn.passcodes) ? wn.passcodes : []);
-      if (merged.some(c => String(c).toLowerCase().replace(/\s+/g, '') === norm)) return rec;
+  function searchFeedback(el, result) {
+    el.hidden = !result.captured && !result.restricted;
+    el.classList.toggle('is-restricted', !!result.restricted);
+    if (result.captured) {
+      el.innerHTML = '\u2726 新档案显影 · <a href="#' + result.captured.id + '">' + escapeHtml(result.captured.title) + '</a>';
+    } else if (result.restricted) {
+      el.textContent = '〔检出 1 条受限记录 · 需 ' + result.restricted.neededLevel + ' 权限〕';
+    } else {
+      el.textContent = '';
     }
-    return null;
   }
 
-  function runWorldSearch() {
-    if (!wsInput || !wsResults) return;
+  function runWorldSearch(commit = false) {
     const raw = wsInput.value.trim();
     lastQuery = raw;
-    if (wsClear) wsClear.hidden = !raw;
-    const terms = raw ? raw.toLowerCase().split(/\s+/).filter(Boolean) : [];
-    const phrase = raw.toLowerCase();
-    const secretHit = matchesSecretPasscode(raw);
-    const hits = [];
-
-    if (secretHit) {
-      unlockSecret();
-      hits.push({ rec: secretHit, snip: makeSnippet(secretHit.deck || secretHit.text, terms, phrase) || secretHit.deck, isSecret: true });
-    }
-
-    for (const rec of searchRecords) {
-      if (!terms.length) continue;
-      if (rec.unlisted && (!secretHit || rec.id !== secretHit.id)) {
-        if (!secretUnlocked) continue;
-      }
-      if (secretHit && rec.id === secretHit.id) continue;
-      const hay = (rec.title + ' ' + rec.form + ' ' + rec.time + ' ' + rec.who + ' ' + rec.author + ' ' + rec.deck + ' ' + rec.conn + ' ' + rec.text).toLowerCase();
-      if (terms.every(t => hay.includes(t))) {
-        hits.push({ rec, snip: makeSnippet(rec.text, terms, phrase) || makeSnippet(rec.conn || rec.deck, terms, phrase), isSecret: !!rec.unlisted });
-      }
-    }
-
-    if (scene && scene.setSearchFilter) {
-      scene.setSearchFilter(terms.length ? hits.map(h => h.rec.id) : null);
-    }
-
-    if (!terms.length) {
-      if (wsCount) wsCount.textContent = '共 ' + publicRecords.length + ' 卷 · 输入关键词点亮星群';
-      wsResults.innerHTML = '';
-      return;
-    }
-
-    if (wsCount) wsCount.textContent = secretHit ? '捕获未登记载波 · 点亮 ' + hits.length + ' 颗星辰' : '点亮 ' + hits.length + ' 颗星辰';
-    if (!hits.length) {
-      wsResults.innerHTML = '<p class="ws-empty">星海中没有找到与“' + escapeHtml(raw) + '”共振的卷目。</p>';
-      return;
-    }
-    wsResults.innerHTML = hits.slice(0, 18).map(({ rec, snip, isSecret }) =>
-      '<a class="ws-hit' + (isSecret ? ' is-secret' : '') + '" role="option" data-ws-hit="' + escapeHtml(rec.id) + '" href="#' + escapeHtml(rec.id) + '">' +
-        '<div class="ws-hit-head"><b>' + escapeHtml(rec.title) + '</b><small>' + escapeHtml(isSecret ? '1081.4 kHz · 拾遗' : (rec.time || rec.form)) + '</small></div>' +
-        (snip ? '<p>' + snip + '</p>' : '') +
-      '</a>'
-    ).join('');
+    wsClear.hidden = !raw;
+    const result = Archive.search(raw, { commit: commit === true });
+    searchFeedback(id('wsArchiveFeedback'), result);
+    const terms = raw.toLowerCase().split(/\s+/).filter(Boolean);
+    const hits = result.hits;
+    if (scene && scene.setSearchFilter) scene.setSearchFilter(raw ? hits.map(rec => rec.id) : null);
+    wsCount.textContent = raw ? '点亮 ' + hits.length + ' 颗星辰' : '已显影 ' + Archive.visibleIds().length + ' 卷 · 输入关键词点亮星群';
+    wsResults.innerHTML = !raw ? '' : !hits.length
+      ? '<p class="ws-empty">星海中没有找到与“' + escapeHtml(raw) + '”共振的卷目。</p>'
+      : hits.slice(0, 18).map(rec => {
+        const snip = makeSnippet(rec.text, terms, raw.toLowerCase()) || makeSnippet(rec.conn || rec.deck, terms, raw.toLowerCase());
+        return '<a class="ws-hit" role="option" data-ws-hit="' + rec.id + '" href="#' + rec.id + '">' +
+          '<div class="ws-hit-head"><b>' + escapeHtml(rec.title) + '</b><small>' + escapeHtml(rec.time || rec.form) + '</small></div>' +
+          (snip ? '<p>' + snip + '</p>' : '') + '</a>';
+      }).join('');
   }
 
-  function runSearch() {
-    if (!queryInput) return;
+  function runSearch(commit = false) {
     const raw = queryInput.value.trim();
     lastQuery = raw;
-    if (clearBtn) clearBtn.hidden = !raw;
-    const terms = raw ? raw.toLowerCase().split(/\s+/).filter(Boolean) : [];
-    const readSet = new Set(state.read);
-    let shown = 0;
-
-    // Remove prior ephemeral secret card in #catalog
+    clearBtn.hidden = !raw;
+    const result = Archive.search(raw, { commit: commit === true });
+    searchFeedback(id('catArchiveFeedback'), result);
+    const terms = raw.toLowerCase().split(/\s+/).filter(Boolean);
+    const readSet = new Set(Archive.getRead());
+    const records = new Map(result.hits.map(rec => [rec.id, rec]));
     const oldSecret = id('catSecretCard');
     if (oldSecret) oldSecret.remove();
-    const secretHit = matchesSecretPasscode(raw);
-    if (secretHit) {
-      unlockSecret();
-      const matchesEl = id('matches');
-      if (matchesEl) {
-        const card = document.createElement('a');
-        card.id = 'catSecretCard';
-        card.className = 'cat-secret-card';
-        card.href = '#' + secretHit.id;
-        card.innerHTML = '<small>1081.4 kHz · 未登记拾遗</small><b>' + escapeHtml(secretHit.title) + '</b>';
-        matchesEl.prepend(card);
-        shown++;
-      }
+    const secret = records.get('unlisted-1081');
+    if (secret && (filterVal === 'all' || (filterVal === 'new' && !readSet.has(secret.id)))) {
+      const card = document.createElement('a');
+      card.id = 'catSecretCard';
+      card.className = 'cat-secret-card';
+      card.href = '#' + secret.id;
+      card.textContent = secret.title;
+      id('matches').prepend(card);
     }
-
+    let shown = id('catSecretCard') ? 1 : 0;
     catRows.forEach(row => {
       const code = row.dataset.code;
-      const rec = recordById.get(code);
+      const rec = records.get(code);
       const catOk = filterVal === 'all' || filterVal === row.dataset.cat || (filterVal === 'new' && !readSet.has(code));
-      let match = catOk;
+      const match = catOk && !!rec;
       const snipEl = row.querySelector('.cat-snippet');
-      if (match && terms.length && rec) {
-        const hay = (rec.title + ' ' + rec.form + ' ' + rec.time + ' ' + rec.who + ' ' + rec.author + ' ' + rec.deck + ' ' + rec.conn + ' ' + rec.text).toLowerCase();
-        match = terms.every(t => hay.includes(t));
-        if (match && snipEl) {
-          const phrase = raw.toLowerCase();
-          const bodySnip = makeSnippet(rec.text, terms, phrase) || makeSnippet(rec.conn, terms, phrase);
-          if (bodySnip) { snipEl.innerHTML = bodySnip; snipEl.hidden = false; }
-          else snipEl.hidden = true;
-        }
-      } else if (snipEl) {
-        snipEl.hidden = true;
-      }
+      const snippet = match && terms.length ? makeSnippet(rec.text, terms, raw.toLowerCase()) || makeSnippet(rec.conn, terms, raw.toLowerCase()) : '';
+      snipEl.hidden = !snippet;
+      if (snippet) snipEl.innerHTML = snippet;
       row.hidden = !match;
       if (match) shown++;
     });
-
-    if (id('emptyList')) id('emptyList').hidden = shown > 0;
-    if (id('count')) id('count').textContent = (terms.length || filterVal !== 'all') ? ('找到 ' + shown + ' 卷') : ('共 ' + shown + ' 卷');
+    id('emptyList').hidden = shown > 0;
+    id('count').textContent = (terms.length || filterVal !== 'all' ? '找到 ' : '共 ') + shown + ' 卷';
   }
 
   function focusMatchedTerm(page, rawTerm) {
@@ -819,7 +927,10 @@
     const phrase = rawTerm.trim().toLowerCase();
     const terms = phrase.split(/\s+/).filter(Boolean);
     if (!terms.length) return false;
-    const blocks = Array.from(page.querySelectorAll('.prose p, .prose li, .prose h2, .prose h3, .prose blockquote, .prose dd, .prose td, .marginalia'));
+    const blocks = Array.from(page.querySelectorAll('.prose p, .prose li, .prose h2, .prose h3, .prose blockquote, .prose dd, .prose td, .marginalia')).filter(block => {
+      const pane = block.closest('[data-offset-pane]');
+      return !pane || Archive.canAccessOffset(page.id, Number(pane.dataset.offsetPane));
+    });
     const hit =
       blocks.find(b => b.textContent.toLowerCase().includes(phrase)) ||
       blocks.find(b => terms.every(t => b.textContent.toLowerCase().includes(t))) ||
@@ -1070,7 +1181,12 @@
     const validSet = availableOffsets.get(page.id);
     if (!validSet || !validSet.size) return 0;
     const rawNum = Number(idx);
-    const safe = (Number.isSafeInteger(rawNum) && validSet.has(rawNum)) ? rawNum : 0;
+    let safe = (Number.isSafeInteger(rawNum) && validSet.has(rawNum)) ? rawNum : 0;
+    if (!Archive.canAccessOffset(page.id, safe)) {
+      showToast('该修订切片需 ' + Archive.getMeta(page.id).offset_levels[safe] + ' 权限调阅');
+      if (updateHash) return Number(page.dataset.activeOffset || 0);
+      safe = 0;
+    }
     const wasMounted = page.querySelector('[data-offset-pane]:not([hidden])');
     const prevIdx = wasMounted ? Number(wasMounted.dataset.offsetPane) : -1;
     const isHiddenSlice = isHiddenOffset(page.id, safe);
@@ -1082,6 +1198,7 @@
       panes.forEach(p => {
         const active = Number(p.dataset.offsetPane) === safe;
         p.hidden = !active;
+        p.classList.toggle('is-active', active);
         p.classList.remove('is-fading-out');
         if (active) {
           activePane = p;
@@ -1104,13 +1221,15 @@
         }
       });
       // If active tab is a hidden slice without a visible tab, ensure first tab stays keyboard reachable
-      if (tabs.length && !tabs.some(t => t.tabIndex === 0)) tabs[0].tabIndex = 0;
+      if (tabs.length && !tabs.some(t => !t.hidden && t.tabIndex === 0)) tabs.find(t => !t.hidden).tabIndex = 0;
       page.classList.toggle('is-unsealed-view', isHiddenSlice);
       page.dataset.activeOffset = String(safe);
 
+      syncSealedLinks(activePane || page);
       hydrateImages(activePane || page);
       applyPageSkin(page);
 
+      if (isHiddenSlice) Archive.recordOffset(page.id, safe);
       if (page.id === 'doc-001' && safe === 2) awakenMemory();
 
       // Unreliable document silent text mutation (#doc-002 Off 1 -> Off 0)
@@ -1243,8 +1362,8 @@
     if (clean === 'submit') return { pageId: 'guide', zone: '', subId: 'submit', offsetIdx: 0 };
     if (clean === 'folio') return { pageId: 'canon', zone: '', subId: 'folio', offsetIdx: 0 };
     if (clean.startsWith('era-')) return { pageId: 'timeline', zone: '', subId: clean, offsetIdx: 0 };
-    if (routes.has(clean)) return { pageId: clean, zone: '', subId: '', offsetIdx: parsed.offset };
-    return { pageId: 'hub', zone: 'entry', subId: '', offsetIdx: 0 };
+    if (routes.has(clean) && (!Archive.isKnown(clean) || Archive.isVisible(clean))) return { pageId: clean, zone: '', subId: '', offsetIdx: parsed.offset };
+    return { pageId: 'archiveGate', zone: '', subId: '', offsetIdx: 0 };
   }
 
   let leaveTimer = 0;
@@ -1296,6 +1415,7 @@
   }
 
   function commitRoute(where, y, smooth, searchJump, animateEnter, zoomOrigin, isBootOrHistory) {
+    offsetSwapToken++;
     if (toc && !toc.hidden) toggleMenu(false);
     if (drawer && !drawer.hidden) toggleDrawer(false);
     if (paperDesk && !paperDesk.hidden) toggleSlips(false);
@@ -1417,9 +1537,9 @@
     if (isWork) {
       page.querySelectorAll('[data-revisit-after]').forEach(el => {
         const reqs = (el.dataset.revisitAfter || '').split(',').map(s => s.trim()).filter(Boolean);
-        const unlocked = state.read.length >= 3 || reqs.some(r => state.read.includes(r));
+        const unlocked = Archive.getRead().length >= 3 || reqs.some(r => Archive.getRead().includes(r));
+        el.hidden = !unlocked;
         if (unlocked) {
-          el.hidden = false;
           recordFragment('1');
         }
       });
@@ -1518,10 +1638,9 @@
 
     if (reading) {
       state.y = y;
-      if (pct > 0.86 && !state.read.includes(current)) {
-        state.read.push(current);
+      if (pct > 0.86 && !Archive.getRead().includes(current)) {
+        Archive.recordRead(current);
         save(true);
-        syncReadMarks();
       }
     }
     clearTimeout(timer);
@@ -1647,11 +1766,11 @@
   }
 
   function randomWarp() {
-    const readSet = new Set(state.read);
-    const pool = publicRecords.filter(r => !readSet.has(r.id));
-    const listPool = pool.length ? pool : publicRecords;
-    const pick = listPool[Math.floor(Math.random() * listPool.length)];
-    if (pick) navigateTo('#' + pick.id);
+    const readSet = new Set(Archive.getRead());
+    const visible = Archive.visibleIds();
+    const pool = visible.filter(id => !readSet.has(id));
+    const listPool = pool.length ? pool : visible;
+    navigateTo('#' + listPool[Math.floor(Math.random() * listPool.length)]);
   }
 
   // Restrained 680ms local silver-white exposure along XK-31017 seam (only watches ACTIVE slice!)
@@ -1715,6 +1834,48 @@
 
   // Delegated click handler
   document.addEventListener('click', e => {
+    const modeButton = e.target.closest('[data-archive-mode]');
+    if (modeButton) { Archive.setMode(modeButton.dataset.archiveMode); return; }
+    if (e.target.closest('#gateRead')) { Archive.setMode('read'); return; }
+    if (e.target.closest('#gateSearch')) { toggleWorldSearch(true); return; }
+    if (e.target.closest('#wsSubmit')) { runWorldSearch(true); return; }
+    if (e.target.closest('#catSubmit')) { runSearch(true); return; }
+    if (e.target.closest('#argExport')) {
+      const url = URL.createObjectURL(new Blob([Archive.exportSave()], { type: 'application/json' }));
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'eeto-observations.json';
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast('观测记录已导出');
+      return;
+    }
+    if (e.target.closest('#argImport')) { id('argFile').click(); return; }
+    if (e.target.closest('#argReset')) { id('argResetPrompt').hidden = false; return; }
+    if (e.target.closest('#argResetNo')) { id('argResetPrompt').hidden = true; return; }
+    if (e.target.closest('#argResetYes')) {
+      id('argResetPrompt').hidden = true;
+      Archive.resetArgSave();
+      save(true);
+      showToast('观测记录已重置');
+      return;
+    }
+    const sealed = e.target.closest('.is-sealed[data-target]');
+    if (sealed) { e.preventDefault(); openClue(sealed); return; }
+    if (e.target.closest('#clueSearch')) {
+      wsInput.value = id('archiveClue').dataset.hint;
+      id('archiveClue').remove();
+      toggleWorldSearch(true);
+      return;
+    }
+    if (e.target.closest('#clueClose')) { id('archiveClue').remove(); return; }
+    const manual = e.target.closest('.manual-toggle');
+    if (manual) {
+      const fields = manual.nextElementSibling;
+      fields.hidden = !fields.hidden;
+      if (!fields.hidden) fields.querySelector('input').focus();
+      return;
+    }
     // Lightbox
     const lbOpenBtn = e.target.closest('[data-full]');
     if (lbOpenBtn) { openLightbox(lbOpenBtn); return; }
@@ -2074,6 +2235,7 @@
       const on = btn.getAttribute('aria-pressed') !== 'true';
       btn.setAttribute('aria-pressed', String(on));
       id('timeline').classList.toggle('key-only', on);
+      syncTimeline();
       return;
     }
     const pill = e.target.closest('#filterPills button');
@@ -2117,7 +2279,7 @@
       }
     }
     const fromSearch = !!a.closest('#matches') && !!lastQuery;
-    const dest = a.id === 'start' && state.last === where && !state.read.includes(where) ? state.y : undefined;
+    const dest = a.id === 'start' && state.last === where && !Archive.getRead().includes(where) ? state.y : undefined;
     navigateTo(a.hash, { y: dest, fromSearch });
   });
 
@@ -2150,12 +2312,9 @@
       return;
     }
 
-    if (e.key === 'Enter' && e.target === wsInput) {
-      const firstHit = wsResults && wsResults.querySelector('[data-ws-hit]');
-      if (firstHit) {
-        e.preventDefault();
-        navigateTo('#' + firstHit.dataset.wsHit, { fromSearch: true });
-      }
+    if (e.key === 'Enter' && (e.target === wsInput || e.target === queryInput)) {
+      e.preventDefault();
+      if (e.target === wsInput) runWorldSearch(true); else runSearch(true);
       return;
     }
 
@@ -2209,6 +2368,18 @@
 
   if (wsInput) wsInput.addEventListener('input', runWorldSearch);
   if (queryInput) queryInput.addEventListener('input', runSearch);
+  id('argFile').addEventListener('change', async e => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const json = await file.text();
+    try {
+      if (Archive.importSave(json)) showToast('观测记录已导入');
+    } catch (error) {
+      if (!(error instanceof SyntaxError || error instanceof TypeError)) throw error;
+      showToast('观测记录格式无效');
+    }
+    e.target.value = '';
+  });
   window.addEventListener('popstate', e => {
     lastRouteKey = location.hash;
     commitRoute(location.hash.slice(1), e.state && typeof e.state.y === 'number' ? e.state.y : undefined, false, false, false, null, true);
@@ -2396,10 +2567,10 @@
   // Boot 4D World Engine
   if (scene && scene.initWorld) {
     scene.initWorld(worldNodes, epochs, letterMilestones);
-    if (secretUnlocked && scene.setSecretUnlocked) scene.setSecretUnlocked(true);
   }
-  if (secretUnlocked) revealSecretLinks();
-  if (memoryAwakened && scene && scene.setMemoryAwakened) scene.setMemoryAwakened(true);
+  Archive.subscribe(onArchiveChange);
+  syncEvidence();
+  syncArchiveUI();
   syncSlipsUI();
   initPhaseThread();
   initToyBridge();

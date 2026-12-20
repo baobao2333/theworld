@@ -1480,6 +1480,48 @@ main > section.is-leaving-peer {
 .cat-row-title b { font: 500 19px/1.35 var(--serif); letter-spacing: 0.06em; transition: color 0.25s; }
 .cat-row:hover .cat-row-title b { color: var(--gold); }
 .cat-row-deck { margin-top: 6px; font: 400 13.5px/1.8 var(--ui); color: var(--quiet); }
+
+/* Archive controls follow the existing paper and starlight palette. */
+#prefs { max-height: calc(100dvh - 80px); overflow-y: auto; }
+#prefs [data-archive-mode] { font-family: ArchiveUI, var(--ui); }
+#prefs [data-archive-mode][aria-pressed="true"] { color: var(--gold); border-color: currentColor; }
+#argResetPrompt p { font: 12px/1.6 var(--ui); color: var(--quiet); }
+#argToast {
+  position: fixed; z-index: 160; right: max(16px, env(safe-area-inset-right));
+  bottom: max(20px, env(safe-area-inset-bottom)); max-width: min(340px, calc(100vw - 32px));
+  padding: 12px 18px; border: 1px solid var(--gold); border-radius: 6px;
+  background: #181b26; color: #e6d2a4; font: 13px/1.6 var(--ui);
+  box-shadow: 0 6px 24px #0003; user-select: none; overflow-wrap: anywhere;
+}
+body:not(.dark) #argToast { background: #f6f1e6; color: #705633; }
+.archive-feedback, #archiveNotice, .tl-archive-placeholder {
+  padding: 12px 16px; margin: 12px 0; border-left: 1px solid var(--gold);
+  color: var(--quiet); font: 13px/1.7 var(--ui); overflow-wrap: anywhere;
+}
+.archive-feedback { color: var(--gold); }
+.archive-feedback.is-restricted, .is-offset-locked .off-lbl { color: var(--rose); }
+.archive-feedback a { text-decoration: underline; }
+.is-sealed { cursor: help; }
+.resonance-thread.is-sealed span { opacity: .75; }
+.article .archive-clue, .article .archive-clue * { user-select: none; -webkit-user-select: none; }
+.archive-clue {
+  display: inline-flex; flex-wrap: wrap; gap: 8px 12px; align-items: center;
+  max-width: 100%; padding: 10px 14px; margin: 6px 0;
+  border: 1px solid var(--hair); color: var(--quiet); font: 13px/1.6 var(--ui);
+  vertical-align: middle; overflow-wrap: anywhere;
+}
+.archive-clue b { color: var(--ink); }
+.archive-clue button, .manual-offset button, #wsSubmit, #catSubmit {
+  color: var(--gold); font: 12px/1.5 var(--ui); white-space: nowrap;
+}
+.manual-offset { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin: 8px 0 16px; }
+.manual-offset span { display: inline-flex; gap: 8px; align-items: center; }
+.manual-offset input { width: 82px; max-width: 100%; color: inherit; background: transparent; border: 1px solid var(--hair); padding: 6px; user-select: text; }
+.archive-gate-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; }
+#archiveGate { min-height: 55vh; }
+.ws-input-row input, .cat-search input { min-width: 0; }
+#wsSubmit, #catSubmit { flex: none; padding: 4px 8px; }
+@media (prefers-reduced-motion: reduce) { #argToast { transition: none; animation: none; } }
 .cat-snippet { margin-top: 8px; padding: 8px 12px; background: var(--veil); font: 400 13px/1.75 var(--serif); color: var(--ink); }
 .cat-snippet mark { background: rgba(242, 183, 218, 0.28); color: inherit; padding: 0 3px; }
 #emptyList { padding: 56px 0; text-align: center; color: var(--quiet); }

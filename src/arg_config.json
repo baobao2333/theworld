@@ -1,0 +1,1375 @@
+{
+  "works": {
+    "doc-001": {
+      "initial": true,
+      "level": "L1",
+      "offset_levels": {
+        "0": "L1",
+        "1": "L4",
+        "2": "L1"
+      }
+    },
+    "doc-006": {
+      "initial": true,
+      "level": "L1",
+      "offset_levels": {
+        "0": "L1",
+        "1": "L3"
+      }
+    },
+    "doc-011": {
+      "initial": true,
+      "level": "L1",
+      "offset_levels": {
+        "0": "L1",
+        "1": "L4"
+      }
+    },
+    "doc-012": {
+      "initial": true,
+      "level": "L1",
+      "offset_levels": {
+        "0": "L1",
+        "1": "L4"
+      }
+    },
+    "window": {
+      "initial": true,
+      "level": "L1"
+    },
+    "halfstep": {
+      "initial": true,
+      "level": "L1"
+    },
+    "play": {
+      "initial": true,
+      "level": "L1"
+    },
+    "hem": {
+      "initial": true,
+      "level": "L1"
+    },
+    "leave": {
+      "initial": true,
+      "level": "L1"
+    },
+    "green": {
+      "initial": true,
+      "level": "L1"
+    },
+    "ice": {
+      "initial": true,
+      "level": "L1"
+    },
+    "rentnight": {
+      "initial": true,
+      "level": "L1"
+    },
+    "postcard": {
+      "initial": true,
+      "level": "L1"
+    },
+    "chalk": {
+      "initial": true,
+      "level": "L1"
+    },
+    "bai-notes": {
+      "initial": true,
+      "level": "L1"
+    },
+    "staff": {
+      "initial": true,
+      "level": "L1"
+    },
+    "doors": {
+      "initial": true,
+      "level": "L1"
+    },
+    "july-custom": {
+      "initial": true,
+      "level": "L1"
+    },
+    "bell": {
+      "initial": true,
+      "level": "L1"
+    },
+    "airfield": {
+      "initial": true,
+      "level": "L1"
+    },
+    "empty": {
+      "initial": false,
+      "level": "L1",
+      "discover": {
+        "exact": [],
+        "aliases": [
+          "空船",
+          "满舱空船",
+          "候补箱",
+          "海石榴",
+          "416箱"
+        ],
+        "concepts": [
+          [
+            "2031",
+            "空船"
+          ],
+          [
+            "2031",
+            "候补"
+          ],
+          [
+            "毕业礼服",
+            "船"
+          ]
+        ]
+      },
+      "lockedLabel": "2031.09 货运听证记录",
+      "clueHint": "空船"
+    },
+    "scrap": {
+      "initial": false,
+      "level": "L1",
+      "discover": {
+        "exact": [],
+        "aliases": [
+          "不合格品",
+          "收购不合格品",
+          "宋师傅",
+          "六十二个牌子",
+          "62个品牌"
+        ],
+        "concepts": [
+          [
+            "冷柜",
+            "开裂"
+          ],
+          [
+            "按斤",
+            "不合格"
+          ]
+        ]
+      },
+      "lockedLabel": "2033—2045 质检剪报",
+      "clueHint": "不合格品"
+    },
+    "electric": {
+      "initial": false,
+      "level": "L1",
+      "discover": {
+        "exact": [
+          "KF-2040-118"
+        ],
+        "aliases": [
+          "夜间用电",
+          "谁在夜里用电",
+          "秦未",
+          "助行器",
+          "北岸调度"
+        ],
+        "concepts": [
+          [
+            "2040",
+            "停电"
+          ],
+          [
+            "助行器",
+            "步态"
+          ]
+        ]
+      },
+      "lockedLabel": "2034—2054 电力调度录音",
+      "clueHint": "KF-2040-118"
+    },
+    "hotel": {
+      "initial": false,
+      "level": "L1",
+      "discover": {
+        "exact": [],
+        "aliases": [
+          "不眠旅店",
+          "明天客满",
+          "顺安旅社",
+          "307"
+        ],
+        "concepts": [
+          [
+            "旅店",
+            "客满"
+          ]
+        ]
+      },
+      "lockedLabel": "别处 · 旅店登记簿",
+      "clueHint": "顺安旅社"
+    },
+    "curtain": {
+      "initial": false,
+      "level": "L1",
+      "discover": {
+        "exact": [],
+        "aliases": [
+          "灰幕城",
+          "今晚请勿谢幕",
+          "请勿谢幕"
+        ],
+        "concepts": [
+          [
+            "剧场",
+            "谢幕"
+          ]
+        ]
+      },
+      "lockedLabel": "别处 · 剧场节目单",
+      "clueHint": "灰幕城"
+    },
+    "delay": {
+      "initial": false,
+      "level": "L2",
+      "discover": {
+        "exact": [
+          "CASE-HG-2060-09"
+        ],
+        "aliases": [
+          "长信供电",
+          "长信供电争议",
+          "供电争议案"
+        ],
+        "concepts": [
+          [
+            "2060",
+            "供电"
+          ],
+          [
+            "交班簿",
+            "长信"
+          ]
+        ]
+      },
+      "lockedLabel": "2060 供电复核卷",
+      "clueHint": "CASE-HG-2060-09"
+    },
+    "morning": {
+      "initial": false,
+      "level": "L2",
+      "discover": {
+        "exact": [],
+        "aliases": [
+          "明早九点",
+          "验收表第30题",
+          "第22题"
+        ],
+        "concepts": [
+          [
+            "2056",
+            "验收"
+          ],
+          [
+            "2056",
+            "订房"
+          ]
+        ]
+      },
+      "lockedLabel": "2056.04 验收记录",
+      "clueHint": "验收表第30题"
+    },
+    "will": {
+      "initial": false,
+      "level": "L2",
+      "discover": {
+        "exact": [
+          "TAP-HG-205604-K04"
+        ],
+        "aliases": [
+          "旁路带",
+          "旁路磁带",
+          "未寄出体检表",
+          "体检表"
+        ],
+        "concepts": [
+          [
+            "2056",
+            "旁路"
+          ],
+          [
+            "体检表",
+            "未寄出"
+          ],
+          [
+            "磁带",
+            "复核"
+          ]
+        ]
+      },
+      "lockedLabel": "旧库 · 物证移交卷",
+      "clueHint": "TAP-HG-205604-K04"
+    },
+    "doc-002": {
+      "initial": false,
+      "level": "L2",
+      "discover": {
+        "exact": [
+          "EETO-002"
+        ],
+        "aliases": [
+          "纯科技人格体",
+          "唯一性继承",
+          "109格"
+        ],
+        "concepts": [
+          [
+            "108",
+            "对照"
+          ],
+          [
+            "EETO",
+            "002"
+          ]
+        ]
+      },
+      "lockedLabel": "核心卷宗 · 人格体复核",
+      "clueHint": "EETO-002",
+      "offset_levels": {
+        "0": "L2",
+        "1": "L4"
+      }
+    },
+    "fiftythird": {
+      "initial": false,
+      "level": "L2",
+      "discover": {
+        "exact": [],
+        "aliases": [
+          "第五十三站",
+          "53站",
+          "西碛河皋"
+        ],
+        "concepts": [
+          [
+            "2076",
+            "外套"
+          ],
+          [
+            "五十三",
+            "站"
+          ]
+        ]
+      },
+      "lockedLabel": "2075—2077 站台记录",
+      "clueHint": "西碛河皋"
+    },
+    "clip": {
+      "initial": false,
+      "level": "L2",
+      "discover": {
+        "exact": [
+          "LX-DEP-2076-0419"
+        ],
+        "aliases": [
+          "兔云发夹",
+          "靛青布角"
+        ],
+        "concepts": [
+          [
+            "发夹",
+            "靛青"
+          ]
+        ]
+      },
+      "lockedLabel": "夜航 · 寄存物件",
+      "clueHint": "LX-DEP-2076-0419"
+    },
+    "rain": {
+      "initial": false,
+      "level": "L2",
+      "discover": {
+        "exact": [],
+        "aliases": [
+          "借伞人",
+          "旧蓝伞"
+        ],
+        "concepts": [
+          [
+            "2063",
+            "借伞"
+          ],
+          [
+            "北榆",
+            "蓝伞"
+          ]
+        ]
+      },
+      "lockedLabel": "2063 夏 · 街巷记录",
+      "clueHint": "旧蓝伞"
+    },
+    "pocket": {
+      "initial": false,
+      "level": "L2",
+      "discover": {
+        "exact": [],
+        "aliases": [
+          "收信人的口袋",
+          "第七万格",
+          "歪纸兔"
+        ],
+        "concepts": [
+          [
+            "2087",
+            "纸兔"
+          ],
+          [
+            "口袋",
+            "布袋"
+          ]
+        ]
+      },
+      "lockedLabel": "2087.10 随笔",
+      "clueHint": "歪纸兔"
+    },
+    "nextstop": {
+      "initial": false,
+      "level": "L2",
+      "discover": {
+        "exact": [],
+        "aliases": [
+          "下一站号",
+          "2112",
+          "木梁红漆"
+        ],
+        "concepts": [
+          [
+            "2097",
+            "下一站"
+          ],
+          [
+            "2112",
+            "署名"
+          ]
+        ]
+      },
+      "lockedLabel": "2097—2113 船厂记录",
+      "clueHint": "木梁红漆"
+    },
+    "chart": {
+      "initial": false,
+      "level": "L2",
+      "discover": {
+        "exact": [],
+        "aliases": [
+          "乔岑",
+          "最后一张海图",
+          "2168"
+        ],
+        "concepts": [
+          [
+            "2168",
+            "海图"
+          ],
+          [
+            "沧连",
+            "乔岑"
+          ]
+        ]
+      },
+      "lockedLabel": "2168.11 夜班记录",
+      "clueHint": "乔岑"
+    },
+    "work": {
+      "initial": false,
+      "level": "L2",
+      "discover": {
+        "exact": [
+          "IND-ARC-2861-07",
+          "M-01"
+        ],
+        "aliases": [
+          "七号自治工场",
+          "伸缩缝",
+          "1.2mm",
+          "一台机器要工作几辈子"
+        ],
+        "concepts": [
+          [
+            "2861",
+            "厨房"
+          ],
+          [
+            "2360",
+            "母机"
+          ]
+        ]
+      },
+      "lockedLabel": "2861 工场口述史",
+      "clueHint": "IND-ARC-2861-07"
+    },
+    "hearing": {
+      "initial": false,
+      "level": "L2",
+      "discover": {
+        "exact": [],
+        "aliases": [
+          "请替我填这一格",
+          "寄养船孤儿",
+          "十九个孩子",
+          "25979"
+        ],
+        "concepts": [
+          [
+            "25979",
+            "听证"
+          ],
+          [
+            "寄养船",
+            "十九"
+          ]
+        ]
+      },
+      "lockedLabel": "25979 听证抄本",
+      "clueHint": "寄养船孤儿"
+    },
+    "scissor": {
+      "initial": false,
+      "level": "L2",
+      "discover": {
+        "exact": [],
+        "aliases": [
+          "第十三点",
+          "剪去第十三点",
+          "钟楼城",
+          "阿桐",
+          "何嫂"
+        ],
+        "concepts": [
+          [
+            "第十三点",
+            "街灯"
+          ],
+          [
+            "裁缝剪",
+            "钟楼"
+          ]
+        ]
+      },
+      "lockedLabel": "别处 · 钟楼记录",
+      "clueHint": "第十三点"
+    },
+    "doc-003": {
+      "initial": false,
+      "level": "L3",
+      "discover": {
+        "exact": [
+          "EETO-003"
+        ],
+        "aliases": [
+          "共享梦境网络",
+          "失地",
+          "星际梦路"
+        ],
+        "concepts": [
+          [
+            "十一光年",
+            "梦路"
+          ],
+          [
+            "返乡",
+            "协议"
+          ]
+        ]
+      },
+      "lockedLabel": "核心卷宗 · 通航协议",
+      "clueHint": "EETO-003",
+      "offset_levels": {
+        "0": "L3",
+        "1": "L4"
+      }
+    },
+    "bridge": {
+      "initial": false,
+      "level": "L3",
+      "discover": {
+        "exact": [],
+        "aliases": [
+          "随船物品申报",
+          "物品申报须知",
+          "海峡对岸"
+        ],
+        "concepts": [
+          [
+            "6812",
+            "申报"
+          ],
+          [
+            "14901",
+            "通航"
+          ]
+        ]
+      },
+      "lockedLabel": "旧航务 · 申报手册",
+      "clueHint": "随船物品申报"
+    },
+    "doc-010": {
+      "initial": false,
+      "level": "L3",
+      "discover": {
+        "exact": [
+          "EETO-010"
+        ],
+        "aliases": [
+          "典籍锁",
+          "路由冻结",
+          "东寰星海统合"
+        ],
+        "concepts": [
+          [
+            "东寰",
+            "母本"
+          ],
+          [
+            "路由",
+            "汉字"
+          ]
+        ]
+      },
+      "lockedLabel": "核心卷宗 · 旧总署",
+      "clueHint": "EETO-010",
+      "offset_levels": {
+        "0": "L3",
+        "1": "L4"
+      }
+    },
+    "lexicon": {
+      "initial": false,
+      "level": "L3",
+      "discover": {
+        "exact": [
+          "STC-DH-19842-TRIM-09",
+          "DH-19842-0031",
+          "DH-19842-0215"
+        ],
+        "aliases": [
+          "锅巴",
+          "豆浆不搁糖",
+          "低权重词项",
+          "周素琴"
+        ],
+        "concepts": [
+          [
+            "19842",
+            "词项"
+          ],
+          [
+            "寒石",
+            "教师"
+          ]
+        ]
+      },
+      "lockedLabel": "19842.06 行政复核表",
+      "clueHint": "DH-19842-0031"
+    },
+    "ashschool": {
+      "initial": false,
+      "level": "L3",
+      "discover": {
+        "exact": [],
+        "aliases": [
+          "沸锅与断桥",
+          "陈砚",
+          "小满",
+          "两万吨救命麦"
+        ],
+        "concepts": [
+          [
+            "30891",
+            "豆浆"
+          ],
+          [
+            "学校",
+            "厨房"
+          ]
+        ]
+      },
+      "lockedLabel": "30891 厨房记录",
+      "clueHint": "两万吨救命麦"
+    },
+    "port": {
+      "initial": false,
+      "level": "L3",
+      "discover": {
+        "exact": [],
+        "aliases": [
+          "两份入港许可",
+          "重复岸线",
+          "重复的岸线"
+        ],
+        "concepts": [
+          [
+            "31017",
+            "泊位"
+          ],
+          [
+            "沧连",
+            "入港"
+          ]
+        ]
+      },
+      "lockedLabel": "31017.09 港务通告",
+      "clueHint": "重复岸线"
+    },
+    "doc-004": {
+      "initial": false,
+      "level": "L3",
+      "discover": {
+        "exact": [
+          "EETO-004",
+          "XK-31017"
+        ],
+        "aliases": [
+          "高魔公理",
+          "情景总档",
+          "倒置冰港"
+        ],
+        "concepts": [
+          [
+            "31017",
+            "白缝"
+          ],
+          [
+            "沧连",
+            "重力"
+          ]
+        ]
+      },
+      "lockedLabel": "核心卷宗 · 情景观测",
+      "clueHint": "XK-31017",
+      "offset_levels": {
+        "0": "L3",
+        "1": "L3",
+        "2": "L3",
+        "3": "L3",
+        "4": "L3",
+        "5": "L3",
+        "6": "L4",
+        "7": "L3"
+      }
+    },
+    "clipper": {
+      "initial": false,
+      "level": "L3",
+      "discover": {
+        "exact": [],
+        "aliases": [
+          "第一百五十二封信",
+          "152封信",
+          "没有寄出的回执"
+        ],
+        "concepts": [
+          [
+            "31153",
+            "回执"
+          ],
+          [
+            "152",
+            "附件"
+          ]
+        ]
+      },
+      "lockedLabel": "31153.11 实物登记",
+      "clueHint": "第一百五十二封信"
+    },
+    "doc-005": {
+      "initial": false,
+      "level": "L3",
+      "discover": {
+        "exact": [
+          "EETO-005"
+        ],
+        "aliases": [
+          "校订令",
+          "高魔纪元公共制度",
+          "历史校订观察团"
+        ],
+        "concepts": [
+          [
+            "40237",
+            "校订"
+          ],
+          [
+            "冷铁",
+            "制度"
+          ]
+        ]
+      },
+      "lockedLabel": "核心卷宗 · 制度评估",
+      "clueHint": "EETO-005",
+      "offset_levels": {
+        "0": "L3",
+        "1": "L4"
+      }
+    },
+    "noonblade": {
+      "initial": false,
+      "level": "L3",
+      "discover": {
+        "exact": [
+          "NW-32180-EQ07",
+          "SAL-32180-12"
+        ],
+        "aliases": [
+          "切昼之刃",
+          "寒锚七号",
+          "赤乌号",
+          "西渔二十六号"
+        ],
+        "concepts": [
+          [
+            "32180",
+            "海战"
+          ],
+          [
+            "抽吸",
+            "鱼雷"
+          ]
+        ]
+      },
+      "lockedLabel": "32180 海战残录",
+      "clueHint": "NW-32180-EQ07"
+    },
+    "misha": {
+      "initial": false,
+      "level": "L3",
+      "discover": {
+        "exact": [],
+        "aliases": [
+          "弥沙",
+          "弥沙的九分钟",
+          "遮光帆"
+        ],
+        "concepts": [
+          [
+            "32641",
+            "舰队"
+          ],
+          [
+            "32687",
+            "赦免"
+          ]
+        ]
+      },
+      "lockedLabel": "32641—32687 战史摘录",
+      "clueHint": "遮光帆"
+    },
+    "surveyor": {
+      "initial": false,
+      "level": "L3",
+      "discover": {
+        "exact": [
+          "DY-FARM-38910-04"
+        ],
+        "aliases": [
+          "第七测绘站",
+          "林默",
+          "南禾县",
+          "低休谟绝收区"
+        ],
+        "concepts": [
+          [
+            "38910",
+            "调岗"
+          ],
+          [
+            "麦田",
+            "测绘"
+          ]
+        ]
+      },
+      "lockedLabel": "38910.04 测绘月报",
+      "clueHint": "DY-FARM-38910-04"
+    },
+    "doc-007": {
+      "initial": false,
+      "level": "L3",
+      "discover": {
+        "exact": [
+          "EETO-007",
+          "#70003"
+        ],
+        "aliases": [
+          "铁骸灯塔",
+          "墓海星炬",
+          "静滞王座"
+        ],
+        "concepts": [
+          [
+            "墓海",
+            "灯塔"
+          ],
+          [
+            "星炬",
+            "收容"
+          ]
+        ]
+      },
+      "lockedLabel": "核心卷宗 · 外域航务",
+      "clueHint": "EETO-007",
+      "offset_levels": {
+        "0": "L3",
+        "1": "L4"
+      }
+    },
+    "beacon": {
+      "initial": false,
+      "level": "L3",
+      "discover": {
+        "exact": [],
+        "aliases": [
+          "第七万零三号岸灯站",
+          "70003岸灯站",
+          "短波接力",
+          "停服传真"
+        ],
+        "concepts": [
+          [
+            "33418",
+            "短波"
+          ],
+          [
+            "矿星",
+            "传真"
+          ]
+        ]
+      },
+      "lockedLabel": "33418.06 短波抄本",
+      "clueHint": "短波接力"
+    },
+    "vigil": {
+      "initial": false,
+      "level": "L3",
+      "discover": {
+        "exact": [
+          "MH-35820-001",
+          "TS-35820-01"
+        ],
+        "aliases": [
+          "请假人",
+          "请假人一栏",
+          "离港权",
+          "涟"
+        ],
+        "concepts": [
+          [
+            "35820",
+            "仲裁"
+          ],
+          [
+            "西港",
+            "请假"
+          ]
+        ]
+      },
+      "lockedLabel": "35820 海事仲裁卷",
+      "clueHint": "MH-35820-001"
+    },
+    "doc-008": {
+      "initial": false,
+      "level": "L3",
+      "discover": {
+        "exact": [
+          "EETO-008",
+          "ARCHLICH"
+        ],
+        "aliases": [
+          "无源共振阵列",
+          "下一站网",
+          "四千一百零八枚"
+        ],
+        "concepts": [
+          [
+            "深空",
+            "共振"
+          ],
+          [
+            "浮标",
+            "协议"
+          ]
+        ]
+      },
+      "lockedLabel": "核心卷宗 · 深空观测",
+      "clueHint": "ARCHLICH",
+      "offset_levels": {
+        "0": "L3",
+        "1": "L4"
+      }
+    },
+    "redbuoy": {
+      "initial": false,
+      "level": "L3",
+      "discover": {
+        "exact": [
+          "DSA-36412-RB09"
+        ],
+        "aliases": [
+          "零点零休谟",
+          "断镜暗礁",
+          "灰鸦掠夺团"
+        ],
+        "concepts": [
+          [
+            "36412",
+            "遥测"
+          ],
+          [
+            "抽吸炮舰",
+            "防卫"
+          ]
+        ]
+      },
+      "lockedLabel": "36412 治安移交卷",
+      "clueHint": "DSA-36412-RB09"
+    },
+    "letters": {
+      "initial": false,
+      "level": "L3",
+      "discover": {
+        "exact": [],
+        "aliases": [
+          "寄往窗下的信",
+          "两百封信",
+          "第一百九十九封"
+        ],
+        "concepts": [
+          [
+            "2214",
+            "信"
+          ],
+          [
+            "200",
+            "封信"
+          ]
+        ]
+      },
+      "lockedLabel": "幕间 · 信件抄本",
+      "clueHint": "两百封信"
+    },
+    "spider": {
+      "initial": false,
+      "level": "L3",
+      "discover": {
+        "exact": [
+          "LOG-NS-002",
+          "12560734"
+        ],
+        "aliases": [
+          "下一站航录",
+          "七段航程",
+          "14000000日"
+        ],
+        "concepts": [
+          [
+            "2214",
+            "航程"
+          ],
+          [
+            "40161",
+            "泳池"
+          ]
+        ]
+      },
+      "lockedLabel": "测量船私档 · 航志",
+      "clueHint": "LOG-NS-002"
+    },
+    "clock": {
+      "initial": false,
+      "level": "L4",
+      "discover": {
+        "exact": [],
+        "aliases": [
+          "浅水区",
+          "严禁跳水",
+          "一百八十二个暑假"
+        ],
+        "concepts": [
+          [
+            "38436",
+            "游泳池"
+          ],
+          [
+            "授时庭",
+            "暑假"
+          ]
+        ]
+      },
+      "lockedLabel": "38436—40353 校务档案",
+      "clueHint": "一百八十二个暑假"
+    },
+    "summer": {
+      "initial": false,
+      "level": "L4",
+      "discover": {
+        "exact": [],
+        "aliases": [
+          "第二个夏天",
+          "第一百九十九封信"
+        ],
+        "concepts": [
+          [
+            "40161",
+            "夏天"
+          ],
+          [
+            "199",
+            "封信"
+          ]
+        ]
+      },
+      "lockedLabel": "40161.07 来信记录",
+      "clueHint": "第二个夏天"
+    },
+    "wake": {
+      "initial": false,
+      "level": "L4",
+      "discover": {
+        "exact": [],
+        "aliases": [
+          "临时营业",
+          "七层城基",
+          "两份饭"
+        ],
+        "concepts": [
+          [
+            "40353",
+            "早点"
+          ],
+          [
+            "墓园",
+            "城基"
+          ]
+        ]
+      },
+      "lockedLabel": "40353.03.18 营业记录",
+      "clueHint": "七层城基"
+    },
+    "last": {
+      "initial": false,
+      "level": "L4",
+      "discover": {
+        "exact": [],
+        "aliases": [
+          "雨夜十九点四秒",
+          "十九点四秒",
+          "19.4秒",
+          "19秒4"
+        ],
+        "concepts": [
+          [
+            "40353",
+            "雨夜"
+          ],
+          [
+            "红字",
+            "告警"
+          ]
+        ]
+      },
+      "lockedLabel": "40353.03 雨夜记录",
+      "clueHint": "19.4秒"
+    },
+    "return": {
+      "initial": false,
+      "level": "L4",
+      "discover": {
+        "exact": [],
+        "aliases": [
+          "大归乡",
+          "新发的户籍表",
+          "两个女儿"
+        ],
+        "concepts": [
+          [
+            "40353",
+            "户籍"
+          ],
+          [
+            "31017",
+            "女儿"
+          ]
+        ]
+      },
+      "lockedLabel": "归乡 · 户籍记录",
+      "clueHint": "新发的户籍表"
+    },
+    "counter": {
+      "initial": false,
+      "level": "L4",
+      "discover": {
+        "exact": [],
+        "aliases": [
+          "取件须知",
+          "柜台第六条",
+          "最后一条例外"
+        ],
+        "concepts": [
+          [
+            "40353",
+            "柜台"
+          ],
+          [
+            "取件",
+            "铅笔"
+          ]
+        ]
+      },
+      "lockedLabel": "40353.03 柜台记录",
+      "clueHint": "取件须知"
+    },
+    "spelling": {
+      "initial": false,
+      "level": "L4",
+      "discover": {
+        "exact": [
+          "#0412"
+        ],
+        "aliases": [
+          "拼写勘误",
+          "Eeto与Edo",
+          "译名核定表"
+        ],
+        "concepts": [
+          [
+            "eeto",
+            "edo"
+          ],
+          [
+            "语文学",
+            "听证"
+          ]
+        ]
+      },
+      "lockedLabel": "40353.03 语文学听证",
+      "clueHint": "0412"
+    },
+    "doc-009": {
+      "initial": false,
+      "level": "L4",
+      "discover": {
+        "exact": [
+          "EETO-009",
+          "#001-R",
+          "FOR-009-RAW-0618"
+        ],
+        "aliases": [
+          "活扣酒红领结",
+          "白兔自醒",
+          "未决悬案"
+        ],
+        "concepts": [
+          [
+            "领结",
+            "活扣"
+          ],
+          [
+            "盲区",
+            "底带"
+          ]
+        ]
+      },
+      "lockedLabel": "核心卷宗 · 未决调查",
+      "clueHint": "EETO-009",
+      "offset_levels": {
+        "0": "L4",
+        "1": "L4",
+        "2": "L4"
+      }
+    },
+    "seamwar": {
+      "initial": false,
+      "level": "L4",
+      "discover": {
+        "exact": [],
+        "aliases": [
+          "白缝裁天",
+          "校订光柱",
+          "大祭前夜"
+        ],
+        "concepts": [
+          [
+            "40353",
+            "白缝"
+          ],
+          [
+            "舰队",
+            "校订"
+          ]
+        ]
+      },
+      "lockedLabel": "40353.03.29 现场记录",
+      "clueHint": "校订光柱"
+    },
+    "unlisted-1081": {
+      "initial": false,
+      "level": "L0",
+      "discover": {
+        "exact": [
+          "1081.4",
+          "1081.4khz"
+        ],
+        "aliases": [
+          "两场真雪",
+          "零号底稿",
+          "未上锁",
+          "空载波",
+          "第七万零一日"
+        ],
+        "concepts": [
+          [
+            "2056",
+            "真雪"
+          ],
+          [
+            "窗栓",
+            "未上锁"
+          ]
+        ]
+      },
+      "lockedLabel": "窗外 · 未编目记录",
+      "clueHint": "1081.4"
+    }
+  },
+  "stopWords": [
+    "艾朵",
+    "宁",
+    "包包",
+    "【包包】",
+    "雪",
+    "梦",
+    "星",
+    "窗",
+    "白兔",
+    "事故",
+    "档案",
+    "记录",
+    "文件",
+    "EETO",
+    "eeto",
+    "2022",
+    "2031",
+    "2056",
+    "2076",
+    "2089",
+    "31017",
+    "40353",
+    "的",
+    "了",
+    "吗",
+    "我",
+    "她",
+    "他"
+  ],
+  "synonyms": {
+    "体检单": "体检表",
+    "体检报告": "体检表",
+    "旁路磁带": "旁路带",
+    "19.4秒": "十九点四秒",
+    "19秒4": "十九点四秒",
+    "7月7日": "七月七",
+    "七月七日": "七月七"
+  }
+}

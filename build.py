@@ -6,11 +6,13 @@ from itertools import groupby
 import argparse
 import base64
 import hashlib
+from io import BytesIO
 import json
 import os
 import re
 import shutil
 import sys
+import unicodedata
 import zipfile
 
 ROOT = Path(__file__).resolve().parent
@@ -39,6 +41,8 @@ def data_uri(path, mime="image/webp"):
 # Load catalogs, theme manifest & works
 # ---------------------------------------------------------------------------
 cat = json.loads(read("src/catalog.json"))
+arg_config = json.loads(read("src/arg_config.json"))
+arg_works = arg_config["works"]
 letters = json.loads(read("src/letters.json"))
 timeline = json.loads(read("src/timeline.json"))
 theme_manifest = json.loads(read("src/themes/manifest.json"))
@@ -140,6 +144,36 @@ def validate_catalog_and_letters(require_all_works=True):
     assert set(cat["authors"]) == set(all_order), sorted(set(cat["authors"]) ^ set(all_order))
     assert len(letters) >= 1 and letters[-1][0] == 200
     assert "return" in serial and serial[serial.index("wake") + 1] == "return"
+    validate_archive()
+
+
+def validate_archive():
+    assert len(arg_works) == 67 and set(arg_works) == set(all_order)
+    expected_initial = set("doc-001 doc-006 doc-011 doc-012 window halfstep play hem leave green ice rentnight postcard chalk bai-notes staff doors july-custom bell airfield".split())
+    assert {code for code, work in arg_works.items() if work["initial"]} == expected_initial
+
+    def normalize(value):
+        value = " ".join(unicodedata.normalize("NFKC", value).lower().split())
+        for source, target in arg_config["synonyms"].items():
+            value = value.replace(source, target)
+        return value
+
+    def code_key(value):
+        return re.sub(r"[-\s_:#]", "", normalize(value))
+
+    for code, work in arg_works.items():
+        assert work["level"] in ("L0", "L1", "L2", "L3", "L4")
+        offsets = parse_offsets(texts.get(code, "")) or []
+        levels = work.get("offset_levels", {})
+        assert set(levels) == {str(off["idx"]) for off in offsets}, code
+        assert all(level in ("L1", "L2", "L3", "L4") for level in levels.values())
+        if not work["initial"]:
+            discover = work["discover"]
+            assert any(discover.values()) and work["lockedLabel"] and work["clueHint"], code
+            for stop in map(normalize, arg_config["stopWords"]):
+                assert not any(code_key(stop) == code_key(key) for key in discover["exact"]), code
+                assert not any(stop == normalize(key) for key in discover["aliases"]), code
+                assert not any(all(normalize(key) in stop for key in group) for group in discover["concepts"]), code
 
 
 def ordinal(date):
@@ -220,7 +254,7 @@ def collect_corpus_chars():
     chars.update("注驳回铅封归档夜航结清")
     chars.update("留稿人铅笔压痕官方印窗栓已锁被划掉三遍底下重重写着未上锁一百零八次完美对照组都洗掉坏脾气唯独第没舍得删掉那句无聊事劳驾放在开头三百米红线不是怕她失控过路船太吵把刚睡着人吵醒翻遍六十二卷写给我自己档案凡人陪不了四万年退到画框外头刚刚好原图里走廊本来没有天空贴图也没有这扇窗是我嫌墙里头太闷私自凿开留透气缝轻点凑近辨认证物来源返回星海重读窗重听")
     chars.update("同笔早期改动见于这游戏没有窗同类低权重词项拦截残迹未抹除周四磁带尾音馆藏归档切片份公开挂载号原始底单未挂载公开索引断电缓存浮子常规重号队列水下失锁重锤反坠人工接泊双岸通航时窗生效高魔三公理定稿拉闸前内存快照缓存冻结双轨稳态例行年检基准失锁通报引力反号封港令白缝析出夜班卷双岸通航暂行册高魔公理总编去重断电末秒缓存副探头底带门廊盲区张力切换")
-    for js_p in (Path("src/reader.js"), Path("src/night.js")):
+    for js_p in (Path("src/archive.js"), Path("src/reader.js"), Path("src/night.js")):
         if js_p.is_file():
             chars.update(ch for ch in read(js_p) if ord(ch) > 127 and not ch.isspace())
     return "".join(sorted(chars))
@@ -228,6 +262,15 @@ def collect_corpus_chars():
 
 def ensure_font_subsets():
     corpus = collect_corpus_chars()
+    # Keep the bundled font files stable when their coverage can be completed
+    # by the existing full fallback font embedded as a page-local subset.
+    if all((Path("assets/fonts") / name).is_file() for name, _, _ in FONT_SOURCES) and SUP_FONT_PATH.is_file():
+        from fontTools.ttLib import TTFont
+        fonts = [Path("assets/fonts") / name for name, _, _ in FONT_SOURCES]
+        fonts.extend([SUP_FONT_PATH, SUP_FALLBACK_SRC])
+        coverage = set().union(*(TTFont(str(path)).getBestCmap() for path in fonts))
+        if all(ord(ch) in coverage for ch in corpus if ord(ch) > 127 and not 0xFE00 <= ord(ch) <= 0xFE0F):
+            return corpus
     src_meta = {}
     for out_name, src_name, wght_range in FONT_SOURCES:
         sp = _find_source_font(src_name)
@@ -301,6 +344,9 @@ def ensure_supplemental_font(corpus):
     missing = sorted({ch for ch in non_ascii if not any(ord(ch) in cm for cm in cmaps)})
     if not missing:
         return []
+    if SUP_FONT_PATH.is_file():
+        existing = TTFont(str(SUP_FONT_PATH)).getBestCmap()
+        return [ch for ch in missing if ord(ch) in existing]
     if not SUP_FALLBACK_SRC.is_file():
         return missing
     fb_tt = TTFont(str(SUP_FALLBACK_SRC))
@@ -317,6 +363,28 @@ def ensure_supplemental_font(corpus):
     return sup_chars
 
 
+def page_font(corpus):
+    """Embed any new glyphs from the bundled full fallback, without rewriting assets."""
+    from fontTools.ttLib import TTFont
+    from fontTools.subset import Subsetter, Options
+    fonts = [Path("assets/fonts") / name for name, _, _ in FONT_SOURCES] + [SUP_FONT_PATH]
+    coverage = set().union(*(TTFont(str(path)).getBestCmap() for path in fonts))
+    missing = [ch for ch in corpus if ord(ch) > 127 and not 0xFE00 <= ord(ch) <= 0xFE0F and ord(ch) not in coverage]
+    if not missing:
+        return "", set()
+    font = TTFont(str(SUP_FALLBACK_SRC), recalcTimestamp=False)
+    subsetter = Subsetter(options=Options(layout_features=[], flavor="woff2"))
+    subsetter.populate(text="".join(missing))
+    subsetter.subset(font)
+    font.flavor = "woff2"
+    buffer = BytesIO()
+    font.save(buffer)
+    css = ("@font-face{font-family:ArchiveUI;src:url(data:font/woff2;base64,"
+           + base64.b64encode(buffer.getvalue()).decode("ascii") + ") format('woff2');font-display:swap;unicode-range:"
+           + ",".join(f"U+{ord(ch):04X}" for ch in missing) + "}")
+    return css, set(font.getBestCmap())
+
+
 def verify_font_coverage(corpus):
     from fontTools.ttLib import TTFont
     non_ascii = [ch for ch in corpus if ord(ch) > 127 and not (0xFE00 <= ord(ch) <= 0xFE0F)]
@@ -327,6 +395,8 @@ def verify_font_coverage(corpus):
         cmaps[out_name] = TTFont(str(fp)).getBestCmap()
     if SUP_FONT_PATH.is_file():
         cmaps[SUP_FONT_PATH.name] = TTFont(str(SUP_FONT_PATH)).getBestCmap()
+    _, extra = page_font(corpus)
+    cmaps["page-local fallback"] = extra
     union_missing = [
         f"{ch}(U+{ord(ch):04X})"
         for ch in non_ascii
@@ -567,7 +637,7 @@ def apply_margins(code, html):
         if s in html:
             html = html.replace(
                 s,
-                f'<a class="crossref" href="#{path}" title="另读《{meta[path][0]}》">{s}</a>',
+                f'<a class="crossref" href="#{path}" data-target="{path}" data-real-title="另读《{meta[path][0]}》">{s}</a>',
                 1,
             )
     return html
@@ -613,7 +683,7 @@ def render_resonance_threads(code, limit=4):
     if not targets:
         return ""
     links = "".join(
-        f'<a class="resonance-thread" href="#{c}"><span>{meta[c][0]}</span><small>{meta[c][2]}</small></a>'
+        f'<a class="resonance-thread" href="#{c}" data-target="{c}" data-real-title="{meta[c][0]}"><span>{meta[c][0]}</span><small>{meta[c][2]}</small></a>'
         for c in targets
     )
     return f'<nav class="resonance-threads" aria-label="记忆共振星丝"><span class="rt-label">共振星丝</span>{links}</nav>'
@@ -724,6 +794,11 @@ def drawer_html():
         )
         chunks.append(f'<div class="dr-group"><h4>{title}</h4>{items}</div>')
     chunks.append(
+        '<div class="dr-group" hidden><h4>窗外</h4>'
+        f'<a class="dr-item" data-code="unlisted-1081" href="#unlisted-1081"><span>{meta["unlisted-1081"][0]}</span></a>'
+        '</div>'
+    )
+    chunks.append(
         '<div class="dr-group dr-util"><h4>设定与附录</h4>'
         '<a class="dr-item" href="#glossary"><span>术语表与编纂规范</span><small>100 Hm · ACS</small></a>'
         '<a class="dr-item" href="#timeline"><span>七万日并排年表</span><small>1998 — 40353</small></a>'
@@ -769,7 +844,7 @@ def timeline_html():
                         f'{ref_html}</div>'
                     )
             rows_out.append(
-                f'<div class="tl-row" data-key="{key_attr}">'
+                f'<div class="tl-row" data-key="{key_attr}" data-refs="{",".join(val["ref"] for tk, _ in track_meta if (val := row.get(tk)) and val.get("ref"))}">'
                 f'<div class="tl-year"><b>{esc(row["year"])}</b>{day_html}</div>'
                 f'<div class="tl-cols">{"".join(cells)}</div>'
                 f"</div>"
@@ -936,7 +1011,7 @@ def render_dossier_offsets(code, offsets, resolve, tinfo):
   </div>"""
         rel_targets = [c for c in per_offset_see[idx] if c in meta][:4]
         rel_links = "".join(
-            f'<a class="resonance-thread" href="#{c}"><span>{meta[c][0]}</span><small>{meta[c][2]}</small></a>'
+            f'<a class="resonance-thread" href="#{c}" data-target="{c}" data-real-title="{meta[c][0]}"><span>{meta[c][0]}</span><small>{meta[c][2]}</small></a>'
             for c in rel_targets
         )
         rel_block = (
@@ -1397,8 +1472,24 @@ def search_payload():
         }
         if code in unlisted_set:
             rec["unlisted"] = True
+        offsets = parse_offsets(texts.get(code, ""))
+        if offsets:
+            levels = arg_works[code]["offset_levels"]
+            rec["text"] = "\n\n".join(off["raw"] for off in offsets if not off["hidden"] and levels[str(off["idx"])] == arg_works[code]["level"])
+            rec["slices"] = {
+                str(off["idx"]): encode_json_text(off["raw"])
+                for off in offsets if not off["hidden"] and levels[str(off["idx"])] != arg_works[code]["level"]
+            }
         rows.append(rec)
-    return json.dumps(rows, ensure_ascii=False, separators=(",", ":"))
+    return rows
+
+
+def encode_json_text(value):
+    return base64.b64encode(value.encode("utf-8")).decode("ascii")
+
+
+def json_payload(value):
+    return json.dumps(value, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
 
 
 STAR_SHORT_TITLES = {
@@ -1609,7 +1700,7 @@ def render(offline=False, themes_css=None):
             "local('Noto Sans SC'), local('PingFang SC'), local('Microsoft YaHei UI')",
         )
         css = "<style>" + raw_css + "</style>"
-        js = "<script>" + read("src/night.js") + "\n" + read("src/reader.js") + "</script>"
+        js = "<script>" + "\n".join(read(f"src/{name}.js") for name in ("archive", "night", "reader")) + "</script>"
         imgs = {
             "IMG_AIDO": data_uri("assets/web/aido.webp"),
             "IMG_HUMAN": data_uri("assets/web/human.webp"),
@@ -1624,7 +1715,7 @@ def render(offline=False, themes_css=None):
         }
     else:
         css = '<link rel="stylesheet" href="src/style.css"><link rel="stylesheet" href="assets/themes.css">'
-        js = '<script src="src/night.js"></script><script src="src/reader.js"></script>'
+        js = '<script src="src/archive.js"></script><script src="src/night.js"></script><script src="src/reader.js"></script>'
         imgs = {
             "IMG_AIDO": "assets/web/aido.webp",
             "IMG_HUMAN": "assets/web/human.webp",
@@ -1663,12 +1754,16 @@ def render(offline=False, themes_css=None):
         payload = json.dumps(offline_pool, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
         offline_tag = f'<script type="application/json" id="offlineassets">{payload}</script>'
 
+    records = search_payload()
+    ui_css, _ = page_font(collect_corpus_chars())
     values = dict(
-        CSS=css,
+        CSS=css + ("<style>" + ui_css + "</style>" if ui_css else ""),
         JS=js,
         TOTAL=str(len(order)),
         SEEDS=read("src/stars.json").strip(),
-        SEARCHDATA=search_payload().replace("</", "<\\/"),
+        SEARCHDATA=json_payload([rec for rec in records if arg_works[rec["id"]]["initial"]]),
+        VAULTDATA=json_payload({rec["id"]: encode_json_text(json_payload(rec)) for rec in records if not arg_works[rec["id"]]["initial"]}),
+        ARGDATA=json_payload(arg_config),
         WORLDDATA=worlddata_payload().replace("</", "<\\/"),
         OFFLINEASSETS=offline_tag,
         WINDOW=read("src/window.svg").strip(),
@@ -1721,6 +1816,7 @@ class Check(HTMLParser):
                 self.paths.append(kv[attr])
 
     def verify(self, page, offline=False, base_dir=None, check_lore=True, corpus=None):
+        validate_archive()
         root = Path(base_dir) if base_dir else Path(".")
         self.feed(page)
         for path in self.paths:
@@ -1783,6 +1879,12 @@ class Check(HTMLParser):
 
         # Strict hidden-offset isolation: zero leakage into #searchdata, lazy <template> mount, valid #doc-004?offset=7 target
         sd_raw = page.split('id="searchdata">', 1)[1].split("</script>", 1)[0]
+        initial_ids = {code for code, work in arg_works.items() if work["initial"]}
+        assert {rec["id"] for rec in json.loads(sd_raw)} == initial_ids
+        vault = json.loads(page.split('id="vaultdata">', 1)[1].split("</script>", 1)[0])
+        assert set(vault) == set(arg_works) - initial_ids
+        assert all(json.loads(base64.b64decode(value))["id"] == code for code, value in vault.items())
+        assert json.loads(page.split('id="argdata">', 1)[1].split("</script>", 1)[0]) == arg_config
         for secret_tok in ("KC-BY-SUB02", "FOR-009-RAW-0618", "AUTO_DEDUP_CONFLICT_PURGE", "31,402,819"):
             assert secret_tok not in sd_raw, f"Hidden offset leaked into #searchdata: {secret_tok}"
         if 'data-hidden-offset=' in page:
@@ -1850,7 +1952,7 @@ def build_toy(page_html, themes_css=None, dist_dir="dist", zip_path="toy/theworl
         .replace("url('assets/fonts/", "url('./fonts/")
     )
     write(dist / "assets" / "style.css", toy_css)
-    toy_js = read("src/night.js").rstrip() + "\n\n" + read("src/reader.js").lstrip()
+    toy_js = "\n\n".join(read(f"src/{name}.js").strip() for name in ("archive", "night", "reader"))
     write(dist / "assets" / "app.js", toy_js)
 
     toy_html = page_html.replace(
@@ -1860,7 +1962,7 @@ def build_toy(page_html, themes_css=None, dist_dir="dist", zip_path="toy/theworl
         '<link rel="stylesheet" href="src/style.css">',
         '<link rel="stylesheet" href="./assets/style.css">',
     ).replace(
-        '<script src="src/night.js"></script><script src="src/reader.js"></script>',
+        '<script src="src/archive.js"></script><script src="src/night.js"></script><script src="src/reader.js"></script>',
         '<script src="./assets/app.js"></script>',
     )
 
@@ -1897,7 +1999,7 @@ def build_toy(page_html, themes_css=None, dist_dir="dist", zip_path="toy/theworl
     for label, text in [("index.html", toy_html), ("assets/style.css", toy_css), ("assets/app.js", toy_js)]:
         assert not re.search(r'(?:src|href)=["\']/(?!/)', text), f"Root-slash path found in {label}"
         assert not re.search(r"url\(['\"]?/(?!/)", text), f"Root-slash CSS url found in {label}"
-        assert "src/style.css" not in text and "src/reader.js" not in text and "src/night.js" not in text
+        assert "src/style.css" not in text and "src/reader.js" not in text and "src/night.js" not in text and "src/archive.js" not in text
 
     all_files = sorted(p for p in dist.rglob("*") if p.is_file())
     assert (dist / "index.html").is_file(), "dist/index.html missing at root"

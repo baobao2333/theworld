@@ -81,6 +81,9 @@ window.Aido = (function () {
   let readSet = new Set();
   let searchFilter = null;
   let secretUnlocked = false;
+  let visibleIds = new Set(window.EetoArchive.visibleIds());
+  const pendingIgnitions = new Set();
+  const ignitions = new Map();
   let hoveredId = '';
   let activeId = '';
   let focusedDomId = '';
@@ -1085,7 +1088,7 @@ window.Aido = (function () {
   }
 
   function findFocusNode(id) {
-    return id ? nodeById.get(id) : null;
+    return visibleIds.has(id) ? nodeById.get(id) : null;
   }
 
   // Accurate CJK/ASCII label width estimator (zero DOM layout reads!)
@@ -1603,7 +1606,7 @@ window.Aido = (function () {
     // 5. Shimmering 200-letter curved dust stream arc (tau ~ 0.34..0.88)
     ctx.globalAlpha = 1;
     const dustVis = smoothstep(0.32, 0.45, tau) * (1 - smoothstep(0.84, 0.93, tau)) * smoothstep(0.14, 0.34, camZ);
-    if (dustVis > 0.02) {
+    if (visibleIds.has('letters') && dustVis > 0.02) {
       for (let i = 0; i < dustArcPts.length; i++) {
         const dp = dustArcPts[i];
         const pt = dustPointAt(dp.u);
@@ -1624,11 +1627,10 @@ window.Aido = (function () {
     for (let i = 0; i < nodes.length; i++) {
       const n = nodes[i];
       const pr = projectNode(n, zoom, unit);
-      // Hidden unlisted zero-draft star only emerges when unlocked OR tau < 0.03 / tau > 0.93 (before start / after end!)
-      if (n.unlisted && !secretUnlocked && tau >= 0.03 && tau <= 0.93) {
-        const pHidden = { sx: pr.sx, sy: pr.sy, depthK: pr.depthK, vis: 0, isSrc: false, isLinked: false, isHit: false, inSanc: false, node: n, showLabel: false, labelRect: null };
-        projMap.set(n.id, pHidden);
-        projList.push(pHidden);
+      if (!visibleIds.has(n.id)) {
+        if (!sanctuary.active || !pointInEllipse(pr.sx, pr.sy, sanctuary, 6)) {
+          stamp(pr.sx, pr.sy, 4, 0.12 * nodeReveal, 1, 0);
+        }
         continue;
       }
       // Keep visible unlisted star safely clear of #topbar and #phaseThread on all viewports
@@ -1638,7 +1640,7 @@ window.Aido = (function () {
       }
       const dTau = Math.abs(n.tau - tau);
       let phaseVis = 1 - smoothstep(0.09, 0.34, dTau);
-      if (n.unlisted) phaseVis = secretUnlocked ? Math.max(0.88, phaseVis) : Math.max(smoothstep(0.93, 0.99, tau), 1 - smoothstep(0.0, 0.03, tau));
+      if (n.unlisted) phaseVis = Math.max(0.88, phaseVis);
       else if (n.group === 'core') phaseVis = Math.max(0.46, phaseVis);
       else phaseVis = Math.max(0.17, phaseVis);
 
@@ -1756,6 +1758,11 @@ window.Aido = (function () {
       const useSpike = p.isSrc || n.group === 'core';
       const size = (p.isSrc ? 28 : n.group === 'core' ? 22 : isPrimary ? 19 : 13) * mix(0.84, 1.24, p.vis);
       stamp(p.sx, p.sy, size * 1.15, p.vis * (p.isSrc ? 1.0 : 0.90) * (lightMode ? 0.72 : 1), p.isSrc ? 4 : tint, useSpike ? 2 : 0);
+      if (ignitions.has(n.id)) {
+        const progress = (t - ignitions.get(n.id)) / 1.2;
+        if (progress >= 1) ignitions.delete(n.id);
+        else if (!p.inSanc) stamp(p.sx, p.sy, 18 + progress * 56, Math.sin(progress * Math.PI) * 0.65, 4, 0);
+      }
       if (isRead && p.vis > 0.28 && !lightMode) {
         ctx.globalAlpha = 1;
         ctx.strokeStyle = `rgba(231,199,140,${(p.vis * 0.36).toFixed(3)})`;
@@ -2160,6 +2167,7 @@ window.Aido = (function () {
     const frag = document.createDocumentFragment();
     atlasNodesEl.innerHTML = '';
     nodes.forEach(n => {
+      if (!visibleIds.has(n.id)) { n._el = null; return; }
       const a = document.createElement('a');
       a.className = 'world-node';
       a.href = '#' + n.id;
@@ -2208,6 +2216,7 @@ window.Aido = (function () {
   }
 
   function hitTestDust(cx, cy) {
+    if (!visibleIds.has('letters')) return -1;
     const dustVis = mode === 'atlas' && tau > 0.32 && tau < 0.88 && camZ > 0.16;
     if (!dustVis) return -1;
     let best = -1, bestD = 24;
@@ -2605,6 +2614,8 @@ window.Aido = (function () {
         if (still) { ambientDim = tgtAmbientDim; atlasExitFade = 0; paint(); return; }
       } else {
         atlasExitFade = 0;
+        if (!still) for (const id of pendingIgnitions) ignitions.set(id, t);
+        pendingIgnitions.clear();
       }
       wake();
     },
@@ -2615,12 +2626,31 @@ window.Aido = (function () {
       if (mode === 'atlas') wake();
     },
     setReadSet(arr) { readSet = new Set(arr || []); if (mode === 'atlas') paint(); },
+    applyArchiveState(state) {
+      const changed = state.visibleIds.length !== visibleIds.size || state.visibleIds.some(id => !visibleIds.has(id));
+      if (!changed) return;
+      visibleIds = new Set(state.visibleIds);
+      secretUnlocked = visibleIds.has('unlisted-1081');
+      if (!visibleIds.has(hoveredId)) hoveredId = '';
+      if (!visibleIds.has(focusedDomId)) focusedDomId = '';
+      if (!visibleIds.has('letters') && dustEchoEl) dustEchoEl.hidden = true;
+      for (const id of pendingIgnitions) if (!visibleIds.has(id)) pendingIgnitions.delete(id);
+      for (const id of ignitions.keys()) if (!visibleIds.has(id)) ignitions.delete(id);
+      if (searchFilter) for (const id of searchFilter) if (!visibleIds.has(id)) searchFilter.delete(id);
+      buildDomNodes();
+      if (mode === 'atlas') { paint(); wake(); }
+    },
+    igniteNode(id) {
+      if (!visibleIds.has(id) || still) return;
+      if (mode === 'atlas') { ignitions.set(id, t); wake(); }
+      else pendingIgnitions.add(id);
+    },
     setSecretUnlocked(on) {
       secretUnlocked = !!on;
       if (mode === 'atlas') { paint(); wake(); }
     },
     setSearchFilter(ids) {
-      searchFilter = ids ? new Set(ids) : null;
+      searchFilter = ids ? new Set(ids.filter(id => visibleIds.has(id))) : null;
       if (searchFilter && mode === 'atlas' && tgtZ < 0.34) tgtZ = 0.38;
       paint();
       wake();

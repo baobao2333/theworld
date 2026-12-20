@@ -52,6 +52,12 @@
     <div id="sizes" class="opt"><button type="button" data-size="16">小</button><button type="button" data-size="18">标准</button><button type="button" data-size="21">大</button></div>
     <span class="prefs-label">纸境</span>
     <div id="themes" class="opt"><button type="button" data-theme="light">素纸</button><button type="button" data-theme="dark">夜幕</button></div>
+    <span class="prefs-label">阅读方式</span>
+    <div class="opt"><button type="button" data-archive-mode="arg">解谜显影</button><button type="button" data-archive-mode="read">静读全卷</button></div>
+    <span class="prefs-label">观测记录</span>
+    <div class="opt"><button type="button" id="argExport">导出</button><button type="button" id="argImport">导入</button><button type="button" id="argReset">重置</button></div>
+    <input id="argFile" type="file" accept=".json,application/json" hidden>
+    <div id="argResetPrompt" hidden><p>清空当前观测记录？</p><div class="opt"><button type="button" id="argResetYes">清空</button><button type="button" id="argResetNo">取消</button></div></div>
   </div>
 </header>
 
@@ -63,12 +69,14 @@
     <div class="ws-input-row">
       <input id="wsQuery" type="search" placeholder="输入卷名、句子、人物或年份，星群将随之点亮…" autocomplete="off" spellcheck="false">
       <button type="button" id="wsClear" hidden aria-label="清空检索">×</button>
+      <button type="button" id="wsSubmit">检索</button>
       <button type="button" class="ws-close" data-close-ws aria-label="收起检索">Esc</button>
     </div>
     <div class="ws-meta">
       <span id="wsCount"></span>
       <button type="button" class="ws-rand" id="wsRandom">随机折跃未读</button>
     </div>
+    <div id="wsArchiveFeedback" class="archive-feedback" hidden></div>
     <div id="wsResults" class="ws-results" role="listbox" aria-label="匹配星辰"></div>
   </div>
 </div>
@@ -179,12 +187,13 @@
 <section class="article catalog-page" id="catalog">
   <header class="util-head">
     <h1>总目与检索</h1>
-    <p class="util-lead">全部 <span id="catTotal">%%TOTAL%%</span> 卷记忆的索引星表。点击任意一卷，从星海深处直接展开。</p>
+    <p class="util-lead"><span id="catTotal">%%TOTAL%%</span> 卷记忆的索引星表。点击任意一卷，从星海深处直接展开。</p>
   </header>
   <div class="cat-toolbar">
     <div class="cat-search">
       <input id="query" type="search" placeholder="检索卷名、正文、人物或年份" autocomplete="off">
       <button type="button" id="clearQuery" hidden aria-label="清空检索">×</button>
+      <button type="button" id="catSubmit">检索</button>
     </div>
     <button type="button" class="quiet-action" id="randomWork">随机折跃未读</button>
   </div>
@@ -202,8 +211,10 @@
       <span id="count">%%TOTAL%% 卷</span>
     </div>
   </div>
+  <div id="catArchiveFeedback" class="archive-feedback" hidden></div>
   <div id="matches">%%SEARCH%%</div>
   <p id="emptyList" hidden>无匹配条目。</p>
+  <p id="archiveNotice" hidden>部分目录尚未完成校准。档案编号、照片背注与正文旁注均可用于检索。</p>
   <p class="page-co-credit">共筑：包包 / Gemini / GPT-6.3-Astra</p>
 </section>
 
@@ -226,6 +237,15 @@
   <p class="page-co-credit">共筑：包包 / Gemini / GPT-6.3-Astra</p>
 </section>
 
+<section class="article" id="archiveGate" aria-labelledby="archiveGateTitle">
+  <header class="util-head"><h1 id="archiveGateTitle">此记录尚未在你的档案中显影</h1></header>
+  <div class="archive-gate-actions">
+    <a class="quiet-action" href="#hub">返回星海</a>
+    <button class="quiet-action" id="gateSearch" type="button">打开检索</button>
+    <button class="quiet-action" id="gateRead" type="button">切换静读全卷</button>
+  </div>
+</section>
+
 %%ARTICLES%%
 %%ABOUT%%
 </main>
@@ -239,8 +259,11 @@
   </figure>
 </div>
 
+<div id="argToast" role="status" aria-live="polite" hidden></div>
 <script type="application/json" id="stardata">%%SEEDS%%</script>
 <script type="application/json" id="searchdata">%%SEARCHDATA%%</script>
+<script type="application/json" id="vaultdata">%%VAULTDATA%%</script>
+<script type="application/json" id="argdata">%%ARGDATA%%</script>
 <script type="application/json" id="worlddata">%%WORLDDATA%%</script>
 %%OFFLINEASSETS%%
 %%JS%%
