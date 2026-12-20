@@ -854,7 +854,7 @@
     if (open) { toggleDrawer(false); toggleSlips(false); toggleGuideModal(false); toggleWorldSearch(false); settings(false); }
     toc.hidden = !open;
     id('menu').setAttribute('aria-expanded', String(open));
-    id('menu').setAttribute('aria-label', open ? '关闭菜单' : '打开全站索引');
+    id('menu').setAttribute('aria-label', open ? '关闭菜单' : '更多导航');
     root.classList.toggle('menu-open', open);
     const m = id('worldMain');
     if (m) m.toggleAttribute('inert', open);
@@ -1427,6 +1427,18 @@
       if (Archive.getMode() === 'read') { toast.hidden = true; toastPriority = 0; }
       list('.unreliable-mut').forEach(el => { el.textContent = el.dataset.orig; });
       list('[data-manual-open]').forEach(el => { delete el.dataset.manualOpen; });
+      list('.aido-widget').forEach(box => {
+        box.classList.remove('aido-fired');
+        box.querySelector('.aido-try-btn').disabled = false;
+        const reply = box.querySelector('.aido-reply');
+        if (box.dataset.aidoMode === 'raw') {
+          box.querySelector('.aido-withdraw-btn').hidden = true;
+          box.querySelector('.aido-counters b').textContent = '412';
+          reply.textContent = '待命。';
+        } else {
+          reply.textContent = '桌面已擦净，热茶已备好。其余部分等待本人到场。';
+        }
+      });
       syncEvidence();
       syncFragmentVeils(id('unlisted-1081'));
       syncRevisitNotes();
@@ -1588,7 +1600,7 @@
     const phrase = rawTerm.trim().toLowerCase();
     const terms = phrase.split(/\s+/).filter(Boolean);
     if (!terms.length) return false;
-    const blocks = Array.from(page.querySelectorAll('.prose p, .prose li, .prose h2, .prose h3, .prose blockquote, .prose dd, .prose td, .marginalia')).filter(block => {
+    const blocks = Array.from(page.querySelectorAll('.prose p, .prose li, .prose h2, .prose h3, .prose blockquote, .prose dt, .prose dd, .prose th, .prose td, .marginalia')).filter(block => {
       const pane = block.closest('[data-offset-pane]');
       return !pane || Archive.canAccessOffset(page.id, Number(pane.dataset.offsetPane));
     });
