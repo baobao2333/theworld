@@ -95,6 +95,8 @@ window.Aido = (function () {
   let lastSpan = 600;
   let lastWhisperRect = null;
   let lastHeroStrength = 1;
+  let lastGoldEye = { x: NaN, y: NaN, active: false };
+  let lastDrawnCloudCount = 0;
   let nebulaHovered = false;
   let nebulaGlow = 0;
   let diveBoost = 0;
@@ -961,6 +963,7 @@ window.Aido = (function () {
         phase: rand() * TAU,
         speed: 0.36 + rand() * 0.62,
         depth: rand(),
+        keepRank: rand(),
         size: tier === 1 ? (2.3 + rand() * 1.9 + sparkle * 3.8) : (1.7 + rand() * 2.0 + sparkle * 4.8),
         power: tier === 1 ? (0.50 + 0.34 * rand() + sparkle * 0.32) : (0.28 + 0.30 * rand() + sparkle * 0.42),
       });
@@ -1495,10 +1498,9 @@ window.Aido = (function () {
       stamp(baseCx, baseCy, 22 * soloScale * breath, soloFade * 1.0, 0, 0);
     }
 
-    // Gentle rose-gold nebula portal bloom when hovering Aido's core silhouette (warmer if memory awakened!)
+    // Gentle rose-gold ambient halo when hovering Aido's silhouette (golden cross-sparkle locks onto her golden eye below!)
     if (!pOn && nebulaGlow > 0.015 && heroStrength > 0.25) {
       stamp(baseCx, baseCy - span * 0.03, span * 0.52, nebulaGlow * (memAwakened ? 0.25 : 0.19) * heroStrength * (lightMode ? 0.45 : 1), memAwakened ? 4 : 2, 1);
-      stamp(baseCx, baseCy - span * 0.02, span * 0.34, nebulaGlow * (memAwakened ? 0.26 : 0.20) * heroStrength * (lightMode ? 0.45 : 1), 4, 2);
     }
 
     // Real-time Sanctuary Ellipse tightly protecting Aido's head, ears, hair & torso!
@@ -1510,6 +1512,9 @@ window.Aido = (function () {
       active: heroStrength > 0.22 && camZ < 0.72,
     };
     lastSanctuary = sanctuary;
+
+    let goldEyeX = NaN, goldEyeY = NaN, goldEyeVis = 0;
+    let drawnCloudCount = 0;
 
     if (totalPoints > 0 && heroStrength > 0.04) {
       let cA = 0, cB = 0, morph = 0;
@@ -1526,7 +1531,8 @@ window.Aido = (function () {
         morph = hoverCloudWeight;
       }
 
-      const count = Math.round(totalPoints * (small ? 0.68 : 0.90) * qualityScale);
+      // Desktop full quality renders 100% (4000/4000) of the angle-sorted silhouette; mobile/low-quality thins uniformly 360° via keepRank so no angular wedge is ever sliced off!
+      const keepFrac = clamp((small ? 0.72 : 1.0) * qualityScale, 0.45, 1.0);
       const g = still ? 0.86 : gather;
       const breathe = 0.5 + 0.5 * Math.sin(t * 0.52 - 0.8);
       const curl = (1 - g) * (0.12 + 0.07 * breathe) * Math.sin(t * 0.4);
@@ -1539,8 +1545,10 @@ window.Aido = (function () {
       const density = clamp(0.68 + span / 1450, 0.68, 1.12);
       const arrA = clouds[cA], arrB = clouds[cB];
 
-      for (let i = 0; i < count; i++) {
+      for (let i = 0; i < totalPoints; i++) {
         const p = particles[i];
+        if (i >= 54 && keepFrac < 0.999 && p.keepRank > keepFrac) continue;
+        drawnCloudCount++;
         const a = arrA[i], b = arrB[i];
         const u = morph ? mix(a.u, b.u, morph) : a.u;
         const v = morph ? mix(a.v, b.v, morph) : a.v;
@@ -1615,11 +1623,26 @@ window.Aido = (function () {
 
         if (p.isCore && cA === 0 && morph < 0.25) {
           stamp(x, y, diameter * 3.8, intensity * 0.24, tint, 2);
+          if (i === 1) {
+            goldEyeX = x;
+            goldEyeY = y;
+            goldEyeVis = 1 - smoothstep(0.06, 0.25, morph);
+          }
         } else {
           stamp(x, y, diameter * 1.25, intensity, tint, 0);
         }
       }
+
+      // Hover cross-flare locked pixel-exact onto Aido's golden eye core!
+      if (!pOn && nebulaGlow > 0.015 && heroStrength > 0.25 && goldEyeVis > 0.02 && isFinite(goldEyeX)) {
+        const eyeFlareAlpha = nebulaGlow * goldEyeVis * (memAwakened ? 0.34 : 0.28) * heroStrength * (lightMode ? 0.5 : 1);
+        stamp(goldEyeX, goldEyeY, span * 0.32, eyeFlareAlpha, 4, 2);
+      }
     }
+    lastDrawnCloudCount = drawnCloudCount;
+    lastGoldEye = isFinite(goldEyeX) && goldEyeVis > 0.02
+      ? { x: Math.round(goldEyeX * 10) / 10, y: Math.round(goldEyeY * 10) / 10, active: true }
+      : { x: NaN, y: NaN, active: false };
 
     // 5. Shimmering 200-letter curved dust stream arc (tau ~ 0.34..0.88)
     ctx.globalAlpha = 1;
@@ -2915,6 +2938,8 @@ window.Aido = (function () {
         heroStrength: lastHeroStrength,
         hoveredId,
         nebulaHovered,
+        drawnCloudCount: lastDrawnCloudCount,
+        goldEye: lastGoldEye.active ? { x: lastGoldEye.x, y: lastGoldEye.y } : null,
         nebulaCenter: {
           cx: Math.round(lastSanctuary.cx * 10) / 10,
           cy: Math.round(lastSanctuary.cy * 10) / 10,

@@ -7,7 +7,7 @@
 <meta name="description" content="艾朵中心页。七万日，别处的艾朵，以及一只从来没有醒过的白兔。">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23050714'/%3E%3Cpath d='M32 48C27 32 17 10 10 16S22 40 32 44C42 40 54 10 47 16S37 32 32 48Z' fill='none' stroke='%23e6c58a' stroke-width='2.4'/%3E%3Cpath d='M32 10Q32 22 40 24Q32 26 32 38Q32 26 24 24Q32 22 32 10Z' fill='%23e6c58a'/%3E%3C/svg%3E">
 <title>艾朵中心页</title>
-<link rel="stylesheet" href="src/style.css"><link rel="stylesheet" href="assets/themes.css"><style>@font-face{font-family:ArchiveUI;src:url(data:font/woff2;base64,d09GMgABAAAAAANEABAAAAAABhgAAALuAAMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGyAcNgZgADQRCAqCNIIdATYCJAMICwYABCAFhAIHIAwIFyQYBhvkBAg+DPBkE95LjE/GKWFGSoneVupt5A2rY5fw62gieBr7Nm93T1SaOHjkMJESRUMlJKJ3Ko2fiRzd7Gq/36Levh4m74saapLMJBRo4h1CYzpJoggJubi/m9p8BnGWB4SJppPTwyHEwuYVYFvKYeblxEx/ugSN5k6dX/7Xtvr0p2rehbMBszGgIQ1QACfFlsCY+hNKWy9xaVkbK5W6UUqK/aaTuBwk05Lk3FsF6g0isdqy1RQHjgr8BxCot4jF9u2XcJeaa8og4FpNfikE3M6uq4CAIiyX/D5WpaRH6Tiwy5+JsxihAlK1Egq4Wn3b9ybrrWRPCPRWm5j/w2MRcUBAGkzXGGWFhIxONsKbbY0CpR48GfzHlj4I8CK7px4kUFCDi8ADThFqBmrVk1p72sXmSHJRb+ptBZMdf0rAOT4cjnn7KuecZ5+UyKMPYjwyxj3qaF/u4nuI4eCLXBe/S9fvdioWFiLXR0O68zgx7t25o5+fGadIvP0zVCrx8fubykr6Yttl3D1WWDv1GZdQFPeXXXEWu9EzrSTZPHH8s7yl+/S8svFnxIPW2sVMceN7lfZW1JGTnCtqvvDc/2Uyi83Cpm98mLiPxBqeRv6SyCL9QYcgk5Nu5bayYm3arbGOTQVz4Vrf29Y66HJhx2a0nywDs1hnBoBA5u73y/QQfYXyKny804wD4NPOtQpg/C8/z31AnQSCMvnvkFctisiHAnrpQd6fvy3KyUUO30iKUVmyAtQCapxkI0odHhCpYbMhNWn2Ts32e1WL9eGnVumNlFuqrY0aSpWqNKtRrFCROsielRhoESanmRC5MsVyZEMRCaFUlKAiCYU6l1BEQEzq5KGobpdBM0Ft6OV75CcN8gvEiYIo9XR2WCxOMYQpoHlsGSIx8hWqB2QTwt11slVoVrx8DmsHFmDNdliONAxvSF84ZR0ShjVqFatUgeNMYmTSmXaZsQ3l9H+LLr6J//tGeSqIL8/vc99AmbcQiOQ2PgA=) format('woff2');font-display:swap;unicode-range:U+8C1C}</style>
+<link rel="stylesheet" href="src/style.css"><link rel="stylesheet" href="assets/themes.css">
 <noscript><style>.world-hud,.phase-thread,.world-hint,.enter-cosmos,.morph-tabs,.spoiler-veil,.offset-bar,.world-search,.atlas-nodes{display:none!important}main>section,.offset-pane,.atlas-semantic-reservoir{display:block!important;opacity:1!important;transform:none!important}.spoiler-plate .plate-btn{filter:none!important;pointer-events:auto!important}.envelope-body{display:block!important;max-height:none!important;opacity:1!important}</style></noscript>
 </head>
 <body class="dark" data-font="serif" data-world-mode="atlas">
@@ -43,7 +43,10 @@
     <button type="button" id="set" aria-controls="prefs" aria-expanded="false" title="阅读字境" aria-label="阅读字境">字境</button>
     <button type="button" id="drawerBtn" aria-controls="drawer" aria-expanded="false" title="全书星目" aria-label="打开全书星目">星目</button>
     <button type="button" id="mailBtn" aria-controls="mailDesk" aria-expanded="false">信箱 <span id="mailBadge" hidden></span></button>
-    <button type="button" id="clearanceBadge" aria-controls="mailDesk" aria-expanded="false" title="查看证据墙">L1 · 20/67</button>
+    <div class="operator-cluster" id="operatorCluster" aria-label="调查终端身份与等级">
+      <button type="button" id="operatorBadge" class="operator-name" title="当前观测终端账号">观测终端</button>
+      <button type="button" id="clearanceBadge" aria-controls="guideModal" aria-expanded="false" title="点击查看当前调查等级与阶段引导">L1 公开</button>
+    </div>
     <button type="button" id="menu" aria-controls="toc" aria-expanded="false" aria-label="打开全站索引"><i></i><i></i></button>
   </div>
   <div id="prefs" hidden>
@@ -134,6 +137,26 @@
         <a class="pd-zero-link" href="#unlisted-1081">翻至第 00 页 ·《零号底稿》→</a>
       </div>
     </div>
+  </div>
+</aside>
+
+<aside id="guideModal" hidden aria-label="调查等级与阶段引导">
+  <div class="guide-backdrop" data-close-guide></div>
+  <div class="guide-sheet" role="dialog" aria-modal="true" aria-labelledby="guideTitle">
+    <div class="pd-head">
+      <span class="pd-title" id="guideTitle">调查等级 · 阶段引导</span>
+      <button type="button" class="pd-close" data-close-guide aria-label="关闭引导">×</button>
+    </div>
+    <div id="guideMeta" class="guide-meta"></div>
+    <div id="guideConfirmPane" class="guide-pane">
+      <p class="guide-lead">确认查看提示后，将根据你当前的实证与显影进度，提供一条不剧透后续真相的下一步引导。</p>
+      <div class="desk-actions guide-actions">
+        <button type="button" class="desk-action is-primary" id="guideConfirmBtn">确认查看提示</button>
+        <button type="button" class="desk-action" data-close-guide>暂不需要</button>
+        <button type="button" class="desk-action" data-guide-open-wall>打开证据墙</button>
+      </div>
+    </div>
+    <div id="guideResultPane" class="guide-pane" hidden></div>
   </div>
 </aside>
 

@@ -43,7 +43,10 @@
     <button type="button" id="set" aria-controls="prefs" aria-expanded="false" title="阅读字境" aria-label="阅读字境">字境</button>
     <button type="button" id="drawerBtn" aria-controls="drawer" aria-expanded="false" title="全书星目" aria-label="打开全书星目">星目</button>
     <button type="button" id="mailBtn" aria-controls="mailDesk" aria-expanded="false">信箱 <span id="mailBadge" hidden></span></button>
-    <button type="button" id="clearanceBadge" aria-controls="mailDesk" aria-expanded="false" title="查看证据墙">L1 · 20/67</button>
+    <div class="operator-cluster" id="operatorCluster" aria-label="调查终端身份与等级">
+      <button type="button" id="operatorBadge" class="operator-name" title="当前观测终端账号">观测终端</button>
+      <button type="button" id="clearanceBadge" aria-controls="guideModal" aria-expanded="false" title="点击查看当前调查等级与阶段引导">L1 公开</button>
+    </div>
     <button type="button" id="menu" aria-controls="toc" aria-expanded="false" aria-label="打开全站索引"><i></i><i></i></button>
   </div>
   <div id="prefs" hidden>
@@ -134,6 +137,26 @@
         <a class="pd-zero-link" href="#unlisted-1081">翻至第 00 页 ·《零号底稿》→</a>
       </div>
     </div>
+  </div>
+</aside>
+
+<aside id="guideModal" hidden aria-label="调查等级与阶段引导">
+  <div class="guide-backdrop" data-close-guide></div>
+  <div class="guide-sheet" role="dialog" aria-modal="true" aria-labelledby="guideTitle">
+    <div class="pd-head">
+      <span class="pd-title" id="guideTitle">调查等级 · 阶段引导</span>
+      <button type="button" class="pd-close" data-close-guide aria-label="关闭引导">×</button>
+    </div>
+    <div id="guideMeta" class="guide-meta"></div>
+    <div id="guideConfirmPane" class="guide-pane">
+      <p class="guide-lead">确认查看提示后，将根据你当前的实证与显影进度，提供一条不剧透后续真相的下一步引导。</p>
+      <div class="desk-actions guide-actions">
+        <button type="button" class="desk-action is-primary" id="guideConfirmBtn">确认查看提示</button>
+        <button type="button" class="desk-action" data-close-guide>暂不需要</button>
+        <button type="button" class="desk-action" data-guide-open-wall>打开证据墙</button>
+      </div>
+    </div>
+    <div id="guideResultPane" class="guide-pane" hidden></div>
   </div>
 </aside>
 

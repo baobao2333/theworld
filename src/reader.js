@@ -26,6 +26,8 @@
 
   const pref = id('prefs'), toc = id('toc'), drawer = id('drawer'), paperDesk = id('paperDesk');
   const mailDesk = id('mailDesk'), mailBtn = id('mailBtn'), clearanceBadge = id('clearanceBadge'), slipsList = id('slipsList');
+  const operatorCluster = id('operatorCluster'), operatorBadge = id('operatorBadge');
+  const guideModal = id('guideModal'), guideMeta = id('guideMeta'), guideConfirmPane = id('guideConfirmPane'), guideResultPane = id('guideResultPane');
   const ws = id('worldSearch'), wsInput = id('wsQuery'), wsClear = id('wsClear'), wsResults = id('wsResults'), wsCount = id('wsCount');
   const queryInput = id('query'), clearBtn = id('clearQuery');
   const lb = id('lightbox'), lbImg = id('lbImg'), lbCap = id('lbCap');
@@ -480,6 +482,7 @@
     if (typeof toy.onContainerChange === 'function') {
       try { toy.onContainerChange(applyToyContainer); } catch (_) {}
     }
+    requestToyUserProfile(false);
     if (typeof toy.getCloudStorage === 'function') {
       toySupported('getCloudStorage').then(ok => {
         if (!ok) return;
@@ -537,8 +540,301 @@
     if (hud) hud.classList.toggle('has-open-prefs', open);
   }
 
+  const LEVEL_LABELS = {
+    L1: 'L1 公开',
+    L2: 'L2 受限',
+    L3: 'L3 机密',
+    L4: 'L4 绝密',
+    L0: 'L0 · 窗外',
+  };
+  let operatorName = '观测终端';
+  let operatorSource = 'default';
+  let guideConfirmed = false;
+
+  function setOperatorIdentity(name, source) {
+    const clean = String(name || '').trim().replace(/[\r\n\t]+/g, ' ').slice(0, 32);
+    if (!clean) return;
+    operatorName = clean;
+    operatorSource = source || operatorSource;
+    if (operatorBadge) {
+      operatorBadge.textContent = operatorName;
+      operatorBadge.title = source === 'toy'
+        ? ('当前账号：' + operatorName)
+        : source === 'local'
+          ? ('本地测试终端：' + operatorName)
+          : ('当前观测终端：' + operatorName);
+      operatorBadge.classList.toggle('is-clickable', !!(window.toy && source !== 'toy'));
+    }
+    if (guideModal && !guideModal.hidden) renderGuideModal();
+  }
+
+  function extractToyName(res) {
+    if (!res || typeof res !== 'object') return '';
+    const u = res.userInfo || res.user || res.data || res;
+    if (!u || typeof u !== 'object') return '';
+    return String(u.nickname || u.uname || u.name || u.userName || '').trim();
+  }
+
+  function requestToyUserProfile(fromGesture) {
+    const toy = window.toy;
+    if (!toy) return;
+    const direct = extractToyName(toy.userInfo || toy.account || toy.profile);
+    if (direct) {
+      setOperatorIdentity(direct, 'toy');
+      try { localStorage.setItem('aido.operator.toy', direct); } catch (_) {}
+      return;
+    }
+    const methods = ['getUserProfile', 'getUserInfo', 'get_user_profile'];
+    const callMethod = name => {
+      if (typeof toy[name] !== 'function') return false;
+      toySupported(name).then(ok => {
+        if (!ok) return;
+        try {
+          Promise.resolve(toy[name]()).then(res => {
+            const nick = extractToyName(res);
+            if (!nick) return;
+            setOperatorIdentity(nick, 'toy');
+            try { localStorage.setItem('aido.operator.toy', nick); } catch (_) {}
+          }).catch(() => {});
+        } catch (_) {}
+      });
+      return true;
+    };
+    for (let i = 0; i < methods.length; i++) {
+      if (callMethod(methods[i])) {
+        if (!fromGesture && operatorBadge) operatorBadge.classList.add('is-clickable');
+        return;
+      }
+    }
+  }
+
+  function initOperatorIdentity() {
+    let cachedToy = '';
+    try { cachedToy = localStorage.getItem('aido.operator.toy') || ''; } catch (_) {}
+    if (window.toy && cachedToy) {
+      setOperatorIdentity(cachedToy, 'toy');
+      return;
+    }
+    const isLocalOrigin = location.hostname === '127.0.0.1' || location.hostname === 'localhost' || location.protocol === 'file:';
+    if (isLocalOrigin) {
+      const metaHost = document.querySelector('meta[name="local-host"]');
+      const localHost = (metaHost && metaHost.getAttribute('content')) || window.__LOCAL_HOST__ || '';
+      if (String(localHost).trim()) {
+        setOperatorIdentity(localHost, 'local');
+        return;
+      }
+    }
+    setOperatorIdentity('观测终端', 'default');
+  }
+
+  function buildProgressGuidance() {
+    const st = Archive.getState();
+    const cases = Archive.getCases();
+    const mails = Archive.getMails();
+    const ev = new Set(st.evidence);
+    const vis = idStr => Archive.isVisible(idStr);
+    const byId = cid => cases.find(c => c.id === cid);
+
+    if (st.endingReached) {
+      if (!st.windowUnlatched) {
+        return {
+          stage: 'L0 · 窗外 · 最后一扇窗',
+          body: '双端应答已经为她留出了位置。现在前往《零号底稿：两场真雪》，拨开窗边的铜插销。',
+          actions: [{ href: '#unlisted-1081', label: '前往《零号底稿》' }],
+          caseObj: null,
+        };
+      }
+      if (!st.loopSent) {
+        return {
+          stage: 'L0 · 窗外 · 寄回第一封信',
+          body: '铜插销已经拨开，最初那封无日期来信终于落上了「40353.03.30」。回到《零号底稿》窗下，把那句「窗扣不用拧紧」送回 2022 入口，合上整个时间环。',
+          actions: [{ href: '#unlisted-1081', label: '回到《零号底稿》窗下' }],
+          caseObj: null,
+        };
+      }
+      const left = Math.max(0, 67 - st.discovered.length);
+      return {
+        stage: 'L0 · 窗外 · 闭环已完成',
+        body: left > 0
+          ? ('主线时间环已经完整合上，窗外正在下雪。星海里还有 ' + left + ' 颗旁支星辰等待显影，你可以继续用正文里的关键词检索补完整个世界。')
+          : '全部 67 卷星辰均已显影，2022 至 40353 年的整张星图已完整留存。',
+        actions: [{ href: '#unlisted-1081', label: '重访《零号底稿》' }],
+        caseObj: null,
+      };
+    }
+
+    if (st.clearance === 'L1') {
+      const c1 = byId('case-1');
+      const foundEmpty = vis('empty'), foundElectric = vis('electric');
+      const welcomeMail = mails.find(m => m.id === 'mail-welcome');
+      if (!foundEmpty && !foundElectric) {
+        if (welcomeMail && !welcomeMail.read && st.discovered.length <= 20) {
+          return {
+            stage: 'L1 公开 · 接入初始来信',
+            body: '你刚接入残缺档案库（当前仅显影 20/67 卷）。先打开右上角「信箱」查看保管进程 002 的接入回执，或直接进入《借我四十分钟》，点击正文里划虚线的词条带入检索。',
+            actions: [{ openMail: true, label: '打开信箱' }, { href: '#leave', label: '前往《借我四十分钟》' }, { href: '#window', label: '前往《明晚还下雪吗》' }],
+            caseObj: c1,
+          };
+        }
+        return {
+          stage: 'L1 公开 · 寻找人间两份账单的缺口',
+          body: '升级至 L2 需要核实一份 2031 码头装船矛盾，或一份 2040 供电争议记录。可以去《借我四十分钟》留意划虚线的「空船」并带入检索，或从《这游戏没有窗》周边线索追查供电记录。',
+          actions: [{ href: '#leave', label: '回到《借我四十分钟》' }, { searchTerm: '空船', label: '检索「空船」' }],
+          caseObj: c1,
+        };
+      }
+      const target = foundEmpty ? { href: '#empty', label: '前往《空船》核对矛盾' } : { href: '#electric', label: '前往《长信供电争议案》核对记录' };
+      return {
+        stage: 'L1 公开 · 完成档案核验升级 L2',
+        body: '你已经找到了关键旧案，但还没有在卷末完成矛盾核对。前往该篇底部点击「档案核验」按钮，权限会自动复核并升至 L2 受限。',
+        actions: [target],
+        caseObj: c1,
+      };
+    }
+
+    if (st.clearance === 'L2') {
+      const c2 = byId('case-2');
+      const need109 = !ev.has('ev_109_outlier');
+      const needConsent = !ev.has('ev_self_consent');
+      const parts = [];
+      const actions = [];
+      if (need109) {
+        parts.push('① 核对「1 次原始验收与 108 次复跑对照」（可检索移交卷编号查找《物证移交卷》或查阅《EETO-002》里的第 109 号异常点）');
+        if (vis('will')) actions.push({ href: '#will', label: '前往《物证移交卷》' });
+        else if (vis('doc-002')) actions.push({ href: '#doc-002', label: '前往《EETO-002》' });
+        else actions.push({ searchTerm: 'TAP-HG-2056-04-K04', label: '检索「TAP-HG-2056-04-K04」' });
+      }
+      if (needConsent) {
+        parts.push('② 核对「拒绝代办、保留本人确认」立场（可在《明早九点》或《EETO-006》代办体验区完成核验）');
+        if (vis('morning')) actions.push({ href: '#morning', label: '前往《明早九点》' });
+        else actions.push({ href: '#doc-006', label: '前往《EETO-006》' });
+      }
+      return {
+        stage: 'L2 受限 · 2056 河皋与唯一性核验',
+        body: '升至 L3 机密需要完成两项独立核验。当前还需补齐：' + parts.join('；') + '。',
+        actions,
+        caseObj: c2,
+      };
+    }
+
+    if (st.clearance === 'L3') {
+      const c3 = byId('case-3');
+      const actions = [];
+      if (vis('port')) actions.push({ href: '#port', label: '前往《两份入港许可》' });
+      if (vis('doc-004')) actions.push({ href: '#doc-004?offset=7', label: '核查 EETO-004 末页' });
+      if (vis('beacon')) actions.push({ href: '#beacon', label: '前往《本周四照常停服》' });
+      if (vis('doc-007')) actions.push({ href: '#doc-007', label: '前往《EETO-007》' });
+      if (!actions.length) actions.push({ searchTerm: '31017', label: '检索「31017」' }, { href: '#play', label: '前往《我们在玩什么》' });
+      return {
+        stage: 'L3 机密 · 四万年同源实证',
+        body: '宁已正式署名为你留信。只需核验以下两条路径之一即可升至 L4 绝密：① 检索 31017 年的双签入港许可（《两份入港许可》/《EETO-004》隐藏尾页）；② 核对 2030 停服传真与 33418 活体岸灯（《本周四照常停服》/《EETO-007》）。',
+        actions,
+        caseObj: c3,
+      };
+    }
+
+    // L4
+    const c4 = byId('case-4');
+    if (Archive.canOpenClimax()) {
+      return {
+        stage: 'L4 绝密 · 三份实证已齐备',
+        body: '三项跨时代反时性实证均已复核。现在回到 2038 年那台旧收音机（《EETO-012》），把频率拨到 1081.4 kHz，面对最后那道双端应答。',
+        actions: [{ href: '#doc-012', label: '前往 2038 收音机（#doc-012）' }],
+        caseObj: c4,
+      };
+    }
+    const missing = [];
+    const actions = [];
+    if (!ev.has('ev_radio_phase_3_2s')) {
+      missing.push('① 《EETO-012》Offset 1 中的 +3.2 s 跨层回声');
+      actions.push({ href: '#doc-012?offset=1', label: '核验 EETO-012 Offset 1' });
+    }
+    if (!ev.has('ev_phase_2056_backfill')) {
+      missing.push('② 《EETO-011》Offset 1（或《最后一次开灯》）中的 2056/40353 98.7% 同相回填');
+      actions.push({ href: '#doc-011?offset=1', label: '核验 EETO-011 Offset 1' });
+    }
+    if (!ev.has('ev_bowtie_knot_diff')) {
+      missing.push('③ 《EETO-009》中的 2089 死结与 40353 活扣对照');
+      if (vis('doc-009')) actions.push({ href: '#doc-009', label: '前往《EETO-009》' });
+      else actions.push({ searchTerm: '活扣领结', label: '检索「活扣领结」' });
+    }
+    return {
+      stage: 'L4 绝密 · 补齐三份跨时空实证',
+      body: '所有 40353 年修订页（Offset 1）现已向你开放。还差以下实证即可校准 1081.4 kHz 终局应答：' + missing.join('；') + '。',
+      actions,
+      caseObj: c4,
+    };
+  }
+
+  function renderGuideModal() {
+    if (!guideModal || !guideMeta || !guideConfirmPane || !guideResultPane) return;
+    const st = Archive.getState();
+    const levelKey = st.endingReached ? 'L0' : st.clearance;
+    const levelLabel = LEVEL_LABELS[levelKey] || st.clearance;
+    guideMeta.innerHTML =
+      '<span>终端 <strong>' + escapeHtml(operatorName) + '</strong></span>' +
+      '<span>调查等级 <strong>' + escapeHtml(levelLabel) + '</strong></span>' +
+      '<span>显影 <strong>' + st.discovered.length + '/67</strong></span>';
+    guideConfirmPane.hidden = guideConfirmed;
+    guideResultPane.hidden = !guideConfirmed;
+    if (!guideConfirmed) return;
+
+    const g = buildProgressGuidance();
+    const actHtml = (g.actions || []).map(a => {
+      if (a.openMail) return '<button type="button" class="desk-action" data-guide-open-mail>' + escapeHtml(a.label) + '</button>';
+      return deskAction(a, a.label);
+    }).join('');
+    let deeperHtml = '';
+    let deeperBtn = '';
+    if (g.caseObj) {
+      if (g.caseObj.hintLevel > 0) {
+        deeperHtml = '<div class="case-hints">' + g.caseObj.hints.slice(0, g.caseObj.hintLevel).map(h =>
+          '<p>' + escapeHtml(h.text) + '<span class="desk-actions">' +
+          deskAction(h, h.searchTerm ? '带入检索' : '回到原文') +
+          (h.actions || []).map(a => deskAction(a)).join('') + '</span></p>'
+        ).join('') + '</div>';
+      }
+      if (g.caseObj.hintLevel < 4) {
+        deeperBtn = '<button type="button" class="desk-action" data-guide-deeper="' + g.caseObj.id + '">' +
+          (g.caseObj.hintLevel ? ('再深入一层提示 · ' + (g.caseObj.hintLevel + 1) + '/4') : '展开更细一层提示') + '</button>';
+      }
+    }
+    guideResultPane.innerHTML =
+      '<h3 class="guide-stage">' + escapeHtml(g.stage) + '</h3>' +
+      '<p class="guide-body">' + escapeHtml(g.body) + '</p>' +
+      (actHtml ? '<div class="desk-actions">' + actHtml + '</div>' : '') +
+      deeperHtml +
+      '<div class="desk-actions guide-foot">' +
+        deeperBtn +
+        '<button type="button" class="desk-action" data-guide-open-wall>查看完整证据墙</button>' +
+        '<button type="button" class="desk-action" data-close-guide>收起</button>' +
+      '</div>';
+  }
+
+  function toggleGuideModal(open) {
+    if (!guideModal) return;
+    if (open && Archive.getMode() === 'read') return;
+    if (open) {
+      if (scene && scene.prologueState && scene.prologueState().active) scene.finishPrologue();
+      if (!toc.hidden) toggleMenu(false);
+      if (drawer && !drawer.hidden) toggleDrawer(false);
+      if (paperDesk && !paperDesk.hidden) toggleSlips(false);
+      toggleWorldSearch(false);
+      settings(false);
+      guideConfirmed = false;
+      renderGuideModal();
+    }
+    guideModal.hidden = !open;
+    if (clearanceBadge) clearanceBadge.setAttribute('aria-expanded', String(open));
+    root.classList.toggle('guide-open', open);
+    if (open) {
+      const btn = id('guideConfirmBtn');
+      if (btn) btn.focus({ preventScroll: true });
+    }
+  }
+
   function toggleMenu(open) {
-    if (open) { toggleDrawer(false); toggleSlips(false); toggleWorldSearch(false); settings(false); }
+    if (open) { toggleDrawer(false); toggleSlips(false); toggleGuideModal(false); toggleWorldSearch(false); settings(false); }
     toc.hidden = !open;
     id('menu').setAttribute('aria-expanded', String(open));
     id('menu').setAttribute('aria-label', open ? '关闭菜单' : '打开全站索引');
@@ -556,6 +852,7 @@
     if (open) {
       if (!toc.hidden) toggleMenu(false);
       toggleSlips(false);
+      toggleGuideModal(false);
       toggleWorldSearch(false);
       settings(false);
     }
@@ -629,12 +926,17 @@
   function syncMailUI() {
     const st = Archive.getState(), quiet = st.mode === 'read';
     mailBtn.hidden = clearanceBadge.hidden = quiet;
-    clearanceBadge.textContent = st.endingReached ? 'L0 · 窗外' : st.clearance + ' · ' + st.discovered.length + '/67';
+    if (operatorCluster) operatorCluster.hidden = quiet;
+    const levelKey = st.endingReached ? 'L0' : st.clearance;
+    clearanceBadge.textContent = LEVEL_LABELS[levelKey] || st.clearance;
+    clearanceBadge.title = '当前调查等级：' + clearanceBadge.textContent + '（已显影 ' + st.discovered.length + '/67）· 点击查看阶段引导';
     const count = Archive.getUnreadCount();
     id('mailBadge').textContent = count;
     id('mailBadge').hidden = count === 0;
     if (quiet && !paperDesk.hidden) toggleSlips(false);
+    if (quiet && guideModal && !guideModal.hidden) toggleGuideModal(false);
     if (!paperDesk.hidden) renderDesk();
+    if (guideModal && !guideModal.hidden) renderGuideModal();
   }
   function toggleSlips(open, tab = 'mail') {
     if (open && Archive.getMode() === 'read') return;
@@ -643,6 +945,7 @@
       if (toast.dataset.deskTab) { toast.hidden = true; toastPriority = 0; }
       if (!toc.hidden) toggleMenu(false);
       if (drawer && !drawer.hidden) toggleDrawer(false);
+      if (guideModal && !guideModal.hidden) toggleGuideModal(false);
       toggleWorldSearch(false);
       settings(false);
       selectedMail = '';
@@ -651,7 +954,6 @@
     paperDesk.hidden = !open;
     mailDesk.hidden = !open;
     mailBtn.setAttribute('aria-expanded', String(open));
-    clearanceBadge.setAttribute('aria-expanded', String(open));
     root.classList.toggle('slips-open', open);
     if (open) {
       if (tab === 'mail' && !matchMedia('(max-width: 640px)').matches) {
@@ -668,6 +970,7 @@
       if (!toc.hidden) toggleMenu(false);
       if (!drawer.hidden) toggleDrawer(false);
       toggleSlips(false);
+      toggleGuideModal(false);
       settings(false);
     }
     ws.hidden = !open;
@@ -1652,6 +1955,7 @@
     if (toc && !toc.hidden) toggleMenu(false);
     if (drawer && !drawer.hidden) toggleDrawer(false);
     if (paperDesk && !paperDesk.hidden) toggleSlips(false);
+    if (guideModal && !guideModal.hidden) toggleGuideModal(false);
     if (!keepSearchOpen && ws && !ws.hidden) toggleWorldSearch(false);
     settings(false);
 
@@ -2140,7 +2444,23 @@
     if (e.target.closest('#drawerBtn')) { toggleDrawer(drawer.hidden); return; }
     if (e.target.closest('[data-close-drawer]')) { toggleDrawer(false); return; }
     if (e.target.closest('#mailBtn')) { toggleSlips(paperDesk.hidden); return; }
-    if (e.target.closest('#clearanceBadge')) { toggleSlips(true, 'cases'); return; }
+    if (e.target.closest('#operatorBadge')) {
+      if (window.toy) requestToyUserProfile(true);
+      else toggleGuideModal(guideModal ? guideModal.hidden : false);
+      return;
+    }
+    if (e.target.closest('#clearanceBadge')) { toggleGuideModal(guideModal ? guideModal.hidden : true); return; }
+    if (e.target.closest('[data-close-guide]')) { toggleGuideModal(false); return; }
+    if (e.target.closest('#guideConfirmBtn')) {
+      guideConfirmed = true;
+      renderGuideModal();
+      return;
+    }
+    if (e.target.closest('[data-guide-open-wall]')) { toggleGuideModal(false); toggleSlips(true, 'cases'); return; }
+    if (e.target.closest('[data-guide-open-mail]')) { toggleGuideModal(false); toggleSlips(true, 'mail'); return; }
+    const guideDeeper = e.target.closest('[data-guide-deeper]');
+    if (guideDeeper) { Archive.advanceHint(guideDeeper.dataset.guideDeeper); renderGuideModal(); return; }
+    if (e.target.closest('#guideModal a.desk-action')) { toggleGuideModal(false); }
     if (e.target.closest('[data-close-slips]')) { toggleSlips(false); return; }
     if (e.target.closest('#argToast')) {
       const tab = toast.dataset.deskTab;
@@ -2554,6 +2874,7 @@
 
     if (e.key === 'Escape') {
       if (lb && !lb.hidden) { closeLightbox(); return; }
+      if (guideModal && !guideModal.hidden) { toggleGuideModal(false); return; }
       if (paperDesk && !paperDesk.hidden) { toggleSlips(false); return; }
       if (ws && !ws.hidden) { toggleWorldSearch(false); return; }
       if (drawer && !drawer.hidden) { toggleDrawer(false); return; }
@@ -2862,6 +3183,7 @@
     }, 1200);
   }
   initPhaseThread();
+  initOperatorIdentity();
   initToyBridge();
   initLiveEphemeris();
   appearance();
