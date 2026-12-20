@@ -566,6 +566,7 @@
       operatorBadge.classList.toggle('is-clickable', !!(window.toy && source !== 'toy'));
     }
     if (guideModal && !guideModal.hidden) renderGuideModal();
+    if (paperDesk && !paperDesk.hidden) renderDesk();
   }
 
   function extractToyName(res) {
@@ -627,6 +628,14 @@
     setOperatorIdentity('观测终端', 'default');
   }
 
+  function researcherTitle() {
+    return (operatorSource === 'toy' || operatorSource === 'local') && operatorName && operatorName !== '观测终端'
+      ? (operatorName + ' 研究员')
+      : '研究员';
+  }
+  function formatMailBody(text) {
+    return String(text || '').replace(/\{\{researcher\}\}/g, researcherTitle());
+  }
   function buildProgressGuidance() {
     const st = Archive.getState();
     const cases = Archive.getCases();
@@ -634,30 +643,31 @@
     const ev = new Set(st.evidence);
     const vis = idStr => Archive.isVisible(idStr);
     const byId = cid => cases.find(c => c.id === cid);
+    const who = researcherTitle();
 
     if (st.endingReached) {
       if (!st.windowUnlatched) {
         return {
-          stage: 'L0 · 窗外 · 最后一扇窗',
-          body: '双端应答已经为她留出了位置。现在前往《零号底稿：两场真雪》，拨开窗边的铜插销。',
+          stage: 'L0 · 窗外 · 去推开最后一扇窗',
+          body: who + '，终局应答已经留好位置，《零号底稿：两场真雪》现已解锁。现在点下面按钮进去，拨开文中的铜插销。',
           actions: [{ href: '#unlisted-1081', label: '前往《零号底稿》' }],
           caseObj: null,
         };
       }
       if (!st.loopSent) {
         return {
-          stage: 'L0 · 窗外 · 寄回第一封信',
-          body: '铜插销已经拨开，最初那封无日期来信终于落上了「40353.03.30」。回到《零号底稿》窗下，把那句「窗扣不用拧紧」送回 2022 入口，合上整个时间环。',
+          stage: 'L0 · 窗外 · 把首信寄回入口',
+          body: who + '，铜插销已经拨开，最初那封没写年代的信终于补上了「40353.03.30」。回到《零号底稿》窗下点「送回入口，完成闭环」，就能合上整条时间线。',
           actions: [{ href: '#unlisted-1081', label: '回到《零号底稿》窗下' }],
           caseObj: null,
         };
       }
       const left = Math.max(0, 67 - st.discovered.length);
       return {
-        stage: 'L0 · 窗外 · 闭环已完成',
+        stage: 'L0 · 窗外 · 主线闭环已完成',
         body: left > 0
-          ? ('主线时间环已经完整合上，窗外正在下雪。星海里还有 ' + left + ' 颗旁支星辰等待显影，你可以继续用正文里的关键词检索补完整个世界。')
-          : '全部 67 卷星辰均已显影，2022 至 40353 年的整张星图已完整留存。',
+          ? (who + '，主线已经完整闭环，窗外正在下雪。星海里还有 ' + left + ' 卷旁支档案未显影，你可以继续点正文里的虚线词条或用编号检索补齐整张星图。')
+          : (who + '，全部 67 卷星辰均已显影，2022 至 40353 年的完整档案都已留在这里。'),
         actions: [{ href: '#unlisted-1081', label: '重访《零号底稿》' }],
         caseObj: null,
       };
@@ -670,23 +680,23 @@
       if (!foundEmpty && !foundElectric) {
         if (welcomeMail && !welcomeMail.read && st.discovered.length <= 20) {
           return {
-            stage: 'L1 公开 · 接入初始来信',
-            body: '你刚接入残缺档案库（当前仅显影 20/67 卷）。先打开右上角「信箱」查看保管进程 002 的接入回执，或直接进入《借我四十分钟》，点击正文里划虚线的词条带入检索。',
-            actions: [{ openMail: true, label: '打开信箱' }, { href: '#leave', label: '前往《借我四十分钟》' }, { href: '#window', label: '前往《明晚还下雪吗》' }],
+            stage: 'L1 公开 · 先看接入回执，再找第一份隐藏档案',
+            body: who + '，你现在只能看到 67 卷里的 20 卷。建议先点右上角「信箱」读完 002 的接入通知；想直接开查的话，去《借我四十分钟》点正文里带虚线的「空船」，就能自动带入检索调出第一份隐藏旧案。',
+            actions: [{ openMail: true, label: '先看信箱' }, { href: '#leave', label: '去《借我四十分钟》' }, { href: '#window', label: '去《明晚还下雪吗》' }],
             caseObj: c1,
           };
         }
         return {
-          stage: 'L1 公开 · 寻找人间两份账单的缺口',
-          body: '升级至 L2 需要核实一份 2031 码头装船矛盾，或一份 2040 供电争议记录。可以去《借我四十分钟》留意划虚线的「空船」并带入检索，或从《这游戏没有窗》周边线索追查供电记录。',
-          actions: [{ href: '#leave', label: '回到《借我四十分钟》' }, { searchTerm: '空船', label: '检索「空船」' }],
+          stage: 'L1 公开 · 查清一处账实矛盾升 L2',
+          body: who + '，要升到 L2 受限权限，只需查清 2031 货运案或 2040 供电案任意一份：去《借我四十分钟》点虚线词条「空船」自动检索《空船》，或者在检索栏输入「KF-2040-118」调出供电争议记录。',
+          actions: [{ href: '#leave', label: '回到《借我四十分钟》' }, { searchTerm: '空船', label: '直接检索「空船」' }],
           caseObj: c1,
         };
       }
-      const target = foundEmpty ? { href: '#empty', label: '前往《空船》核对矛盾' } : { href: '#electric', label: '前往《长信供电争议案》核对记录' };
+      const target = foundEmpty ? { href: '#empty', label: '去《空船》底部点核验' } : { href: '#electric', label: '去《长信供电争议案》底部点核验' };
       return {
-        stage: 'L1 公开 · 完成档案核验升级 L2',
-        body: '你已经找到了关键旧案，但还没有在卷末完成矛盾核对。前往该篇底部点击「档案核验」按钮，权限会自动复核并升至 L2 受限。',
+        stage: 'L1 公开 · 还差最后一步核验按钮',
+        body: who + '，你已经把关键旧案找出来了，只差在正文底部点击「档案核验」确认矛盾。点完后权限会自动升至 L2 受限。',
         actions: [target],
         caseObj: c1,
       };
@@ -699,19 +709,19 @@
       const parts = [];
       const actions = [];
       if (need109) {
-        parts.push('① 核对「1 次原始验收与 108 次复跑对照」（可检索移交卷编号查找《物证移交卷》或查阅《EETO-002》里的第 109 号异常点）');
-        if (vis('will')) actions.push({ href: '#will', label: '前往《物证移交卷》' });
-        else if (vis('doc-002')) actions.push({ href: '#doc-002', label: '前往《EETO-002》' });
-        else actions.push({ searchTerm: 'TAP-HG-2056-04-K04', label: '检索「TAP-HG-2056-04-K04」' });
+        parts.push('① 核对 1 次原始验收与 108 次复跑（搜 TAP-HG-205604-K04 打开《物证移交卷》点文末核验，或在《EETO-002》点第 109 号异常格）');
+        if (vis('will')) actions.push({ href: '#will', label: '去《物证移交卷》' });
+        else if (vis('doc-002')) actions.push({ href: '#doc-002', label: '去《EETO-002》' });
+        else actions.push({ searchTerm: 'TAP-HG-205604-K04', label: '检索「TAP-HG-205604-K04」' });
       }
       if (needConsent) {
-        parts.push('② 核对「拒绝代办、保留本人确认」立场（可在《明早九点》或《EETO-006》代办体验区完成核验）');
-        if (vis('morning')) actions.push({ href: '#morning', label: '前往《明早九点》' });
-        else actions.push({ href: '#doc-006', label: '前往《EETO-006》' });
+        parts.push('② 核对「拒绝代办、保留本人确认」立场（在《明早九点》文末核验，或直接进《EETO-006》点一下代办尝试按钮）');
+        if (vis('morning')) actions.push({ href: '#morning', label: '去《明早九点》' });
+        else actions.push({ href: '#doc-006', label: '去《EETO-006》' });
       }
       return {
-        stage: 'L2 受限 · 2056 河皋与唯一性核验',
-        body: '升至 L3 机密需要完成两项独立核验。当前还需补齐：' + parts.join('；') + '。',
+        stage: 'L2 受限 · 补齐 2056 河皋两项核验升 L3',
+        body: who + '，升至 L3 机密需要两项核验同时完成。你目前还缺：' + parts.join('；') + '。',
         actions,
         caseObj: c2,
       };
@@ -720,14 +730,14 @@
     if (st.clearance === 'L3') {
       const c3 = byId('case-3');
       const actions = [];
-      if (vis('port')) actions.push({ href: '#port', label: '前往《两份入港许可》' });
-      if (vis('doc-004')) actions.push({ href: '#doc-004?offset=7', label: '核查 EETO-004 末页' });
-      if (vis('beacon')) actions.push({ href: '#beacon', label: '前往《本周四照常停服》' });
-      if (vis('doc-007')) actions.push({ href: '#doc-007', label: '前往《EETO-007》' });
-      if (!actions.length) actions.push({ searchTerm: '31017', label: '检索「31017」' }, { href: '#play', label: '前往《我们在玩什么》' });
+      if (vis('port')) actions.push({ href: '#port', label: '去《两份入港许可》点核验' });
+      if (vis('doc-004')) actions.push({ href: '#doc-004?offset=7', label: '直达 EETO-004 末页' });
+      if (vis('beacon')) actions.push({ href: '#beacon', label: '去《本周四照常停服》点核验' });
+      if (vis('doc-007')) actions.push({ href: '#doc-007', label: '去《EETO-007》点核验' });
+      if (!actions.length) actions.push({ searchTerm: '重复岸线', label: '检索「重复岸线」' }, { searchTerm: '短波接力', label: '检索「短波接力」' });
       return {
-        stage: 'L3 机密 · 四万年同源实证',
-        body: '宁已正式署名为你留信。只需核验以下两条路径之一即可升至 L4 绝密：① 检索 31017 年的双签入港许可（《两份入港许可》/《EETO-004》隐藏尾页）；② 核对 2030 停服传真与 33418 活体岸灯（《本周四照常停服》/《EETO-007》）。',
+        stage: 'L3 机密 · 任选一条跨时代实证升 L4',
+        body: who + '，这一步二选一即可升至 L4 绝密：① 检索「重复岸线」打开《两份入港许可》核对 31017 双签（或搜 XK-31017 打开《EETO-004》后把网址改成 ?offset=7）；② 检索「短波接力」打开《本周四照常停服》核对活体岸灯。',
         actions,
         caseObj: c3,
       };
@@ -737,8 +747,8 @@
     const c4 = byId('case-4');
     if (Archive.canOpenClimax()) {
       return {
-        stage: 'L4 绝密 · 三份实证已齐备',
-        body: '三项跨时代反时性实证均已复核。现在回到 2038 年那台旧收音机（《EETO-012》），把频率拨到 1081.4 kHz，面对最后那道双端应答。',
+        stage: 'L4 绝密 · 三份实证已齐，去调收音机',
+        body: who + '，三项跨时代实证都已经复核完毕。现在打开《EETO-012》，把 2038 年旧收音机的指针拨到 1081.4 kHz，完成最后那道双端应答。',
         actions: [{ href: '#doc-012', label: '前往 2038 收音机（#doc-012）' }],
         caseObj: c4,
       };
@@ -746,21 +756,21 @@
     const missing = [];
     const actions = [];
     if (!ev.has('ev_radio_phase_3_2s')) {
-      missing.push('① 《EETO-012》Offset 1 中的 +3.2 s 跨层回声');
-      actions.push({ href: '#doc-012?offset=1', label: '核验 EETO-012 Offset 1' });
+      missing.push('① 打开《EETO-012》切到 Offset 1，在文末核验 +3.2 s 延迟');
+      actions.push({ href: '#doc-012?offset=1', label: '① 去 EETO-012 修订页' });
     }
     if (!ev.has('ev_phase_2056_backfill')) {
-      missing.push('② 《EETO-011》Offset 1（或《最后一次开灯》）中的 2056/40353 98.7% 同相回填');
-      actions.push({ href: '#doc-011?offset=1', label: '核验 EETO-011 Offset 1' });
+      missing.push('② 打开《EETO-011》切到 Offset 1（或《最后一次开灯》），核验 98.7% 同相谱回填');
+      actions.push({ href: '#doc-011?offset=1', label: '② 去 EETO-011 修订页' });
     }
     if (!ev.has('ev_bowtie_knot_diff')) {
-      missing.push('③ 《EETO-009》中的 2089 死结与 40353 活扣对照');
-      if (vis('doc-009')) actions.push({ href: '#doc-009', label: '前往《EETO-009》' });
-      else actions.push({ searchTerm: '活扣领结', label: '检索「活扣领结」' });
+      missing.push('③ 检索并打开《EETO-009》，核对 2089 死结与 40353 活扣');
+      if (vis('doc-009')) actions.push({ href: '#doc-009', label: '③ 去《EETO-009》' });
+      else actions.push({ searchTerm: 'EETO-009', label: '③ 检索「EETO-009」' });
     }
     return {
-      stage: 'L4 绝密 · 补齐三份跨时空实证',
-      body: '所有 40353 年修订页（Offset 1）现已向你开放。还差以下实证即可校准 1081.4 kHz 终局应答：' + missing.join('；') + '。',
+      stage: 'L4 绝密 · 还差这几项实证就能去调收音机',
+      body: who + '，所有 40353 修订页（Offset 1）现在都能直接打开。请补齐以下核验：' + missing.join('；') + '。',
       actions,
       caseObj: c4,
     };
@@ -893,7 +903,7 @@
     id('inboxPane').classList.toggle('has-mail-detail', !!mail);
     id('mailDetail').innerHTML = mail ? '<button type="button" class="desk-action mail-back" data-mail-back>← 返回信箱</button>' +
       '<h2>' + escapeHtml(mail.subject) + '</h2><p class="mail-meta">' + escapeHtml(mail.sender) + ' · ' +
-      escapeHtml(mail.date) + '</p><p class="mail-body">' + escapeHtml(mail.body) + '</p><div class="desk-actions">' +
+      escapeHtml(mail.date) + '</p><p class="mail-body">' + escapeHtml(formatMailBody(mail.body)) + '</p><div class="desk-actions">' +
       (mail.actions || []).map(action => deskAction(action)).join('') + '</div>' +
       (mail.pending ? pendingQueryActions() : '') : '<p class="pd-empty">选择一封来信</p>';
     id('evidenceWall').innerHTML = Archive.getCases().map(c => {
@@ -937,6 +947,7 @@
     if (quiet && guideModal && !guideModal.hidden) toggleGuideModal(false);
     if (!paperDesk.hidden) renderDesk();
     if (guideModal && !guideModal.hidden) renderGuideModal();
+    if (paperDesk && !paperDesk.hidden) renderDesk();
   }
   function toggleSlips(open, tab = 'mail') {
     if (open && Archive.getMode() === 'read') return;

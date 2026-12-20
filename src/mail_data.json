@@ -2,9 +2,9 @@
   "mails": [
     {
       "id": "mail-welcome", "level": "L1", "sender": "档案保管进程 002", "date": "接入回执", "trigger": "welcome",
-      "subject": "调阅回执",
-      "body": "你好。六十七卷档案目前有二十卷可以调阅。正文中虚线标记的旁注、案卷编号，以及这里寄来的通知，都可以带入检索。若从一扇窗读起，可以先翻这两卷。遇到尚未开放的记录，我会替你留下检索词。",
-      "actions": [{"href": "#window", "label": "明晚还下雪吗"}, {"href": "#leave", "label": "借我四十分钟"}]
+      "subject": "接入通知：先从这两份公开档案开始",
+      "body": "{{researcher}}，欢迎接入档案库。\n\n全库共 67 卷，你当前的 L1 公开权限仅能看到 20 卷，其余 47 卷需要由你通过调查逐级显影。\n\n建议先按这两步上手：\n1. 打开《借我四十分钟》或《明晚还下雪吗》，留意正文里带虚线的词条、案卷编号或异常人名——点击虚线词条可直接带入检索，或者自己点顶部「检索」输入关键词调出隐藏档案。\n2. 要升到 L2 受限权限，只需要查清 2031 年货运纠纷或 2040 年供电记录里的任意一处账实矛盾，并在找到的新档案底部点击核验按钮。\n\n如果搜到当前权限还打不开的绝密编号，不用记笔记，系统会自动替你存下来，权限升级后可以直接一键重查。",
+      "actions": [{"href": "#leave", "label": "先读《借我四十分钟》"}, {"href": "#window", "label": "去《明晚还下雪吗》"}]
     },
     {
       "id": "mail-first-snow", "level": "L1", "sender": "档案保管进程 002", "date": "发送年代：未校准", "trigger": "firstSnow",
@@ -12,100 +12,104 @@
     },
     {
       "id": "mail-l2-clearance", "level": "L2", "sender": "002", "date": "权限复核", "trigger": "clearance",
-      "subject": "两份账单",
-      "body": "2031 与 2040 的记录中，账面与实际所见有一处出入。调阅权限已复核为 L2 受限。你此前检索过的受限记录，现在可以重新核验了。2056 年河皋的验收表与旁路磁带也留了下来。",
+      "subject": "权限已升至 L2 受限 · 下一阶段调查清单",
+      "body": "{{researcher}}，你提交的账实矛盾核验已通过，调阅权限正式升至 L2 受限。此前被拦截的受限检索现在都可以重新核验了。\n\n接下来请重点调查 2056 年河皋基地的两件事（两项都要核实，才能解锁 L3 机密）：\n1. 查清「1 次原始验收 vs 108 次复跑」是怎么回事——可以检索磁带编号 TAP-HG-205604-K04，或调阅 EETO-002 找到第 109 号异常样本。\n2. 查清关于「拒绝代办、保留本人确认」的原件记录——可以检索「验收表第30题」打开《明早九点》，或直接去《EETO-006》亲自试一次代办确认按钮。",
       "pending": true,
-      "actions": [{"searchTerm": "验收表第30题", "label": "核阅河皋验收表"}, {"searchTerm": "TAP-HG-205604-K04", "label": "旁路磁带"}, {"searchTerm": "EETO-002", "label": "人格体复核"}, {"href": "#doc-006", "label": "半步协约"}]
+      "actions": [{"searchTerm": "TAP-HG-205604-K04", "label": "检索旁路磁带"}, {"searchTerm": "验收表第30题", "label": "检索《明早九点》"}, {"searchTerm": "EETO-002", "label": "调阅 EETO-002"}, {"href": "#doc-006", "label": "前往《EETO-006》"}]
     },
     {
       "id": "mail-l2-109", "level": "L2", "sender": "002", "date": "验收附记", "trigger": "outlier",
-      "subject": "第一百零九份",
-      "body": "一份原始验收，和一百零八次复跑。相同的结果可以有很多份，但那一次由本人写下的确认，只有一份。"
+      "subject": "第 109 号样本已归档",
+      "body": "{{researcher}}，对照记录已入库。\n\n一百零八次复跑都能交出几乎一致的漂亮答卷，但只有最初那一份，是本人坐在那里亲手写下的确认。这一条，请先记住。"
     },
     {
       "id": "mail-l3-clearance", "level": "L3", "sender": "宁", "date": "权限复核", "trigger": "clearance",
-      "subject": "岸线",
-      "body": "31017 年的两份入港签章，和 33418 年仍亮着的岸灯，记下的是同一处边界。两岸都有人等着本人应答。\n宁",
-      "actions": [{"searchTerm": "重复岸线", "label": "两份入港许可"}, {"searchTerm": "XK-31017", "label": "情景观测"}, {"searchTerm": "短波接力", "label": "岸灯抄本"}, {"searchTerm": "EETO-007", "label": "外域航务"}]
+      "subject": "权限已升至 L3 机密 · 我换自己的名字给你写信",
+      "body": "{{researcher}}，你的权限已经升至 L3 机密。从这封信开始，我不再用 002 的编号，直接署名「宁」。\n\n接下来要解锁 40353 年的 L4 绝密修订，只需查实下面两条跨时代线索里的任意一条：\n1. 31017 年双签案：检索「重复岸线」查看《两份入港许可》，或检索 XK-31017 调阅《EETO-004》核对双签时间戳。\n2. 33418 年岸灯案：检索「短波接力」查看《本周四照常停服》，或检索 EETO-007 核对停服传真与活体岸灯的同源记录。\n\n两岸隔着三万年，可两边都在等同一个人应答。",
+      "actions": [{"searchTerm": "重复岸线", "label": "检索《两份入港许可》"}, {"searchTerm": "XK-31017", "label": "检索 EETO-004"}, {"searchTerm": "短波接力", "label": "检索岸灯抄本"}, {"searchTerm": "EETO-007", "label": "检索 EETO-007"}]
     },
     {
-      "id": "mail-l3-offset", "level": "L3", "sender": "宁", "date": "校勘附记", "trigger": "offset",
-      "subject": "目录末页", "body": "目录从零开始计数。最后一页有时不在目录里。",
-      "actions": [{"href": "#doc-004", "label": "回到情景观测"}]
+      "id": "mail-l3-offset", "level": "L3", "sender": "宁", "date": "校勘提醒", "trigger": "offset",
+      "subject": "关于目录里少了一页的事",
+      "body": "{{researcher}}，顺手提醒你一个档案库的老习惯：这里的版本切片从 Offset 0 开始编号。如果你在关联说明里看到某份档案写着一共 8 页，但页面上的切换按钮只列到第 7 页，试着直接在浏览器地址栏里把 ?offset= 后面的数字改大一号。\n\n最后一页有时不在目录里。",
+      "actions": [{"href": "#doc-004", "label": "回到《EETO-004》"}]
     },
     {
       "id": "mail-l4-clearance", "level": "L4", "sender": "宁 · 40353", "date": "权限复核", "trigger": "clearance",
-      "subject": "三份核验",
-      "body": "40353 年的 Offset 1 修订已开放。请核对旧收音机的 +3.2 s 相位延迟、2056 与 40353 年 98.7% 的同相谱，以及酒红领结的死结与活扣。三份记录都需要你的核验。",
-      "actions": [{"href": "#doc-012?offset=1", "label": "收音机修订"}, {"href": "#doc-011?offset=1", "label": "相位谱修订"}, {"searchTerm": "EETO-009", "label": "领结原件"}]
+      "subject": "权限已升至 L4 绝密 · 最后三项实证核验",
+      "body": "{{researcher}}，L4 绝密权限已生效，所有公元 40353 年的修订页（Offset 1）现在都向你开放了。\n\n距离最终应答只差最后三项核验，全部完成后我们再回到 2038 年那台收音机：\n1. 打开《EETO-012》切换到 Offset 1，在文末核验「+3.2 s 跨层回声」。\n2. 打开《EETO-011》切换到 Offset 1（或检索「19.4秒」打开《最后一次开灯》），核验「2056 / 40353 年 98.7% 同相谱回填」。\n3. 检索并打开《EETO-009》，核对 2089 年死结与 40353 年活扣的差异。",
+      "actions": [{"href": "#doc-012?offset=1", "label": "① 核验 EETO-012 修订页"}, {"href": "#doc-011?offset=1", "label": "② 核验 EETO-011 修订页"}, {"searchTerm": "EETO-009", "label": "③ 检索 EETO-009"}]
     },
     {
-      "id": "mail-l4-ready", "level": "L4", "sender": "宁 · 40353", "date": "应答核验", "trigger": "ready",
-      "subject": "旧收音机", "body": "三份核验都齐了。回到 2038 年那台旧收音机，把指针拨到 1081.4 kHz。",
-      "actions": [{"href": "#doc-012", "label": "前往 2038 收音机"}]
+      "id": "mail-l4-ready", "level": "L4", "sender": "宁 · 40353", "date": "应答就绪", "trigger": "ready",
+      "subject": "三份核验全齐了 · 回到 2038 年的收音机",
+      "body": "{{researcher}}，三份跨时代实证已经全部复核完毕。\n\n现在请回到《EETO-012》，把 2038 年那台短波收音机的频率指针拨到 1081.4 kHz。信号已经清晰了，最后那道双端应答该怎么选，我不能替你按。",
+      "actions": [{"href": "#doc-012", "label": "前往 2038 收音机（EETO-012）"}]
     },
     {
       "id": "mail-l0-window", "level": "L0", "sender": "宁", "date": "窗外", "trigger": "ending",
-      "subject": "窗外", "body": "谢谢。那个位置，我等了很久。现在可以把窗推开了。",
-      "actions": [{"href": "#unlisted-1081", "label": "翻至第 00 页 · 零号底稿"}]
+      "subject": "那个位置，我等了很久",
+      "body": "{{researcher}}，谢谢你没有替她代签。\n\n那个位置，我替她留了四万年。现在《零号底稿：两场真雪》已经解锁，去把窗推开吧。",
+      "actions": [{"href": "#unlisted-1081", "label": "翻至第 00 页 ·《零号底稿》"}]
     },
     {
       "id": "mail-l0-loop-closed", "level": "L0", "sender": "宁", "date": "公元 40353.03.30", "trigger": "loop",
-      "subject": "寄出回执", "body": "已寄出。公元 2022 至 40353 年，窗外一直有人。"
+      "subject": "首信已寄回 2022 入口",
+      "body": "已寄出。公元 2022 至 40353 年，窗外一直有人。\n\n谢谢你陪我走完这一趟，{{researcher}}。"
     }
   ],
   "cases": [
     {
-      "id": "case-1", "from": "L1", "to": "L2", "title": "L1 → L2 · 人间两份账单", "rule": "any",
+      "id": "case-1", "from": "L1", "to": "L2", "title": "L1 → L2 · 查实一处账实矛盾", "rule": "any",
       "items": [
-        {"id": "ev_cargo_contradiction", "label": "满舱 / 候补未装", "sources": [{"href": "#empty", "searchTerm": "空船", "label": "货运听证"}]},
-        {"id": "ev_power_contradiction", "label": "合规记录 / 助行器停电", "sources": [{"href": "#electric", "searchTerm": "KF-2040-118", "label": "调度录音"}]}
+        {"id": "ev_cargo_contradiction", "label": "2031 货运矛盾：满舱却漏装候补箱", "sources": [{"href": "#empty", "searchTerm": "空船", "label": "《空船》"}]},
+        {"id": "ev_power_contradiction", "label": "2040 供电矛盾：合规打勾却切停助行器", "sources": [{"href": "#electric", "searchTerm": "KF-2040-118", "label": "《长信供电争议案》"}]}
       ],
       "hints": [
-        {"text": "有些账单写得很整齐。看看账面上被略去的那个人。"},
-        {"text": "2031 年的货舱与 2040 年的供电记录，任选一份核对即可。"},
-        {"text": "注意满舱与候补箱的时刻，或助行器在合规记录之后是否仍有电。"},
-        {"text": "检索并打开空船或 KF-2040-118，按下原文的档案核验条。", "searchTerm": "空船", "actions": [{"searchTerm": "KF-2040-118", "label": "供电记录"}]}
+        {"text": "先找一份「账面上写着全部合规、现实里却出了事」的旧案，查实 2031 货运案或 2040 供电案任意一份即可升 L2。"},
+        {"text": "去《借我四十分钟》留意划虚线的「空船」线索，或者去《这游戏没有窗》周边线索追查 2040 年的供电争议。"},
+        {"text": "点击顶部「检索」搜「空船」打开货运记录，滑到文末核对 07:59 满舱与 08:00 未装的矛盾；或搜「KF-2040-118」核对供电录音。"},
+        {"text": "点下面按钮直接检索并打开对应卷宗，滑到正文底部点击「档案核验」按钮即可升至 L2。", "searchTerm": "空船", "actions": [{"searchTerm": "KF-2040-118", "label": "改查 KF-2040-118"}]}
       ]
     },
     {
-      "id": "case-2", "from": "L2", "to": "L3", "title": "L2 → L3 · 2056 河皋与唯一性", "rule": "all",
+      "id": "case-2", "from": "L2", "to": "L3", "title": "L2 → L3 · 2056 河皋两项独立核验", "rule": "all",
       "items": [
-        {"id": "ev_109_outlier", "label": "原始验收与 108 次复跑", "sources": [{"href": "#will", "searchTerm": "TAP-HG-205604-K04", "label": "旁路磁带"}, {"href": "#doc-002", "searchTerm": "EETO-002", "label": "人格体复核"}]},
-        {"id": "ev_self_consent", "label": "保留本人确认", "sources": [{"href": "#morning", "searchTerm": "验收表第30题", "label": "河皋验收表"}, {"href": "#doc-006", "label": "半步协约"}]}
+        {"id": "ev_109_outlier", "label": "核对 1 次原始验收与 108 次复跑", "sources": [{"href": "#will", "searchTerm": "TAP-HG-205604-K04", "label": "《物证移交卷》"}, {"href": "#doc-002", "searchTerm": "EETO-002", "label": "《EETO-002》"}]},
+        {"id": "ev_self_consent", "label": "核对「拒绝代办、保留本人确认」立场", "sources": [{"href": "#morning", "searchTerm": "验收表第30题", "label": "《明早九点》"}, {"href": "#doc-006", "label": "《EETO-006》"}]}
       ],
       "hints": [
-        {"text": "同样的答案写一百零九次，是否仍是同一份确认？"},
-        {"text": "河皋的旁路带保存着原始验收，半步协约留下了本人确认的位置。"},
-        {"text": "对照第 109 格与前 108 组；再核对验收表或半步协约的代办条款。"},
-        {"text": "检索旁路磁带并核验原文，再到半步协约试一次确认按钮。两份证据都要留下。", "searchTerm": "TAP-HG-205604-K04", "actions": [{"href": "#doc-006", "label": "半步协约"}]}
+        {"text": "这一阶段要同时核实两件事：一是 109 组样本里哪份是唯一原件，二是为什么明确禁止他人代办确认。"},
+        {"text": "第一项去查 2056 年河皋旁路磁带（《物证移交卷》）或《EETO-002》；第二项去查《明早九点》或已公开的《EETO-006》。"},
+        {"text": "搜「TAP-HG-205604-K04」打开《物证移交卷》点文末核验（或在《EETO-002》点第 109 格）；再打开《EETO-006》点一下代办尝试按钮即可完成第二项。"},
+        {"text": "按下面两个入口逐一完成核验，两项都打勾后自动升至 L3。", "searchTerm": "TAP-HG-205604-K04", "actions": [{"href": "#doc-006", "label": "前往《EETO-006》"}]}
       ]
     },
     {
-      "id": "case-3", "from": "L3", "to": "L4", "title": "L3 → L4 · 四万年同源实证", "rule": "any",
+      "id": "case-3", "from": "L3", "to": "L4", "title": "L3 → L4 · 查实一项跨纪元同源实证", "rule": "any",
       "items": [
-        {"id": "ev_dual_sign", "label": "两岸双签", "sources": [{"href": "#port", "searchTerm": "重复岸线", "label": "港务通告"}, {"href": "#doc-004?offset=7", "searchTerm": "XK-31017", "label": "情景总档"}]},
-        {"id": "ev_shore_lantern", "label": "停服传真与活体岸灯", "sources": [{"href": "#beacon", "searchTerm": "短波接力", "label": "岸灯抄本"}, {"href": "#doc-007", "searchTerm": "EETO-007", "label": "外域航务"}]}
+        {"id": "ev_dual_sign", "label": "31017 两岸双签时间戳冲突", "sources": [{"href": "#port", "searchTerm": "重复岸线", "label": "《两份入港许可》"}, {"href": "#doc-004?offset=7", "searchTerm": "XK-31017", "label": "《EETO-004》尾页"}]},
+        {"id": "ev_shore_lantern", "label": "2030 停服传真与 33418 活体岸灯同源", "sources": [{"href": "#beacon", "searchTerm": "短波接力", "label": "《本周四照常停服》"}, {"href": "#doc-007", "searchTerm": "EETO-007", "label": "《EETO-007》"}]}
       ],
       "hints": [
-        {"text": "时钟走得不同，两岸的手却可以同时停在一个位置。"},
-        {"text": "31017 年港务通告或 33418 年岸灯抄本，任选一份核对。"},
-        {"text": "比较 00:59:58.2 和 01:00:00.0。情景总档的目录从零数起，最后一页可手动调阅。"},
-        {"text": "检索重复岸线，打开原文核验双签；也可检索短波接力核验岸灯。", "searchTerm": "重复岸线", "actions": [{"searchTerm": "短波接力", "label": "岸灯抄本"}, {"searchTerm": "XK-31017", "label": "情景总档（手动 Offset 7）"}]}
+        {"text": "升至 L4 只需完成一条线：查明 31017 年的双签入港案，或者查明 33418 年的活体岸灯来源。"},
+        {"text": "双签案可检索「重复岸线」或「XK-31017」；岸灯案可检索「短波接力」或「EETO-007」。"},
+        {"text": "打开《两份入港许可》滑到文末核对 00:59:58.2 与 01:00:00.0 双签（也可以打开《EETO-004》后把地址栏改为 ?offset=7）；或打开《本周四照常停服》点文末核验。"},
+        {"text": "点下面任意一个入口调出档案并点击文末核验条，即可升至 L4。", "searchTerm": "重复岸线", "actions": [{"searchTerm": "短波接力", "label": "改查岸灯抄本"}, {"searchTerm": "XK-31017", "label": "调阅 EETO-004（支持 ?offset=7）"}]}
       ]
     },
     {
-      "id": "case-4", "from": "L4", "to": "L0", "title": "L4 → L0 · 40353 反时性闭环", "rule": "all",
+      "id": "case-4", "from": "L4", "to": "L0", "title": "L4 → L0 · 40353 三项终局核验与收音机应答", "rule": "all",
       "items": [
-        {"id": "ev_radio_phase_3_2s", "label": "+3.2 s 跨层相位", "sources": [{"href": "#doc-012?offset=1", "label": "收音机修订"}]},
-        {"id": "ev_phase_2056_backfill", "label": "2056 / 40353 · 98.7% 同相谱回填", "sources": [{"href": "#doc-011?offset=1", "label": "相位谱修订"}, {"href": "#last", "searchTerm": "19.4秒", "label": "雨夜记录"}]},
-        {"id": "ev_bowtie_knot_diff", "label": "死结与活扣双照", "sources": [{"href": "#doc-009", "searchTerm": "EETO-009", "label": "领结原件"}]}
+        {"id": "ev_radio_phase_3_2s", "label": "核验《EETO-012》Offset 1 中的 +3.2 s 延迟", "sources": [{"href": "#doc-012?offset=1", "label": "《EETO-012》修订页"}]},
+        {"id": "ev_phase_2056_backfill", "label": "核验 2056/40353 年 98.7% 同相谱回填", "sources": [{"href": "#doc-011?offset=1", "label": "《EETO-011》修订页"}, {"href": "#last", "searchTerm": "19.4秒", "label": "《最后一次开灯》"}]},
+        {"id": "ev_bowtie_knot_diff", "label": "核对《EETO-009》中的死结与活扣双照", "sources": [{"href": "#doc-009", "searchTerm": "EETO-009", "label": "《EETO-009》"}]}
       ],
       "hints": [
-        {"text": "两端相隔很远，却有三件物证能够彼此印证。"},
-        {"text": "40353 修订里，找相位延迟、同相谱和领结的变化。"},
-        {"text": "修订中的 +3.2 s 与 98.7% 都需要核验；领结的双照还在 EETO-009。"},
-        {"text": "逐一核验下面三卷，再回到 2038 收音机，拨至 1081.4 kHz，保留本人应答的位置。", "href": "#doc-012?offset=1", "actions": [{"href": "#doc-011?offset=1", "label": "相位谱修订"}, {"searchTerm": "EETO-009", "label": "领结原件"}, {"href": "#doc-012", "label": "2038 收音机"}]}
+        {"text": "L4 已解锁所有 40353 修订页（Offset 1），需要凑齐相位延迟、同相频谱、活扣领结三份核验，再去 2038 收音机应答。"},
+        {"text": "分别前往《EETO-012》Offset 1、《EETO-011》Offset 1，以及检索调出的《EETO-009》。"},
+        {"text": "进入以上三篇正文底部点击核验按钮；三项全打勾后，回到《EETO-012》把收音机指针拖到 1081.4 kHz。"},
+        {"text": "按下面顺序核完三份记录，再回 2038 收音机调到 1081.4 kHz，选择「保留应答位置」。", "href": "#doc-012?offset=1", "actions": [{"href": "#doc-011?offset=1", "label": "② EETO-011 修订页"}, {"searchTerm": "EETO-009", "label": "③ 检索 EETO-009"}, {"href": "#doc-012", "label": "④ 2038 收音机"}]}
       ]
     }
   ]
