@@ -1600,7 +1600,7 @@
     const phrase = rawTerm.trim().toLowerCase();
     const terms = phrase.split(/\s+/).filter(Boolean);
     if (!terms.length) return false;
-    const blocks = Array.from(page.querySelectorAll('.prose p, .prose li, .prose h2, .prose h3, .prose blockquote, .prose dt, .prose dd, .prose th, .prose td, .marginalia')).filter(block => {
+    const blocks = Array.from(page.querySelectorAll('.prose p, .prose li, .prose h2, .prose h3, .prose blockquote, .prose dt, .prose dd, .prose th, .prose td, .prose pre, .prose .artifact-stamp, .marginalia, .frag-head, .frag-body p, .frag-body blockquote')).filter(block => {
       const pane = block.closest('[data-offset-pane]');
       return !pane || Archive.canAccessOffset(page.id, Number(pane.dataset.offsetPane));
     });
@@ -2423,8 +2423,8 @@
         epochs.every(other => Math.abs(node.tau - ep.tau) <= Math.abs(node.tau - other.tau)))) {
         showToast('该纪元暂无已显影星辰');
       }
+      if (scene.getCamera().z < 0.22) scene.enterCosmos();
       scene.setTau(ep.tau, true);
-      if (scene.getCamera().z < 0.26) scene.enterCosmos();
       renderPhase(ep.tau);
     });
 
@@ -2462,8 +2462,8 @@
       if (d < bestD) { bestD = d; best = i; }
     });
     const nextIdx = Math.max(0, Math.min(epochs.length - 1, best + dir));
+    if (scene.getCamera().z < 0.22) scene.enterCosmos();
     scene.setTau(epochs[nextIdx].tau, true);
-    if (scene.getCamera().z < 0.26) scene.enterCosmos();
   }
 
   function randomWarp() {
