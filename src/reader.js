@@ -599,7 +599,7 @@
     }
   }
 
-  function toggleWorldSearch(open) {
+  function toggleWorldSearch(open, autoCommit = false) {
     if (!ws) return;
     if (open) {
       if (!toc.hidden) toggleMenu(false);
@@ -612,7 +612,7 @@
     if (btn) btn.setAttribute('aria-expanded', String(open));
     root.classList.toggle('ws-open', open);
     if (open) {
-      runWorldSearch();
+      runWorldSearch(autoCommit === true);
       setTimeout(() => { if (wsInput) wsInput.focus({ preventScroll: true }); }, 10);
     } else if (scene && scene.setSearchFilter) {
       scene.setSearchFilter(null);
@@ -931,9 +931,11 @@
     const terms = raw.toLowerCase().split(/\s+/).filter(Boolean);
     const hits = result.hits;
     if (scene && scene.setSearchFilter) scene.setSearchFilter(raw ? hits.map(rec => rec.id) : null);
-    wsCount.textContent = raw ? '点亮 ' + hits.length + ' 颗星辰' : '已显影 ' + Archive.visibleIds().length + ' 卷 · 输入关键词点亮星群';
+    wsCount.textContent = raw
+      ? (result.captured ? '新档案显影 · 点亮 ' + hits.length + ' 颗星辰' : (result.restricted && !hits.length ? '检出受限记录（权限不足）' : '点亮 ' + hits.length + ' 颗星辰'))
+      : '已显影 ' + Archive.visibleIds().length + ' 卷 · 输入关键词点亮星群';
     wsResults.innerHTML = !raw ? '' : !hits.length
-      ? '<p class="ws-empty">星海中没有找到与“' + escapeHtml(raw) + '”共振的卷目。</p>'
+      ? (result.restricted ? '' : '<p class="ws-empty">星海中没有找到与“' + escapeHtml(raw) + '”共振的卷目。</p>')
       : hits.slice(0, 18).map(rec => {
         const snip = makeSnippet(rec.text, terms, raw.toLowerCase()) || makeSnippet(rec.conn || rec.deck, terms, raw.toLowerCase());
         return '<a class="ws-hit" role="option" data-ws-hit="' + rec.id + '" href="#' + rec.id + '">' +
@@ -975,8 +977,8 @@
       row.hidden = !match;
       if (match) shown++;
     });
-    id('emptyList').hidden = shown > 0;
-    id('count').textContent = (terms.length || filterVal !== 'all' ? '找到 ' : '共 ') + shown + ' 卷';
+    id('emptyList').hidden = shown > 0 || !!result.restricted;
+    id('count').textContent = (result.restricted && !shown) ? '检出受限记录（权限不足）' : ((terms.length || filterVal !== 'all' ? '找到 ' : '共 ') + shown + ' 卷');
   }
 
   function focusMatchedTerm(page, rawTerm) {
@@ -1917,7 +1919,7 @@
     if (e.target.closest('#clueSearch')) {
       wsInput.value = id('archiveClue').dataset.hint;
       id('archiveClue').remove();
-      toggleWorldSearch(true);
+      toggleWorldSearch(true, true);
       return;
     }
     if (e.target.closest('#clueClose')) { id('archiveClue').remove(); return; }

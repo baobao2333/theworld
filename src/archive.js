@@ -248,9 +248,11 @@
     const terms = query.split(' ').filter(Boolean);
     const hits = ids.filter(isVisible).map(getRecord).filter(rec => {
       if (!terms.length) return true;
+      if (works[rec.id] && works[rec.id].discover && matches(query, works[rec.id].discover)) return true;
       const hay = normalize([rec.title, rec.form, rec.time, rec.who, rec.author, rec.deck, rec.conn, rec.text].join(' '));
       return terms.every(term => hay.includes(term));
     });
+    if (captured && !hits.some(rec => rec.id === captured.id)) hits.unshift(captured);
     return { hits, captured, restricted };
   }
   window.EetoArchive = {
