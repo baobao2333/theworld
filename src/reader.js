@@ -436,20 +436,38 @@
     catch (_) { return Promise.resolve(false); }
   }
 
+  let pendingToyCloud = null;
+
+  function flushPendingToyCloud() {
+    if (!pendingToyCloud || Archive.getMode() !== 'arg') return;
+    const data = pendingToyCloud;
+    pendingToyCloud = null;
+    if (Array.isArray(data.read)) Archive.mergeLegacyRead(data.read);
+    if (data.last && !positions.arg.last && Archive.isVisible(data.last)) {
+      positions.arg.last = data.last;
+      state.last = data.last;
+    }
+    cloudLastJson = JSON.stringify({ theme: state.theme, size: state.size, font: state.font, read: Archive.getState().read, last: positions.arg.last });
+    try { localStorage.setItem(key, JSON.stringify(state)); } catch (_) {}
+    syncReadMarks();
+  }
+
   function scheduleCloudSync(immediate = false) {
     const toy = window.toy;
     if (!toy || typeof toy.setCloudStorage !== 'function') return;
     clearTimeout(cloudTimer);
+    if (Archive.getMode() !== 'arg') return;
     const sync = () => {
+      if (Archive.getMode() !== 'arg') return;
       toySupported('setCloudStorage').then(ok => {
-        if (!ok) return;
+        if (!ok || Archive.getMode() !== 'arg') return;
         const payload = JSON.stringify({ theme: state.theme, size: state.size, font: state.font, read: Archive.getState().read, last: positions.arg.last });
         if (payload === cloudLastJson) return;
         try {
           Promise.resolve(toy.setCloudStorage({ key, value: payload }))
             .then(() => { cloudLastJson = payload; cloudRetries = 0; })
             .catch(err => {
-              if (err && Number(err.code) === 307044 && cloudRetries < 3) {
+              if (err && Number(err.code) === 307044 && cloudRetries < 3 && Archive.getMode() === 'arg') {
                 cloudRetries++;
                 clearTimeout(cloudTimer);
                 cloudTimer = setTimeout(() => scheduleCloudSync(), 3000 * Math.pow(2, cloudRetries));
@@ -488,9 +506,17 @@
             if (parsed.font === 'serif' || parsed.font === 'kai') state.font = parsed.font;
             if (Archive.getMode() === 'arg') {
               if (Array.isArray(parsed.read)) Archive.mergeLegacyRead(parsed.read);
-              if (parsed.last && !positions.arg.last && Archive.isVisible(parsed.last)) state.last = parsed.last;
+              if (parsed.last && !positions.arg.last && Archive.isVisible(parsed.last)) {
+                positions.arg.last = parsed.last;
+                state.last = parsed.last;
+              }
+              cloudLastJson = JSON.stringify({ theme: state.theme, size: state.size, font: state.font, read: Archive.getState().read, last: positions.arg.last });
+            } else {
+              pendingToyCloud = {
+                read: Array.isArray(parsed.read) ? parsed.read.slice() : null,
+                last: typeof parsed.last === 'string' ? parsed.last : '',
+              };
             }
-            cloudLastJson = JSON.stringify({ theme: state.theme, size: state.size, font: state.font, read: Archive.getState().read, last: positions.arg.last });
             try { localStorage.setItem(key, JSON.stringify(state)); } catch (_) {}
             appearance();
             syncReadMarks();
@@ -798,8 +824,10 @@
       offsetSwapToken++;
       positions[previousArchiveMode] = { last: state.last, y: state.y };
       previousArchiveMode = Archive.getMode();
+      if (previousArchiveMode !== 'arg') clearTimeout(cloudTimer);
       if (event.type === 'reset') positions.arg = { last: '', y: 0 };
       Object.assign(state, positions[previousArchiveMode]);
+      if (event.type === 'mode' && previousArchiveMode === 'arg') flushPendingToyCloud();
       visitedDoc002Off1 = false;
       list('.unreliable-mut').forEach(el => { el.textContent = el.dataset.orig; });
       list('[data-manual-open]').forEach(el => { delete el.dataset.manualOpen; });
@@ -819,6 +847,21 @@
       if (current === 'archiveGate' || (Archive.isKnown(current) && !Archive.isVisible(current)) ||
           (page.dataset.hasOffsets && !Archive.canAccessOffset(current, Number(page.dataset.activeOffset)))) {
         commitRoute(location.hash.slice(1), undefined, false, false, false, null, false);
+      }
+    } else if (current === 'archiveGate' && (event.type === 'discover' || event.type === 'clearance')) {
+      const resolved = resolveRoute(location.hash.slice(1), false);
+      if (resolved.pageId && resolved.pageId !== 'archiveGate') {
+        const keepWs = !!(ws && !ws.hidden);
+        const hadFocus = keepWs && document.activeElement === wsInput;
+        const selStart = hadFocus ? wsInput.selectionStart : null;
+        const selEnd = hadFocus ? wsInput.selectionEnd : null;
+        commitRoute(location.hash.slice(1), undefined, false, false, false, null, false, keepWs);
+        if (hadFocus && wsInput) {
+          wsInput.focus({ preventScroll: true });
+          if (selStart !== null && selEnd !== null) {
+            try { wsInput.setSelectionRange(selStart, selEnd); } catch (_) {}
+          }
+        }
       }
     }
   }
@@ -1429,12 +1472,12 @@
     commitRoute(where, y, smooth, searchJump, animateEnter, zoomOrigin, !!isBootOrHistory);
   }
 
-  function commitRoute(where, y, smooth, searchJump, animateEnter, zoomOrigin, isBootOrHistory) {
+  function commitRoute(where, y, smooth, searchJump, animateEnter, zoomOrigin, isBootOrHistory, keepSearchOpen) {
     offsetSwapToken++;
     if (toc && !toc.hidden) toggleMenu(false);
     if (drawer && !drawer.hidden) toggleDrawer(false);
     if (paperDesk && !paperDesk.hidden) toggleSlips(false);
-    if (ws && !ws.hidden) toggleWorldSearch(false);
+    if (!keepSearchOpen && ws && !ws.hidden) toggleWorldSearch(false);
     settings(false);
 
     const { pageId, zone, subId, offsetIdx } = resolveRoute(where, isBootOrHistory);
