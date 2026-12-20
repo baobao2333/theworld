@@ -624,11 +624,7 @@ window.Aido = (function () {
         audio.suspend().catch(() => {});
       }
     }, 60);
-    const btn = el('song');
-    if (btn) {
-      btn.setAttribute('aria-pressed', 'false');
-      btn.setAttribute('aria-label', '开启星光音效');
-    }
+    updateSongControls(false);
   }
 
   async function resumeAudioIfEnabled() {
@@ -655,29 +651,34 @@ window.Aido = (function () {
     }
   }
 
-  const songBtn = el('song');
-  if (songBtn) {
-    if (!window.AudioContext && !window.webkitAudioContext) songBtn.hidden = true;
-    songBtn.addEventListener('click', async () => {
+  const songControls = [el('song'), el('tocSong')];
+  function updateSongControls(on) {
+    songControls.forEach(btn => {
+      btn.setAttribute('aria-pressed', String(on));
+      btn.setAttribute('aria-label', on ? '关闭星光音效' : '开启星光音效');
+    });
+  }
+  songControls.forEach(btn => {
+    if (!window.AudioContext && !window.webkitAudioContext) btn.hidden = true;
+    btn.addEventListener('click', async () => {
       if (enabled) { silence(); return; }
       const seq = ++audioOpSeq;
       try {
-        if (!ensureAudioGraph()) { songBtn.hidden = true; return; }
+        if (!ensureAudioGraph()) { songControls.forEach(control => { control.hidden = true; }); return; }
         await audio.resume();
         if (seq !== audioOpSeq) return;
         enabled = true;
         masterGain.gain.setTargetAtTime(0.36, audio.currentTime, 0.08);
-        songBtn.setAttribute('aria-pressed', 'true');
-        songBtn.setAttribute('aria-label', '关闭星光音效');
+        updateSongControls(true);
         [293.66, 440, 587.33, 659.26].forEach((f, i) => chime(f, i * 0.14, 0.036));
         transitionAudioSpace(true);
       } catch (_) {
         // Transient rejection (e.g. autoplay policy): stay retryable, NEVER hide #song!
         enabled = false;
-        songBtn.setAttribute('aria-pressed', 'false');
+        updateSongControls(false);
       }
     });
-  }
+  });
 
   // ========================================================================
   // High-Craft Pre-rendered Multi-Spectral Star Sprite Cache (64x64 / 96x96)
@@ -2233,6 +2234,11 @@ window.Aido = (function () {
       a.appendChild(meta);
       a.appendChild(ttl);
 
+      a.addEventListener('click', event => {
+        if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        if (event.detail === 0 && mode === 'atlas' && cb.selectNode) cb.selectNode(n.id, false);
+      });
       a.addEventListener('focus', () => {
         focusedDomId = n.id;
         if (mode === 'atlas') {
@@ -2448,10 +2454,11 @@ window.Aido = (function () {
       return;
     }
     if (!wasDragged && !skipTap && mode === 'atlas' && !isHudChrome(e.target)) {
-      const hit = pickStarAt(e.clientX, e.clientY);
+      const label = e.target.closest('.world-node.show-label');
+      const hit = label ? nodeById.get(label.dataset.id) : pickStarAt(e.clientX, e.clientY);
       if (hit) {
         markGesture();
-        if (small && hoveredId !== hit.id) {
+        if (!label && small && hoveredId !== hit.id) {
           hoveredId = hit.id;
           wake();
           return;

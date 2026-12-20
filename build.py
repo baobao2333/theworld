@@ -754,14 +754,12 @@ def catalog_item(code):
         "shelf2": "二季旁证",
         "else": "别处的艾朵",
     }[grp]
-    author = esc(cat["authors"][code])
     t_str = format_time(code, grp)
     return f"""
 <a class="cat-row" data-code="{code}" data-cat="{cat_id}" data-group="{grp}" href="#{code}">
   <div class="cat-row-head">
     <span class="cat-badge cat-{cat_id}">{badge}</span>
     <span class="cat-meta">{form}　/　{t_str}</span>
-    <span class="cat-author">{author}</span>
     <span class="seen-mark" aria-hidden="true">已读</span>
   </div>
   <div class="cat-row-title"><b>{title}</b></div>
@@ -1250,7 +1248,7 @@ def article(code, resolve, offline=False):
     hero_pos = plate_info[2] if plate_info else "center 50%"
     plate_html = visuals.render_story_plate(code, resolve)
     if code == "empty":
-        plate_html += visuals.render_story_plate("play", resolve)
+        plate_html = visuals.render_story_plate("play", resolve) + plate_html
     widget_html = visuals.render_story_widget(code, resolve)
     story_bespoke = visuals.render_bespoke_artifact(code, 0)
     ctx_html = (
@@ -1889,7 +1887,7 @@ def check_arg_state_space(index_html):
     assert len(search_ids) == 20 and set(search_ids) == initial, "ARG public search index leaked or lost records"
     assert set(payload("vaultdata")) == hidden, "ARG vault partition changed"
     for code, offset, level in [
-        ("doc-001", 2, "L1"), ("doc-004", 7, "L3"), ("doc-009", 2, "L4"),
+        ("doc-001", 2, "L3"), ("doc-004", 7, "L3"), ("doc-009", 2, "L4"),
         ("doc-011", 1, "L4"), ("doc-012", 1, "L4"), ("doc-006", 1, "L3"),
     ]:
         assert arg_works[code]["offset_levels"][str(offset)] == level, f"ARG offset gate changed: {code}/{offset}"
@@ -1984,7 +1982,7 @@ def check_arg_state_space(index_html):
                                       targets(record.get("searchTerms", [])), evidence))
 
     mail_actions = [
-        (mail, targets(action["searchTerm"] for action in mail.get("actions", []) if "searchTerm" in action))
+        (mail, targets(action["searchTerm"] for action in mail.get("actions", []) + mail.get("assistActions", []) if "searchTerm" in action))
         for mail in mail_data["mails"]
     ]
     proofs = {"ev_radio_phase_3_2s", "ev_phase_2056_backfill", "ev_bowtie_knot_diff"}

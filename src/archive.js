@@ -226,6 +226,18 @@
     }
     return result;
   }
+  function matchesTitle(rec, query) {
+    return !!(query && (normalize(rec.title).includes(query) ||
+      codeKey(rec.id) === codeKey(query) || codeKey(rec.id.replace(/^doc-/, 'EETO-')) === codeKey(query)));
+  }
+  function isTitleMatch(id, rawQuery) {
+    const rec = getRecord(id);
+    return !!rec && matchesTitle(rec, normalize(rawQuery));
+  }
+  function matchesWorkQuery(id, rawQuery) {
+    const discover = works[id]?.discover;
+    return isTitleMatch(id, rawQuery) || !!(discover && matches(normalize(rawQuery), discover));
+  }
   function discoverWork(id) {
     if (!prepareArgWrite() || !Object.hasOwn(works, id) || discovered.has(id)) return false;
     const level = works[id].level;
@@ -240,7 +252,7 @@
   function recordEvidence(evidence) {
     if (!prepareArgWrite() || typeof evidence !== 'string' || state.evidence.includes(evidence)) return;
     state.evidence.push(evidence);
-    persist('evidence');
+    persist('evidence', evidence);
   }
   function recordOffset(id, idx) {
     if (!prepareArgWrite() || !Number.isInteger(idx) || !canAccessOffset(id, idx) || !works[id].offset_levels) return;
@@ -273,7 +285,7 @@
     const terms = query.split(' ').filter(Boolean);
     const hits = ids.filter(isVisible).map(getRecord).filter(rec => {
       if (!terms.length) return true;
-      if (works[rec.id] && works[rec.id].discover && matches(query, works[rec.id].discover)) return true;
+      if (matchesTitle(rec, query) || (works[rec.id].discover && matches(query, works[rec.id].discover))) return true;
       const hay = normalize([rec.title, rec.form, rec.time, rec.who, rec.author, rec.deck, rec.conn, rec.text].join(' '));
       return terms.every(term => hay.includes(term));
     });
@@ -327,6 +339,7 @@
     isKnown: id => Object.hasOwn(works, id),
     getMeta: id => works[id],
     getRecord, isVisible, canAccessOffset, discoverWork, recordEvidence, recordOffset, addPendingQuery, search,
+    isTitleMatch, matchesWorkQuery,
     getMails, getCases, canOpenClimax, getClimaxMissing,
     getUnreadCount: () => getMails().filter(mail => !mail.read).length,
     markMailRead(id) {

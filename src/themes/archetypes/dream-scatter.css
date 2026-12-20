@@ -1,6 +1,6 @@
 /* ==========================================================================
    Archetype 08 · dream-scatter
-   破碎梦境散落排版：大留白让 4D 星海直接透出字间，段落随呼吸错位漂浮
+   破碎梦境散落排版：大留白让 4D 星海直接透出字间，段落保持统一的阅读对齐
    ========================================================================== */
 
 .article.work[data-archetype="dream-scatter"] {
@@ -27,18 +27,6 @@ body:not(.dark) .article.work[data-archetype="dream-scatter"] {
 [data-archetype="dream-scatter"] .prose > p {
   max-width: 42em;
   transition: transform 0.6s var(--t-ease);
-}
-[data-archetype="dream-scatter"] .prose > p:nth-of-type(5n + 2) {
-  margin-left: clamp(0px, 2vw, 28px);
-}
-[data-archetype="dream-scatter"] .prose > p:nth-of-type(5n + 3) {
-  margin-left: clamp(0px, 1vw, 14px);
-}
-[data-archetype="dream-scatter"] .prose > p:nth-of-type(5n + 4) {
-  margin-left: clamp(0px, 3vw, 40px);
-}
-[data-archetype="dream-scatter"] .prose > p:nth-of-type(5n + 5) {
-  margin-left: clamp(0px, 1.5vw, 22px);
 }
 [data-archetype="dream-scatter"] .prose > blockquote {
   margin-left: clamp(0px, 6vw, 84px);
@@ -128,8 +116,5 @@ body:not(.dark) .article.work[data-archetype="dream-scatter"] {
   [data-archetype="dream-scatter"] .prose > p,
   [data-archetype="dream-scatter"] .prose > blockquote {
     margin-left: 0 !important;
-  }
-  [data-archetype="dream-scatter"] .prose > p:nth-of-type(3n + 2) {
-    margin-left: 16px !important;
   }
 }

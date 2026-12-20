@@ -837,7 +837,7 @@ def render_acs_header(code, idx, off, doc_id, resolve):
       </div>
     </div>
     <div class="facs-clearance">
-      <span class="facs-k">权限等级</span>
+      <span class="facs-k">原档密级</span>
       <b>{lvl} 级 · {esc(cfg['level_zh'])}</b>
       <span class="facs-filament" aria-hidden="true"><i style="width:{lvl_pct}%"></i></span>
     </div>
@@ -1161,7 +1161,8 @@ def render_dossier_exhibit(code, idx, resolve):
         <div><small>周四</small><b>63</b></div>
         <div><small>衣扣</small><b>19</b></div>
       </div>
-      <button type="button" class="enter-link aido-try-btn" data-evidence="ev_self_consent">请 AI DO 代发今晚的“晚安”</button>
+      <button type="button" class="enter-link aido-try-btn">请 AI DO 代发今晚的“晚安”</button>
+      <button type="button" class="enter-link aido-withdraw-btn" data-evidence="ev_self_consent" hidden>撤回代办 · 由我亲自确认</button>
       <p class="aido-reply" aria-live="polite">待命。</p>
     </div>
   </div>

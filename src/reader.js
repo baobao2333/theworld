@@ -542,6 +542,7 @@
     pref.hidden = !open;
     const btn = id('set');
     if (btn) btn.setAttribute('aria-expanded', String(open));
+    id('tocSettings').setAttribute('aria-expanded', String(open));
     const hud = id('topbar');
     if (hud) hud.classList.toggle('has-open-prefs', open);
   }
@@ -687,14 +688,14 @@
         if (welcomeMail && !welcomeMail.read && st.discovered.length <= 20) {
           return {
             stage: 'L1 公开 · 先看接入回执，再找第一份隐藏档案',
-            body: who + '，你现在只能看到 67 卷里的 20 卷。建议先点右上角「信箱」读完 002 的接入通知；想直接开查的话，去《借我四十分钟》点正文里带虚线的「空船」，就能自动带入检索调出第一份隐藏旧案。',
+            body: who + '，你现在只能看到 67 卷里的 20 卷。建议先点右上角「信箱」读完 002 的接入通知；想直接开查的话，去《借我四十分钟》点正文里带虚线的「宋桂芳」「四只箱子」或「2031.09 货运听证记录」，就能带入检索追查第一份隐藏旧案。',
             actions: [{ openMail: true, label: '先看信箱' }, { href: '#leave', label: '去《借我四十分钟》' }, { href: '#window', label: '去《明晚还下雪吗》' }],
             caseObj: c1,
           };
         }
         return {
           stage: 'L1 公开 · 查清一处账实矛盾升 L2',
-          body: who + '，要升到 L2 受限权限，只需查清 2031 货运案或 2040 供电案任意一份：去《借我四十分钟》点虚线词条「空船」自动检索《空船》，或者在检索栏输入「KF-2040-118」调出供电争议记录。',
+          body: who + '，要升到 L2 受限权限，只需查清 2031 货运案或 2040 供电案任意一份：去《借我四十分钟》点虚线词条「宋桂芳」「四只箱子」或「2031.09 货运听证记录」追查货运旧案，或者在检索栏输入「KF-2040-118」调出供电争议记录。',
           actions: [{ href: '#leave', label: '回到《借我四十分钟》' }, { searchTerm: '空船', label: '直接检索「空船」' }],
           caseObj: c1,
         };
@@ -721,7 +722,7 @@
         else actions.push({ searchTerm: 'TAP-HG-205604-K04', label: '检索「TAP-HG-205604-K04」' });
       }
       if (needConsent) {
-        parts.push('② 核对「拒绝代办、保留本人确认」立场（在《明早九点》文末核验，或直接进《EETO-006》点一下代办尝试按钮）');
+        parts.push('② 核对「拒绝代办、保留本人确认」立场（在《明早九点》文末核验，或直接进《EETO-006》尝试代办后撤回，由本人确认）');
         if (vis('morning')) actions.push({ href: '#morning', label: '去《明早九点》' });
         else actions.push({ href: '#doc-006', label: '去《EETO-006》' });
       }
@@ -907,16 +908,24 @@
       '" aria-pressed="' + (m.id === selectedMail) + '"><small>' + escapeHtml(m.sender) +
       '</small><strong>' + escapeHtml(m.subject) + '</strong><small>' + escapeHtml(m.date) + '</small></button>').join('');
     id('inboxPane').classList.toggle('has-mail-detail', !!mail);
+    const st = Archive.getState();
+    const hintLabel = st.endingReached || st.clearance === 'L3' || st.clearance === 'L4' ? '请求宁协助' : '请求 002 协助';
     id('mailDetail').innerHTML = mail ? '<button type="button" class="desk-action mail-back" data-mail-back>← 返回信箱</button>' +
       '<h2>' + escapeHtml(mail.subject) + '</h2><p class="mail-meta">' + escapeHtml(mail.sender) + ' · ' +
       escapeHtml(mail.date) + '</p><p class="mail-body">' + escapeHtml(formatMailBody(mail.body)) + '</p><div class="desk-actions">' +
       (mail.actions || []).map(action => deskAction(action)).join('') + '</div>' +
-      (mail.pending ? pendingQueryActions() : '') : '<p class="pd-empty">选择一封来信</p>';
+      (mail.assistActions ? '<details class="mail-assist"><summary>需要辅助检索？点击展开线索</summary><div class="desk-actions">' +
+        mail.assistActions.map(action => deskAction(action)).join('') + '</div>' +
+        (mail.pending ? pendingQueryActions() : '') + '</details>' : '') : '<p class="pd-empty">选择一封来信</p>';
     id('evidenceWall').innerHTML = Archive.getCases().map(c => {
+      if (!c.available && !c.complete) {
+        return '<section class="ev-case"><header><h3>' + c.from + ' → ' + c.to +
+          ' · [需 ' + c.from + ' 权限解密]</h3></header><p class="pd-empty">[更高权限解锁后显示核验项目]</p></section>';
+      }
       const items = c.items.map(item => '<li class="' + (item.checked ? 'is-verified' : '') + '"><span>' +
         (item.checked ? '\u2713 ' : '\u25c7 ') + escapeHtml(item.label) + '</span>' +
-        (c.available ? '<div class="desk-actions">' + item.sources.map(source =>
-          deskAction(source, (Archive.isVisible(source.href.slice(1).split('?')[0]) ? '回到原文' : '带入检索') + ' · ' + source.label)).join('') + '</div>' : '') + '</li>').join('');
+        '<div class="desk-actions">' + item.sources.filter(source => Archive.isVisible(source.href.slice(1).split('?')[0]))
+          .map(source => deskAction({ href: source.href }, '[回到原文] · ' + source.label)).join('') + '</div></li>').join('');
       const hints = c.hints.slice(0, c.hintLevel).map(h => '<p>' + escapeHtml(h.text) +
         '<span class="desk-actions">' + deskAction(h, h.searchTerm ? '带入检索' : '回到原文') +
         (h.actions || []).map(a => deskAction(a)).join('') + '</span></p>').join('');
@@ -924,7 +933,7 @@
         (c.complete ? '已复核' : c.available ? (c.verified ? '等待应答' : c.rule === 'any' ? '任选一份核验' : '逐项核验') : '待调阅') +
         '</small></header><ul>' + items + '</ul>' + (hints ? '<div class="case-hints">' + hints + '</div>' : '') +
         (c.available && c.hintLevel < 4 ? '<button type="button" class="desk-action" data-hint-case="' + c.id +
-          '">请求宁协助' + (c.hintLevel ? ' · ' + (c.hintLevel + 1) + '/4' : '') + '</button>' : '') +
+          '">' + hintLabel + (c.hintLevel ? ' · ' + (c.hintLevel + 1) + '/4' : '') + '</button>' : '') +
         (c.to === 'L0' && c.verified && !c.complete ? '<div class="desk-actions">' + deskAction({ href: '#doc-012' }, '前往 2038 收音机') + '</div>' : '') + '</section>';
     }).join('') + pendingQueryActions();
     syncSlipsUI();
@@ -946,8 +955,10 @@
     if (quiet) id('terminalPane').hidden = true;
     if (operatorCluster) operatorCluster.hidden = quiet;
     const levelKey = st.endingReached ? 'L0' : st.clearance;
-    clearanceBadge.textContent = LEVEL_LABELS[levelKey] || st.clearance;
-    clearanceBadge.title = '当前调查等级：' + clearanceBadge.textContent + '（已显影 ' + st.discovered.length + '/67）· 点击查看阶段引导';
+    clearanceBadge.textContent = levelKey;
+    clearanceBadge.dataset.label = LEVEL_LABELS[levelKey].slice(2);
+    id('terminalPane').querySelector('[data-term-command="signal 1081.4"]').hidden = quiet || !(st.clearance === 'L4' || st.endingReached);
+    clearanceBadge.title = '当前调查等级：' + LEVEL_LABELS[levelKey] + '（已显影 ' + st.discovered.length + '/67）· 点击查看阶段引导';
     const count = Archive.getUnreadCount();
     id('mailBadge').textContent = count;
     id('mailBadge').hidden = count === 0;
@@ -956,7 +967,6 @@
     if (quiet && guideModal && !guideModal.hidden) toggleGuideModal(false);
     if (!paperDesk.hidden) renderDesk();
     if (guideModal && !guideModal.hidden) renderGuideModal();
-    if (paperDesk && !paperDesk.hidden) renderDesk();
   }
   function toggleSlips(open, tab = 'mail') {
     if (open && Archive.getMode() === 'read') return;
@@ -1017,7 +1027,7 @@
       el.classList.toggle('is-current', el.dataset.code === current);
     });
     const meter = id('readProgress');
-    if (meter) meter.textContent = label;
+    if (meter) meter.textContent = Archive.getMode() === 'arg' ? label + ' / 67 卷' : label;
     const hubMeter = id('hubReadMeter');
     if (hubMeter) hubMeter.textContent = label;
     const drStat = id('drawerStat');
@@ -1032,12 +1042,7 @@
     start.textContent = '从第一扇窗开始';
     start.setAttribute('aria-label', start.textContent);
     if (Archive.isVisible(state.last)) {
-      const wn = worldNodeMap.get(state.last);
-      let target = state.last;
-      if (readSet.has(target) && wn && wn.links && wn.links.length) {
-        const nextUnread = wn.links.find(l => !readSet.has(l) && Archive.isVisible(l));
-        if (nextUnread) target = nextUnread;
-      }
+      const target = state.last;
       const h1 = id(target) && id(target).querySelector('h1');
       if (h1) {
         start.href = '#' + target;
@@ -1050,13 +1055,15 @@
   const toast = id('argToast');
   let toastTimer = 0;
   let toastPriority = 0;
+  let toastDuration = 3200;
   function hideToastLater() {
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => { toast.hidden = true; toastPriority = 0; }, 3200);
+    toastTimer = setTimeout(() => { toast.hidden = true; toastPriority = 0; }, toastDuration);
   }
-  function showToast(message, priority = 0, tab = '') {
+  function showToast(message, priority = 0, tab = '', duration = 3200) {
     if (!toast.hidden && priority > 0 && priority < toastPriority) return;
     toastPriority = priority;
+    toastDuration = duration;
     toast.dataset.deskTab = tab;
     toast.textContent = message;
     toast.hidden = false;
@@ -1068,6 +1075,7 @@
     const st = Archive.getState();
     const mails = Archive.getMails();
     const arrived = mails.filter(mail => !deliveredIds.has(mail.id));
+    const evidenceCase = event.type === 'evidence' && Archive.getCases().find(c => c.items.some(item => item.id === event.id));
     if (st.mode === 'arg' && lastArchiveState.mode === 'arg' && !['reset', 'import'].includes(event.type)) {
       if ((st.endingReached && !lastArchiveState.endingReached) || (st.clearance === 'L4' && lastArchiveState.clearance !== 'L4')) {
         console.info('[宁] 窗外开始落雪了。');
@@ -1076,7 +1084,11 @@
       }
       if (st.endingReached && !lastArchiveState.endingReached) showToast('\u25c7 调阅权限已升至 L0 · 窗外', 3, 'cases');
       else if (st.clearance > lastArchiveState.clearance) showToast('\u25c7 调阅权限已升至 ' + st.clearance, 3, 'cases');
-      else if (arrived.length) showToast('\u2709 收到' + (arrived.length === 1 ? '一封' : arrived.length + ' 封') + '站内信 · 点击查看', 2, 'mail');
+      else if (evidenceCase) {
+        const c = evidenceCase;
+        const progress = c.items.filter(item => item.checked).length + '/' + c.items.length;
+        showToast(c.available ? (c.to === 'L0' ? '◇ 终局实证已核验' : '◇ 已核入证据墙') + '（' + progress + '）' : '◇ 已核入证据墙', 3, 'cases');
+      } else if (arrived.length) showToast('\u2709 收到' + (arrived.length === 1 ? '一封' : arrived.length + ' 封') + '站内信 · 点击查看', 2, 'mail');
       else if (event.type === 'discover') showToast('\u2726 新档案显影 · ' + Archive.getRecord(event.id).title, 1, 'cases');
     }
     deliveredIds = new Set(mails.map(mail => mail.id));
@@ -1125,6 +1137,8 @@
   function syncTimeline() {
     list('.tl-archive-placeholder').forEach(el => el.remove());
     const keyOnly = id('timeline').classList.contains('key-only');
+    const hideUnread = id('tlHideUnread').getAttribute('aria-pressed') === 'true';
+    const read = new Set(Archive.getRead());
     list('.tl-era').forEach(era => {
       let inGap = false;
       era.querySelectorAll('.tl-row').forEach(row => {
@@ -1132,7 +1146,12 @@
         const sealed = refs.length > 0 && refs.every(code => !Archive.isVisible(code));
         row.hidden = sealed;
         row.querySelectorAll('.tl-ref').forEach(a => {
-          a.closest('.tl-cell').hidden = !Archive.isVisible(a.hash.slice(1));
+          const code = a.hash.slice(1);
+          const cell = a.closest('.tl-cell');
+          cell.hidden = !Archive.isVisible(code);
+          const summary = cell.querySelector('p');
+          if (summary.dataset.original === undefined) summary.dataset.original = summary.textContent;
+          summary.textContent = hideUnread && !read.has(code) ? '（尚未阅读该卷 · 点击前往阅读）' : summary.dataset.original;
         });
         if (keyOnly && row.dataset.key === 'false') return;
         if (sealed && !inGap) {
@@ -1161,12 +1180,14 @@
       if (!page.querySelector('.manual-offset')) {
         const form = document.createElement('form');
         form.className = 'manual-offset';
-        form.innerHTML = '<button type="button" class="manual-toggle">手动校勘</button><span hidden><input type="number" min="0" step="1" required aria-label="校勘偏移量" placeholder="Offset"><button type="submit">调阅</button></span>';
+        form.noValidate = true;
+        form.innerHTML = '<button type="button" class="manual-toggle">手动校勘</button><span hidden><input type="number" step="1" required aria-label="校勘偏移量" placeholder="Offset"><button type="submit">调阅</button></span>';
         page.querySelector('.offset-bar').after(form);
         form.addEventListener('submit', e => {
           e.preventDefault();
-          const idx = Number(form.querySelector('input').value);
-          if (!availableOffsets.get(page.id).has(idx)) { showToast('该校勘切片尚未归档'); return; }
+          const val = form.querySelector('input').value;
+          const idx = Number(val);
+          if (!val || !availableOffsets.get(page.id).has(idx)) { showToast('未检出 Offset ' + val + ' 归档切片'); return; }
           setOffset(page, idx, true, 'anchor', false);
         });
       }
@@ -1251,7 +1272,7 @@
     "play": { "selector": ".bar-lanterns", "note": "停服记录与实地岸灯读数不同。可以检索空船货签和短波接力原件。", "terms": ["空船", "短波接力"] },
     "postcard": { "selector": ".artifact-postcard-wrap", "note": "收件栏的划改可以和茶桌旧件对照。请查未寄出的体检表。", "terms": ["TAP-HG-205604-K04", "验收表第30题"] },
     "doc-002": { "selector": ".artifact-diffmatrix", "always": true, "note": "第 109 号格的保留锁与低权重词项复核记录有关。", "terms": ["DH-19842-0031", "TAP-HG-205604-K04"] },
-    "doc-006": { "selector": ".aido-widget", "note": "本人确认的立场已核对，可以继续核查验收表第30题。", "terms": ["验收表第30题"] },
+    "doc-006": { "selector": ".aido-widget", "evidence": "ev_self_consent", "label": "核对「拒绝代办、保留本人确认」立场", "note": "本人确认的立场已核对，可以继续核查验收表第30题。", "terms": ["验收表第30题"] },
     "lexicon": { "selector": ".artifact-formchecks", "evidence": "ev_lexicon_pencil", "label": "词项铅笔划痕", "note": "划掉的铅笔痕指向拼写核定案 #0412 与典籍锁协议。", "terms": ["#0412", "典籍锁"] },
     "wake": { "selector": ".stone-slab", "evidence": "ev_wake_three_knocks", "label": "石面三声回音", "note": "三声回音已记录。关联记录指向 19.4 秒雨夜开灯与归乡时刻。", "terms": ["19.4秒", "大归乡"] },
     "clock": { "selector": ".footprint-audit", "evidence": "ev_clock_year7", "label": "第七年足印", "note": "第七年足印增量归零。关联线索指向《第二个夏天》。", "terms": ["第二个夏天"] },
@@ -1373,8 +1394,9 @@
 
   function onArchiveChange(event) {
     const levelChanged = Archive.getState().clearance !== lastArchiveState.clearance;
+    const modeChanged = Archive.getMode() !== previousArchiveMode;
     notifyArchiveProgress(event);
-    if (event.type === 'read') { syncReadMarks(); return; }
+    if (event.type === 'read') { syncReadMarks(); syncTimeline(); return; }
     if (event.type === 'offset') return;
     if (['mail', 'hint', 'pending'].includes(event.type)) { syncMailUI(); return; }
     if (['radio', 'proxy'].includes(event.type)) { syncRadioUI(); return; }
@@ -1393,6 +1415,7 @@
       offsetSwapToken++;
       positions[previousArchiveMode] = { last: state.last, y: state.y };
       previousArchiveMode = Archive.getMode();
+      if (modeChanged) id('tlHideUnread').setAttribute('aria-pressed', String(previousArchiveMode === 'arg'));
       if (previousArchiveMode !== 'arg') clearTimeout(cloudTimer);
       if (event.type === 'reset') positions.arg = { last: '', y: 0 };
       Object.assign(state, positions[previousArchiveMode]);
@@ -1488,7 +1511,8 @@
     if (result.captured) {
       el.innerHTML = '\u2726 新档案显影 · <a href="#' + result.captured.id + '">' + escapeHtml(result.captured.title) + '</a>';
     } else if (result.restricted) {
-      el.textContent = '〔检出 1 条受限记录 · ' + (result.restricted.hint || '需 ' + result.restricted.neededLevel + ' 权限') + '〕';
+      el.innerHTML = escapeHtml('〔检出 1 条受限记录 · ' + (result.restricted.hint || '需 ' + result.restricted.neededLevel + ' 权限') + '〕已自动暂存至待核验列表。') +
+        ' <button type="button" class="desk-action" data-open-guide>查看当前升级指引</button>';
     } else {
       el.textContent = '';
     }
@@ -1499,7 +1523,12 @@
     lastQuery = raw;
     wsClear.hidden = !raw;
     const result = Archive.search(raw, { commit: commit === true });
-    searchFeedback(id('wsArchiveFeedback'), result);
+    const feedback = id('wsArchiveFeedback');
+    searchFeedback(feedback, result);
+    if (!raw && Archive.getMode() === 'arg') {
+      feedback.innerHTML = pendingQueryActions();
+      feedback.hidden = !feedback.innerHTML;
+    }
     const terms = raw.toLowerCase().split(/\s+/).filter(Boolean);
     const hits = result.hits;
     if (scene && scene.setSearchFilter) scene.setSearchFilter(raw ? hits.map(rec => rec.id) : null);
@@ -1550,11 +1579,11 @@
       if (match) shown++;
     });
     id('emptyList').hidden = shown > 0 || !!result.restricted;
+    id('count').hidden = Archive.getMode() === 'arg' && !terms.length && filterVal === 'all';
     id('count').textContent = (result.restricted && !shown) ? '检出受限记录（权限不足）' : ((terms.length || filterVal !== 'all' ? '找到 ' : '共 ') + shown + ' 卷');
   }
 
-  function focusMatchedTerm(page, rawTerm) {
-    list('.search-hit').forEach(el => el.classList.remove('search-hit'));
+  function findMatchedTerm(page, rawTerm) {
     if (!rawTerm) return false;
     const phrase = rawTerm.trim().toLowerCase();
     const terms = phrase.split(/\s+/).filter(Boolean);
@@ -1563,10 +1592,13 @@
       const pane = block.closest('[data-offset-pane]');
       return !pane || Archive.canAccessOffset(page.id, Number(pane.dataset.offsetPane));
     });
-    const hit =
-      blocks.find(b => b.textContent.toLowerCase().includes(phrase)) ||
+    return blocks.find(b => b.textContent.toLowerCase().includes(phrase)) ||
       blocks.find(b => terms.every(t => b.textContent.toLowerCase().includes(t))) ||
       blocks.find(b => b.textContent.toLowerCase().includes(terms[0]));
+  }
+  function focusMatchedTerm(page, rawTerm) {
+    list('.search-hit').forEach(el => el.classList.remove('search-hit'));
+    const hit = findMatchedTerm(page, rawTerm);
     if (hit) {
       const pane = hit.closest('[data-offset-pane]');
       if (pane && pane.hidden) setOffset(page, Number(pane.dataset.offsetPane), true, false, true);
@@ -1862,7 +1894,13 @@
       applyPageSkin(page);
 
       if (isHiddenSlice) Archive.recordOffset(page.id, safe);
-      if (page.id === 'doc-001' && safe === 2) awakenMemory();
+      if (page.id === 'doc-001' && safe === 2) {
+        awakenMemory();
+        if (Archive.getMode() === 'arg') {
+          Archive.recordEvidence('ev_doc001_offset2');
+          showToast('◇ 已调阅 EETO-001 原始底单（Offset 2）');
+        }
+      }
       if (page.id === 'doc-004' && safe === 7) Archive.recordEvidence('ev_dual_sign');
       if (page.id === 'doc-009' && safe === 2) Archive.recordEvidence('ev_bowtie_knot_diff');
       syncQuestArticles();
@@ -2061,6 +2099,9 @@
     const { pageId, zone, subId, offsetIdx } = resolveRoute(where, isBootOrHistory);
     const home = pageId === 'hub';
     const isWork = !home && id(pageId) && id(pageId).classList.contains('work');
+    const wasRead = isWork && Archive.getRead().includes(pageId);
+    const searchQuery = searchJump ? lastQuery : '';
+    const searchAtTop = searchQuery && isWork && (!wasRead || Archive.isTitleMatch(pageId, searchQuery));
     const nextMode = home ? 'atlas' : (pageId === 'catalog' ? 'index' : (pageId === 'timeline' ? 'timeline' : 'reading'));
     const previous = current;
     const prevMode = currentMode;
@@ -2070,7 +2111,9 @@
     const page = id(current);
     const prevPage = previous ? id(previous) : null;
     const allowMotion = !!animateEnter && !!previous && previous !== current && !(scene && scene.paused());
-    const targetY = typeof y === 'number' ? y : 0;
+    const targetY = !searchAtTop && typeof y === 'number' ? y : 0;
+    list('.search-landing').forEach(el => el.remove());
+    list('.search-hit').forEach(el => el.classList.remove('search-hit'));
 
     locked = true;
     clearPageTransition();
@@ -2128,7 +2171,6 @@
     } else {
       applyPageSkin(page);
     }
-    const isHiddenEntry = isWork && isHiddenOffset(page.id, safeOffset);
 
     if (allowMotion && !home) {
       enteringPageEl = page;
@@ -2160,8 +2202,7 @@
       a.classList.toggle('is-active', a.hash.slice(1) === current);
     });
 
-    // NEVER let hidden URL-only offset overwrite state.last, Toy sync, or read counts!
-    if (isWork && !isHiddenEntry) {
+    if (isWork) {
       state.last = current;
       state.y = targetY;
       save(true);
@@ -2197,13 +2238,25 @@
     }
 
     let scrolledToHit = false;
-    if (searchJump && lastQuery && isWork) {
-      window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
-      scrolledToHit = focusMatchedTerm(page, lastQuery);
+    if (searchQuery && isWork) {
+      window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+      if (searchAtTop) {
+        if (findMatchedTerm(page, searchQuery)) {
+          const banner = document.createElement('aside');
+          banner.className = 'search-landing';
+          banner.dataset.query = searchQuery;
+          banner.innerHTML = '<span>已从检索「' + escapeHtml(searchQuery) + '」打开</span> ' +
+            '<button type="button" class="desk-action" data-search-jump>跳至匹配片段</button>' +
+            '<button type="button" data-search-dismiss aria-label="关闭检索提示">×</button>';
+          page.prepend(banner);
+        }
+      } else {
+        scrolledToHit = focusMatchedTerm(page, searchQuery);
+      }
     }
     if (!scrolledToHit) {
       let top = 0;
-      if (typeof y === 'number') top = y;
+      if (typeof y === 'number' && !searchAtTop) top = y;
       else if (subId && id(subId)) {
         top = Math.max(0, id(subId).getBoundingClientRect().top + window.scrollY - 64);
       }
@@ -2248,6 +2301,7 @@
   }
 
   function measure() {
+    id('topbar').classList.toggle('is-scrolled', window.scrollY > 16);
     if (locked || currentMode === 'atlas') {
       if (progressBar) progressBar.style.transform = 'scaleX(0)';
       return;
@@ -2353,6 +2407,10 @@
       if (!btn || !scene) return;
       const ep = epochs[Number(btn.dataset.tauIdx)];
       if (!ep) return;
+      if (Archive.getMode() === 'arg' && !worldNodes.some(node => Archive.isVisible(node.id) &&
+        epochs.every(other => Math.abs(node.tau - ep.tau) <= Math.abs(node.tau - other.tau)))) {
+        showToast('该纪元暂无已显影星辰');
+      }
       scene.setTau(ep.tau, true);
       if (scene.getCamera().z < 0.26) scene.enterCosmos();
       renderPhase(ep.tau);
@@ -2472,7 +2530,7 @@
     const evidence = record.evidence;
     const checked = evidence && Archive.getState().evidence.includes(evidence.id);
     return stamp + '<p>' + escapeHtml(record.note) + '</p><div class="desk-actions">' +
-      searchActions(record.searchTerms) +
+      searchActions((record.searchTerms || []).filter(term => !Archive.matchesWorkQuery(current, term))) +
       (evidence ? '<button type="button" class="desk-action" data-lb-evidence="' + evidence.id + '"' +
         (checked ? ' disabled' : '') + '>' + escapeHtml(evidence.label) + '</button>' : '') +
       '</div>' + (checked ? '<p role="status">研究员，已核入证据墙。</p>' : '');
@@ -2560,6 +2618,16 @@
   document.addEventListener('click', e => {
     const modeButton = e.target.closest('[data-archive-mode]');
     if (modeButton) { Archive.setMode(modeButton.dataset.archiveMode); return; }
+    if (e.target.closest('[data-search-dismiss]')) { e.target.closest('.search-landing').remove(); return; }
+    if (e.target.closest('[data-search-jump]')) {
+      const banner = e.target.closest('.search-landing');
+      const query = banner.dataset.query;
+      const page = banner.closest('section.work');
+      banner.remove();
+      focusMatchedTerm(page, query);
+      return;
+    }
+    if (e.target.closest('[data-open-guide]')) { toggleGuideModal(true); return; }
     if (e.target.closest('#gateRead')) { Archive.setMode('read'); return; }
     if (e.target.closest('#gateSearch')) { toggleWorldSearch(true); return; }
     if (e.target.closest('#wsSubmit')) { runWorldSearch(true); return; }
@@ -2641,6 +2709,7 @@
     const wsHit = e.target.closest('[data-ws-hit]');
     if (wsHit) {
       e.preventDefault();
+      lastQuery = wsInput.value.trim();
       navigateTo('#' + wsHit.dataset.wsHit, { fromSearch: true });
       return;
     }
@@ -2780,22 +2849,28 @@
       if (alt && lanternBtn.closest('#play')) revealExhibitNote('play');
       return;
     }
-    const aidoBtn = e.target.closest('.aido-try-btn');
+    const aidoBtn = e.target.closest('.aido-try-btn, .aido-withdraw-btn');
     if (aidoBtn) {
       const box = aidoBtn.closest('.aido-widget');
-      if (aidoBtn.closest('#doc-006')) {
-        Archive.recordEvidence(aidoBtn.dataset.evidence);
-        revealExhibitNote('doc-006');
-      }
       const reply = box.querySelector('.aido-reply');
-      if (box.dataset.aidoMode === 'raw') {
+      if (aidoBtn.classList.contains('aido-withdraw-btn')) {
+        reply.textContent = '代办已撤回。晚安留待您本人确认。';
+        const num = box.querySelector('.aido-counters b');
+        num.textContent = String(Number(num.textContent) + 1);
+        aidoBtn.hidden = true;
+        box.querySelector('.aido-try-btn').disabled = false;
+        revealExhibitNote('doc-006');
+      } else if (box.dataset.aidoMode === 'raw') {
+        aidoBtn.disabled = true;
+        box.querySelector('.aido-withdraw-btn').hidden = false;
         const num = box.querySelector('.aido-counters b');
         if (num) num.textContent = String(Math.max(0, Number(num.textContent) - 1));
         box.classList.add('aido-fired');
         if (reply) reply.textContent = '已于 0.04 秒前替您发出“晚安”，落款 AI DO。您今晚可以早些睡了。';
       } else {
         box.classList.add('aido-fired');
-        if (reply) reply.textContent = '桌面已擦净，热茶已备好。按半步协约第四款，按下确认须由您本人完成。';
+        reply.textContent = '桌面已擦净，热茶已备好。按半步协约第四款，按下确认须由您本人完成。';
+        revealExhibitNote('doc-006');
       }
       return;
     }
@@ -3051,6 +3126,12 @@
     }
 
     // Timeline & Catalog controls
+    if (e.target.closest('#tlHideUnread')) {
+      const btn = id('tlHideUnread');
+      btn.setAttribute('aria-pressed', String(btn.getAttribute('aria-pressed') !== 'true'));
+      syncTimeline();
+      return;
+    }
     if (e.target.closest('#tlKeyOnly')) {
       const btn = id('tlKeyOnly');
       const on = btn.getAttribute('aria-pressed') !== 'true';
@@ -3077,6 +3158,8 @@
     const b = e.target.closest('button');
     if (b === id('menu')) { toggleMenu(toc.hidden); return; }
     if (e.target === toc) { toggleMenu(false); return; }
+    if (b === id('tocSettings')) { toggleMenu(false); settings(true); return; }
+    if (b === id('tocDrawer')) { toggleDrawer(true); return; }
     if (b === id('set')) { settings(pref.hidden); return; }
     if (pref && !pref.contains(e.target)) settings(false);
     if (b && b.dataset.size) state.size = Number(b.dataset.size);
@@ -3099,7 +3182,9 @@
         return;
       }
     }
-    const fromSearch = !!a.closest('#matches') && !!lastQuery;
+    if (a.closest('#matches, #catArchiveFeedback')) lastQuery = queryInput.value.trim();
+    else if (a.closest('#wsArchiveFeedback')) lastQuery = wsInput.value.trim();
+    const fromSearch = !!a.closest('#matches, #catArchiveFeedback, #wsArchiveFeedback') && !!lastQuery;
     const dest = a.id === 'start' && state.last === where && !Archive.getRead().includes(where) ? state.y : undefined;
     navigateTo(a.hash, { y: dest, fromSearch });
   });
@@ -3137,7 +3222,7 @@
     }
 
     if (e.key === 'Tab' && toc && !toc.hidden) {
-      const links = [id('menu'), ...toc.querySelectorAll('a')].filter(Boolean);
+      const links = [id('menu'), ...toc.querySelectorAll('a, button')].filter(el => el.getClientRects().length);
       const i = links.indexOf(document.activeElement);
       e.preventDefault();
       links[(i + links.length + (e.shiftKey ? -1 : 1)) % links.length].focus({ preventScroll: true });
@@ -3343,8 +3428,9 @@
           '<button type="button" class="desk-action" data-climax-action="proxy">代为完成确认</button>') +
         ' <button type="button" class="desk-action" data-climax-action="reserve">保留应答位置</button>';
     } else {
-      panel.innerHTML = '<p>1081.4 kHz 检测到微弱落雪底噪，双端应答尚未就绪。</p><ul>' +
-        Archive.getClimaxMissing().map(item => '<li>' + escapeHtml(item) + '</li>').join('') + '</ul>';
+      panel.innerHTML = '<p>1081.4 kHz 检测到微弱落雪底噪，双端应答尚未就绪。</p>' +
+        (st.clearance !== 'L4' ? '<p>当前权限不足以解码跨层应答。</p>' : '<ul>' +
+        Archive.getClimaxMissing().map(item => '<li>' + escapeHtml(item) + '</li>').join('') + '</ul>');
     }
   }
   function syncRadioUI() {
@@ -3430,29 +3516,32 @@
       help() {
         return '研究员，可使用以下四条指令：\n' +
           'archive.help() — 查看指令\narchive.status() — 查看调查进度\n' +
-          'archive.signal(1081.4) — 查询短波信号（1078 / 1081 / 1081.4 kHz）\n' +
-          'archive.verify("空船") — 检索并核验隐藏档案\n' +
-          '观测终端内直接输入 help、status、signal 1081.4 或 verify 空船。';
+          'archive.signal(<频率kHz>) — 查询短波信号\n' +
+          'archive.verify("<关键词>") — 检索并核验隐藏档案\n' +
+          '观测终端内直接输入 help、status、signal <频率> 或 verify <关键词>。';
       },
       status() {
         const st = Archive.getState();
-        const labels = new Map(Archive.getCases().flatMap(c => c.items.map(item => [item.id, item.label])));
+        const labels = new Map(Archive.getCases().filter(c => c.available || c.complete).flatMap(c => c.items.map(item => [item.id, item.label])));
         Object.values(exhibitNotes).forEach(note => {
-          if (note.evidence) labels.set(note.evidence, note.label);
+          if (note.evidence && !labels.has(note.evidence)) labels.set(note.evidence, note.label);
         });
         const verified = st.evidence.filter(item => labels.has(item)).map(item => labels.get(item));
-        return researcherTitle() + '，当前终端：' + operatorName + '\n' +
+        return '当前终端：' + operatorName + '\n' +
           '调阅权限：' + (st.endingReached ? 'L0' : st.clearance) +
           '\n已显影：' + st.discovered.length + '/67\n已核验证据：' + (verified.join('、') || '暂无') +
-          '\n未读站内信：' + Archive.getUnreadCount() + '\n下一步：' + buildProgressGuidance().body;
+          '\n未读站内信：' + Archive.getUnreadCount() + '\n下一步：' + buildProgressGuidance().body.replace(researcherTitle() + '，', '');
       },
       signal(value) {
         const freq = Number(String(value).trim().replace(/\s*kHz$/i, ''));
         if (freq === 1078) return '研究员，1078 kHz 是公开频段，已检出周四夜的限电底噪。可前往 #doc-012 调谐。';
         if (freq === 1081 && Archive.canAccessOffset('doc-012', 1)) return '研究员，1081 kHz 载波平稳，已检出远海雾笛。可前往 #doc-012 修订页调谐。';
         if (freq === 1081 && !Archive.canAccessOffset('doc-012', 1)) return '研究员，1081 kHz 修订记录需 L4 权限。' + buildProgressGuidance().body;
-        if (freq !== 1081.4) return '研究员，请输入 1078、1081 或 1081.4 kHz。';
+        if (freq !== 1081.4) return '研究员，该频段未检出有效信号，请输入待查询频率（kHz）。';
+        const st = Archive.getState();
+        if (st.endingReached) return '研究员，1081.4 kHz 的双端应答已留位。';
         if (Archive.canOpenClimax()) return '研究员，1081.4 kHz 的核验证据已齐。请前往 #doc-012，将收音机调至 1081.4 kHz，亲自完成最后的选择。';
+        if (st.clearance !== 'L4') return '1081.4 kHz 仅检测到微弱落雪底噪，当前权限（' + st.clearance + '）不足以解码跨层应答。';
         return '研究员，1081.4 kHz 检出微弱信号，当前还缺以下核验：\n' + Archive.getClimaxMissing().join('\n');
       },
       verify(query) {
@@ -3511,6 +3600,7 @@
     scene.initWorld(worldNodes, epochs, letterMilestones);
   }
   Archive.subscribe(onArchiveChange);
+  id('tlHideUnread').setAttribute('aria-pressed', String(Archive.getMode() === 'arg'));
   syncEvidence();
   syncArchiveUI();
   syncSlipsUI();
@@ -3518,7 +3608,7 @@
     setTimeout(() => {
       if (Archive.getMode() === 'arg' && !Archive.getState().welcomeSeen &&
           Archive.getMails().some(mail => mail.id === 'mail-welcome' && !mail.read)) {
-        showToast('\u2709 收到一封站内信 · 点击查看', 2, 'mail');
+        showToast('\u2709 收到一封站内信 · 点击查看', 2, 'mail', 6500);
         Archive.markWelcomeSeen();
       }
     }, 1200);

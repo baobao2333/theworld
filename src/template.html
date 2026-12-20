@@ -30,6 +30,7 @@
     </svg>
     <span class="word-home">EETO</span>
     <span class="word-back">返回星海</span>
+    <span class="word-back-mobile">← 星海</span>
   </a>
   <div class="tools" role="toolbar" aria-label="世界控制">
     <button type="button" id="searchTrigger" aria-controls="worldSearch" aria-expanded="false" aria-label="检索星海" title="检索星海 (/)">检索</button>
@@ -40,14 +41,14 @@
     <button type="button" class="spectrum" id="song" aria-label="开启星光音效" aria-pressed="false" title="星光音效">
       <i></i><i></i><i></i><i></i><i></i>
     </button>
-    <button type="button" id="set" aria-controls="prefs" aria-expanded="false" title="阅读字境" aria-label="阅读字境">字境</button>
-    <button type="button" id="drawerBtn" aria-controls="drawer" aria-expanded="false" title="全书星目" aria-label="打开全书星目">星目</button>
+    <button type="button" id="set" aria-controls="prefs" aria-expanded="false" title="阅读设置" aria-label="阅读设置">设置</button>
+    <button type="button" id="drawerBtn" aria-controls="drawer" aria-expanded="false" title="全书星目" aria-label="打开全书星目">目录</button>
     <button type="button" id="mailBtn" aria-controls="mailDesk" aria-expanded="false">信箱 <span id="mailBadge" hidden></span></button>
     <div class="operator-cluster" id="operatorCluster" aria-label="调查终端身份与等级">
       <button type="button" id="operatorBadge" class="operator-name" title="当前观测终端账号">观测终端</button>
       <button type="button" id="clearanceBadge" aria-controls="guideModal" aria-expanded="false" title="点击查看当前调查等级与阶段引导">L1 公开</button>
     </div>
-    <button type="button" id="menu" aria-controls="toc" aria-expanded="false" aria-label="打开全站索引"><i></i><i></i></button>
+    <button type="button" id="menu" aria-controls="toc" aria-expanded="false" aria-label="更多导航"><i></i><i></i></button>
   </div>
   <div id="prefs" hidden>
     <span class="prefs-label">声部</span>
@@ -74,7 +75,7 @@
       <input id="wsQuery" type="search" placeholder="输入卷名、句子、人物或年份，星群将随之点亮…" autocomplete="off" spellcheck="false">
       <button type="button" id="wsClear" hidden aria-label="清空检索">×</button>
       <button type="button" id="wsSubmit">检索</button>
-      <button type="button" class="ws-close" data-close-ws aria-label="收起检索">Esc</button>
+      <button type="button" class="ws-close" data-close-ws aria-label="关闭检索">×</button>
     </div>
     <div class="ws-meta">
       <span id="wsCount"></span>
@@ -90,6 +91,11 @@
   <a href="#catalog">总目与检索</a>
   <a href="#timeline">七万日并排星历</a>
   <a href="#guide">写一个艾朵</a>
+  <div class="toc-mobile-tools">
+    <button type="button" id="tocSettings" aria-controls="prefs" aria-expanded="false">阅读设置</button>
+    <button type="button" id="tocSong" aria-pressed="false">星光音效</button>
+    <button type="button" id="tocDrawer" aria-controls="drawer">目录</button>
+  </div>
   <div class="toc-sub">
     <a href="#core">核心十二卷</a>
     <a href="#glossary">百休谟与编纂规范</a>
@@ -143,7 +149,7 @@
       <div class="desk-actions term-chips" aria-label="常用指令">
         <button type="button" class="desk-action" data-term-command="help">help</button>
         <button type="button" class="desk-action" data-term-command="status">status</button>
-        <button type="button" class="desk-action" data-term-command="signal 1081.4">signal 1081.4</button>
+        <button type="button" class="desk-action" data-term-command="signal 1081.4" hidden>signal 1081.4</button>
       </div>
       <form id="termForm">
         <label for="termInput">指令</label>
@@ -276,6 +282,7 @@
   </header>
   <div class="tl-controls">
     <div class="tl-eras" aria-label="快速跳转纪元">%%TL_NAV%%</div>
+    <button type="button" id="tlHideUnread" aria-pressed="true">隐藏未读剧透</button>
     <button type="button" id="tlKeyOnly" aria-pressed="false">仅看关键节点</button>
   </div>
   <div class="tl-legend" aria-hidden="true">
