@@ -541,6 +541,10 @@ body:not(.dark) #prefs {
 }
 .ws-hit-head b { font: 500 17px var(--serif); letter-spacing: 0.06em; color: #f8f3ea; }
 .ws-hit-head small { font: 400 11px var(--mono); color: var(--gold); opacity: 0.8; flex: none; }
+@media (max-width: 600px) {
+  .ws-hit-head { flex-direction: column; gap: 4px; overflow-wrap: anywhere; }
+  .ws-hit-head b { line-height: 1.55; }
+}
 .ws-hit p { margin-top: 4px; font: 400 13px/1.75 var(--ui); color: rgba(218, 222, 238, 0.7); }
 .ws-hit mark { background: rgba(242, 183, 218, 0.28); color: #fffaf2; padding: 0 3px; }
 .ws-empty { padding: 24px 0; text-align: center; color: rgba(210, 214, 232, 0.56); font-size: 13.5px; }
@@ -1827,6 +1831,8 @@ body:not(.dark) #argToast { background: #f6f1e6; color: #705633; }
 .archive-feedback a { text-decoration: underline; }
 #wsArchiveFeedback .desk-pending { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; border: 0; padding: 0; }
 #wsArchiveFeedback .desk-pending h3 { flex-basis: 100%; color: inherit; }
+#wsBack { flex: none; color: #e6c58a; min-height: 36px; }
+#wsArchiveFeedback summary { cursor: pointer; padding: 8px 0; }
 .search-landing { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 0 0 16px; padding: 8px 12px; border-left: 1px solid var(--gold); font: 13px/1.5 var(--ui); color: var(--ink); }
 .search-landing [data-search-dismiss] { margin-left: auto; min-width: 32px; min-height: 32px; font-size: 18px; }
 .aido-withdraw-btn { display: inline-block; padding: 8px 0; color: var(--t-accent, var(--gold)); text-align: left; }

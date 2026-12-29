@@ -1013,6 +1013,9 @@
     syncSlipsUI();
   }
   function selectDeskTab(tab) {
+    // Returning to the desk ends this lookup. The next ordinary search is independent.
+    folioDesk.endSearch();
+    if (tab !== 'mail') resumeSheet = '';
     list('#mailDesk [data-desk-tab]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.deskTab === tab)));
     list('[data-desk-pane]').forEach(p => { p.hidden = p.dataset.deskPane !== tab; });
     renderDesk();
@@ -1173,8 +1176,7 @@
         showToast(c.available ? (c.to === 'L0' ? '◇ 终局实证已核验' : '◇ 已核入证据墙') + '（' + progress + '）' : '◇ 已核入证据墙', 3, 'cases');
       } else if (arrived.length && !event.id?.startsWith('sleeve:') && event.id !== 'breakfast:checked') {
         showToast('\u2709 收到' + (arrived.length === 1 ? '一封' : arrived.length + ' 封') + '站内信 · 点击查看', 2, 'mail');
-      }
-      else if (event.type === 'discover') showToast('\u2726 新档案显影 · ' + Archive.getRecord(event.id).title, 1, 'cases');
+      } else if (event.type === 'discover') showToast('\u2726 新档案显影 · ' + Archive.getRecord(event.id).title, 1, 'cases');
     }
     deliveredIds = new Set(mails.map(mail => mail.id));
     lastArchiveState = st;
@@ -1647,19 +1649,29 @@
     const terms = raw.toLowerCase().split(/\s+/).filter(Boolean);
     const read = new Set(Archive.getRead());
     const hits = result.hits;
+    const lead = !resumeSheet && folioDesk.pendingPaper();
+    const back = id('wsBack');
+    back.hidden = !(resumeSheet || lead);
+    back.textContent = resumeSheet ? '← 回散页' : '← 回联查';
+    id('wsRandom').hidden = !back.hidden;
     if (scene && scene.setSearchFilter) scene.setSearchFilter(raw ? hits.map(rec => rec.id) : null);
-    wsCount.textContent = raw
+    wsCount.textContent = result.unsearched && !hits.length ? '有记录待显影' : raw
       ? (result.captured ? '新档案显影 · 点亮 ' + hits.length + ' 颗星辰' : (result.restricted && !hits.length ? '检出受限记录（权限不足）' : '点亮 ' + hits.length + ' 颗星辰'))
-      : '已显影 ' + Archive.visibleIds().length + ' 卷 · 输入关键词点亮星群';
+      : lead ? '追查 · ' + lead.label : '已显影 ' + Archive.visibleIds().length + ' 卷 · 输入关键词点亮星群';
     wsResults.innerHTML = !raw ? '' : !hits.length
-      ? (result.restricted ? '' : '<p class="ws-empty">星海中没有找到与“' + escapeHtml(raw) + '”共振的卷目。</p>')
-      : hits.slice(0, 18).map(rec => {
+      ? (result.restricted || result.unsearched ? '' : '<p class="ws-empty">还没找到「' + escapeHtml(raw) + '」。试试人名、年份或物件。</p>')
+      : hits.map(rec => {
         const preview = Archive.getMode() === 'read' || read.has(rec.id);
         const snip = preview ? makeSnippet(rec.text, terms, raw.toLowerCase()) || makeSnippet(rec.conn || rec.deck, terms, raw.toLowerCase()) : '';
         return '<a class="ws-hit" role="option" data-ws-hit="' + rec.id + '" href="#' + rec.id + '">' +
           '<div class="ws-hit-head"><b>' + escapeHtml(rec.title) + '</b><small>' + escapeHtml(rec.time || rec.form) + '</small></div>' +
           (snip ? '<p>' + snip + '</p>' : '') + '</a>';
       }).join('');
+    if (commit === true && raw && lead && !result.restricted && !Archive.isVisible(lead.work)) {
+      feedback.hidden = false;
+      feedback.insertAdjacentHTML('beforeend', '<details><summary>还在找「' + escapeHtml(lead.label) +
+        '」？</summary>' + deskAction({ searchTerm: Archive.getMeta(lead.work).clueHint }, '带入一条检索词 ›') + '</details>');
+    }
   }
 
   function runSearch(commit = false) {
@@ -1697,9 +1709,10 @@
       row.hidden = !match;
       if (match) shown++;
     });
-    id('emptyList').hidden = shown > 0 || !!result.restricted;
+    id('emptyList').hidden = shown > 0 || !!result.restricted || result.unsearched;
     id('count').hidden = Archive.getMode() === 'arg' && !terms.length && filterVal === 'all';
-    id('count').textContent = (result.restricted && !shown) ? '检出受限记录（权限不足）' : ((terms.length || filterVal !== 'all' ? '找到 ' : '共 ') + shown + ' 卷');
+    id('count').textContent = (result.unsearched && !shown) ? '有记录待显影' :
+      (result.restricted && !shown) ? '检出受限记录（权限不足）' : ((terms.length || filterVal !== 'all' ? '找到 ' : '共 ') + shown + ' 卷');
   }
 
   function findMatchedTerm(page, rawTerm) {
@@ -2842,6 +2855,7 @@
 
     // Floating search
     if (e.target.closest('#searchTrigger')) { toggleWorldSearch(ws.hidden); return; }
+    if (e.target.closest('#wsBack')) { toggleSlips(true, resumeSheet ? 'mail' : 'slips'); return; }
     if (e.target.closest('[data-close-ws]')) { toggleWorldSearch(false); return; }
     if (e.target.closest('#wsClear')) {
       wsInput.value = '';

@@ -315,5 +315,13 @@ window.createFolioDesk = function (options) {
     if (feedback) desk.querySelector('.folio-feedback').scrollIntoView({ block: 'nearest' });
   });
 
-  return { render, mark, take, choose, review, checkReview, reset() { selected = feedback = signer = locating = ''; } };
+  function pendingPaper() {
+    if (!locating) return;
+    const file = archive.getFolios().find(f => f.id === selected);
+    return file?.papers.find(p => paperKey(file, p) === locating);
+  }
+
+  return { render, mark, take, choose, review, checkReview, pendingPaper,
+    endSearch() { locating = ''; },
+    reset() { selected = feedback = signer = locating = ''; } };
 };

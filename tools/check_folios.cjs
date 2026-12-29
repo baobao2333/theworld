@@ -43,7 +43,25 @@ async function play(browser, width, height) {
     if (!(await visit.count())) {
       if (code === 'scrap') {
         await paper.locator('[data-folio-find]:visible').click();
+        await page.fill('#wsQuery', '临时货运箱');
+        await page.press('#wsQuery', 'Enter');
+        await page.waitForSelector('#wsArchiveFeedback summary');
+        await click('#wsBack');
+        await click('#mailDesk [data-close-slips]');
+        await click('#searchTrigger');
+        assert.ok(await page.isVisible('#wsRandom'), 'a closed investigation must not take over ordinary search');
+        await click('button[data-close-ws]');
+        await openDesk();
+        await paper.locator('[data-folio-find]:visible').click();
         await page.fill('#wsQuery', '样裙');
+        await page.press('#wsQuery', 'Enter');
+      } else if (code === 'beacon') {
+        await paper.locator('[data-folio-find]:visible').click();
+        for (const term of ['33418', '灯站', '近港', '短波']) {
+          await page.fill('#wsQuery', term);
+          await page.waitForSelector('#wsArchiveFeedback [data-search-more]');
+          if (term === '33418') await shot('lookup');
+        }
         await page.press('#wsQuery', 'Enter');
       } else {
         await paper.locator('summary').click();
@@ -121,6 +139,9 @@ async function play(browser, width, height) {
     await select('name');
     await click('[data-folio-mail="mail-keys"]');
     await shot('keycard');
+    await click('[data-key-search]');
+    await click('#wsBack');
+    await card.waitFor();
     await lookup('第三个铜钩', 'bai-notes');
     await input(0).fill('闻笙');
     await input(1).fill('北榆夜航的后门');
