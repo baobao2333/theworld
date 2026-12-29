@@ -13,7 +13,10 @@ window.Aido = (function () {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const root = document.documentElement;
   const canvas = el('worldCanvas');
-  const ctx = canvas ? canvas.getContext('2d', { alpha: true }) : null;
+  const display = canvas ? canvas.getContext('2d', { alpha: true }) : null;
+  let ctx = display, atlasBuffer = null;
+  // Sprites and the sky are reused as sources, including by the software paint path.
+  const cacheOptions = { willReadFrequently: true };
 
   const clamp = (v, lo = 0, hi = 1) => (v < lo ? lo : v > hi ? hi : v);
   const mix = (a, b, t) => a + (b - a) * t;
@@ -703,7 +706,7 @@ window.Aido = (function () {
     const size = 64, c = size / 2;
     const s = document.createElement('canvas');
     s.width = s.height = size;
-    const g = s.getContext('2d');
+    const g = s.getContext('2d', cacheOptions);
     const grad = g.createRadialGradient(c, c, 0, c, c, c);
     if (soft) {
       grad.addColorStop(0.0, 'rgba(' + rgb + ',0.92)');
@@ -729,7 +732,7 @@ window.Aido = (function () {
     const size = 96, c = size / 2;
     const s = document.createElement('canvas');
     s.width = s.height = size;
-    const g = s.getContext('2d');
+    const g = s.getContext('2d', cacheOptions);
 
     // Soft chromatic outer aura
     const grad = g.createRadialGradient(c, c, 0, c, c, c * 0.92);
@@ -787,7 +790,7 @@ window.Aido = (function () {
     const size = 48, c = size / 2;
     const s = document.createElement('canvas');
     s.width = s.height = size;
-    const g = s.getContext('2d');
+    const g = s.getContext('2d', cacheOptions);
     const grad = g.createRadialGradient(c, c, 0, c, c, c);
     const a = soft ? 0.42 : 0.62;
     grad.addColorStop(0.0, 'rgba(' + rgb + ',' + a + ')');
@@ -812,7 +815,7 @@ window.Aido = (function () {
   const skyCache = document.createElement('canvas');
   skyCache.width = 320;
   skyCache.height = 200;
-  const skyCtx = skyCache.getContext('2d');
+  const skyCtx = skyCache.getContext('2d', cacheOptions);
   let cachedSkyTau = -99, cachedSkyLight = null, cachedSkyMode = '', cachedSkyHue = -99;
 
   function atmosphereRGB(curTau) {
@@ -1050,12 +1053,14 @@ window.Aido = (function () {
     const nextW = Math.ceil(w * dpr);
     const nextH = Math.ceil(h * dpr);
     if (canvas.width !== nextW || canvas.height !== nextH) {
+      atlasBuffer = null;
+      ctx = display;
       canvas.width = nextW;
       canvas.height = nextH;
       canvas.style.width = w + 'px';
       canvas.style.height = h + 'px';
     }
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    display.setTransform(dpr, 0, 0, dpr, 0, 0);
     updateCanvasRect();
   }
 
@@ -1366,8 +1371,26 @@ window.Aido = (function () {
 
   // Main Atlas Paint Pass
   function paint() {
-    if (!ctx || !w || !h) return;
+    if (!display || !w || !h) return;
+    // On persistently slow desktop renderers, batch the atlas into a single blit.
+    // Dropping individual portrait stars left holes without fixing the slow frame.
+    if (!atlasBuffer && !small && mode === 'atlas' && frameMsEma > 45 && qualityScale < 0.8) {
+      const buffer = document.createElement('canvas');
+      buffer.width = canvas.width;
+      buffer.height = canvas.height;
+      atlasBuffer = buffer.getContext('2d', cacheOptions);
+      if (atlasBuffer) atlasBuffer.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    ctx = mode === 'atlas' && atlasBuffer || display;
+    drawFrame();
+    if (ctx !== display) {
+      display.globalAlpha = 1;
+      display.globalCompositeOperation = 'source-over';
+      display.drawImage(ctx.canvas, 0, 0, w, h);
+    }
+  }
 
+  function drawFrame() {
     const atAtlas = mode === 'atlas';
     if (!atAtlas) {
       paintCalmBackground();
@@ -1533,7 +1556,7 @@ window.Aido = (function () {
       }
 
       // Desktop full quality renders 100% (4000/4000) of the angle-sorted silhouette; mobile/low-quality thins uniformly 360° via keepRank so no angular wedge is ever sliced off!
-      const keepFrac = clamp((small ? 0.72 : 1.0) * qualityScale, 0.45, 1.0);
+      const keepFrac = small ? clamp(0.72 * qualityScale, 0.45, 1.0) : 1;
       const g = still ? 0.86 : gather;
       const breathe = 0.5 + 0.5 * Math.sin(t * 0.52 - 0.8);
       const curl = (1 - g) * (0.12 + 0.07 * breathe) * Math.sin(t * 0.4);
@@ -2105,7 +2128,7 @@ window.Aido = (function () {
     lastTs = ts;
     const dt = Math.min(0.05, Math.max(0, rawDt / 1000));
 
-    if (!still && mode === 'atlas' && rawDt > 4 && rawDt < 120) {
+    if (!still && mode === 'atlas' && rawDt > 4 && rawDt < 250) {
       frameMsEma = frameMsEma * 0.92 + rawDt * 0.08;
       if (frameMsEma > 26 && qualityScale > 0.58) qualityScale = Math.max(0.58, qualityScale - 0.04);
       else if (frameMsEma < 18 && qualityScale < 1.0) qualityScale = Math.min(1.0, qualityScale + 0.02);
