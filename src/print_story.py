@@ -5,10 +5,12 @@ from dataclasses import dataclass
 from functools import lru_cache
 import io, math, os, random, re, sys
 try:
-    import fitz
+    import pymupdf as fitz
 except ImportError:
-    print("提示：当前环境未安装 PyMuPDF (fitz)，已跳过 PDF 单行本重排。普通网站构建不受影响。")
-    sys.exit(0)
+    try:
+        import fitz
+    except ImportError:
+        sys.exit("生成单行本需要安装 PyMuPDF。普通网站构建不受影响。")
 from fontTools.ttLib import TTFont
 from fontTools.subset import Subsetter, Options
 
@@ -93,7 +95,7 @@ def prohibited(s,j):
     a,b=s[j-1:j+1]
     if a in opens or b in closes or b in ' \u3000': return True
     if a in '—…' and a==b: return True
-    if a.isascii() and b.isascii() and a.isalnum() and b.isalnum(): return True
+    if a.isascii() and b.isascii() and (a.isalnum() or a in '#-') and (b.isalnum() or b=='-'): return True
     if a.isdigit() and b in '.,:/': return True
     if a in '.,:/' and b.isdigit(): return True
     return False
@@ -147,6 +149,7 @@ for p in data:
     else:
         typ='m' if p.startswith('! ') else 'q' if p.startswith('> ') else 'p'
         s=p[2:].strip() if typ!='p' else p
+        s=re.sub(r"`([^`]+)`", r"\1", s)
         size,lead,face,pad,indent=styles[typ]
         lines=wrap(s,face,size,BODY-2*pad,indent)
         for i,(ln,used,cap) in enumerate(lines):
