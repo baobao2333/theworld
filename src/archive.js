@@ -316,11 +316,16 @@
       loop: state.loopSent
     };
     return mailData.mails.filter(mail => mail.trigger === 'clearance' ? rank[level] >= rank[mail.level] : triggers[mail.trigger])
-      .map(mail => ({
-        ...mail,
-        date: mail.id === 'mail-first-snow' && state.windowUnlatched ? '公元 40353.03.30' : mail.date,
-        read: state.mailRead.includes(mail.id)
-      }));
+      .map(({ replies, ...mail }) => {
+        // Evidence is recorded in play order. Solving the other case later must not rewrite a letter.
+        const first = replies && state.evidence.find(id => Object.hasOwn(replies, id));
+        return {
+          ...mail,
+          body: first ? mail.body + '\n\n' + replies[first] : mail.body,
+          date: mail.id === 'mail-first-snow' && state.windowUnlatched ? '公元 40353.03.30' : mail.date,
+          read: state.mailRead.includes(mail.id)
+        };
+      });
   }
   function getCases() {
     if (mode === 'read') return [];
@@ -368,6 +373,7 @@
     tryProxyConfirm() {
       if (!prepareArgWrite() || !canOpenClimax() || state.endingReached || state.proxyTried) return;
       state.proxyTried = true;
+      if (!state.evidence.includes('radio:proxy-preview')) state.evidence.push('radio:proxy-preview');
       persist('proxy');
     },
     withdrawProxyConfirm() {
@@ -377,6 +383,7 @@
     },
     completeClimax() {
       if (!prepareArgWrite() || !canOpenClimax() || state.endingReached) return false;
+      state.proxyTried = false;
       state.endingReached = true;
       discovered.add('unlisted-1081');
       state.discovered.push('unlisted-1081');

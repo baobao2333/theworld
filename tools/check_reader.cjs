@@ -7,6 +7,75 @@ const { chromium } = require('playwright');
 
 const index = pathToFileURL(path.resolve(__dirname, '../index.html')).href;
 
+// Take different paths through the same story. All progress here comes from the visible controls.
+async function checkLetters(page, openFromSearch, alternate) {
+  async function readMail(id) {
+    await page.click('#mailBtn');
+    await page.click('[data-mail-id="' + id + '"]');
+    const body = await page.innerText('#mailDetail');
+    await page.click('#mailDesk [data-close-slips]');
+    return body;
+  }
+
+  async function verify(query, code, evidence, offset = 0) {
+    await openFromSearch(query, code);
+    if (offset) await page.click('#' + code + ' [data-offset-target="' + offset + '"]');
+    await page.click('#' + code + ' .arg-evidence-btn[data-evidence="' + evidence + '"]:visible');
+  }
+
+  await page.goto(index);
+  await page.click('#start');
+  await page.click('#window [data-latch]');
+  assert.match(await readMail('mail-first-snow'), /未校准/);
+
+  const cargo = ['空船', 'empty', 'ev_cargo_contradiction'];
+  const power = ['KF-2040-118', 'electric', 'ev_power_contradiction'];
+  await verify(...(alternate ? power : cargo));
+  const first = await readMail('mail-l2-clearance');
+  assert.match(first, alternate ? /门槛/ : /四号柜/);
+  assert.doesNotMatch(first, alternate ? /四号柜/ : /门槛/);
+  await verify(...(alternate ? cargo : power));
+  assert.equal(await readMail('mail-l2-clearance'), first, 'a later case rewrote the first reply');
+
+  await verify('验收表第30题', 'morning', 'ev_self_consent');
+  await verify('TAP-HG-205604-K04', 'will', 'ev_109_outlier');
+  assert.match(await readMail('mail-l3-clearance'), /我叫宁/);
+  if (alternate) await verify('短波接力', 'beacon', 'ev_shore_lantern');
+  else await verify('重复岸线', 'port', 'ev_dual_sign');
+  const next = await readMail('mail-l4-clearance');
+  assert.match(next, alternate ? /三十七秒/ : /第二笔/);
+  assert.doesNotMatch(next, alternate ? /第二笔/ : /三十七秒/);
+
+  await verify('EETO-012', 'doc-012', 'ev_radio_phase_3_2s', 1);
+  if (alternate) await verify('19.4秒', 'last', 'ev_phase_2056_backfill');
+  else await verify('EETO-011', 'doc-011', 'ev_phase_2056_backfill', 1);
+  await verify('EETO-009', 'doc-009', 'ev_bowtie_knot_diff');
+  await openFromSearch('EETO-012', 'doc-012');
+  await page.click('#doc-012 [data-offset-target="0"]');
+  const dial = page.locator('#doc-012 .radio-slider:visible');
+  await dial.press('End');
+  for (let i = 0; i < 16; i++) await dial.press('ArrowLeft');
+  assert.equal(await dial.inputValue(), '1081.4');
+  if (alternate) {
+    await page.click('[data-climax-action="proxy"]');
+    assert.equal(await page.textContent('#clearanceBadge'), 'L4');
+    await page.click('[data-climax-action="withdraw"]');
+    await page.reload();
+    await page.waitForSelector('[data-climax-action="proxy"]');
+  }
+  await page.click('[data-climax-action="reserve"]');
+  const ending = await readMail('mail-l0-window');
+  assert.equal(ending.includes('重新空下来'), alternate);
+  await page.click('#doc-012 a[href="#unlisted-1081"]');
+  await page.click('[data-final-latch]');
+  assert.match(await readMail('mail-first-snow'), /40353\.03\.30/);
+  await page.click('[data-loop-action="later"]');
+  await page.click('#homeAnchor');
+  await page.click('#start');
+  await page.click('[data-loop-action="send"]');
+  assert.match(await readMail('mail-l0-loop-closed'), /已寄出/);
+}
+
 async function checkReader(browser, width, height) {
   const page = await browser.newPage({
     viewport: { width, height },
@@ -69,6 +138,8 @@ async function checkReader(browser, width, height) {
   await page.click('#homeAnchor');
   await page.evaluate(save => EetoArchive.importSave(save), initial);
   await resume('#doc-006', 0);
+  await page.evaluate(() => EetoArchive.resetArgSave());
+  await checkLetters(page, openFromSearch, width < 600);
   assert.deepEqual(errors, []);
   await page.close();
   console.log(width + 'x' + height + ' reader checks passed');

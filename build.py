@@ -1911,6 +1911,25 @@ def check_arg_state_space(index_html):
             return frozenset()
         return query_matches(query)
 
+    # A clue may still be reachable after a rewrite while naming a different story.
+    def check_source(source):
+        code = source.get("href", "").removeprefix("#").partition("?")[0]
+        matches = captures(source["searchTerm"]) if "searchTerm" in source else set()
+        if code and "searchTerm" in source:
+            assert code in matches, f"ARG search does not find {code}: {source}"
+        title = re.search(r"《([^》]+)》", source.get("label", ""))
+        if title:
+            candidates = [code] if code else matches
+            assert any(meta[c][0].startswith(title[1]) for c in candidates), f"ARG title mismatch: {source}"
+
+    for case in mail_data["cases"]:
+        for item in case["items"]:
+            for source in item["sources"]:
+                check_source(source)
+    for mail in mail_data["mails"]:
+        for action in mail.get("actions", []) + mail.get("assistActions", []):
+            check_source(action)
+
     for clearance in rank.values():
         for term in ("1081.4", "1081.4khz"):
             unlocked = {code for code in captures(term) if allowed(code, clearance, False)}
@@ -2314,4 +2333,5 @@ if __name__ == "__main__":
         write("offline/艾朵中心页.html", offline)
     if args.toy:
         build_toy(page, themes_css=themes_css)
-    print(f"{len(order)} 篇 / 核心文档 {len(core_docs)} / 正篇 {len(serial)} / 文档 {len(shelves)} / 独立故事 {len(cat['else'])}")
+    print(f"共 {len(all_order)} 篇（编目 {len(order)} / 未编目 {len(unlisted)}）"
+          f" / 核心文档 {len(core_docs)} / 正篇 {len(serial)} / 文档 {len(shelves)} / 独立故事 {len(cat['else'])}")

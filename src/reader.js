@@ -741,7 +741,7 @@
           caseObj: c1,
         };
       }
-      const target = foundEmpty ? { href: '#empty', label: '去《空船》底部点核验' } : { href: '#electric', label: '去《长信供电争议案》底部点核验' };
+      const target = foundEmpty ? { href: '#empty', label: '去《满舱的空船》底部点核验' } : { href: '#electric', label: '去《谁在夜里用电》底部点核验' };
       return {
         stage: 'L1 公开 · 还差最后一步核验按钮',
         body: who + '，你已经把关键旧案找出来了，只差在正文底部点击「档案核验」确认矛盾。点完后权限会自动升至 L2 受限。',
@@ -780,12 +780,12 @@
       const actions = [];
       if (vis('port')) actions.push({ href: '#port', label: '去《两份入港许可》点核验' });
       if (vis('doc-004')) actions.push({ href: '#doc-004?offset=7', label: '直达 EETO-004 末页' });
-      if (vis('beacon')) actions.push({ href: '#beacon', label: '去《本周四照常停服》点核验' });
+      if (vis('beacon')) actions.push({ href: '#beacon', label: '去《第七万零三号岸灯站》点核验' });
       if (vis('doc-007')) actions.push({ href: '#doc-007', label: '去《EETO-007》点核验' });
       if (!actions.length) actions.push({ searchTerm: '重复岸线', label: '检索「重复岸线」' }, { searchTerm: '短波接力', label: '检索「短波接力」' });
       return {
         stage: 'L3 机密 · 任选一条跨时代实证升 L4',
-        body: who + '，这一步二选一即可升至 L4 绝密：① 检索「重复岸线」打开《两份入港许可》核对 31017 双签（或搜 XK-31017 打开《EETO-004》后把网址改成 ?offset=7）；② 检索「短波接力」打开《本周四照常停服》核对活体岸灯。',
+        body: who + '，这一步二选一即可升至 L4 绝密：① 检索「重复岸线」打开《两份入港许可》核对 31017 双签（或搜 XK-31017 打开《EETO-004》后把网址改成 ?offset=7）；② 检索「短波接力」打开《第七万零三号岸灯站》核对活体岸灯。',
         actions,
         caseObj: c3,
       };
@@ -808,7 +808,7 @@
       actions.push({ href: '#doc-012?offset=1', label: '① 去 EETO-012 修订页' });
     }
     if (!ev.has('ev_phase_2056_backfill')) {
-      missing.push('② 打开《EETO-011》切到 Offset 1（或《最后一次开灯》），核验 98.7% 同相谱回填');
+      missing.push('② 打开《EETO-011》切到 Offset 1（或《雨夜十九点四秒》），核验 98.7% 同相谱回填');
       actions.push({ href: '#doc-011?offset=1', label: '② 去 EETO-011 修订页' });
     }
     if (!ev.has('ev_bowtie_knot_diff')) {
@@ -1291,11 +1291,11 @@
   }
 
   const evidenceBars = [
-    ["empty", "ev_cargo_contradiction", "核对矛盾：07:59 满舱 / 08:00 候补未装"],
-    ["electric", "ev_power_contradiction", "核对记录：KF-2040-118 合规打勾却切停助行器"],
+    ["empty", "ev_cargo_contradiction", "核对矛盾：07:50 停收，07:55 四号柜才匹配成功"],
+    ["electric", "ev_power_contradiction", "核对记录：KF-2040-118 按时复电，次晨步态仍未算完"],
     ["will", "ev_109_outlier", "核对实验：1 次原始验收与 108 次复跑对照"],
     ["morning", "ev_self_consent", "核对立场：拒绝代办，保留本人确认"],
-    ["port", "ev_dual_sign", "核对双签：00:59:58.2 与 01:00:00.0 并存记录"],
+    ["port", "ev_dual_sign", "核对双签：海港和冰港的第三泊位都获准入港"],
     ["beacon", "ev_shore_lantern", "核对原件：2030 停服传真与 33418 活体岸灯同源"],
     ["doc-007", "ev_shore_lantern", "核对原件：2030 停服传真与 33418 活体岸灯同源"],
     ["doc-012", "ev_radio_phase_3_2s", "记录相位延迟：+3.2 s 跨层回声", [1]],
