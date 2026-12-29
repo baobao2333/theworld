@@ -316,7 +316,8 @@
         const neededLevel = matchesHidden.map(id => works[id].level)
           .sort((a, b) => (rank[a] || 5) - (rank[b] || 5))[0];
         restricted = { neededLevel, query, ...(neededLevel === 'L0' ? { hint: '需完成 L4 终局应答后显影' } : {}) };
-        addPendingQuery(query, neededLevel);
+        // Preserve the spelling of the player's original lead in the return link.
+        addPendingQuery(String(rawQuery).trim(), neededLevel);
       }
     }
     const terms = query.split(' ').filter(Boolean);

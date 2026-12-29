@@ -146,6 +146,7 @@ window.createFolioDesk = function (options) {
     const { q, papers, clips, picks, vote } = draft(state, file, index);
     const ready = papers.every(p => hasPaper(state, file, p));
     const ruling = ready && q.ruling;
+    const needsVote = ruling && !vote;
     const ballot = ruling ? '<section class="folio-ruling" aria-label="我的判断"><p>' + esc(ruling.prompt) +
       '</p><div>' + Object.entries(ruling.choices).map(([value, label]) =>
         '<button type="button" data-folio-vote="' + value + '" aria-pressed="' + (vote === value) + '">' +
@@ -159,8 +160,8 @@ window.createFolioDesk = function (options) {
       ballot + '<div class="folio-instructions">' + (ready ? '点选原句填入下方各栏，再点一次可取下。' :
         '在原文旁点「夹入信箱」收取摘录。离开后保留已填位置。') + '</div>' +
       '<div class="folio-order">' + slots + '<button type="button" class="folio-submit" data-folio-check' +
-      (picks.includes('') ? ' disabled' : '') + '>' +
-      (ruling && !vote && !picks.includes('') ? '写下判断 ›' : '核对') + '</button></div>' +
+      (picks.includes('') && !needsVote ? ' disabled' : '') + '>' +
+      (needsVote ? '写下判断 ›' : '核对') + '</button></div>' +
       '<details class="folio-hint"><summary>要一点提示</summary><p>' + esc(q.hint) + '</p></details>';
   }
 

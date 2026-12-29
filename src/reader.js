@@ -954,10 +954,11 @@
     return '';
   }
   function pendingQueryActions() {
-    const pending = Archive.getState().pendingQueries;
-    if (!pending.length) return '';
-    return '<div class="desk-pending"><h3>待核验受限检索</h3>' + pending.map(item =>
-      deskAction({ searchTerm: item.query }, item.query + ' · 重新核验（' + item.neededLevel + '）')).join('') + '</div>';
+    const { pendingQueries, clearance } = Archive.getState();
+    if (!pendingQueries.length) return '';
+    return '<div class="desk-pending"><h3>上次没能打开的记录</h3>' + pendingQueries.map(item =>
+      deskAction({ searchTerm: item.query }, item.query +
+        (item.neededLevel !== 'L0' && item.neededLevel <= clearance ? ' · 现在可以检索 ›' : ' · 需 ' + item.neededLevel))).join('') + '</div>';
   }
   function renderDesk() {
     const mails = Archive.getMails();
@@ -1097,6 +1098,16 @@
     root.classList.toggle('ws-open', open);
     if (open) {
       runWorldSearch(autoCommit === true);
+      // Surface the reader's own lead when a detour raised their clearance.
+      const feedback = id('wsArchiveFeedback');
+      if (!autoCommit && feedback.hidden && wsInput.value && Archive.getMode() === 'arg' && !resumeSheet && !folioDesk.pendingPaper()) {
+        const { pendingQueries, clearance } = Archive.getState();
+        const ready = pendingQueries.find(item => item.neededLevel !== 'L0' && item.neededLevel <= clearance);
+        if (ready) {
+          feedback.hidden = false;
+          feedback.innerHTML = deskAction({ searchTerm: ready.query }, '接着查「' + ready.query + '」 ›');
+        }
+      }
       if (wsInput) {
         wsInput.focus({ preventScroll: true });
         if (!autoCommit) wsInput.select();
@@ -1627,7 +1638,19 @@
     return html;
   }
 
-  function searchFeedback(el, result) {
+  function searchFeedback(el, result, raw) {
+    // A first visit often starts at the catalogue, even when the reader wants the desk.
+    if (raw && Archive.getMode() === 'arg') {
+      const label = /^(夹页|联查)$/.test(raw) ? '夹页联查' : /^(调查)?信箱$/.test(raw) ? '站内信' : raw;
+      const tab = list('#mailDesk [data-desk-tab]').find(button => button.textContent.trim() === label);
+      if (tab) {
+        el.hidden = false;
+        el.classList.remove('is-restricted');
+        el.innerHTML = '<button type="button" class="desk-action" data-search-desk="' + tab.dataset.deskTab +
+          '">打开调查信箱 · ' + escapeHtml(label) + ' ›</button>';
+        return true;
+      }
+    }
     el.hidden = !result.captured && !result.restricted && !result.unsearched;
     el.classList.toggle('is-restricted', !!result.restricted);
     if (result.captured) {
@@ -1640,6 +1663,7 @@
     } else {
       el.textContent = '';
     }
+    return false;
   }
 
   function runWorldSearch(commit = false) {
@@ -1648,7 +1672,7 @@
     wsClear.hidden = !raw;
     const result = Archive.search(raw, { commit: commit === true });
     const feedback = id('wsArchiveFeedback');
-    searchFeedback(feedback, result);
+    const deskMatch = searchFeedback(feedback, result, raw);
     if (!raw && Archive.getMode() === 'arg') {
       feedback.innerHTML = pendingQueryActions();
       feedback.hidden = !feedback.innerHTML;
@@ -1663,22 +1687,38 @@
     back.textContent = resumeSheet ? '← 回散页' : '← 回联查';
     id('wsRandom').hidden = !back.hidden;
     if (scene && scene.setSearchFilter) scene.setSearchFilter(raw ? hits.map(rec => rec.id) : null);
-    wsCount.textContent = result.unsearched && !hits.length ? '有记录待显影' : raw
-      ? (result.captured ? '新档案显影 · 点亮 ' + hits.length + ' 颗星辰' : (result.restricted && !hits.length ? '检出受限记录（权限不足）' : '点亮 ' + hits.length + ' 颗星辰'))
-      : lead ? '追查 · ' + lead.label : '已显影 ' + Archive.visibleIds().length + ' 卷 · 输入关键词点亮星群';
-    wsResults.innerHTML = !raw ? '' : !hits.length
-      ? (result.restricted || result.unsearched ? '' : '<p class="ws-empty">还没找到「' + escapeHtml(raw) + '」。试试人名、年份或物件。</p>')
-      : hits.map(rec => {
+    if (!raw) {
+      wsCount.textContent = lead ? '追查 · ' + lead.label : '已显影 ' + Archive.visibleIds().length + ' 卷 · 输入关键词点亮星群';
+      wsResults.replaceChildren();
+      return;
+    }
+    if (!hits.length) {
+      if (deskMatch) wsCount.textContent = '调查入口';
+      else if (result.unsearched) wsCount.textContent = '有记录待显影';
+      else if (result.restricted) wsCount.textContent = '检出受限记录（权限不足）';
+      else wsCount.textContent = '点亮 0 颗星辰';
+      wsResults.innerHTML = feedback.hidden ? '<p class="ws-empty">还没找到「' +
+        escapeHtml(raw) + '」。试试人名、年份或物件。</p>' : '';
+    } else {
+      wsCount.textContent = (result.captured ? '新档案显影 · ' : '') + '点亮 ' + hits.length + ' 颗星辰';
+      wsResults.innerHTML = hits.map(rec => {
         const preview = Archive.getMode() === 'read' || read.has(rec.id);
         const snip = preview ? makeSnippet(rec.text, terms, raw.toLowerCase()) || makeSnippet(rec.conn || rec.deck, terms, raw.toLowerCase()) : '';
         return '<a class="ws-hit" role="option" data-ws-hit="' + rec.id + '" href="#' + rec.id + '">' +
           '<div class="ws-hit-head"><b>' + escapeHtml(rec.title) + '</b><small>' + escapeHtml(rec.time || rec.form) + '</small></div>' +
           (snip ? '<p>' + snip + '</p>' : '') + '</a>';
       }).join('');
-    if (commit === true && raw && lead && !result.restricted && !Archive.isVisible(lead.work)) {
+    }
+    if (commit === true && lead && !deskMatch && !result.restricted && !Archive.isVisible(lead.work)) {
       feedback.hidden = false;
-      feedback.insertAdjacentHTML('beforeend', '<details><summary>还在找「' + escapeHtml(lead.label) +
-        '」？</summary>' + deskAction({ searchTerm: Archive.getMeta(lead.work).clueHint }, '带入一条检索词 ›') + '</details>');
+      const { lockedLabel, clueHint } = Archive.getMeta(lead.work);
+      // Common years do not reveal records. A reader holding a slip can complete its printed label.
+      const year = raw.normalize('NFKC');
+      const partial = /^\d{4,5}$/.test(year) && lockedLabel.startsWith(year) && Archive.matchesWorkQuery(lead.work, lockedLabel);
+      feedback.insertAdjacentHTML('beforeend', partial
+        ? deskAction({ searchTerm: lockedLabel }, '补全卷签「' + lockedLabel + '」 ›')
+        : '<details><summary>还在找「' + escapeHtml(lead.label) +
+          '」？</summary>' + deskAction({ searchTerm: clueHint }, '带入一条检索词 ›') + '</details>');
     }
   }
 
@@ -1687,7 +1727,7 @@
     lastQuery = raw;
     clearBtn.hidden = !raw;
     const result = Archive.search(raw, { commit: commit === true });
-    searchFeedback(id('catArchiveFeedback'), result);
+    const deskMatch = searchFeedback(id('catArchiveFeedback'), result, raw);
     const terms = raw.toLowerCase().split(/\s+/).filter(Boolean);
     const readSet = new Set(Archive.getRead());
     const records = new Map(result.hits.map(rec => [rec.id, rec]));
@@ -1717,8 +1757,8 @@
       row.hidden = !match;
       if (match) shown++;
     });
-    id('emptyList').hidden = shown > 0 || !!result.restricted || result.unsearched;
-    id('count').hidden = Archive.getMode() === 'arg' && !terms.length && filterVal === 'all';
+    id('emptyList').hidden = shown > 0 || !!result.restricted || result.unsearched || deskMatch;
+    id('count').hidden = (deskMatch && !shown) || (Archive.getMode() === 'arg' && !terms.length && filterVal === 'all');
     id('count').textContent = (result.unsearched && !shown) ? '有记录待显影' :
       (result.restricted && !shown) ? '检出受限记录（权限不足）' : ((terms.length || filterVal !== 'all' ? '找到 ' : '共 ') + shown + ' 卷');
   }
@@ -2689,6 +2729,7 @@
   }
   function renderPhotoMode(mode) {
     const enabled = activePhoto && Archive.getMode() === 'arg';
+    if (lb.dataset.mode !== mode) lb.querySelector('.lb-stage').scrollTop = 0;
     lbForensics.hidden = !enabled;
     lb.dataset.mode = enabled ? mode : 'front';
     lbImg.hidden = lbCap.hidden = enabled && mode !== 'front';
@@ -2928,6 +2969,8 @@
       if (tab) toggleSlips(true, tab);
       return;
     }
+    const deskResult = e.target.closest('[data-search-desk]');
+    if (deskResult) { toggleSlips(true, deskResult.dataset.searchDesk); return; }
     const tabBtn = e.target.closest('[data-desk-tab]');
     if (tabBtn) { selectDeskTab(tabBtn.dataset.deskTab); return; }
     const termCommand = e.target.closest('[data-term-command]');

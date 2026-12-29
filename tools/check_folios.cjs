@@ -41,10 +41,11 @@ async function play(browser, width, height) {
     const visit = paper.locator('[data-folio-visit="' + code + '"]');
     const marker = '#' + code + '.current [data-collect-paper="' + file + '"]';
     const lookups = {
+      morning: ['2056.04', '验收'],
       fiftythird: ['站台', '底稿'],
       beacon: ['33418', '灯站', '近港', '短波'],
       pocket: ['我还想听'],
-      counter: ['柜台', '铅笔', 'EVD-001R-NOTE'],
+      counter: ['40353.03', '柜台', '铅笔', 'EVD-001R-NOTE'],
       'doc-009': ['门廊', '未决调查', '盲区']
     };
     if (!(await visit.count())) {
@@ -70,7 +71,15 @@ async function play(browser, width, height) {
           assert.doesNotMatch(await page.innerText('#wsCount'), /点亮 0/);
           if (term === '33418') await shot('lookup');
         }
-        await page.press('#wsQuery', 'Enter');
+        if (code === 'morning' && mobile) {
+          await page.fill('#wsQuery', '2056');
+          await page.press('#wsQuery', 'Enter');
+          const complete = '#wsArchiveFeedback [data-desk-search="2056.04 验收记录"]';
+          await page.waitForSelector(complete);
+          assert.equal(await page.locator('[data-ws-hit="morning"]').count(), 0);
+          await shot('lookup-year');
+          await click(complete);
+        } else await page.press('#wsQuery', 'Enter');
       } else {
         await paper.locator('summary').click();
         await paper.locator('[data-desk-search]').click();
@@ -108,6 +117,17 @@ async function play(browser, width, height) {
       return rect.top > 45 && rect.bottom < innerHeight;
     });
     assert.ok(located, 'missed source ' + code);
+    if (code === 'clip' && mobile) {
+      const visits = page.locator('#clip .prose table').filter({ hasText: '到馆次序与时间' });
+      const dates = visits.locator('tbody td:first-child');
+      assert.equal(await dates.count(), 6);
+      assert.deepEqual(await page.locator('#clip .prose table').evaluateAll(els =>
+        els.map(el => getComputedStyle(el).display)), ['block', 'block', 'table', 'table']);
+      assert.ok(await dates.evaluateAll(els => els.every(el =>
+        el.clientHeight < parseFloat(getComputedStyle(el).lineHeight) * 1.5 && el.scrollWidth <= el.clientWidth + 1)));
+      await dates.nth(1).evaluate(el => el.scrollIntoView({block: 'center', behavior: 'instant'}));
+      await shot('clip-log');
+    }
     if (code === 'beacon') {
       const time = page.locator('#beacon td code').filter({hasText: '23:59:43'}).first();
       assert.equal(await time.evaluate(el => el.getClientRects().length), 1, 'keep time on one line');
@@ -324,6 +344,15 @@ async function play(browser, width, height) {
     await submit(['cut'], /手写的一行/);
     await collect('knot', 'counter', 1);
     await collect('knot', 'doc-009', 0);
+    assert.match(await desk.locator('[data-folio-check]').innerText(), /写下判断/);
+    await click('[data-folio-check]');
+    assert.ok(await desk.locator('.folio-ruling').evaluate(el => {
+      const prompt = el.getBoundingClientRect();
+      const pane = el.closest('[data-desk-pane]').getBoundingClientRect();
+      const bar = el.parentElement.querySelector('.folio-order').getBoundingClientRect();
+      return prompt.top >= pane.top - 1 && prompt.bottom <= bar.top + 1;
+    }), 'the decision must be readable above the selection bar');
+    await shot('decision');
     await vote('stairs');
     await submit(['shift', 'delivery', 'tape'], /那时踏板有没有受力/);
     await clip('shift');

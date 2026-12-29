@@ -9,6 +9,15 @@ const index = pathToFileURL(path.resolve(__dirname, '../index.html')).href;
 
 // Reproduce exploratory routes from the blind playtest without opening any privileged entry.
 async function checkExploration(page) {
+  await page.goto(index + '#catalog');
+  await page.fill('#query', '夹页联查');
+  await page.press('#query', 'Enter');
+  assert.ok(await page.isHidden('#emptyList'));
+  const row = await page.locator('.cat-search').evaluate(el => el.clientHeight);
+  assert.ok(row < 56, 'catalogue search must fit on one line');
+  await page.click('#catArchiveFeedback [data-search-desk="slips"]');
+  await page.waitForSelector('#folioDesk .folio-ask');
+  await page.click('#mailDesk [data-close-slips]');
   await page.goto(index);
   await page.click('#start');
   await page.click('#mailBtn');
@@ -34,6 +43,10 @@ async function checkExploration(page) {
     assert.equal(await page.inputValue('#wsQuery'), term, 'typing a new query must replace the old one');
     await page.keyboard.press('Enter');
   }
+  await search('证据墙');
+  await page.click('#wsArchiveFeedback [data-search-desk="cases"]');
+  await page.waitForSelector('#evidenceWall');
+  await page.click('#mailDesk [data-close-slips]');
   await search('明晚还下雪吗');
   assert.equal(await page.locator('#wsResults [data-ws-hit]').first().getAttribute('data-ws-hit'), 'window');
   assert.doesNotMatch(await page.innerText('#wsResults'), /当面相见并牵手|生前/);
@@ -81,7 +94,16 @@ async function checkLetters(page, openFromSearch, alternate) {
 
   const cargo = ['空船', 'empty', 'ev_cargo_contradiction'];
   const power = ['KF-2040-118', 'electric', 'ev_power_contradiction'];
+  await page.click('#searchTrigger');
+  await page.fill('#wsQuery', 'EETO-002');
+  await page.click('#wsSubmit');
+  await page.waitForSelector('#wsArchiveFeedback.is-restricted');
+  await page.keyboard.press('Escape');
   await verify(...(alternate ? power : cargo));
+  await page.click('#searchTrigger');
+  await page.click('#wsArchiveFeedback [data-desk-search="EETO-002"]');
+  await page.waitForSelector('[data-ws-hit="doc-002"]');
+  await page.keyboard.press('Escape');
   const first = await readMail('mail-l2-clearance');
   assert.match(first, alternate ? /门槛/ : /四号柜/);
   assert.doesNotMatch(first, alternate ? /四号柜/ : /门槛/);
@@ -93,7 +115,14 @@ async function checkLetters(page, openFromSearch, alternate) {
     await openFromSearch('TAP-HG-205604-K04', 'will');
     assert.doesNotMatch(await page.innerText('#will .context'), /创造了|四万年/);
     await page.click('#will .lb-trigger[data-full*="archive_desk"]');
+    const modes = page.locator('[data-lb-mode="compare"]');
+    const position = await modes.boundingBox();
+    await page.click('[data-lb-mode="back"]');
+    assert.deepEqual(await modes.boundingBox(), position, 'turning the photo moved the buttons');
+    if (process.env.SCREEN_DIR) await page.screenshot({ path: path.join(process.env.SCREEN_DIR, 'photo-back.png') });
     await page.click('[data-lb-mode="compare"]');
+    assert.deepEqual(await modes.boundingBox(), position, 'comparing photos moved the buttons');
+    if (process.env.SCREEN_DIR) await page.screenshot({ path: path.join(process.env.SCREEN_DIR, 'photo-compare.png') });
     await page.click('#lbInspection [data-review-line="exam"]');
     assert.equal(await page.textContent('#clearanceBadge'), 'L2');
     await page.click('#lbInspection [data-review-line="later"]');
