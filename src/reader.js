@@ -395,21 +395,60 @@
   const letterMilestones = extractLetterMilestones();
 
   // Persistence & Toy Bridge
-  const state = { theme: 'dark', size: 18, font: 'serif', last: '', y: 0 };
+  const quietPositionKey = 'aido.quiet.position';
+  function loadReaderData(name) {
+    try { return JSON.parse(localStorage.getItem(name)) || {}; } catch (_) { return {}; }
+  }
+  function bookmark({ last = '', offset = 0, y = 0 } = {}) {
+    return { last: typeof last === 'string' ? last : '', offset, y: Number.isFinite(y) && y >= 0 ? y : 0 };
+  }
+  const savedReader = loadReaderData(key);
+  const { theme = 'dark', size = 18, font = 'serif' } = savedReader;
+  const state = { theme, size, font };
+  const positions = { arg: bookmark(savedReader), read: bookmark(loadReaderData(quietPositionKey)) };
   let current = '', currentMode = 'atlas', filterVal = 'all', timer = 0, locked = false, lastQuery = '';
   let lastTrigger = null;
-
-  try { Object.assign(state, JSON.parse(localStorage.getItem(key) || '{}')); } catch (_) {}
-  delete state.read;
-  const positions = { arg: { last: state.last, y: state.y }, read: { last: '', y: 0 } };
   let previousArchiveMode = Archive.getMode();
-  Object.assign(state, positions[previousArchiveMode]);
+
+  function workHash(code, offset) {
+    return '#' + code + (offset > 0 ? '/offset/' + offset : '');
+  }
+
+  function resumeTarget() {
+    const { last, offset, y } = positions[Archive.getMode()];
+    if (!Archive.isVisible(last)) return null;
+    // Importing an older save can revoke access to a previously open revision.
+    if (!Number.isSafeInteger(offset) || !Archive.canAccessOffset(last, offset)) {
+      return { last, hash: '#' + last, y: 0 };
+    }
+    return { last, hash: workHash(last, offset), y };
+  }
+
+  function markPosition(page, y) {
+    const pos = positions[Archive.getMode()];
+    pos.last = page.id;
+    pos.offset = Number(page.dataset.activeOffset || 0);
+    pos.y = y;
+  }
 
   let cloudTimer = 0, cloudLastJson = '', cloudRetries = 0;
 
+  function saveLocal(mode) {
+    try {
+      if (mode === 'read') {
+        localStorage.setItem(quietPositionKey, JSON.stringify(positions.read));
+        // Share appearance only. A quiet tab must not replace a newer investigation bookmark.
+        const saved = loadReaderData(key);
+        if (Object.keys(state).every(name => state[name] === saved[name])) return;
+        localStorage.setItem(key, JSON.stringify({ ...saved, ...state }));
+      } else {
+        localStorage.setItem(key, JSON.stringify({ ...state, ...positions.arg }));
+      }
+    } catch (_) {}
+  }
+
   function save(syncCloud, immediate = false) {
-    positions[Archive.getMode()] = { last: state.last, y: state.y };
-    try { localStorage.setItem(key, JSON.stringify({ ...state, ...positions.arg })); } catch (_) {}
+    saveLocal(Archive.getMode());
     if (syncCloud) scheduleCloudSync(immediate);
   }
 
@@ -440,11 +479,10 @@
     pendingToyCloud = null;
     if (Array.isArray(data.read)) Archive.mergeLegacyRead(data.read);
     if (data.last && !positions.arg.last && Archive.isVisible(data.last)) {
-      positions.arg.last = data.last;
-      state.last = data.last;
+      positions.arg = bookmark({ last: data.last });
     }
     cloudLastJson = JSON.stringify({ theme: state.theme, size: state.size, font: state.font, read: Archive.getState().read, last: positions.arg.last });
-    try { localStorage.setItem(key, JSON.stringify(state)); } catch (_) {}
+    saveLocal('arg');
     syncReadMarks();
   }
 
@@ -504,8 +542,7 @@
             if (Archive.getMode() === 'arg') {
               if (Array.isArray(parsed.read)) Archive.mergeLegacyRead(parsed.read);
               if (parsed.last && !positions.arg.last && Archive.isVisible(parsed.last)) {
-                positions.arg.last = parsed.last;
-                state.last = parsed.last;
+                positions.arg = bookmark({ last: parsed.last });
               }
               cloudLastJson = JSON.stringify({ theme: state.theme, size: state.size, font: state.font, read: Archive.getState().read, last: positions.arg.last });
             } else {
@@ -514,7 +551,7 @@
                 last: typeof parsed.last === 'string' ? parsed.last : '',
               };
             }
-            try { localStorage.setItem(key, JSON.stringify(state)); } catch (_) {}
+            saveLocal(Archive.getMode());
             appearance();
             syncReadMarks();
           }).catch(() => {});
@@ -524,6 +561,10 @@
   }
 
   function rememberPosition() {
+    const pos = positions[Archive.getMode()];
+    if (!locked && current && current === pos.last && pos.offset === Number(id(current).dataset.activeOffset || 0)) {
+      pos.y = window.scrollY;
+    }
     try { history.replaceState(Object.assign({}, history.state || {}, { y: window.scrollY }), '', location.href); } catch (_) {}
   }
 
@@ -1041,11 +1082,11 @@
     start.href = '#window';
     start.textContent = '从第一扇窗开始';
     start.setAttribute('aria-label', start.textContent);
-    if (Archive.isVisible(state.last)) {
-      const target = state.last;
-      const h1 = id(target) && id(target).querySelector('h1');
+    const resume = resumeTarget();
+    if (resume) {
+      const h1 = id(resume.last).querySelector('h1');
       if (h1) {
-        start.href = '#' + target;
+        start.href = resume.hash;
         start.textContent = '继续阅读《' + h1.textContent.trim() + '》';
         start.setAttribute('aria-label', start.textContent);
       }
@@ -1413,12 +1454,11 @@
       exhibitVisits.clear();
       id('termLog').replaceChildren();
       offsetSwapToken++;
-      positions[previousArchiveMode] = { last: state.last, y: state.y };
+      if (modeChanged) saveLocal(previousArchiveMode);
       previousArchiveMode = Archive.getMode();
       if (modeChanged) id('tlHideUnread').setAttribute('aria-pressed', String(previousArchiveMode === 'arg'));
       if (previousArchiveMode !== 'arg') clearTimeout(cloudTimer);
-      if (event.type === 'reset') positions.arg = { last: '', y: 0 };
-      Object.assign(state, positions[previousArchiveMode]);
+      if (event.type === 'reset') positions.arg = bookmark();
       if (event.type === 'mode' && previousArchiveMode === 'arg') flushPendingToyCloud();
       visitedDoc002Off1 = false;
       quietWindowUnlatched = false;
@@ -1943,6 +1983,11 @@
         root.scrollTop = 0;
       }
 
+      if (updateHash && current === page.id) {
+        markPosition(page, window.scrollY);
+        save(false);
+        syncReadMarks();
+      }
       return activePane;
     };
 
@@ -1966,7 +2011,7 @@
       offsetSwapToken++;
       applySwap();
       if (updateHash) {
-        const targetHash = '#' + page.id + (safe > 0 ? '/offset/' + safe : '');
+        const targetHash = workHash(page.id, safe);
         if (location.hash !== targetHash) {
           try {
             if (replaceHistory) history.replaceState(Object.assign({}, history.state || {}), '', targetHash);
@@ -1986,7 +2031,7 @@
     }
 
     if (updateHash) {
-      const targetHash = '#' + page.id + (safe > 0 ? '/offset/' + safe : '');
+      const targetHash = workHash(page.id, safe);
       lastRouteKey = targetHash;
       if (location.hash !== targetHash) {
         try {
@@ -2038,7 +2083,7 @@
       try {
         const cleanUrl = new URL(location.href);
         cleanUrl.searchParams.delete('offset');
-        const nextHref = cleanUrl.pathname + cleanUrl.search + (parsed.pageId && parsed.pageId !== 'hub' ? ('#' + parsed.pageId + (parsed.offset > 0 ? '/offset/' + parsed.offset : '')) : cleanUrl.hash);
+        const nextHref = cleanUrl.pathname + cleanUrl.search + (parsed.pageId && parsed.pageId !== 'hub' ? workHash(parsed.pageId, parsed.offset) : cleanUrl.hash);
         history.replaceState(Object.assign({}, history.state || {}), '', nextHref);
       } catch (_) {}
     }
@@ -2215,10 +2260,9 @@
     });
 
     if (isWork) {
-      state.last = current;
-      state.y = targetY;
+      markPosition(page, targetY);
       save(true);
-    }
+    } else if (prevPage && prevPage.classList.contains('work')) save(false);
     syncReadMarks();
     syncSlipsUI();
     if (current === 'catalog') runSearch();
@@ -2334,7 +2378,7 @@
     }
 
     if (reading) {
-      state.y = y;
+      markPosition(page, y);
       if (pct > 0.86 && !Archive.getRead().includes(current)) {
         Archive.recordRead(current);
         save(true);
@@ -3197,7 +3241,8 @@
     if (a.closest('#matches, #catArchiveFeedback')) lastQuery = queryInput.value.trim();
     else if (a.closest('#wsArchiveFeedback')) lastQuery = wsInput.value.trim();
     const fromSearch = !!a.closest('#matches, #catArchiveFeedback, #wsArchiveFeedback') && !!lastQuery;
-    const dest = a.id === 'start' && state.last === where && !Archive.getRead().includes(where) ? state.y : undefined;
+    const resume = a.id === 'start' && resumeTarget();
+    const dest = resume && resume.hash === a.hash ? resume.y : undefined;
     navigateTo(a.hash, { y: dest, fromSearch });
   });
 
@@ -3329,7 +3374,7 @@
   });
   window.addEventListener('scroll', onScroll, { passive: true });
   window.addEventListener('resize', () => { if (currentMode !== 'atlas') refreshScrollCache(); }, { passive: true });
-  window.addEventListener('pagehide', () => save(false));
+  window.addEventListener('pagehide', () => { rememberPosition(); save(false); });
 
   // Prevent browser native element/image/link dragging and text selection on UI components
   document.addEventListener('dragstart', e => {
