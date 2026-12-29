@@ -286,8 +286,13 @@ async function play(browser, width, height) {
     await submit([], /第三百零一件/);
     await clearance('L2');
     await collect('cargo', 'scrap', 1);
+    await vote('passSecond');
+    await submit(['sample', 'pattern', 'first'], /夜航订裙子时要的/);
+    await shot('order-feedback');
+    await clip('pattern');
+    await clip('first');
     await vote('passFirst');
-    await submit(['sample', 'blank', 'lining'], /第一张单子时/);
+    await submit(['blank', 'lining'], /第一张单子时/);
     await clip('lining');
     await submit(['first'], /拿尺子量/);
     await vote('passSecond');

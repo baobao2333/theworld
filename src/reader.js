@@ -1241,8 +1241,9 @@
     const pop = document.createElement('span');
     pop.id = 'archiveClue';
     pop.className = 'archive-clue';
-    pop.innerHTML = '<b>' + escapeHtml(meta.lockedLabel) + '</b><span>' + escapeHtml(meta.clueHint) +
-      '</span><button type="button" id="clueSearch">带入检索</button><button type="button" id="clueClose" aria-label="关闭旁注">×</button>';
+    pop.innerHTML = '<button type="button" id="clueSearch"><b>' + escapeHtml(meta.lockedLabel) +
+      '</b><span>' + escapeHtml(meta.clueHint) + '</span><span class="clue-action">带入检索</span></button>' +
+      '<button type="button" id="clueClose" aria-label="关闭旁注">×</button>';
     pop.dataset.hint = meta.clueHint;
     link.after(pop);
     pop.querySelector('button').focus({ preventScroll: true });

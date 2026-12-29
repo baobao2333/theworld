@@ -94,6 +94,17 @@ async function checkExploration(page) {
     await page.keyboard.press('Escape');
   }
   await page.evaluate(() => EetoArchive.resetArgSave());
+  await page.goto(index + '#leave');
+  await page.locator('#leave .crossref.is-sealed').filter({ hasText: '四只箱子' }).click();
+  const title = page.locator('#clueSearch b');
+  assert.match(await title.innerText(), /货运听证记录/);
+  assert.ok(await page.locator('#archiveClue').evaluate(el => el.scrollWidth <= el.clientWidth + 1));
+  if (process.env.SCREEN_DIR) await page.screenshot({ path: path.join(process.env.SCREEN_DIR, 'clue-' + page.viewportSize().width + '.png') });
+  await title.click();
+  await page.waitForSelector('#wsResults [data-ws-hit="empty"]');
+  assert.equal(await page.inputValue('#wsQuery'), '空船');
+  await page.keyboard.press('Escape');
+  await page.evaluate(() => EetoArchive.resetArgSave());
 }
 
 // Take different paths through the same story. All progress here comes from the visible controls.
