@@ -60,14 +60,15 @@ window.createFolioDesk = function (options) {
       if ((paper.offset || 0) !== offset) continue;
       let tab = scope.querySelector('[data-collect-paper="' + file.id + '"]');
       if (!tab) {
-        const anchor = Array.from(scope.querySelectorAll('.prose p, .prose li, .prose aside, .prose blockquote'))
+        const anchor = Array.from(scope.querySelectorAll('.prose p, .prose li, .prose aside, .prose blockquote, .prose td'))
           .find(block => block.textContent.includes(paper.anchor));
         if (!anchor) continue;
         tab = document.createElement('button');
         tab.type = 'button';
         tab.className = 'folio-tab';
         tab.dataset.collectPaper = file.id;
-        (anchor.closest('blockquote') || anchor).after(tab);
+        if (anchor.matches('td')) anchor.append(tab);
+        else (anchor.closest('blockquote') || anchor).after(tab);
       }
       old.delete(tab);
       tab.textContent = (saved ? '已夹入 · ' : '夹入信箱 · ') + paper.label +
@@ -99,7 +100,7 @@ window.createFolioDesk = function (options) {
       contents = Object.entries(paper.clips).map(([key, [label, text]]) => {
         const at = picks.indexOf(key);
         return '<button type="button" class="folio-clip" data-folio-clip="' + key + '" aria-pressed="' +
-          (at >= 0) + '"><small>' + (at >= 0 ? (at + 1) + ' · ' : '') + esc(label) +
+          (at >= 0) + '"><small>' + (at >= 0 ? '<i>' + (at + 1) + '</i>' : '') + esc(label) +
           '</small> ' + esc(text) + '</button>';
       }).join('') + action('visit', paper.work, '回看原文 ›');
     } else if (canRead(paper)) {
@@ -110,11 +111,12 @@ window.createFolioDesk = function (options) {
         '<details><summary>目录里没有这一页</summary><p>试试在最后一版的编号上加一。手机上可直接调阅。</p>' +
         jump + '</details>' : jump);
     } else {
-      contents = '<p>' + esc(meta.lockedLabel) + '</p><details><summary>追查出处</summary>' +
+      contents = '<p>' + esc(meta.lockedLabel) + '</p><div class="desk-actions">' +
+        action('find', paper.work, '自己检索 ›') + '<details><summary>给我检索词</summary>' +
         '<p>' + (paper.offset ? '底带不在公开目录里。进卷后找「手动校勘」。' :
           '检索下方词条，进卷后在相关段落旁点「夹入信箱」。') + '</p>' +
         '<button type="button" class="desk-action" data-folio-find="' + paper.work + '" data-desk-search="' + esc(meta.clueHint) +
-        '">检索「' + esc(meta.clueHint) + '」 ›</button></details>';
+        '">检索「' + esc(meta.clueHint) + '」 ›</button></details></div>';
     }
     return '<section class="folio-paper"><h4>' + esc(paper.label) +
       '<small>' + (saved ? '已收录' : '待摘录') + '</small></h4>' + contents + '</section>';
@@ -137,7 +139,7 @@ window.createFolioDesk = function (options) {
     const ballot = ruling ? '<section class="folio-ruling" aria-label="我的判断"><p>' + esc(ruling.prompt) +
       '</p><div>' + Object.entries(ruling.choices).map(([value, label]) =>
         '<button type="button" data-folio-vote="' + value + '" aria-pressed="' + (vote === value) + '">' +
-        (value === vote ? '✓ ' : '') + esc(label) + '</button>').join('') + '</div></section>' : '';
+        esc(label) + '</button>').join('') + '</div></section>' : '';
     const slots = q.slots.map((slot, i) => '<button type="button" data-folio-remove="' + i +
       '" ' + (picks[i] ? '' : 'disabled') + '><small>' + (i + 1) + ' · ' + esc(slot) + '</small>' +
       (picks[i] ? esc(clips[picks[i]][0]) + ' ×' : i === picks.indexOf('') && ready ? '点选原句' : '待填') + '</button>').join('');
@@ -163,6 +165,34 @@ window.createFolioDesk = function (options) {
       '<button type="button" class="folio-submit" data-folio-return>交还原件</button></div></section>';
   }
 
+  // The two photographs and the two collected papers carry the same audit slip.
+  function review() {
+    const form = archive.getFolios().find(f => f.id === 'name')?.review;
+    if (!form) return '';
+    if (archive.getState().evidence.includes('ev_109_outlier')) {
+      return '<aside class="reviewed-copy">原件单列 · 复跑 108 份<br><s>' +
+        esc(form.lines[form.answer]) + '</s><br>她可以约明天，也可以改主意。</aside>';
+    }
+    return '<section class="trial-review"><small>河皋 · 2057.03　' + esc(form.title) + '</small>' +
+      '<p>' + esc(form.records) + '</p><p>' + esc(form.prompt) + '</p>' +
+      Object.entries(form.lines).map(([key, line]) =>
+        '<button type="button" data-review-line="' + key + '">' + esc(line) + '</button>').join('') +
+      '<p role="status"></p></section>';
+  }
+  function checkReview(button) {
+    const form = archive.getFolios().find(f => f.id === 'name')?.review;
+    if (!form) return false;
+    const key = button.dataset.reviewLine;
+    if (key !== form.answer) {
+      const message = button.closest('.trial-review').querySelector('[role="status"]');
+      message.textContent = form.retry[key];
+      message.scrollIntoView({ block: 'nearest' });
+      return false;
+    }
+    archive.recordEvidence('ev_109_outlier');
+    return true;
+  }
+
   function render() {
     const files = archive.getFolios();
     const state = archive.getState();
@@ -179,12 +209,14 @@ window.createFolioDesk = function (options) {
       '<details class="folio-note"' + (i === at - 1 ? ' open' : '') + '><summary>已核对 · ' +
       esc(q.title) + (q.evidence ? '　已核入证据墙' : '') + '</summary><p>' + esc(q.finding) + '</p><div class="desk-actions">' +
       q.papers.map(code => action('visit', code, source(file, code).label + ' ›')).join('') + '</div></details>').join('');
+    const extra = done && file.id === 'name' ? review() : '';
     const body = done ? '<article class="folio-leaf"><small>' + esc(file.leaf.credit) + '</small><h3>' +
       esc(file.leaf.title) + '</h3><p>' + esc(file.leaf.body) + '</p></article>' +
+      extra +
       (file.id === 'name' && archive.getMails().some(m => m.id === 'mail-keys') ?
         '<p>' + action('mail', 'mail-keys', '宁的散页 · 三把钥匙，两盘带子 ›') + '</p>' : '') +
       (unfinished ? action('next', unfinished.id, '继续联查 · ' + unfinished.title + ' ›') :
-        files.some(f => f.level === 'L4') ? receipt(state) :
+        files.some(f => f.level === 'L4') ? receipt(state) : extra && state.clearance === 'L2' ? '' :
         '<p>下一组夹页需要 ' + (state.clearance === 'L2' ? 'L3' : state.clearance === 'L3' ? 'L4' : 'L2') +
         '。' + action('cases', '', '去证据墙看未核实的记录 ›') + '</p>') : renderQuestion(state, file, at);
     desk.innerHTML = '<div class="folio-head"><small>联查 0' + (files.indexOf(file) + 1) +
@@ -208,7 +240,7 @@ window.createFolioDesk = function (options) {
 
   desk.addEventListener('click', event => {
     const button = event.target.closest('button');
-    if (!button) return;
+    if (!button || button.dataset.reviewLine) return;
     const data = button.dataset;
     const files = archive.getFolios();
     const file = files.find(f => f.id === desk.querySelector('select')?.value);
@@ -219,6 +251,7 @@ window.createFolioDesk = function (options) {
     const index = progress(state, file);
     if (data.folioFind) {
       locating = paperKey(file, source(file, data.folioFind));
+      if (!('deskSearch' in data)) options.search();
       return;
     }
     if (data.folioVisit) {
@@ -282,5 +315,5 @@ window.createFolioDesk = function (options) {
     if (feedback) desk.querySelector('.folio-feedback').scrollIntoView({ block: 'nearest' });
   });
 
-  return { render, mark, take, choose, reset() { selected = feedback = signer = locating = ''; } };
+  return { render, mark, take, choose, review, checkReview, reset() { selected = feedback = signer = locating = ''; } };
 };

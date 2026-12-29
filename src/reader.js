@@ -51,6 +51,7 @@
   const folioDesk = window.createFolioDesk({
     archive: Archive, desk: id('folioDesk'), escapeHtml, showToast,
     openDesk() { toggleSlips(true, 'slips'); },
+    search() { wsInput.value = ''; toggleWorldSearch(true); },
     openMail(mailId) { selectDeskTab('mail'); selectMail(mailId); },
     visit(fileId, paper) {
       navigateTo(workHash(paper.work, paper.offset), { noAnim: true, instant: true });
@@ -987,10 +988,14 @@
         return '<section class="ev-case"><header><h3>' + c.from + ' → ' + c.to +
           ' · [需 ' + c.from + ' 权限解密]</h3></header><p class="pd-empty">[更高权限解锁后显示核验项目]</p></section>';
       }
-      const items = c.items.map(item => '<li class="' + (item.checked ? 'is-verified' : '') + '"><span>' +
-        (item.checked ? '\u2713 ' : '\u25c7 ') + escapeHtml(item.label) + '</span>' +
-        '<div class="desk-actions">' + item.sources.filter(source => Archive.isVisible(source.href.slice(1).split('?')[0]))
-          .map(source => deskAction({ href: source.href }, '[回到原文] · ' + source.label)).join('') + '</div></li>').join('');
+      const items = c.items.map(item => {
+        const visible = item.sources.filter(s => Archive.isVisible(s.href.slice(1).split('?')[0]));
+        const links = visible.length ? visible.map(s => deskAction({ href: s.href }, '[回到原文] · ' + s.label)).join('') :
+          deskAction(item.lead || item.sources[0], item.lead?.label || '查找线索 ›');
+        return '<li class="' + (item.checked ? 'is-verified' : '') + '"><span>' +
+          (item.checked ? '\u2713 ' : '\u25c7 ') + escapeHtml(item.label) + '</span>' +
+          '<div class="desk-actions">' + links + '</div></li>';
+      }).join('');
       const hints = c.hints.slice(0, c.hintLevel).map(h => '<p>' + escapeHtml(h.text) +
         '<span class="desk-actions">' + deskAction(h, h.searchTerm ? '带入检索' : '回到原文') +
         (h.actions || []).map(a => deskAction(a)).join('') + '</span></p>').join('');
@@ -1162,7 +1167,7 @@
         const c = evidenceCase;
         const progress = c.items.filter(item => item.checked).length + '/' + c.items.length;
         showToast(c.available ? (c.to === 'L0' ? '◇ 终局实证已核验' : '◇ 已核入证据墙') + '（' + progress + '）' : '◇ 已核入证据墙', 3, 'cases');
-      } else if (arrived.length) showToast('\u2709 收到' + (arrived.length === 1 ? '一封' : arrived.length + ' 封') + '站内信 · 点击查看', 2, 'mail');
+      } else if (arrived.length && !event.id?.startsWith('sleeve:')) showToast('\u2709 收到' + (arrived.length === 1 ? '一封' : arrived.length + ' 封') + '站内信 · 点击查看', 2, 'mail');
       else if (event.type === 'discover') showToast('\u2726 新档案显影 · ' + Archive.getRecord(event.id).title, 1, 'cases');
     }
     deliveredIds = new Set(mails.map(mail => mail.id));
@@ -1608,13 +1613,15 @@
   }
 
   function searchFeedback(el, result) {
-    el.hidden = !result.captured && !result.restricted;
+    el.hidden = !result.captured && !result.restricted && !result.unsearched;
     el.classList.toggle('is-restricted', !!result.restricted);
     if (result.captured) {
       el.innerHTML = '\u2726 新档案显影 · <a href="#' + result.captured.id + '">' + escapeHtml(result.captured.title) + '</a>';
     } else if (result.restricted) {
       el.innerHTML = escapeHtml('〔检出 1 条受限记录 · ' + (result.restricted.hint || '需 ' + result.restricted.neededLevel + ' 权限') + '〕已自动暂存至待核验列表。') +
         ' <button type="button" class="desk-action" data-open-guide>查看当前升级指引</button>';
+    } else if (result.unsearched) {
+      el.innerHTML = '<button type="button" class="desk-action" data-search-more>另有尚未显影的记录 · 继续检索 ›</button>';
     } else {
       el.textContent = '';
     }
@@ -1709,7 +1716,7 @@
       const pane = hit.closest('[data-offset-pane]');
       if (pane && pane.hidden) setOffset(page, Number(pane.dataset.offsetPane), true, false, true);
       hit.classList.add('search-hit');
-      hit.scrollIntoView({ behavior: (scene && scene.paused()) ? 'auto' : 'smooth', block: 'center' });
+      hit.scrollIntoView({ behavior: 'instant', block: 'center' });
       return true;
     }
     return false;
@@ -2646,6 +2653,7 @@
     const stamp = record.stamp ? '<strong class="lb-stamp">' + escapeHtml(record.stamp) + '</strong>' : '';
     const evidence = record.evidence;
     const checked = evidence && Archive.getState().evidence.includes(evidence.id);
+    if (evidence?.id === 'ev_109_outlier' && !checked) return '<p>' + escapeHtml(record.note) + '</p>' + folioDesk.review();
     return stamp + '<p>' + escapeHtml(record.note) + '</p><div class="desk-actions">' +
       searchActions((record.searchTerms || []).filter(term => !Archive.matchesWorkQuery(current, term))) +
       (evidence ? '<button type="button" class="desk-action" data-lb-evidence="' + evidence.id + '"' +
@@ -2753,6 +2761,11 @@
     if (e.target.closest('[data-open-guide]')) { toggleGuideModal(true); return; }
     if (e.target.closest('#gateRead')) { Archive.setMode('read'); return; }
     if (e.target.closest('#gateSearch')) { toggleWorldSearch(true); return; }
+    if (e.target.closest('[data-search-more]')) {
+      if (e.target.closest('#worldSearch')) runWorldSearch(true);
+      else runSearch(true);
+      return;
+    }
     if (e.target.closest('#wsSubmit')) { runWorldSearch(true); return; }
     if (e.target.closest('#catSubmit')) { runSearch(true); return; }
     if (e.target.closest('#argExport')) {
@@ -2803,6 +2816,11 @@
         button.setAttribute('aria-pressed', String(button === hotspot));
       });
       id('lbHotspotNote').textContent = activePhoto.photo.hotspots[Number(hotspot.dataset.lbHotspot)].note;
+      return;
+    }
+    const reviewLine = e.target.closest('[data-review-line]');
+    if (reviewLine) {
+      if (folioDesk.checkReview(reviewLine) && !lb.hidden) renderPhotoMode('compare');
       return;
     }
     const photoEvidence = e.target.closest('[data-lb-evidence]');

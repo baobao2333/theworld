@@ -87,7 +87,12 @@
         if (!Array.isArray(rows)) return;
         const count = question.slots.length;
         // The original two-sided card gained a middle slot for the order of death and deposit.
-        const picks = key === 'name:1' && rows.length === 2 ? [rows[0], '', rows[1]] : rows.slice(0, count);
+        let picks = rows.slice(0, count);
+        if (rows.length === 2 && count === 3) {
+          if (key === 'name:1') picks = [rows[0], '', rows[1]];
+          if (key === 'cargo:1') picks = [rows[0], '', ''];
+          if (key === 'knot:0') picks = ['', '', rows[1] === 'inside' ? 'inside' : ''];
+        }
         if (picks.length !== count || !picks.every(row => row === '' || (typeof row === 'string' && file.papers.some(p =>
           question.papers.includes(p.work) && Object.hasOwn(p.clips, row))))) return;
         if (question.ruling) {
@@ -297,10 +302,12 @@
   function search(rawQuery, { commit = false } = {}) {
     const query = normalize(rawQuery);
     let captured = null, restricted = null;
-    if (commit && query.length >= 2 && !stops.has(query) && prepareArgWrite()) {
-      const matchesHidden = ids.filter(id => !discovered.has(id) && matches(query, works[id].discover));
-      const target = matchesHidden.find(id => works[id].level === 'L0'
-        ? state.endingReached : rank[works[id].level] <= rank[computeClearance(state)]);
+    const eligible = mode === 'arg' && query.length >= 2 && !stops.has(query) && (!commit || prepareArgWrite());
+    const matchesHidden = eligible ? ids.filter(id => !discovered.has(id) && matches(query, works[id].discover)) : [];
+    const canDiscover = id => works[id].level === 'L0'
+      ? state.endingReached : rank[works[id].level] <= rank[computeClearance(state)];
+    if (commit && eligible) {
+      const target = matchesHidden.find(canDiscover);
       if (target) {
         if (discoverWork(target)) captured = getRecord(target);
       } else if (matchesHidden.length) {
@@ -326,7 +333,8 @@
         hits.unshift(lead);
       }
     }
-    return { hits, captured, restricted };
+    const unsearched = !commit && matchesHidden.some(canDiscover);
+    return { hits, captured, restricted, unsearched };
   }
   function getClimaxMissing() {
     const missing = [];

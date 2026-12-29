@@ -1907,6 +1907,9 @@ def check_folios():
                 assert set(ruling["retry"]) == set(ruling["choices"]) - {ruling["answer"]}
             if "evidence" in question:
                 assert question["evidence"] in cases[folio["level"]], question["title"]
+        if review := folio.get("review"):
+            assert set(review["retry"]) == set(review["lines"]) - {review["answer"]}
+            assert review["answer"] in review["lines"] and "0 / 108" in texts["will"]
     # Ning's optional loose sheet has no candidate excerpts. Its answers still need witnesses.
     assert arg_works["bai-notes"]["initial"] and arg_works["delay"]["level"] <= "L3"
     for term in ("长信供电", "证物乙", "试走录音", "黄铜钥匙"):
@@ -1983,6 +1986,8 @@ def check_arg_state_space(index_html):
 
     for case in mail_data["cases"]:
         for item in case["items"]:
+            if "lead" in item:
+                check_source(item["lead"])
             for source in item["sources"]:
                 check_source(source)
     for mail in mail_data["mails"]:

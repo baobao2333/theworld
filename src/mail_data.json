@@ -24,7 +24,7 @@
     {
       "id": "mail-l2-109", "level": "L2", "sender": "002", "date": "验收附记", "trigger": "outlier",
       "subject": "第 109 号样本已归档",
-      "body": "研究员，对照记录已入库。\n\n一百零八次复跑都能交出几乎一致的漂亮答卷，但只有最初那一份，是本人坐在那里亲手写下的确认。这一条，请先记住。"
+      "body": "四批复跑里，有一百零四份过了前二十九题。到最后，另外约了明天的，只有单列的那份原件。\n\n我在退稿背面找到一张便签。照抄给你。\n\n「别拿来不来赴约当活着的证明。周四那条船你停了二十七年，怎么轮到我又忘了？」"
     },
     {
       "id": "mail-keys", "level": "L3", "sender": "宁", "date": "北榆 · 清点散页", "trigger": "keys",
@@ -93,8 +93,8 @@
     {
       "id": "case-1", "from": "L1", "to": "L2", "title": "L1 → L2 · 查实一处账实矛盾", "rule": "any",
       "items": [
-        {"id": "ev_cargo_contradiction", "label": "2031 货运矛盾：闸口停收后仍签发接舱回执", "sources": [{"href": "#empty", "searchTerm": "空船", "label": "《满舱的空船》"}]},
-        {"id": "ev_power_contradiction", "label": "2040 供电矛盾：按时复电，助行器却没算完步态", "sources": [{"href": "#electric", "searchTerm": "KF-2040-118", "label": "《谁在夜里用电》"}]}
+        {"id": "ev_cargo_contradiction", "label": "2031 货运案 · 艾朵订的四箱裙子为什么没上船？", "lead": {"href": "#leave", "label": "去听九月那通电话 ›"}, "sources": [{"href": "#empty", "searchTerm": "空船", "label": "《满舱的空船》"}]},
+        {"id": "ev_power_contradiction", "label": "2040 供电案 · 母亲的助行器还要等多久？", "lead": {"searchTerm": "KF-2040-118", "label": "查机身上的服务编号 ›"}, "sources": [{"href": "#electric", "searchTerm": "KF-2040-118", "label": "《谁在夜里用电》"}]}
       ],
       "hints": [
         {"text": "先找一份「账面上写着全部合规、现实里却出了事」的旧案，查实 2031 货运案或 2040 供电案任意一份即可升 L2。"},

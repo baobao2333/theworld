@@ -17,7 +17,13 @@ async function play(browser, width, height) {
   const click = selector => page.locator(selector).click();
   const select = id => desk.locator('select').selectOption(id);
   const clearance = async expected => assert.equal(await page.textContent('#clearanceBadge'), expected);
-  const clip = id => click('[data-folio-clip="' + id + '"]');
+  async function clip(id) {
+    const rows = desk.locator('.folio-clip, [data-folio-vote]');
+    const geometry = () => rows.evaluateAll(els => els.map(el => [el.offsetTop, el.offsetHeight]));
+    const before = await geometry();
+    await click('[data-folio-clip="' + id + '"]');
+    assert.deepEqual(await geometry(), before, 'selecting ' + id + ' moved a different line');
+  }
   const vote = id => click('[data-folio-vote="' + id + '"]');
   const shot = async name => {
     const overflow = await page.locator('#mailDesk, #mailDetail, .keycard, [data-desk-pane="slips"], .folio-paper, .folio-order')
@@ -35,8 +41,14 @@ async function play(browser, width, height) {
     const visit = paper.locator('[data-folio-visit="' + code + '"]');
     const marker = '#' + code + '.current [data-collect-paper="' + file + '"]';
     if (!(await visit.count())) {
-      await paper.locator('summary').click();
-      await paper.locator('[data-desk-search]').click();
+      if (code === 'scrap') {
+        await paper.locator('[data-folio-find]:visible').click();
+        await page.fill('#wsQuery', '样裙');
+        await page.press('#wsQuery', 'Enter');
+      } else {
+        await paper.locator('summary').click();
+        await paper.locator('[data-desk-search]').click();
+      }
       await click('[data-ws-hit="' + code + '"]');
       const lead = page.locator('#' + code + '.current [data-folio-guide]');
       await lead.waitFor();
@@ -69,6 +81,11 @@ async function play(browser, width, height) {
       return rect.top > 45 && rect.bottom < innerHeight;
     });
     assert.ok(located, 'missed source ' + code);
+    if (code === 'beacon') {
+      const time = page.locator('#beacon td code').filter({hasText: '23:59:43'}).first();
+      assert.equal(await time.evaluate(el => el.getClientRects().length), 1, 'keep time on one line');
+      await shot('beacon-table');
+    }
     await click(marker);
     await desk.waitFor();
   }
@@ -164,7 +181,12 @@ async function play(browser, width, height) {
     await submit([], /第三百零一件/);
     await clearance('L2');
     await collect('cargo', 'scrap', 1);
-    await submit(['sample', 'lining'], /扉页上的四个洞/);
+    await vote('replace');
+    await submit(['sample', 'blank', 'lining'], /第一张单子时/);
+    await clip('lining');
+    await submit(['first'], /第一次量过的尺寸/);
+    await vote('both');
+    await submit([], /扉页上的四个洞/);
     assert.match(await desk.innerText(), /0316 和 0317 都有效/);
     await shot('cargo-done');
 
@@ -173,19 +195,25 @@ async function play(browser, width, height) {
     await collect('name', 'morning', 0);
     await submit(['withdraw', 'invite', 'reply'], /写下判断/);
     await vote('booked');
-    await submit([], /私信发出时/);
+    await submit([], /独自去/);
+    await clip('invite');
+    await submit(['wait'], /私信发出时/);
     await vote('willing');
     await submit([], /要不要改回来/);
     await collect('name', 'clip', 1);
     await collect('name', 'fiftythird', 0);
     await submit(['front', 'notary', 'back'], /另一位也叫过这个名字/);
     await clip('notary');
-    await submit(['chronology'], /复印两次/);
+    await submit(['chronology'], /主管在另一头/);
+    await clip('chronology');
+    await submit(['calllog'], /复印两次/);
     await clearance('L2');
     assert.equal(await page.locator('[data-mail-id="mail-keys"]').count(), 0);
-    await click('[data-folio-cases]');
-    await page.locator('#evidenceWall').waitFor();
-    await verifyArticle('TAP-HG-205604-K04', 'will', 'ev_109_outlier');
+    await click('#folioDesk [data-review-line="test"]');
+    await clearance('L2');
+    assert.match(await desk.innerText(), /另约的一共有几份/);
+    await shot('trial');
+    await click('#folioDesk [data-review-line="later"]');
     await clearance('L3');
     await checkKeyCard();
     await clearance('L3');
@@ -208,7 +236,9 @@ async function play(browser, width, height) {
     await select('knot');
     await collect('knot', 'window', 0);
     await collect('knot', 'pocket', 1);
-    await submit(['collar', 'inside'], /手写的一行/);
+    await submit(['casement', 'note', 'inside'], /裁衣本/);
+    await clip('note');
+    await submit(['cut'], /手写的一行/);
     await collect('knot', 'counter', 1);
     await collect('knot', 'doc-009', 0);
     await submit(['shift', 'delivery', 'tape'], /那时踏板有没有受力/);
@@ -254,7 +284,7 @@ async function play(browser, width, height) {
     await click('[data-loop-action="send"]');
     assert.match(await page.innerText('.first-letter-loop'), /已寄回/);
     assert.deepEqual(errors, []);
-    console.log(width + 'x' + height + ' 14 sources, 8 deductions, 3 judgments, keycard, receipt, quiet mode, save and L0 loop passed');
+    console.log(width + 'x' + height + ' 14 sources, 8 deductions, 4 judgments, trial review, keycard, receipt, quiet mode, save and L0 loop passed');
   } catch (error) {
     if (process.env.SCREEN_DIR) await page.screenshot({ path: path.join(process.env.SCREEN_DIR, 'failure' + width + '.png') });
     console.error(errors, await desk.innerText().catch(() => ''));

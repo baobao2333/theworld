@@ -11,6 +11,12 @@ const index = pathToFileURL(path.resolve(__dirname, '../index.html')).href;
 async function checkExploration(page) {
   await page.goto(index);
   await page.click('#start');
+  await page.click('#mailBtn');
+  await page.click('[data-desk-tab="cases"]');
+  assert.doesNotMatch(await page.innerText('#evidenceWall'), /停收后仍签发|仍未算完/);
+  await page.click('#evidenceWall a[href="#leave"]');
+  await page.waitForSelector('#leave.current');
+  await page.click('#passageBack');
   const link = page.locator('#window a.crossref[href="#play"]').first();
   await link.evaluate(async el => { await document.fonts.ready; el.scrollIntoView({block:'center', behavior:'instant'}); });
   const origin = await page.evaluate(() => scrollY);
@@ -83,7 +89,24 @@ async function checkLetters(page, openFromSearch, alternate) {
   assert.equal(await readMail('mail-l2-clearance'), first, 'a later case rewrote the first reply');
 
   await verify('验收表第30题', 'morning', 'ev_self_consent');
-  await verify('TAP-HG-205604-K04', 'will', 'ev_109_outlier');
+  if (alternate) {
+    await openFromSearch('TAP-HG-205604-K04', 'will');
+    assert.doesNotMatch(await page.innerText('#will .context'), /创造了|四万年/);
+    await page.click('#will .lb-trigger[data-full*="archive_desk"]');
+    await page.click('[data-lb-mode="compare"]');
+    await page.click('#lbInspection [data-review-line="exam"]');
+    assert.equal(await page.textContent('#clearanceBadge'), 'L2');
+    await page.click('#lbInspection [data-review-line="later"]');
+    await page.waitForSelector('#lbInspection [data-lb-evidence="ev_109_outlier"]:disabled');
+    await page.keyboard.press('Escape');
+    assert.equal(await page.textContent('#clearanceBadge'), 'L3');
+    await page.click('#searchTrigger');
+    await page.fill('#wsQuery', '长信供电争议');
+    assert.equal(await page.locator('[data-ws-hit="delay"]').count(), 0);
+    await page.click('#wsArchiveFeedback [data-search-more]');
+    await page.waitForSelector('[data-ws-hit="delay"]');
+    await page.keyboard.press('Escape');
+  } else await verify('TAP-HG-205604-K04', 'will', 'ev_109_outlier');
   assert.match(await readMail('mail-l3-clearance'), /我叫宁/);
   if (alternate) await verify('短波接力', 'beacon', 'ev_shore_lantern');
   else await verify('重复岸线', 'port', 'ev_dual_sign');

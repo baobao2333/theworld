@@ -991,7 +991,8 @@ body:not(.dark) #folioDesk { --sheet: #f8f3e8; --gold: #815518; }
   font: 500 16px/1.6 var(--serif);
 }
 .folio-paper p { margin: 4px 0 10px; }
-.folio-paper > .desk-action, .folio-paper details { align-self: flex-end; margin-top: auto; }
+.folio-paper > .desk-action, .folio-paper > .desk-actions, .folio-paper details { align-self: flex-end; margin-top: auto; }
+.folio-paper > .desk-actions { align-items: baseline; justify-content: flex-end; }
 .folio-paper summary, .folio-hint, .folio-note, .folio-instructions {
   color: var(--quiet); font: 13px/1.65 var(--ui);
 }
@@ -1002,11 +1003,15 @@ body:not(.dark) #folioDesk { --sheet: #f8f3e8; --gold: #815518; }
   border-left: 2px solid transparent; font: 14px/1.75 var(--serif); white-space: normal;
 }
 .folio-clip small { font: 12px/1.6 var(--ui); color: var(--quiet); margin-right: 4px; }
+.folio-clip i {
+  position: absolute; inset: 11px auto auto -10px; width: 16px; text-align: center;
+  font: 600 11px/16px var(--ui); border-radius: 50%; background: var(--gold); color: var(--sheet);
+}
 .folio-clip:hover, .folio-clip:focus-visible { background: var(--hair); }
 .folio-clip[aria-pressed="true"] {
   background: color-mix(in srgb, var(--gold) 10%, transparent); border-left-color: var(--gold);
 }
-.folio-clip[aria-pressed="true"] small, .folio-sign [aria-pressed="true"] { color: var(--gold); font-weight: 600; }
+.folio-clip[aria-pressed="true"] small, .folio-sign [aria-pressed="true"] { color: var(--gold); }
 .folio-instructions { margin: 14px 0 6px; }
 .folio-ruling { margin: 18px 0 6px; padding: 10px 0; border-block: 1px solid var(--hair); }
 .folio-ruling div { display: flex; flex-wrap: wrap; gap: 5px 18px; margin-top: 5px; }
@@ -1017,6 +1022,8 @@ body:not(.dark) #folioDesk { --sheet: #f8f3e8; --gold: #815518; }
 .folio-ruling button:hover, .folio-ruling button[aria-pressed="true"] {
   color: var(--gold); border-bottom: 1px solid currentColor;
 }
+.folio-ruling button::before { content: '○'; margin-right: 5px; font: 12px var(--ui); }
+.folio-ruling button[aria-pressed="true"]::before { content: '●'; }
 .folio-order { display: flex; gap: 14px; align-items: center; }
 .folio-order [data-folio-remove] {
   min-width: 0; flex: 1; border-bottom: 1px solid var(--gold); padding: 3px 0;
@@ -1038,6 +1045,14 @@ body:not(.dark) #folioDesk { --sheet: #f8f3e8; --gold: #815518; }
 .folio-receipt { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--hair); }
 .folio-sign { margin: 12px 0; flex-wrap: wrap; }
 .folio-sign strong { min-width: 5em; text-align: center; border-bottom: 1px solid var(--gold); }
+.trial-review { margin: 16px 0; padding: 14px 0; border-block: 1px solid var(--hair); font: 15px/1.8 var(--serif); }
+.trial-review p { margin: 7px 0; white-space: pre-line; }
+.trial-review button { display: block; width: 100%; text-align: left; padding: 9px 0; font: inherit; }
+.trial-review button:hover, .trial-review button:focus-visible { color: var(--gold); }
+.reviewed-copy { border-block: 1px solid var(--hair); margin: 14px 0; padding: 10px 0; font: 14px/1.9 var(--serif); }
+.reviewed-copy s { color: var(--quiet); text-decoration: line-through #c77065 2px; }
+.trial-review small, .trial-review [role="status"] { color: var(--gold); font: 13px/1.7 var(--ui); }
+.lb-compare-note .trial-review { --gold: #e6c58a; }
 @media (max-width: 640px) {
   [data-desk-pane="slips"] { scrollbar-gutter: auto; padding-right: 0; }
   #folioDesk { font-size: 14px; }
