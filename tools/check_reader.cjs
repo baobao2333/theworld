@@ -124,11 +124,23 @@ async function checkReader(browser, width, height) {
   await openFromSearch('EETO-006', 'doc-006');
   await page.click('#doc-006 [data-aido-mode="raw"] .aido-try-btn');
   await page.click('#doc-006 .aido-withdraw-btn');
-  await page.click('#doc-006 .offset-tab[data-offset-target="1"]');
+  const revision = page.locator('#doc-006 .offset-tab[data-offset-target="1"]');
+  const revisionName = await revision.getAttribute('data-label-open');
+  assert.equal(await revision.locator('.off-lbl').textContent(), '修订封存');
+  await revision.click();
+  await page.locator('#doc-006[data-active-offset="1"]').waitFor();
+  await page.click('#doc-006 .offset-tab[data-offset-target="0"]');
+  await page.locator('#doc-006[data-active-offset="0"]').waitFor();
+  await page.reload();
+  assert.equal(await revision.locator('.off-lbl').textContent(), revisionName, 'read revision was sealed again');
+  await revision.click();
+  await page.locator('#doc-006[data-active-offset="1"]').waitFor();
   await leaveAt(1467);
   await resume('#doc-006/offset/1', 1467);
 
   await page.goto(index + '?mode=read#doc-004/offset/3');
+  const quietRevision = page.locator('#doc-011 .offset-tab[data-offset-target="1"]');
+  assert.equal(await quietRevision.locator('.off-lbl').textContent(), await quietRevision.getAttribute('data-label-open'));
   await leaveAt(380);
   await resume('#doc-004/offset/3', 380);
   await page.goto(index + '#hub');

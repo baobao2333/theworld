@@ -84,7 +84,7 @@ async function play(browser, width, height) {
     assert.doesNotMatch(await desk.innerText(), /门廊|灯站|宁|验收表/);
     await collect('cargo', 'leave', 0);
     await collect('cargo', 'empty', 1);
-    await submit(['gate', 'ship', 'truck'], /还对不上/);
+    await submit(['gate', 'ship', 'truck'], /八点船才离港/);
     await clearance('L1');
     await click('[data-folio-remove="1"]');
     await page.reload();
@@ -95,6 +95,7 @@ async function play(browser, width, height) {
     await clearance('L2');
     await collect('cargo', 'scrap', 1);
     await submit(['sample', 'lining'], /扉页上的四个洞/);
+    assert.match(await desk.innerText(), /0316 和 0317 都有效/);
     await shot('cargo-done');
 
     await select('name');
@@ -114,7 +115,10 @@ async function play(browser, width, height) {
     await submit(['manual', 'thursday'], /被一栏吃掉的时间/);
     await collect('lamp', 'beacon', 1);
     await shot('lamp');
-    await submit(['gap', 'off', 'on'], /空带/);
+    await submit(['gap', 'off', 'call'], /话筒通了/);
+    await clearance('L3');
+    await clip('call');
+    await submit(['on'], /空带/);
     await clearance('L4');
 
     await select('knot');

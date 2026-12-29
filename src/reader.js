@@ -1223,6 +1223,7 @@
   }
 
   function syncOffsetTabs() {
+    const { offsets, mode } = Archive.getState();
     pages.filter(p => p.dataset.hasOffsets).forEach(page => {
       const meta = Archive.getMeta(page.id);
       page.querySelectorAll('.offset-tab').forEach(tab => {
@@ -1232,7 +1233,9 @@
         const lbl = tab.querySelector('.off-lbl');
         if (!tab.dataset.realTitle) tab.dataset.realTitle = tab.title;
         tab.title = allowed ? tab.dataset.realTitle : '需 ' + meta.offset_levels[idx] + ' 权限';
-        lbl.textContent = allowed ? (tab.dataset.unlocked === 'true' ? tab.dataset.labelOpen : tab.dataset.labelSealed) : tab.title;
+        const opened = idx === 0 || mode === 'read' || (offsets[page.id] || []).includes(idx);
+        tab.dataset.unlocked = String(opened);
+        lbl.textContent = allowed ? (opened ? tab.dataset.labelOpen : tab.dataset.labelSealed) : tab.title;
       });
       if (!page.querySelector('.manual-offset')) {
         const form = document.createElement('form');
@@ -1964,7 +1967,7 @@
       hydrateImages(activePane || page);
       applyPageSkin(page);
 
-      if (isHiddenSlice) Archive.recordOffset(page.id, safe);
+      if (safe > 0) Archive.recordOffset(page.id, safe);
       if (page.id === 'doc-001' && safe === 2) {
         awakenMemory();
         if (Archive.getMode() === 'arg') {

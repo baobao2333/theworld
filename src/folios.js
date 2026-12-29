@@ -139,7 +139,7 @@ window.createFolioDesk = function (options) {
     const menu = files.map(f => '<option value="' + f.id + '"' + (f === file ? ' selected' : '') + '>' +
       esc(f.title) + (progress(state, f) === f.questions.length ? ' ✓' : '') + '</option>').join('');
     const notes = file.questions.slice(0, at).map((q, i) =>
-      '<details class="folio-note"' + (i === at - 1 && !done ? ' open' : '') + '><summary>已核对 · ' +
+      '<details class="folio-note"' + (i === at - 1 ? ' open' : '') + '><summary>已核对 · ' +
       esc(q.title) + (q.evidence ? '　已核入证据墙' : '') + '</summary><p>' + esc(q.finding) + '</p><div class="desk-actions">' +
       q.papers.map(code => action('visit', code, source(file, code).label + ' ›')).join('') + '</div></details>').join('');
     const body = done ? '<article class="folio-leaf"><small>' + esc(file.leaf.credit) + '</small><h3>' +
@@ -206,9 +206,9 @@ window.createFolioDesk = function (options) {
           choose(file.id);
           return;
         }
-        feedback = q.answer.every(value => picks.includes(value))
-          ? '找齐了。再核对一下它们分别该放在哪一栏。'
-          : '这组记录还对不上。可以回看原文，或展开提示。';
+        const conflict = picks.find(key => Object.hasOwn(q.objections, key));
+        feedback = conflict ? '「' + clips[conflict][0] + '」还对不上。' + q.objections[conflict]
+          : '原句都找齐了。再核对一下它们分别该放在哪一栏。';
       } else {
         if (data.folioClip && Object.hasOwn(clips, data.folioClip)) {
           const existing = picks.indexOf(data.folioClip);

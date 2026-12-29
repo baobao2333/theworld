@@ -934,10 +934,12 @@ body:not(.dark) .guide-sheet { background: #f8f4ec; box-shadow: 0 20px 54px rgba
 }
 [data-desk-pane="slips"] { scrollbar-gutter: stable; padding-right: 5px; overscroll-behavior: contain; }
 #folioDesk {
+  --sheet: #101322;
   --edge: color-mix(in srgb, var(--gold) 32%, transparent);
   font: 15px/1.8 var(--serif); margin: 0 0 20px; padding: 2px 2px 18px;
   border-bottom: 1px solid var(--hair);
 }
+body:not(.dark) #folioDesk { --sheet: #f8f3e8; --gold: #815518; }
 .folio-head, #folioDesk h3, .folio-paper h4, .folio-sign { display: flex; align-items: center; gap: 14px; }
 .folio-head { margin-bottom: 12px; }
 .folio-head small, .folio-leaf > small { color: var(--gold); font: 12px/1.6 var(--mono); letter-spacing: .06em; }
@@ -945,7 +947,7 @@ body:not(.dark) .guide-sheet { background: #f8f4ec; box-shadow: 0 20px 54px rgba
   min-width: 0; max-width: 66%; padding: 2px 6px 2px 16px; border-left: 1px solid var(--edge);
   font: 500 22px/1.55 var(--serif); color: var(--ink);
 }
-.folio-head option { background: var(--void); }
+.folio-head option { color: var(--ink); background: var(--sheet); }
 #folioDesk h3 { font: 500 17px/1.6 var(--serif); margin: 0 0 4px; }
 #folioDesk h3 small, .folio-paper h4 small {
   font: 12px/1.5 var(--ui); color: var(--quiet); margin-left: auto; white-space: nowrap;
@@ -959,7 +961,7 @@ body:not(.dark) .guide-sheet { background: #f8f4ec; box-shadow: 0 20px 54px rgba
 }
 .folio-paper::before {
   content: ''; position: absolute; top: -1px; left: -1px; width: 13px; height: 13px;
-  background: linear-gradient(135deg, var(--void) 45%, var(--edge) 48% 88%, transparent);
+  background: linear-gradient(135deg, var(--sheet) 45%, var(--edge) 48% 88%, transparent);
 }
 .folio-paper h4 {
   color: var(--gold); padding-bottom: 7px; margin-bottom: 6px; border-bottom: 1px solid var(--edge);
@@ -1015,9 +1017,8 @@ body:not(.dark) .guide-sheet { background: #f8f4ec; box-shadow: 0 20px 54px rgba
   [data-desk-pane="slips"] { scroll-padding-bottom: 125px; }
   .folio-order {
     flex-wrap: wrap; gap: 9px; align-items: stretch; position: sticky; bottom: -1px; z-index: 1;
-    padding: 8px 0 4px; border-top: 1px solid var(--edge); background: #101322;
+    padding: 8px 0 4px; border-top: 1px solid var(--edge); background: var(--sheet);
   }
-  body:not(.dark) .folio-order { background: #f8f3e8; }
   .folio-order [data-folio-remove] { font-size: 13px; }
   .folio-order .folio-submit { flex-basis: 100%; min-height: 42px; margin-top: 4px; }
   .folio-leaf { padding: 6px 12px; }
