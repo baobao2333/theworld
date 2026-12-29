@@ -962,15 +962,20 @@
       deskAction({ searchTerm: item.query }, item.query +
         (item.neededLevel !== 'L0' && item.neededLevel <= clearance ? ' · 现在可以检索 ›' : ' · 需 ' + item.neededLevel))).join('') + '</div>';
   }
-  function renderDesk() {
+  function inboxMails(level) {
+    // At L1 the untimed note can arrive before the reader has opened the invitation.
     const mails = Archive.getMails();
+    return level === 'L1' ? mails : mails.reverse();
+  }
+  function renderDesk() {
+    const st = Archive.getState();
+    const mails = inboxMails(st.clearance);
     const mail = mails.find(m => m.id === selectedMail);
-    id('mailList').innerHTML = mails.slice().reverse().map(m =>
+    id('mailList').innerHTML = mails.map(m =>
       '<button type="button" class="mail-entry' + (m.read ? '' : ' is-unread') + '" data-mail-id="' + m.id +
       '" aria-pressed="' + (m.id === selectedMail) + '"><small>' + escapeHtml(m.sender) +
       '</small><strong>' + escapeHtml(m.subject) + '</strong><small>' + escapeHtml(m.date) + '</small></button>').join('');
     id('inboxPane').classList.toggle('has-mail-detail', !!mail);
-    const st = Archive.getState();
     const hintLabel = st.endingReached || st.clearance === 'L3' || st.clearance === 'L4' ? '请求宁协助' : '请求 002 协助';
     id('mailDetail').innerHTML = mail ? '<button type="button" class="desk-action mail-back" data-mail-back>← 返回信箱</button>' +
       '<h2>' + escapeHtml(mail.subject) + '</h2><p class="mail-meta">' + escapeHtml(mail.sender) + ' · ' +
@@ -1043,6 +1048,7 @@
     id('terminalPane').querySelector('[data-term-command="signal 1081.4"]').hidden = quiet || !(st.clearance === 'L4' || st.endingReached);
     clearanceBadge.title = '当前调查等级：' + LEVEL_LABELS[levelKey] + '（已显影 ' + st.discovered.length + '/67）· 点击查看阶段引导';
     const count = Archive.getUnreadCount();
+    id('mailPurpose').hidden = quiet || st.clearance !== 'L1' || st.mailRead.includes('mail-welcome');
     id('mailBadge').textContent = count;
     id('mailBadge').hidden = count === 0;
     syncBrowserSignals();
@@ -1079,7 +1085,7 @@
         resumeSheet = '';
         id('mailDetail').querySelector('.keycard').scrollIntoView({ block: 'start' });
       } else if (tab === 'mail' && !matchMedia('(max-width: 640px)').matches) {
-        const mails = Archive.getMails().slice().reverse();
+        const mails = inboxMails(Archive.getState().clearance);
         selectMail((mails.find(m => !m.read) || mails[0]).id);
       }
       mailDesk.querySelector('[data-desk-tab="' + tab + '"]').focus({ preventScroll: true });
@@ -1380,7 +1386,7 @@
   const exhibitVisits = new Set();
   const exhibitNotes = {
     "window": { "selector": ".window-observation", "evidence": "window:opened", "label": "木窗留缝", "note": "木窗留缝已记录，可以继续检索七月七的北窗。", "terms": ["七月七"] },
-    "play": { "selector": ".bar-lanterns", "note": "停服记录与实地岸灯读数不同。可以检索空船货签和短波接力原件。", "terms": ["空船", "短波接力"] },
+    "play": { "selector": ".bar-lanterns", "note": "照片背面还夹着次年的货签。船名叫「海石榴」。停服传真后来去了哪里，得听那份短波接力。", "terms": ["空船", "短波接力"] },
     "postcard": { "selector": ".artifact-postcard-wrap", "note": "收件栏的划改可以和茶桌旧件对照。请查未寄出的体检表。", "terms": ["TAP-HG-205604-K04", "验收表第30题"] },
     "doc-002": { "selector": ".artifact-diffmatrix", "always": true, "note": "第 109 号格的保留锁与低权重词项复核记录有关。", "terms": ["DH-19842-0031", "TAP-HG-205604-K04"] },
     "doc-006": { "selector": ".aido-widget", "evidence": "ev_self_consent", "label": "核对「拒绝代办、保留本人确认」立场", "note": "本人确认的立场已核对，可以继续核查验收表第30题。", "terms": ["验收表第30题"] },
@@ -2705,7 +2711,7 @@
       if (!badge) {
         badge = document.createElement('span');
         badge.className = 'lb-photo-badge';
-        badge.textContent = '可翻看背面与对比';
+        badge.textContent = entry.group.compare ? '可翻看背面与对比' : '翻看背面 ›';
         trigger.append(badge);
       }
       badge.hidden = quiet;
@@ -3073,6 +3079,11 @@
       if (open) { revealExhibitNote('window'); recordFragment('1'); }
       return;
     }
+    const logEntry = e.target.closest('[data-log-entry]');
+    if (logEntry) {
+      focusMatchedTerm(logEntry.closest('.work'), logEntry.dataset.logEntry);
+      return;
+    }
     const lanternBtn = e.target.closest('.lantern-toggle');
     if (lanternBtn) {
       const box = lanternBtn.closest('.bar-lanterns');
@@ -3081,9 +3092,9 @@
       box.dataset.lanterns = alt ? 'checked' : 'waiting';
       if (note) {
         if (!note.dataset.original) note.dataset.original = note.textContent;
-        note.textContent = alt ? '甲，22:02 挂灯，22:06 离开。乙，22:08 挂灯，22:18 离开。' : note.dataset.original;
+        note.textContent = alt ? '倒班房。甲 22:02 挂灯，22:06 离开。乙 22:08 挂灯，22:18 离开。' : note.dataset.original;
       }
-      lanternBtn.textContent = alt ? '回看告警' : '查阅两人进出记录';
+      lanternBtn.textContent = alt ? '回看告警' : '查另一间房 · 倒班工人';
       lanternBtn.setAttribute('aria-pressed', String(alt));
       if (lanternBtn.closest('#play') && Archive.isVisible('beacon')) Archive.recordEvidence('ev_shore_lantern');
       if (alt && lanternBtn.closest('#play')) revealExhibitNote('play');
@@ -3849,7 +3860,7 @@
     setTimeout(() => {
       if (Archive.getMode() === 'arg' && !Archive.getState().welcomeSeen &&
           Archive.getMails().some(mail => mail.id === 'mail-welcome' && !mail.read)) {
-        showToast('\u2709 收到一封站内信 · 点击查看', 2, 'mail', 6500);
+        showToast('\u2709 四箱裙子没上船 · 拆信调查', 2, 'mail', 6500);
         Archive.markWelcomeSeen();
       }
     }, 1200);

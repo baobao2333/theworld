@@ -136,6 +136,9 @@ async function play(browser, width, height) {
       await shot('beacon-table');
       await fax.evaluate(el => el.scrollIntoView({block: 'center', behavior:'instant'}));
       await shot('fax');
+      assert.ok(await page.isVisible('#beacon .th-bg'), 'keep the station illustration');
+      assert.equal(await page.locator('#beacon .lb-trigger[data-full*="harbor_boat"]').count(), 0,
+        'the 2031 cargo notes do not belong in the station log');
     }
     if (code === 'doc-009') {
       const times = page.locator('#doc-009 [data-offset-pane="2"] td:first-child code');
@@ -321,18 +324,25 @@ async function play(browser, width, height) {
 
     await select('lamp');
     await collect('lamp', 'play', 0);
+    await shot('lamp-visit');
     await collect('lamp', 'leave', 1);
     await submit(['manual', 'thursday'], /前一天有人挂完灯/);
     await clip('thursday');
     await submit(['spark'], /被一栏吃掉的时间/);
     await collect('lamp', 'beacon', 1);
     await shot('lamp');
-    await vote('short');
-    await submit(['gap', 'off', 'call'], /话筒通了/);
+    await vote('voice');
+    await submit(['relay', 'off', 'call'], /替他握住了舵/);
+    await clip('relay');
+    await submit(['gap'], /话筒通了/);
     await clearance('L3');
     await clip('call');
-    await submit(['on'], /二十五秒/);
-    await vote('overlap');
+    await submit(['on'], /那十二秒/);
+    await vote('empty');
+    await submit([], /交给了谁/);
+    await vote('tug');
+    await submit([], /话筒里有了人声/);
+    await vote('standby');
     await submit([], /空带/);
     await clearance('L4');
 

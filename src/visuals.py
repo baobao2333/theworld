@@ -1398,9 +1398,9 @@ def render_story_widget(code, resolve):
     if code == "play":
         return """
 <div class="margin-folio bar-lanterns" data-lanterns="waiting">
-  <span class="ui-tag">2030 · ROOM-XM-0409</span>
-  <p class="lantern-note">周四夜，十点十二分。渠道值班台发来停服告警。</p>
-  <button type="button" class="quiet-ref lantern-toggle" aria-pressed="false">查阅两人进出记录</button>
+  <span class="ui-tag">2030 · 周四停服告警</span>
+  <p class="lantern-note">22:12，渠道发来告警。传真另列了夜校学员申请改期的 ROOM-XM-0409。</p>
+  <button type="button" class="quiet-ref lantern-toggle" aria-pressed="false">查另一间房 · 倒班工人</button>
 </div>"""
 
     if code == "morning":
@@ -1408,10 +1408,10 @@ def render_story_widget(code, resolve):
 <div class="margin-folio">
   <span class="ui-tag">河皋会客室日志</span>
   <ul class="folio-log">
-    <li><em>16:08:11</em> 首张预约单</li>
-    <li class="log-hi"><em>16:08:14</em> 第二张预约单</li>
-    <li><em>16:09:04</em> 授权记录</li>
-    <li><em>16:09:06</em> 私信存根</li>
+    <li><button type="button" data-log-entry="申请人取消了房间"><em>16:08:11</em> 首张预约单</button></li>
+    <li class="log-hi"><button type="button" data-log-entry="同名用户重新预订"><em>16:08:14</em> 第二张预约单</button></li>
+    <li><button type="button" data-log-entry="撤权生效"><em>16:09:04</em> 授权记录</button></li>
+    <li><button type="button" data-log-entry="撤权后两秒"><em>16:09:06</em> 私信存根</button></li>
   </ul>
 </div>"""
 
@@ -1538,8 +1538,7 @@ def render_story_widget(code, resolve):
 </div>"""
 
     if code == "beacon":
-        return """
-<div class="margin-folio">
+        return """<div class="margin-folio">
   <span class="ui-tag">黑铁锚星 · 33418</span>
   <strong class="folio-big">70,003</strong>
   <p>三万一千年前的一张停服通知，换来七万零三盏自愿轮值的岸灯。</p>

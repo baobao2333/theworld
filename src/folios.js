@@ -153,12 +153,12 @@ window.createFolioDesk = function (options) {
         esc(label) + '</button>').join('') + '</div></section>' : '';
     const slots = q.slots.map((slot, i) => '<button type="button" data-folio-remove="' + i +
       '" ' + (picks[i] ? '' : 'disabled') + '><small>' + (i + 1) + ' · ' + esc(slot) + '</small>' +
-      (picks[i] ? esc(clips[picks[i]][0]) + ' ×' : i === picks.indexOf('') && ready ? '点选原句' : '待填') + '</button>').join('');
+      (picks[i] ? esc(clips[picks[i]][0]) + ' ×' : i === picks.indexOf('') && Object.keys(clips).length ? '点选原句' : '待填') + '</button>').join('');
     return '<h3>' + esc(q.title) + '<small>' + (index + 1) + ' / ' + file.questions.length + '</small></h3>' +
       '<p class="folio-ask">' + esc(q.ask) + '</p><div class="folio-sources">' +
       papers.map(p => renderPaper(state, file, p, picks)).join('') + '</div>' +
       ballot + '<div class="folio-instructions">' + (ready ? '点选原句填入下方各栏，再点一次可取下。' :
-        '在原文旁点「夹入信箱」收取摘录。离开后保留已填位置。') + '</div>' +
+        '在原文旁点「夹入信箱」。按下方顺序点选原句，离开后保留选择。') + '</div>' +
       '<div class="folio-order">' + slots + '<button type="button" class="folio-submit" data-folio-check' +
       (picks.includes('') && !needsVote ? ' disabled' : '') + '>' +
       (needsVote ? '写下判断 ›' : '核对') + '</button></div>' +

@@ -45,6 +45,18 @@ async function checkExploration(page) {
   assert.ok(origin > 100);
   await link.click();
   await page.waitForSelector('#play.current');
+  const lanterns = page.locator('#play .bar-lanterns');
+  assert.match(await lanterns.innerText(), /夜校.*ROOM-XM-0409/);
+  await lanterns.locator('button.lantern-toggle').click();
+  assert.match(await lanterns.innerText(), /倒班房.*22:06.*22:08/);
+  assert.doesNotMatch(await lanterns.innerText(), /ROOM-XM-0409/);
+  if (process.env.SCREEN_DIR) await page.screenshot({ path: path.join(process.env.SCREEN_DIR, 'shifts-' + page.viewportSize().width + '.png') });
+  await lanterns.locator('button.lantern-toggle').click();
+  assert.match(await lanterns.innerText(), /ROOM-XM-0409/);
+  await page.click('#play .lb-trigger[data-full*="harbor_boat"]');
+  assert.match(await page.innerText('#lbInspection .lb-hotspots'), /2031.*货运/);
+  assert.ok(await page.isHidden('[data-lb-mode="compare"]'));
+  await page.keyboard.press('Escape');
   const hud = page.locator('#topbar');
   assert.ok(await hud.evaluate(el => el.scrollWidth <= el.clientWidth), 'article navigation clips the screen');
   await page.click('#passageBack');
@@ -118,7 +130,15 @@ async function checkLetters(page, openFromSearch, alternate) {
 
   await page.goto(index);
   await page.click('#start');
+  assert.match(await page.innerText('#mailBtn'), /调查信箱/);
   await page.click('#window [data-latch]');
+  await page.click('#mailBtn');
+  assert.equal(await page.locator('#mailList .mail-entry').first().getAttribute('data-mail-id'), 'mail-welcome');
+  if (process.env.SCREEN_DIR) await page.screenshot({ path: path.join(process.env.SCREEN_DIR, 'invitation-' + page.viewportSize().width + '.png') });
+  await page.click('[data-mail-id="mail-welcome"]');
+  assert.match(await page.innerText('#mailDetail'), /四箱/);
+  await page.click('#mailDesk [data-close-slips]');
+  assert.doesNotMatch(await page.innerText('#mailBtn'), /调查/);
   assert.match(await readMail('mail-first-snow'), /未校准/);
 
   const cargo = ['空船', 'empty', 'ev_cargo_contradiction'];
@@ -140,9 +160,26 @@ async function checkLetters(page, openFromSearch, alternate) {
   assert.equal(await readMail('mail-l2-clearance'), first, 'a later case rewrote the first reply');
 
   await verify('验收表第30题', 'morning', 'ev_self_consent');
+  const log = page.locator('#morning [data-log-entry]');
+  assert.equal(await log.count(), 4);
+  for (const item of await log.all()) {
+    const text = await item.getAttribute('data-log-entry');
+    await item.click();
+    assert.ok((await page.innerText('#morning .search-hit')).includes(text), text);
+    await page.locator('#morning .search-hit').waitFor();
+  }
   if (alternate) {
     await openFromSearch('TAP-HG-205604-K04', 'will');
     assert.doesNotMatch(await page.innerText('#will .context'), /创造了|四万年/);
+    const parts = (await page.innerText('#will .prose')).split('申请人末次记录');
+    assert.match(parts[0], /验收登记/);
+    assert.doesNotMatch(parts[0], /1998\s*—\s*2076|后称宁/);
+    assert.match(parts[1], /后称宁/);
+    if (process.env.SCREEN_DIR) {
+      const register = page.locator('#will .prose dt').filter({hasText: '验收登记'});
+      await register.evaluate(el => el.scrollIntoView({block: 'center', behavior: 'instant'}));
+      await page.screenshot({ path: path.join(process.env.SCREEN_DIR, 'will-opening.png') });
+    }
     await page.click('#will .lb-trigger[data-full*="archive_desk"]');
     const modes = page.locator('[data-lb-mode="compare"]');
     const position = await modes.boundingBox();

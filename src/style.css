@@ -996,7 +996,8 @@ body:not(.dark) #folioDesk { --sheet: #f8f3e8; --gold: #815518; }
   font: 500 16px/1.6 var(--serif);
 }
 .folio-paper p { margin: 4px 0 10px; }
-.folio-paper > .desk-action, .folio-paper > .desk-actions, .folio-paper details { align-self: flex-end; margin-top: auto; }
+.folio-paper > .desk-action, .folio-paper > .desk-actions, .folio-paper details { align-self: flex-end; }
+.folio-paper > .folio-clip + .desk-action { margin-top: auto; }
 .folio-paper > .desk-actions { align-items: baseline; justify-content: flex-end; }
 .folio-paper summary, .folio-hint, .folio-note, .folio-instructions {
   color: var(--quiet); font: 13px/1.65 var(--ui);

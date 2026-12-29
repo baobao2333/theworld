@@ -5487,6 +5487,15 @@ body:not(.dark) .article.work[data-theme="morning"] {
 }
 [data-theme="morning"] .prose::after { content: ""; position: absolute; right: 12%; top: 22px; width: 68px; height: 68px; border-radius: 50%; border: 1.5px solid rgba(232,204,152,0.11); pointer-events: none; }
 
+[data-theme="morning"] [data-log-entry] {
+  min-height: 2.3em;
+  color: inherit;
+  text-align: left;
+  border-bottom: 1px dotted currentColor;
+}
+[data-theme="morning"] [data-log-entry]:hover,
+[data-theme="morning"] [data-log-entry]:focus-visible { color: var(--t-accent); }
+
 
 /* --- work:nextstop --- */
 /* Work theme · nextstop (aviation-log / sans) */
