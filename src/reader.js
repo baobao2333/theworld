@@ -1181,7 +1181,9 @@
         showToast(c.available ? (c.to === 'L0' ? '◇ 终局实证已核验' : '◇ 已核入证据墙') + '（' + progress + '）' : '◇ 已核入证据墙', 3, 'cases');
       } else if (arrived.length && !event.id?.startsWith('sleeve:') && event.id !== 'breakfast:checked') {
         showToast('\u2709 收到' + (arrived.length === 1 ? '一封' : arrived.length + ' 封') + '站内信 · 点击查看', 2, 'mail');
-      } else if (event.type === 'discover') showToast('\u2726 新档案显影 · ' + Archive.getRecord(event.id).title, 1, 'cases');
+      } else if (event.type === 'discover' && ws.hidden && current !== 'catalog') {
+        showToast('\u2726 新档案显影 · ' + Archive.getRecord(event.id).title, 1, 'cases');
+      }
     }
     deliveredIds = new Set(mails.map(mail => mail.id));
     lastArchiveState = st;
@@ -1355,7 +1357,7 @@
     ["doc-012", "ev_radio_phase_3_2s", "记录相位延迟：+3.2 s 跨层回声", [1]],
     ["doc-011", "ev_phase_2056_backfill", "反时性回填：将 40353.03.18（98.7% 同相）核入 2056.04.14 河皋记录", [1]],
     ["last", "ev_phase_2056_backfill", "反时性回填：将 40353.03.18（98.7% 同相）核入 2056.04.14 河皋记录"],
-    ["doc-009", "ev_bowtie_knot_diff", "核对双照：2089 死结与 40353.03.19 活扣差异", [0, 1, 2]]
+    ["doc-009", "ev_bowtie_knot_diff", "核对查验记录 · 2089 死结与 40353.03.19 活扣", [0, 1, 2]]
   ];
   let quietWindowUnlatched = false, quietRadioFreq = 1078, loopDeferred = false;
   function syncSnowUI() {
@@ -1654,6 +1656,7 @@
     const terms = raw.toLowerCase().split(/\s+/).filter(Boolean);
     const read = new Set(Archive.getRead());
     const hits = result.hits;
+    wsResults.scrollTop = 0;
     const lead = !resumeSheet && folioDesk.pendingPaper();
     const back = id('wsBack');
     back.hidden = !(resumeSheet || lead);

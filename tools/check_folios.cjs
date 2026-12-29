@@ -40,6 +40,13 @@ async function play(browser, width, height) {
     const paper = desk.locator('.folio-paper').nth(pos);
     const visit = paper.locator('[data-folio-visit="' + code + '"]');
     const marker = '#' + code + '.current [data-collect-paper="' + file + '"]';
+    const lookups = {
+      fiftythird: ['站台', '底稿'],
+      beacon: ['33418', '灯站', '近港', '短波'],
+      pocket: ['我还想听'],
+      counter: ['柜台', '铅笔', 'EVD-001R-NOTE'],
+      'doc-009': ['门廊', '未决调查', '盲区']
+    };
     if (!(await visit.count())) {
       if (code === 'scrap') {
         await paper.locator('[data-folio-find]:visible').click();
@@ -55,11 +62,12 @@ async function play(browser, width, height) {
         await paper.locator('[data-folio-find]:visible').click();
         await page.fill('#wsQuery', '样裙');
         await page.press('#wsQuery', 'Enter');
-      } else if (code === 'beacon') {
+      } else if (lookups[code]) {
         await paper.locator('[data-folio-find]:visible').click();
-        for (const term of ['33418', '灯站', '近港', '短波']) {
+        for (const term of lookups[code]) {
           await page.fill('#wsQuery', term);
           await page.waitForSelector('#wsArchiveFeedback [data-search-more]');
+          assert.doesNotMatch(await page.innerText('#wsCount'), /点亮 0/);
           if (term === '33418') await shot('lookup');
         }
         await page.press('#wsQuery', 'Enter');
@@ -67,6 +75,7 @@ async function play(browser, width, height) {
         await paper.locator('summary').click();
         await paper.locator('[data-desk-search]').click();
       }
+      if (code === 'doc-009') await shot('lookup-long');
       await click('[data-ws-hit="' + code + '"]');
       const lead = page.locator('#' + code + '.current [data-folio-guide]');
       await lead.waitFor();
@@ -102,9 +111,26 @@ async function play(browser, width, height) {
     if (code === 'beacon') {
       const time = page.locator('#beacon td code').filter({hasText: '23:59:43'}).first();
       assert.equal(await time.evaluate(el => el.getClientRects().length), 1, 'keep time on one line');
+      const fax = page.locator('#beacon .artifact-pre').first();
+      assert.ok(await fax.evaluate(el => el.scrollWidth <= el.clientWidth + 1), 'clipped fax');
       await shot('beacon-table');
+      await fax.evaluate(el => el.scrollIntoView({block: 'center', behavior:'instant'}));
+      await shot('fax');
     }
-    await click(marker);
+    if (code === 'doc-009') {
+      const times = page.locator('#doc-009 [data-offset-pane="2"] td:first-child code');
+      assert.equal(await times.count(), 4);
+      assert.ok(await times.evaluateAll(els => els.every(el => el.getClientRects().length === 1)));
+      await shot('porch');
+    }
+    if (code === 'pocket' || code === 'fiftythird') {
+      const end = '#' + code + '.current [data-folio-end="' + file + '"]';
+      await page.locator(end).evaluate(el => el.scrollIntoView({block: 'center', behavior:'instant'}));
+      await shot('end-' + code);
+      await click(end);
+    } else {
+      await click(marker);
+    }
     await desk.waitFor();
   }
   async function submit(ids, expected) {
@@ -185,7 +211,7 @@ async function play(browser, width, height) {
     await click('[data-read-sleeve]');
     assert.match(await page.innerText('#mailDetail'), reply);
     await click('[data-enclosed-mail="mail-breakfast"]');
-    await lookup('左满舵', 'nextstop');
+    await lookup(mobile ? '鲜肉馄饨' : '左满舵', 'nextstop');
     await write(0, '乔岑');
     await write(1, '小满');
     await click('#mailDesk [data-close-slips]');
@@ -236,11 +262,11 @@ async function play(browser, width, height) {
     await submit([], /第三百零一件/);
     await clearance('L2');
     await collect('cargo', 'scrap', 1);
-    await vote('replace');
+    await vote('passFirst');
     await submit(['sample', 'blank', 'lining'], /第一张单子时/);
     await clip('lining');
-    await submit(['first'], /第一次量过的尺寸/);
-    await vote('both');
+    await submit(['first'], /拿尺子量/);
+    await vote('passSecond');
     await submit([], /扉页上的四个洞/);
     assert.match(await desk.innerText(), /0316 和 0317 都有效/);
     await shot('cargo-done');
@@ -281,11 +307,13 @@ async function play(browser, width, height) {
     await submit(['spark'], /被一栏吃掉的时间/);
     await collect('lamp', 'beacon', 1);
     await shot('lamp');
-    await vote('child');
+    await vote('short');
     await submit(['gap', 'off', 'call'], /话筒通了/);
     await clearance('L3');
     await clip('call');
-    await submit(['on'], /空带/);
+    await submit(['on'], /二十五秒/);
+    await vote('overlap');
+    await submit([], /空带/);
     await clearance('L4');
 
     await select('knot');
@@ -296,9 +324,12 @@ async function play(browser, width, height) {
     await submit(['cut'], /手写的一行/);
     await collect('knot', 'counter', 1);
     await collect('knot', 'doc-009', 0);
+    await vote('stairs');
     await submit(['shift', 'delivery', 'tape'], /那时踏板有没有受力/);
     await clip('shift');
-    await submit(['change'], /第三副筷子/);
+    await submit(['change'], /踏板上的重量/);
+    await vote('walk');
+    await submit([], /第三副筷子/);
     await shot('receipt');
     await click('[data-folio-sign="宁"]');
     await click('[data-folio-return]');
@@ -340,7 +371,7 @@ async function play(browser, width, height) {
     await click('[data-loop-action="send"]');
     assert.match(await page.innerText('.first-letter-loop'), /已寄回/);
     assert.deepEqual(errors, []);
-    console.log(width + 'x' + height + ' 14 sources, 8 deductions, 4 judgments, trial review, 2 letter inquiries, receipt, quiet mode, save and L0 loop passed');
+    console.log(width + 'x' + height + ' 14 sources, 8 deductions, 5 judgments, trial review, 2 letter inquiries, receipt, quiet mode, save and L0 loop passed');
   } catch (error) {
     if (process.env.SCREEN_DIR) await page.screenshot({ path: path.join(process.env.SCREEN_DIR, 'failure' + width + '.png') });
     console.error(errors, await desk.innerText().catch(() => ''));

@@ -959,7 +959,7 @@ body:not(.dark) .keycard { --gold: #815518; }
 .work .prose .folio-tab:hover, .work .prose .folio-tab:focus-visible {
   background: color-mix(in srgb, currentColor 11%, transparent);
 }
-[data-desk-pane="slips"] { scrollbar-gutter: stable; padding-right: 5px; overscroll-behavior: contain; }
+[data-desk-pane="slips"] { scrollbar-gutter: stable; padding-right: 5px; overscroll-behavior: contain; scroll-padding-bottom: 78px; }
 #folioDesk {
   --sheet: #101322;
   --edge: color-mix(in srgb, var(--gold) 32%, transparent);
@@ -1028,7 +1028,11 @@ body:not(.dark) #folioDesk { --sheet: #f8f3e8; --gold: #815518; }
 }
 .folio-ruling button::before { content: '○'; margin-right: 5px; font: 12px var(--ui); }
 .folio-ruling button[aria-pressed="true"]::before { content: '●'; }
-.folio-order { display: flex; gap: 14px; align-items: center; }
+.folio-order {
+  display: flex; gap: 14px; align-items: center;
+  position: sticky; bottom: -1px; z-index: 1; padding: 8px 0 4px;
+  border-top: 1px solid var(--edge); background: var(--sheet);
+}
 .folio-order [data-folio-remove] {
   min-width: 0; flex: 1; border-bottom: 1px solid var(--gold); padding: 3px 0;
   text-align: left; font: 14px/1.65 var(--ui); color: var(--gold); white-space: normal;
@@ -1067,8 +1071,7 @@ body:not(.dark) #folioDesk { --sheet: #f8f3e8; --gold: #815518; }
   .folio-clip, .folio-paper .desk-action, .folio-paper summary, .folio-sign .desk-action { min-height: 40px; }
   [data-desk-pane="slips"] { scroll-padding-bottom: 125px; }
   .folio-order {
-    flex-wrap: wrap; gap: 9px; align-items: stretch; position: sticky; bottom: -1px; z-index: 1;
-    padding: 8px 0 4px; border-top: 1px solid var(--edge); background: var(--sheet);
+    flex-wrap: wrap; gap: 9px; align-items: stretch;
   }
   .folio-order [data-folio-remove] { font-size: 13px; }
   .folio-order .folio-submit { flex-basis: 100%; min-height: 42px; margin-top: 4px; }

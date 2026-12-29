@@ -144,7 +144,7 @@
       "items": [
         {"id": "ev_radio_phase_3_2s", "label": "核验《EETO-012》Offset 1 中的 +3.2 s 延迟", "sources": [{"href": "#doc-012?offset=1", "label": "《EETO-012》修订页"}]},
         {"id": "ev_phase_2056_backfill", "label": "核验 2056/40353 年 98.7% 同相谱回填", "sources": [{"href": "#doc-011?offset=1", "label": "《EETO-011》修订页"}, {"href": "#last", "searchTerm": "19.4秒", "label": "《雨夜十九点四秒》"}]},
-        {"id": "ev_bowtie_knot_diff", "label": "核对《EETO-009》中的死结与活扣双照", "sources": [{"href": "#doc-009", "searchTerm": "EETO-009", "label": "《EETO-009》"}]}
+        {"id": "ev_bowtie_knot_diff", "label": "核对《EETO-009》中的两次领结查验", "sources": [{"href": "#doc-009", "searchTerm": "EETO-009", "label": "《EETO-009》"}]}
       ],
       "hints": [
         {"text": "L4 已解锁所有 40353 修订页（Offset 1），需要凑齐相位延迟、同相频谱、活扣领结三份核验，再去 2038 收音机应答。"},

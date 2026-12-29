@@ -12,6 +12,7 @@ body:not(.dark) .article.work[data-theme="beacon"] {
   --t-edge-glow: rgba(244,196,116, 0.07);
 }
 [data-theme="beacon"] .prose blockquote { font-family: var(--t-mono); border-left-color: rgba(244,196,116,0.6); }
+#beacon .prose pre.artifact-pre { white-space: pre-wrap; overflow-wrap: anywhere; }
 
 /* A six-column log needs a full line for the radio transcript in the reading column. */
 #beacon .prose table, #beacon .prose tbody { display: block; }

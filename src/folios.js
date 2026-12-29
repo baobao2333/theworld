@@ -50,7 +50,7 @@ window.createFolioDesk = function (options) {
     const offset = Number(page?.dataset.activeOffset || 0);
     const scope = page?.querySelector('[data-offset-pane]:not([hidden])') || page;
     const old = new Set(document.querySelectorAll('[data-collect-paper]'));
-    document.querySelectorAll('[data-folio-guide]').forEach(el => el.remove());
+    document.querySelectorAll('[data-folio-guide], [data-folio-end]').forEach(el => el.remove());
     for (const file of files) {
       const paper = source(file, page?.id);
       if (!paper || !canRead(paper)) continue;
@@ -73,6 +73,16 @@ window.createFolioDesk = function (options) {
       old.delete(tab);
       tab.textContent = (saved ? '已夹入 · ' : '夹入信箱 · ') + paper.label +
         (saved ? '　去联查 ›' : returning ? '　回到联查 ›' : '　＋');
+      // A reader who stayed for the ending shouldn't have to hunt back up the article.
+      if (returning) {
+        const end = document.createElement('button');
+        end.type = 'button';
+        end.className = 'folio-tab';
+        end.dataset.folioEnd = file.id;
+        end.textContent = saved ? '回到联查 ›' : '夹上「' + paper.label + '」回到联查 ›';
+        end.onclick = () => take(tab);
+        tab.closest('.prose').append(end);
+      }
     }
     for (const tab of old) tab.remove();
   }

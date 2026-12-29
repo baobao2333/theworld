@@ -1408,10 +1408,10 @@ def render_story_widget(code, resolve):
 <div class="margin-folio">
   <span class="ui-tag">河皋会客室日志</span>
   <ul class="folio-log">
-    <li><em>16:08:11</em> 甲取消次日会客室。</li>
-    <li class="log-hi"><em>16:08:14</em> 乙另订次日上午九点。</li>
-    <li><em>16:09:04</em> 甲取消第二单，撤回授权。</li>
-    <li><em>16:09:06</em> 站内私信一条。日历无新写入。</li>
+    <li><em>16:08:11</em> 首张预约单</li>
+    <li class="log-hi"><em>16:08:14</em> 第二张预约单</li>
+    <li><em>16:09:04</em> 授权记录</li>
+    <li><em>16:09:06</em> 私信存根</li>
   </ul>
 </div>"""
 
@@ -1455,7 +1455,7 @@ def render_story_widget(code, resolve):
         return """
 <div class="margin-folio">
   <span class="ui-tag">沧连港务 · 2112</span>
-  <p>双体测量船“下一站号”。买受人独立署名：宁。</p>
+  <p>双体测量船“下一站号”。买受人签字见船契末页。</p>
 </div>"""
 
     if code == "letters":

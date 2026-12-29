@@ -43,3 +43,18 @@ body:not(.dark) .article.work[data-theme="doc-009"] .offset-pane[data-offset-pan
 body:not(.dark) .article.work[data-theme="doc-009"] .offset-pane[data-offset-pane="2"] .artifact-stamp {
   --t-stamp-color: #7c2440;
 }
+
+/* Keep the original table and its column headers. Read one timestamp per entry on a phone. */
+#doc-009 [data-offset-pane="2"] td:first-child code { white-space: nowrap; }
+@media (max-width: 800px) {
+  #doc-009 [data-offset-pane="2"] :is(table, tbody) { display: block; }
+  #doc-009 [data-offset-pane="2"] thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  #doc-009 [data-offset-pane="2"] tbody tr {
+    display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .55em 1em;
+    border-top: 1px solid var(--hair); padding: 1em 0;
+  }
+  #doc-009 [data-offset-pane="2"] tbody td { padding: 0; background: none; font-size: 14px; }
+  #doc-009 [data-offset-pane="2"] td:first-child code { color: var(--t-accent); font-size: 1em; }
+  #doc-009 [data-offset-pane="2"] td:nth-child(n+3) { grid-column: 1 / -1; }
+  #doc-009 [data-offset-pane="2"] td:nth-child(4)::before { content: "核验　"; color: var(--t-accent); }
+}
