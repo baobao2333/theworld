@@ -37,6 +37,7 @@
 - 使用 Python 3.10+（配合 `fontTools` + `brotli` 自动从系统 OFL `NotoSerifSC-VF` / `NotoSansSC-VF` 切取全站零缺字 WOFF2 子集）运行 `python build.py` 更新 `index.html` 与 `assets/themes.css`。
   - `python build.py --check` 检查链接、主题、字库、用词、67 卷可达性、联查的原句与权限、检索入口和原文标题。
   - 在可加载 `playwright` 的 Node.js 环境中运行 `node tools/check_reader.cjs` 和 `node tools/check_folios.cjs`。两者均用 Chrome 临时浏览器上下文检查桌面、手机尺寸的实际阅读与调查流程。可用 `CHROME_EXE` 指定浏览器，`SCREEN_DIR` 指向现有目录保存联查截图。
+  - 改动题库后运行 `node tools/check_folio_answers.cjs`，逐一提交所有允许的原句排列和追加判断，检查每题只有一组通过，错误提交能得到相应反馈且不会解锁证据。题意是否有另一种合理解释，仍需对照原文和盲玩反馈判断。
   - `python build.py --offline`：额外生成内嵌全部字体与画稿的单文件离线版 `offline/艾朵中心页.html`。
   - `python build.py --toy`：额外生成符合 Bilibili Toy 规范的 `dist/` 与 `toy/theworld-toy.zip`。
 

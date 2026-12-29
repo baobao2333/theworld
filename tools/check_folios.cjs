@@ -26,8 +26,9 @@ async function play(browser, width, height) {
   }
   const vote = id => click('[data-folio-vote="' + id + '"]');
   const shot = async name => {
-    const overflow = await page.locator('#mailDesk, #mailDetail, .keycard, [data-desk-pane="slips"], .folio-paper, .folio-order')
-      .evaluateAll(nodes => nodes.filter(n => n.clientWidth && n.scrollWidth > n.clientWidth + 1).map(n => n.className));
+    const overflow = await page.locator('#mailDesk, #mailDetail, .keycard, [data-desk-pane="slips"], .folio-paper, .folio-ruling p, .folio-order')
+      .evaluateAll(nodes => nodes.filter(n => n.clientWidth && n.scrollWidth > n.clientWidth + 1)
+        .map(n => [n.id || n.className || n.dataset.deskPane || n.parentElement.className, n.scrollWidth, n.clientWidth]));
     assert.deepEqual(overflow, [], name + ' must fit the mailbox');
     if (process.env.SCREEN_DIR) await page.screenshot({ path: path.join(process.env.SCREEN_DIR, name + width + '.png') });
   };
