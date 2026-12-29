@@ -378,7 +378,7 @@ def page_font(corpus):
     css = ("@font-face{font-family:ArchiveUI;src:url(data:font/woff2;base64,"
            + base64.b64encode(buffer.getvalue()).decode("ascii") + ") format('woff2');font-display:swap;unicode-range:"
            + ",".join(f"U+{ord(ch):04X}" for ch in missing) + "}")
-    return css, set(font.getBestCmap())
+    return css, set(font.getBestCmap() or {})
 
 
 def verify_font_coverage(corpus):
@@ -1887,6 +1887,9 @@ def check_folios():
             work = arg_works[code]
             level = work.get("offset_levels", {}).get(str(idx), work["level"])
             assert work["level"] != "L0" and max(work["level"], level) <= folio["level"], f"Sealed source: {code}/{idx}"
+            if not work["initial"]:
+                for term in (paper["label"], work["lockedLabel"]):
+                    assert matches(normalize(term), work["discover"]), f"Unsearchable folio clue: {term}"
             panes = parse_offsets(texts[code]) or [{"raw": texts[code]}]
             source = plain(panes[idx]["raw"])
             assert plain(paper["anchor"]) in source, f"Missing anchor: {code}/{idx}"
@@ -1905,6 +1908,14 @@ def check_folios():
 
 def check_arg_state_space(index_html):
     check_folios()
+    # The room log is evidence. Its clock must agree with the two raw transcripts.
+    clock = re.findall(r"<em>(\d\d:\d\d:\d\d)</em>", visuals.render_story_widget("morning", None))
+    assert len(clock) == 4 and all(
+        all(value in texts[code] for code in ("doc-002", "will")) for value in clock
+    ), f"Conflicting appointment clocks: {clock}"
+    for code in ("leave", "empty", "scrap", "play", "hem", "green"):
+        year = meta[code][2][:4]
+        assert visuals.STORY_PLATES[code][1].startswith(year), f"Plate date disagrees with the record: {code}"
     initial = {code for code, work in arg_works.items() if work["initial"]}
     hidden = set(arg_works) - initial
     normal = hidden - {"unlisted-1081"}

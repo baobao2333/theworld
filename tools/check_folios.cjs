@@ -37,18 +37,32 @@ async function play(browser, width, height) {
       await paper.locator('summary').click();
       await paper.locator('[data-desk-search]').click();
       await click('[data-ws-hit="' + code + '"]');
-      if (code !== 'doc-009') {
-        await click(marker);
-        await openDesk();
-        return;
+      const lead = page.locator('#' + code + '.current [data-folio-guide]');
+      await lead.waitFor();
+      if (code === 'doc-009') {
+        // Public editions have no clipping. The player can infer the missing page or use the fallback.
+        assert.equal(await page.locator(marker).count(), 0);
+        assert.match(await lead.innerText(), /少了一页/);
+        if (mobile) {
+          await openDesk();
+          await select(file);
+          await paper.locator('summary').click();
+          await visit.click();
+        } else {
+          await lead.locator('.desk-action').click();
+          const offset = page.locator('#doc-009 .manual-offset input');
+          await offset.fill('2');
+          await offset.press('Enter');
+          await page.locator(marker).waitFor({state: 'attached'});
+          await lead.locator('.desk-action').click();
+        }
+      } else {
+        await lead.locator('.desk-action').click();
       }
-      // The public edition must not include the hidden recording.
-      assert.equal(await page.locator(marker).count(), 0);
-      await openDesk();
-      await select(file);
+    } else {
+      if (!(await visit.isVisible())) await paper.locator('summary').click();
+      await visit.click();
     }
-    if (!(await visit.isVisible())) await paper.locator('summary').click();
-    await visit.click();
     const located = await page.locator(marker).evaluate(el => {
       const rect = el.getBoundingClientRect();
       return rect.top > 45 && rect.bottom < innerHeight;
@@ -104,7 +118,9 @@ async function play(browser, width, height) {
     await submit(['withdraw', 'invite', 'reply'], /要不要改回来/);
     await collect('name', 'clip', 1);
     await collect('name', 'fiftythird', 0);
-    await submit(['front', 'back'], /复印两次/);
+    await submit(['front', 'notary', 'back'], /另一位也叫过这个名字/);
+    await clip('notary');
+    await submit(['chronology'], /复印两次/);
     await clearance('L2');
     await verifyArticle('TAP-HG-205604-K04', 'will', 'ev_109_outlier');
     await clearance('L3');
@@ -112,7 +128,9 @@ async function play(browser, width, height) {
     await select('lamp');
     await collect('lamp', 'play', 0);
     await collect('lamp', 'leave', 1);
-    await submit(['manual', 'thursday'], /被一栏吃掉的时间/);
+    await submit(['manual', 'thursday'], /前一天有人挂完灯/);
+    await clip('thursday');
+    await submit(['spark'], /被一栏吃掉的时间/);
     await collect('lamp', 'beacon', 1);
     await shot('lamp');
     await submit(['gap', 'off', 'call'], /话筒通了/);

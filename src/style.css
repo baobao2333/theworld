@@ -290,6 +290,8 @@ body:not(.dark) #topbar.is-scrolled {
   flex-shrink: 0;
 }
 #topbar .tools button, #topbar .tools .hud-link { opacity: .9; }
+#passageBack { color: currentColor; font: 13px/1.5 var(--ui); margin-right: auto; min-height: 36px; }
+#passageBack:hover, #passageBack:focus-visible { color: var(--gold); }
 html.ws-open #topbar, html.slips-open #topbar { z-index: 29; }
 html[data-world-mode="reading"] .world-hud:hover,
 html[data-world-mode="reading"] .world-hud:focus-within,

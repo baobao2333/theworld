@@ -18,6 +18,31 @@ window.createFolioDesk = function (options) {
     return at < 0 ? file.questions.length : at;
   }
 
+  // Keep the question in view when a search result opens at the beginning of a long record.
+  function guide(page, file, paper, offset) {
+    const note = document.createElement('aside');
+    note.className = 'search-landing';
+    note.dataset.folioGuide = file.id;
+    const missing = (paper.offset || 0) !== offset;
+    note.innerHTML = '<span>追查「' + esc(paper.label) + '」' +
+      (missing ? ' · 公开目录少了一页，试试最后一个编号的下一页。' : '') + '</span>' +
+      '<button type="button" class="desk-action">' + (missing ? '手动校勘' : '定位原文') + '</button>' +
+      '<button type="button" data-search-dismiss aria-label="关闭追查提示">×</button>';
+    note.querySelector('.desk-action').onclick = () => {
+      if (missing) {
+        const form = page.querySelector('.manual-offset');
+        form.querySelector('span').hidden = false;
+        form.scrollIntoView({ block: 'center', behavior: 'instant' });
+        form.querySelector('input').focus({ preventScroll: true });
+      } else {
+        const tab = page.querySelector('[data-collect-paper="' + file.id + '"]');
+        tab.scrollIntoView({ block: 'center', behavior: 'instant' });
+        tab.focus({ preventScroll: true });
+      }
+    };
+    page.prepend(note);
+  }
+
   // Attach only to the current original passage, including lazily mounted revisions.
   function mark(page) {
     const state = archive.getState();
@@ -25,9 +50,14 @@ window.createFolioDesk = function (options) {
     const offset = Number(page?.dataset.activeOffset || 0);
     const scope = page?.querySelector('[data-offset-pane]:not([hidden])') || page;
     const old = new Set(document.querySelectorAll('[data-collect-paper]'));
+    document.querySelectorAll('[data-folio-guide]').forEach(el => el.remove());
     for (const file of files) {
       const paper = source(file, page?.id);
-      if (!paper || (paper.offset || 0) !== offset || !canRead(paper)) continue;
+      if (!paper || !canRead(paper)) continue;
+      const saved = hasPaper(state, file, paper);
+      const returning = locating === paperKey(file, paper);
+      if (!saved && returning) guide(page, file, paper, offset);
+      if ((paper.offset || 0) !== offset) continue;
       let tab = scope.querySelector('[data-collect-paper="' + file.id + '"]');
       if (!tab) {
         const anchor = Array.from(scope.querySelectorAll('.prose p, .prose li, .prose aside, .prose blockquote'))
@@ -40,8 +70,8 @@ window.createFolioDesk = function (options) {
         (anchor.closest('blockquote') || anchor).after(tab);
       }
       old.delete(tab);
-      const saved = hasPaper(state, file, paper);
-      tab.textContent = (saved ? '已夹入 · ' : '夹入信箱 · ') + paper.label + (saved ? '　去联查 ›' : '　＋');
+      tab.textContent = (saved ? '已夹入 · ' : '夹入信箱 · ') + paper.label +
+        (saved ? '　去联查 ›' : returning ? '　回到联查 ›' : '　＋');
     }
     for (const tab of old) tab.remove();
   }
@@ -81,8 +111,9 @@ window.createFolioDesk = function (options) {
         jump + '</details>' : jump);
     } else {
       contents = '<p>' + esc(meta.lockedLabel) + '</p><details><summary>追查出处</summary>' +
-        '<p>检索下方词条，进卷后在相关段落旁点「夹入信箱」。</p>' +
-        '<button type="button" class="desk-action" data-desk-search="' + esc(meta.clueHint) +
+        '<p>' + (paper.offset ? '底带不在公开目录里。进卷后找「手动校勘」。' :
+          '检索下方词条，进卷后在相关段落旁点「夹入信箱」。') + '</p>' +
+        '<button type="button" class="desk-action" data-folio-find="' + paper.work + '" data-desk-search="' + esc(meta.clueHint) +
         '">检索「' + esc(meta.clueHint) + '」 ›</button></details>';
     }
     return '<section class="folio-paper"><h4>' + esc(paper.label) +
@@ -146,7 +177,8 @@ window.createFolioDesk = function (options) {
       esc(file.leaf.title) + '</h3><p>' + esc(file.leaf.body) + '</p></article>' +
       (unfinished ? action('next', unfinished.id, '继续联查 · ' + unfinished.title + ' ›') :
         files.some(f => f.level === 'L4') ? receipt(state) :
-        '<p>新的夹页会随调查等级开放。</p>') : renderQuestion(state, file, at);
+        '<p>下一组夹页需要 ' + (state.clearance === 'L2' ? 'L3' : state.clearance === 'L3' ? 'L4' : 'L2') +
+        '。' + action('cases', '', '去证据墙看未核实的记录 ›') + '</p>') : renderQuestion(state, file, at);
     desk.innerHTML = '<div class="folio-head"><small>联查 0' + (files.indexOf(file) + 1) +
       ' / 04</small><select aria-label="选择联查案卷">' + menu + '</select></div>' +
       notes + body + '<p class="folio-feedback" role="status">' + esc(feedback) + '</p>';
@@ -168,7 +200,7 @@ window.createFolioDesk = function (options) {
 
   desk.addEventListener('click', event => {
     const button = event.target.closest('button');
-    if (!button || button.hasAttribute('data-desk-search')) return;
+    if (!button) return;
     const data = button.dataset;
     const files = archive.getFolios();
     const file = files.find(f => f.id === desk.querySelector('select')?.value);
@@ -177,6 +209,10 @@ window.createFolioDesk = function (options) {
     feedback = '';
     const state = archive.getState();
     const index = progress(state, file);
+    if (data.folioFind) {
+      locating = paperKey(file, source(file, data.folioFind));
+      return;
+    }
     if (data.folioVisit) {
       const paper = source(file, data.folioVisit);
       if (!paper || !canRead(paper)) return;
@@ -229,5 +265,5 @@ window.createFolioDesk = function (options) {
     if (feedback) desk.querySelector('.folio-feedback').scrollIntoView({ block: 'nearest' });
   });
 
-  return { render, mark, take, reset() { selected = feedback = signer = locating = ''; } };
+  return { render, mark, take, choose, reset() { selected = feedback = signer = locating = ''; } };
 };

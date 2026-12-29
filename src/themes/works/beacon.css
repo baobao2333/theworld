@@ -12,3 +12,21 @@ body:not(.dark) .article.work[data-theme="beacon"] {
   --t-edge-glow: rgba(244,196,116, 0.07);
 }
 [data-theme="beacon"] .prose blockquote { font-family: var(--t-mono); border-left-color: rgba(244,196,116,0.6); }
+
+/* A six-column log needs a full line for the radio transcript in the reading column. */
+#beacon .prose table, #beacon .prose tbody { display: block; }
+#beacon .prose thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+#beacon .prose tbody tr {
+  display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .28em 1em;
+  border-top: 1px solid var(--hair); padding: 1em 0;
+}
+#beacon .prose tbody tr td { padding: 0; background: none; }
+#beacon .prose td:first-child, #beacon .prose td:first-child code {
+  font: 500 1em/1.7 var(--t-mono); color: var(--t-accent); white-space: nowrap;
+}
+#beacon .prose td:nth-child(2) { color: var(--ink); }
+#beacon .prose td:nth-child(3), #beacon .prose td:nth-child(6) { grid-column: 1 / -1; }
+#beacon .prose td:nth-child(n+4) { font-size: .93em; }
+#beacon .prose td:nth-child(4)::before { content: "在线灯数　"; }
+#beacon .prose td:nth-child(5)::before { content: "航道实测　"; }
+#beacon .prose td:nth-child(6)::before { content: "港况　"; }

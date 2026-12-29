@@ -305,7 +305,15 @@
       const hay = normalize([rec.title, rec.form, rec.time, rec.who, rec.author, rec.deck, rec.conn, rec.text].join(' '));
       return terms.every(term => hay.includes(term));
     });
-    if (captured && !hits.some(rec => rec.id === captured.id)) hits.unshift(captured);
+    // Direct titles and new discoveries come before incidental mentions in another volume.
+    if (query) {
+      const lead = captured || hits.find(rec => normalize(rec.title) === query) || hits.find(rec => matchesTitle(rec, query));
+      if (lead) {
+        const pos = hits.findIndex(rec => rec.id === lead.id);
+        if (pos >= 0) hits.splice(pos, 1);
+        hits.unshift(lead);
+      }
+    }
     return { hits, captured, restricted };
   }
   function getClimaxMissing() {

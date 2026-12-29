@@ -7,6 +7,51 @@ const { chromium } = require('playwright');
 
 const index = pathToFileURL(path.resolve(__dirname, '../index.html')).href;
 
+// Reproduce exploratory routes from the blind playtest without opening any privileged entry.
+async function checkExploration(page) {
+  await page.goto(index);
+  await page.click('#start');
+  const link = page.locator('#window a.crossref[href="#play"]').first();
+  await link.evaluate(async el => { await document.fonts.ready; el.scrollIntoView({block:'center', behavior:'instant'}); });
+  const origin = await page.evaluate(() => scrollY);
+  assert.ok(origin > 100);
+  await link.click();
+  await page.waitForSelector('#play.current');
+  const hud = page.locator('#topbar');
+  assert.ok(await hud.evaluate(el => el.scrollWidth <= el.clientWidth), 'article navigation clips the screen');
+  await page.click('#passageBack');
+  await page.waitForFunction(y => location.hash === '#window' && Math.abs(scrollY - y) < 3, origin);
+
+  async function search(term) {
+    await page.click('#searchTrigger');
+    await page.keyboard.insertText(term);
+    assert.equal(await page.inputValue('#wsQuery'), term, 'typing a new query must replace the old one');
+    await page.keyboard.press('Enter');
+  }
+  await search('明晚还下雪吗');
+  assert.equal(await page.locator('#wsResults [data-ws-hit]').first().getAttribute('data-ws-hit'), 'window');
+  assert.doesNotMatch(await page.innerText('#wsResults'), /当面相见并牵手|生前/);
+  await page.keyboard.press('Escape');
+  await search('包包');
+  assert.doesNotMatch(await page.innerText('#wsResults'), /辞世|生前/);
+  await page.keyboard.press('Escape');
+  await search('四号柜');
+  await page.click('#wsResults [data-ws-hit="empty"]');
+  assert.doesNotMatch(await page.innerText('#empty .arg-evidence-bar'), /07:50|07:55/);
+  await page.click('#empty [data-start-folio="cargo"]');
+  await page.waitForSelector('#folioDesk .folio-ask');
+  await page.click('#mailDesk [data-close-slips]');
+  await search('里衬');
+  assert.equal(await page.locator('#wsResults [data-ws-hit]').first().getAttribute('data-ws-hit'), 'scrap');
+  await page.keyboard.press('Escape');
+  for (const term of ['宋桂芳', '质检', '制造园', '登记簿']) {
+    await search(term);
+    await page.waitForSelector('#wsResults [data-ws-hit="scrap"]');
+    await page.keyboard.press('Escape');
+  }
+  await page.evaluate(() => EetoArchive.resetArgSave());
+}
+
 // Take different paths through the same story. All progress here comes from the visible controls.
 async function checkLetters(page, openFromSearch, alternate) {
   async function readMail(id) {
@@ -115,6 +160,7 @@ async function checkReader(browser, width, height) {
     assert.equal(await page.getAttribute('#' + code + '.current', 'data-active-offset'), offset);
   }
 
+  await checkExploration(page);
   await page.goto(index);
   const initial = await page.evaluate(() => EetoArchive.exportSave());
   await openFromSearch('空船', 'empty');

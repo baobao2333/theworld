@@ -421,6 +421,7 @@
   const state = { theme, size, font };
   const positions = { arg: bookmark(savedReader), read: bookmark(loadReaderData(quietPositionKey)) };
   let current = '', currentMode = 'atlas', filterVal = 'all', timer = 0, locked = false, lastQuery = '';
+  let returnPassage = null;
   let lastTrigger = null;
   let previousArchiveMode = Archive.getMode();
 
@@ -1066,7 +1067,10 @@
     root.classList.toggle('ws-open', open);
     if (open) {
       runWorldSearch(autoCommit === true);
-      setTimeout(() => { if (wsInput) wsInput.focus({ preventScroll: true }); }, 10);
+      if (wsInput) {
+        wsInput.focus({ preventScroll: true });
+        if (!autoCommit) wsInput.select();
+      }
     } else if (scene && scene.setSearchFilter) {
       scene.setSearchFilter(null);
     }
@@ -1403,14 +1407,20 @@
         if (!bar) {
           bar = document.createElement('div');
           bar.className = 'arg-evidence-bar';
-          bar.innerHTML = '<small>档案核验</small><button type="button" class="arg-evidence-btn" data-evidence="' +
-            evidence + '">' + escapeHtml(label) + '</button><span class="ev-stamp" aria-live="polite"></span>';
+          const file = Archive.getFolios().find(f => f.questions.some(q => q.evidence === evidence && q.papers.includes(code)));
+          const investigate = file ? '<button type="button" class="desk-action" data-start-folio="' +
+            file.id + '">夹页联查 · ' + escapeHtml(file.title) + ' ›</button>' : '';
+          bar.innerHTML = '<small>档案核验</small>' + investigate +
+            '<button type="button" class="arg-evidence-btn" data-evidence="' + evidence +
+            '"></button><span class="ev-stamp" aria-live="polite"></span>';
           const prose = scope.querySelector('.prose');
           if (prose) prose.after(bar);
           else scope.append(bar);
         }
         const checked = st.evidence.includes(evidence);
-        bar.querySelector('button').disabled = checked;
+        const verify = bar.querySelector('.arg-evidence-btn');
+        verify.disabled = checked;
+        verify.textContent = checked ? label : bar.querySelector('[data-start-folio]') ? '跳过推理，直接核验' : '核验这份记录';
         bar.classList.toggle('is-verified', checked);
         bar.querySelector('.ev-stamp').textContent = checked ? '\u2713 已核入证据墙' : '';
       }
@@ -1455,9 +1465,13 @@
 
   function onArchiveChange(event) {
     if (event.type === 'draft') return;
-    if (['reset', 'import', 'mode'].includes(event.type)) folioDesk.reset();
     const levelChanged = Archive.getState().clearance !== lastArchiveState.clearance;
     const modeChanged = Archive.getMode() !== previousArchiveMode;
+    if (modeChanged || ['reset', 'import'].includes(event.type)) {
+      folioDesk.reset();
+      returnPassage = null;
+      id('passageBack').hidden = true;
+    }
     notifyArchiveProgress(event);
     if (event.type === 'read') { syncReadMarks(); syncTimeline(); return; }
     if (event.type === 'offset') return;
@@ -1604,6 +1618,7 @@
       feedback.hidden = !feedback.innerHTML;
     }
     const terms = raw.toLowerCase().split(/\s+/).filter(Boolean);
+    const read = new Set(Archive.getRead());
     const hits = result.hits;
     if (scene && scene.setSearchFilter) scene.setSearchFilter(raw ? hits.map(rec => rec.id) : null);
     wsCount.textContent = raw
@@ -1612,7 +1627,8 @@
     wsResults.innerHTML = !raw ? '' : !hits.length
       ? (result.restricted ? '' : '<p class="ws-empty">星海中没有找到与“' + escapeHtml(raw) + '”共振的卷目。</p>')
       : hits.slice(0, 18).map(rec => {
-        const snip = makeSnippet(rec.text, terms, raw.toLowerCase()) || makeSnippet(rec.conn || rec.deck, terms, raw.toLowerCase());
+        const preview = Archive.getMode() === 'read' || read.has(rec.id);
+        const snip = preview ? makeSnippet(rec.text, terms, raw.toLowerCase()) || makeSnippet(rec.conn || rec.deck, terms, raw.toLowerCase()) : '';
         return '<a class="ws-hit" role="option" data-ws-hit="' + rec.id + '" href="#' + rec.id + '">' +
           '<div class="ws-hit-head"><b>' + escapeHtml(rec.title) + '</b><small>' + escapeHtml(rec.time || rec.form) + '</small></div>' +
           (snip ? '<p>' + snip + '</p>' : '') + '</a>';
@@ -1646,9 +1662,11 @@
       const catOk = filterVal === 'all' || filterVal === row.dataset.cat || (filterVal === 'new' && !readSet.has(code));
       const match = catOk && !!rec;
       const snipEl = row.querySelector('.cat-snippet');
-      const snippet = match && terms.length ? makeSnippet(rec.text, terms, raw.toLowerCase()) || makeSnippet(rec.conn, terms, raw.toLowerCase()) : '';
+      const preview = Archive.getMode() === 'read' || readSet.has(code);
+      const snippet = match && preview && terms.length ? makeSnippet(rec.text, terms, raw.toLowerCase()) || makeSnippet(rec.conn, terms, raw.toLowerCase()) : '';
       snipEl.hidden = !snippet;
       if (snippet) snipEl.innerHTML = snippet;
+      else snipEl.replaceChildren();
       row.hidden = !match;
       if (match) shown++;
     });
@@ -2189,6 +2207,13 @@
     if (current === 'unlisted-1081' && previous !== current) loopDeferred = false;
     const page = id(current);
     const prevPage = previous ? id(previous) : null;
+    if (previous !== current) {
+      returnPassage = !isBootOrHistory && isWork && prevPage?.classList.contains('work') && Archive.isVisible(previous)
+        ? { last: previous, offset: Number(prevPage.dataset.activeOffset || 0), y: window.scrollY } : null;
+      const back = id('passageBack');
+      back.hidden = !returnPassage;
+      back.title = returnPassage ? '回到《' + Archive.getRecord(previous).title + '》原来的位置' : '';
+    }
     const allowMotion = !!animateEnter && !!previous && previous !== current && !(scene && scene.paused());
     const targetY = !searchAtTop && typeof y === 'number' ? y : 0;
     list('.search-landing').forEach(el => el.remove());
@@ -2316,7 +2341,7 @@
     }
 
     let scrolledToHit = false;
-    if (searchQuery && isWork) {
+    if (searchQuery && isWork && !page.querySelector('[data-folio-guide]')) {
       window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
       if (searchAtTop) {
         if (findMatchedTerm(page, searchQuery)) {
@@ -2694,6 +2719,12 @@
 
   // Delegated click handler
   document.addEventListener('click', e => {
+    if (e.target.closest('#passageBack') && returnPassage) {
+      const { last, offset, y } = returnPassage;
+      if (Archive.canAccessOffset(last, offset)) navigateTo(workHash(last, offset), { y, instant: true, noAnim: true });
+      else id('passageBack').hidden = true;
+      return;
+    }
     const modeButton = e.target.closest('[data-archive-mode]');
     if (modeButton) { Archive.setMode(modeButton.dataset.archiveMode); return; }
     if (e.target.closest('[data-search-dismiss]')) { e.target.closest('.search-landing').remove(); return; }
@@ -2801,6 +2832,13 @@
     // Drawer & correspondence desk
     const paperTab = e.target.closest('[data-collect-paper]');
     if (paperTab) { folioDesk.take(paperTab); return; }
+    const challenge = e.target.closest('[data-start-folio]');
+    if (challenge) {
+      toggleSlips(true, 'slips');
+      folioDesk.choose(challenge.dataset.startFolio);
+      return;
+    }
+    if (e.target.closest('[data-folio-cases]')) { selectDeskTab('cases'); return; }
     if (e.target.closest('[data-open-folio]')) { selectDeskTab('slips'); return; }
     if (e.target.closest('#drawerBtn')) { toggleDrawer(drawer.hidden); return; }
     if (e.target.closest('[data-close-drawer]')) { toggleDrawer(false); return; }
@@ -2925,7 +2963,12 @@
       const note = box.querySelector('.lantern-note');
       const alt = box.dataset.lanterns === 'waiting';
       box.dataset.lanterns = alt ? 'checked' : 'waiting';
-      if (note) note.textContent = alt ? '十点零五分，两盏灯还挂在岸上。自动发船已停用，等本人亲手解缆。' : '报表显示停服。岸上两盏灯仍亮着。';
+      if (note) {
+        if (!note.dataset.original) note.dataset.original = note.textContent;
+        note.textContent = alt ? '甲，22:02 挂灯，22:06 离开。乙，22:08 挂灯，22:18 离开。' : note.dataset.original;
+      }
+      lanternBtn.textContent = alt ? '回看告警' : '查阅两人进出记录';
+      lanternBtn.setAttribute('aria-pressed', String(alt));
       if (lanternBtn.closest('#play') && Archive.isVisible('beacon')) Archive.recordEvidence('ev_shore_lantern');
       if (alt && lanternBtn.closest('#play')) revealExhibitNote('play');
       return;

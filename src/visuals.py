@@ -565,9 +565,9 @@ STORY_LAYOUT = {
 
 STORY_PLATES = {
     "window": ("assets/web/plates/snow_window_dream.webp", "2022.07.07 · 永恒雪夜的木格窗", "center 46%"),
-    "play": ("assets/web/plates/harbor_boat.webp", "2023—2030 · 周四夜十点的渡口", "center 52%"),
-    "leave": ("assets/web/plates/tailor.webp", "2027 · 打烊前的夜航", "center 48%"),
-    "green": ("assets/web/plates/rainstop.webp", "2032 · 榕洲夏夜", "center 45%"),
+    "play": ("assets/web/plates/harbor_boat.webp", "2026—2030 · 周四夜十点的渡口", "center 52%"),
+    "leave": ("assets/web/plates/tailor.webp", "2031.09 · 打烊前的夜航", "center 48%"),
+    "green": ("assets/web/plates/rainstop.webp", "2032.10 · 榕洲雨夜", "center 45%"),
     "ice": ("assets/web/plates/dessert.webp", "2034—2037 · 甜品店", "center 50%"),
     "morning": ("assets/web/plates/dessert.webp", "2056.04 · 河皋长信，次日上午九点", "center 52%"),
     "rain": ("assets/web/plates/rain_blue_umbrella.webp", "2063 · 北榆雨夜旧蓝伞", "center 50%"),
@@ -577,10 +577,10 @@ STORY_PLATES = {
     "bai-notes": ("assets/web/plates/bai_notes_tea.webp", "2022—2061 · 北榆戏服铺秋窗与两杯茶", "center 48%"),
     "july-custom": ("assets/web/plates/july_custom_window.webp", "4920.08 · 七月七夜留缝半寸的北窗与旧木筷", "center 50%"),
     "staff": ("assets/web/crops/staff_only.webp", "月牙杖", "center center"),
-    "hem": ("assets/web/plates/tailor.webp", "2025 · 北榆夜航改衣铺", "center 48%"),
+    "hem": ("assets/web/plates/tailor.webp", "2030.11 · 北榆夜航改衣铺", "center 48%"),
     "clip": ("assets/web/plates/tailor.webp", "2025—2128 · 靛青衣领", "center 44%"),
-    "empty": ("assets/web/plates/tailor.webp", "2027 · 四箱滞留礼服", "center 50%"),
-    "scrap": ("assets/web/plates/tailor.webp", "2028 · 宋桂芳作坊", "center 52%"),
+    "empty": ("assets/web/plates/tailor.webp", "2031.09 · 四箱滞留礼服", "center 50%"),
+    "scrap": ("assets/web/plates/tailor.webp", "2033 · 拼舱社加验登记簿", "center 52%"),
     "electric": ("assets/web/plates/archive_desk.webp", "2034—2054 · 电网调度交班簿", "center 50%"),
     "doors": ("assets/web/plates/archive_desk.webp", "2046.05 · 梦门公约", "center 48%"),
     "delay": ("assets/web/plates/archive_desk.webp", "2060 · 调解庭卷宗", "center 50%"),
@@ -1398,9 +1398,9 @@ def render_story_widget(code, resolve):
     if code == "play":
         return """
 <div class="margin-folio bar-lanterns" data-lanterns="waiting">
-  <span class="ui-tag">周四夜十点</span>
-  <p class="lantern-note">报表显示停服。岸上两盏灯仍亮着。</p>
-  <button type="button" class="quiet-ref lantern-toggle">查阅十点零五分记录</button>
+  <span class="ui-tag">2030 · ROOM-XM-0409</span>
+  <p class="lantern-note">周四夜，十点十二分。渠道值班台发来停服告警。</p>
+  <button type="button" class="quiet-ref lantern-toggle" aria-pressed="false">查阅两人进出记录</button>
 </div>"""
 
     if code == "morning":
@@ -1408,9 +1408,10 @@ def render_story_widget(code, resolve):
 <div class="margin-folio">
   <span class="ui-tag">河皋会客室日志</span>
   <ul class="folio-log">
-    <li><em>16:08:04</em> 甲取消次日会客室。</li>
-    <li class="log-hi"><em>16:08:41</em> 乙另订次日上午九点。</li>
-    <li><em>16:09:12</em> 私信：“明天那一场我自己去。”</li>
+    <li><em>16:08:11</em> 甲取消次日会客室。</li>
+    <li class="log-hi"><em>16:08:14</em> 乙另订次日上午九点。</li>
+    <li><em>16:09:04</em> 甲取消第二单，撤回授权。</li>
+    <li><em>16:09:06</em> 站内私信一条。日历无新写入。</li>
   </ul>
 </div>"""
 
@@ -1438,7 +1439,7 @@ def render_story_widget(code, resolve):
 <div class="margin-folio">
   <span class="ui-tag">靛青色样</span>
   <div class="indigo-silk" aria-hidden="true"></div>
-  <p>2025 北榆寄出，2128 领回。</p>
+  <p>2025 寄往澜浦。2076 连同布角在河皋寄存。</p>
 </div>"""
 
     if code == "pocket":
@@ -1609,7 +1610,7 @@ def render_story_widget(code, resolve):
 <div class="margin-folio">
   <span class="ui-tag">TAP-HG-205604-K04</span>
   <strong class="folio-big">109.4 Hm · 1.8 s</strong>
-  <p>第一个现实扭曲者，用四十七年的执念亲手创造了宁。</p>
+  <p>椅侧与机柜各有一只探头。那三秒里，哪一只先有动静？</p>
 </div>"""
 
     if code == "last":
