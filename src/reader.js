@@ -1049,6 +1049,11 @@
   }
   function toggleSlips(open, tab = 'mail') {
     if (open && Archive.getMode() === 'read') return;
+    if (!open && !paperDesk.hidden && !id('inboxPane').hidden && Archive.getMode() === 'arg' &&
+        list('#mailDetail .keycard form input').some(input => input.value)) {
+      // Readers can also leave by closing the letter and following a link in the margin.
+      resumeSheet = selectedMail;
+    }
     if (open) {
       if (scene.prologueState().active) scene.finishPrologue();
       if (toast.dataset.deskTab) { toast.hidden = true; toastPriority = 0; }

@@ -48,8 +48,8 @@
   const knownIds = values => unique(values.filter(id => typeof id === 'string' && Object.hasOwn(works, id)));
   const fresh = () => ({
     version: 2, mode: 'arg', endingReached: false,
-    discovered: initial.slice(), read: [], evidence: [], offsets: {},
-    pendingQueries: [], recentDiscovered: [], mailRead: [], hintLevels: {}, folioDrafts: {},
+    discovered: initial.slice(), read: [], folioDrafts: {}, evidence: [], offsets: {},
+    pendingQueries: [], recentDiscovered: [], mailRead: [], hintLevels: {},
     radioFreq: 1078, proxyTried: false, windowUnlatched: false, loopSent: false, welcomeSeen: false
   });
   let clearanceFloor = 'L1';
@@ -405,9 +405,11 @@
     },
     saveFolioDraft(key, rows) {
       if (!prepareArgWrite()) return;
-      const drafts = validDrafts({ [key]: rows });
+      // syncState compares serialized saves. Keep the same key order as validate(),
+      // or the next keystroke looks like a change from another tab and replaces the input.
+      const drafts = validDrafts({ ...state.folioDrafts, [key]: rows });
       if (!Object.hasOwn(drafts, key)) return;
-      state.folioDrafts[key] = drafts[key];
+      state.folioDrafts = drafts;
       persist('draft', key);
     },
     getUnreadCount: () => getMails().filter(mail => !mail.read).length,

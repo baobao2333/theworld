@@ -127,6 +127,12 @@ async function play(browser, width, height) {
   async function checkKeyCard() {
     const card = page.locator('#mailDetail .keycard');
     const input = i => card.locator('input').nth(i);
+    async function write(i, value) {
+      await input(i).click();
+      await page.keyboard.insertText(value);
+      assert.equal(await input(i).inputValue(), value, 'writing one field must not replace the form');
+      assert.ok(await input(i).evaluate(el => document.activeElement === el), 'lost focus inside a draft');
+    }
     const lookup = async (term, code) => {
       await click('[data-key-search]');
       await page.fill('#wsQuery', term);
@@ -143,8 +149,8 @@ async function play(browser, width, height) {
     await click('#wsBack');
     await card.waitFor();
     await lookup('第三个铜钩', 'bai-notes');
-    await input(0).fill('闻笙');
-    await input(1).fill('北榆夜航的后门');
+    await write(0, '闻笙');
+    await write(1, '北榆夜航的后门');
     await lookup('黄铜钥匙', 'delay');
     assert.equal(await input(0).inputValue(), '闻笙');
     await input(2).fill('二楼阁楼木门');
@@ -180,8 +186,12 @@ async function play(browser, width, height) {
     assert.match(await page.innerText('#mailDetail'), reply);
     await click('[data-enclosed-mail="mail-breakfast"]');
     await lookup('左满舵', 'nextstop');
-    await input(0).fill('乔岑');
-    await input(1).fill('小满');
+    await write(0, '乔岑');
+    await write(1, '小满');
+    await click('#mailDesk [data-close-slips]');
+    await click('#mailBtn');
+    await card.waitFor();
+    assert.equal(await input(1).inputValue(), '小满', 'return to the letter after reading a cross-reference');
     await lookup('H-113', 'chart');
     assert.equal(await input(1).inputValue(), '小满');
     await input(2).fill('乔岑');
