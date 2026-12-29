@@ -1,0 +1,233 @@
+/* Optional cross-reading cases. The archive owns the save; the desk holds only transient UI. */
+window.createFolioDesk = function (options) {
+  'use strict';
+  const { archive, desk, escapeHtml: esc, showToast, openDesk, openMail, visit } = options;
+  let selected = '', feedback = '', signer = '', locating = '';
+  const paperKey = (file, paper) => 'paper:' + file.id + ':' + paper.work;
+  const questionKey = (file, index) => file.id + ':' + index;
+  const canRead = paper => archive.canAccessOffset(paper.work, paper.offset || 0);
+  const hasPaper = (state, file, paper) => canRead(paper) && state.evidence.includes(paperKey(file, paper));
+  const source = (file, code) => file.papers.find(p => p.work === code);
+  const action = (name, value, text) => '<button type="button" class="desk-action" data-folio-' +
+    name + '="' + esc(value) + '">' + esc(text) + '</button>';
+
+  function progress(state, file) {
+    const at = file.questions.findIndex((q, i) =>
+      !state.evidence.includes('solved:' + questionKey(file, i)) ||
+      q.papers.some(code => !hasPaper(state, file, source(file, code))));
+    return at < 0 ? file.questions.length : at;
+  }
+
+  // Attach only to the current original passage, including lazily mounted revisions.
+  function mark(page) {
+    const state = archive.getState();
+    const files = archive.getFolios();
+    const offset = Number(page?.dataset.activeOffset || 0);
+    const scope = page?.querySelector('[data-offset-pane]:not([hidden])') || page;
+    const old = new Set(document.querySelectorAll('[data-collect-paper]'));
+    for (const file of files) {
+      const paper = source(file, page?.id);
+      if (!paper || (paper.offset || 0) !== offset || !canRead(paper)) continue;
+      let tab = scope.querySelector('[data-collect-paper="' + file.id + '"]');
+      if (!tab) {
+        const anchor = Array.from(scope.querySelectorAll('.prose p, .prose li, .prose aside, .prose blockquote'))
+          .find(block => block.textContent.includes(paper.anchor));
+        if (!anchor) continue;
+        tab = document.createElement('button');
+        tab.type = 'button';
+        tab.className = 'folio-tab';
+        tab.dataset.collectPaper = file.id;
+        (anchor.closest('blockquote') || anchor).after(tab);
+      }
+      old.delete(tab);
+      const saved = hasPaper(state, file, paper);
+      tab.textContent = (saved ? '已夹入 · ' : '夹入信箱 · ') + paper.label + (saved ? '　去联查 ›' : '　＋');
+    }
+    for (const tab of old) tab.remove();
+  }
+
+  function take(button) {
+    const file = archive.getFolios().find(f => f.id === button.dataset.collectPaper);
+    const page = button.closest('.work.current');
+    const paper = file && source(file, page?.id);
+    if (!paper || !canRead(paper) || Number(page.dataset.activeOffset || 0) !== (paper.offset || 0)) return;
+    selected = file.id;
+    feedback = '';
+    const key = paperKey(file, paper);
+    const goBack = locating === key || hasPaper(archive.getState(), file, paper);
+    locating = '';
+    archive.recordEvidence(key);
+    if (goBack) openDesk();
+    else showToast('已夹入「' + paper.label + '」 · 点此联查', 2, 'slips');
+  }
+
+  function renderPaper(state, file, paper, picks) {
+    const saved = hasPaper(state, file, paper);
+    const meta = archive.getMeta(paper.work);
+    let contents;
+    if (saved) {
+      contents = Object.entries(paper.clips).map(([key, [label, text]]) => {
+        const at = picks.indexOf(key);
+        return '<button type="button" class="folio-clip" data-folio-clip="' + key + '" aria-pressed="' +
+          (at >= 0) + '"><small>' + (at >= 0 ? (at + 1) + ' · ' : '') + esc(label) +
+          '</small> ' + esc(text) + '</button>';
+      }).join('') + action('visit', paper.work, '回看原文 ›');
+    } else if (canRead(paper)) {
+      const title = archive.getRecord(paper.work).title;
+      const jump = action('visit', paper.work, '定位原文 ›');
+      const hidden = paper.offset && !(state.offsets[paper.work] || []).includes(paper.offset);
+      contents = '<p>《' + esc(title) + '》</p>' + (hidden ?
+        '<details><summary>目录里没有这一页</summary><p>试试在最后一版的编号上加一。手机上可直接调阅。</p>' +
+        jump + '</details>' : jump);
+    } else {
+      contents = '<p>' + esc(meta.lockedLabel) + '</p><details><summary>追查出处</summary>' +
+        '<p>检索下方词条，进卷后在相关段落旁点「夹入信箱」。</p>' +
+        '<button type="button" class="desk-action" data-desk-search="' + esc(meta.clueHint) +
+        '">检索「' + esc(meta.clueHint) + '」 ›</button></details>';
+    }
+    return '<section class="folio-paper"><h4>' + esc(paper.label) +
+      '<small>' + (saved ? '已收录' : '待摘录') + '</small></h4>' + contents + '</section>';
+  }
+
+  function draft(state, file, index) {
+    const q = file.questions[index];
+    const papers = q.papers.map(code => source(file, code));
+    const clips = {};
+    for (const paper of papers) if (hasPaper(state, file, paper)) Object.assign(clips, paper.clips);
+    const rows = state.folioDrafts[questionKey(file, index)] || [];
+    const picks = q.slots.map((_, i) => Object.hasOwn(clips, rows[i]) ? rows[i] : '');
+    return { q, papers, clips, picks };
+  }
+
+  function renderQuestion(state, file, index) {
+    const { q, papers, clips, picks } = draft(state, file, index);
+    const ready = papers.every(p => hasPaper(state, file, p));
+    const slots = q.slots.map((slot, i) => '<button type="button" data-folio-remove="' + i +
+      '" ' + (picks[i] ? '' : 'disabled') + '><small>' + (i + 1) + ' · ' + esc(slot) + '</small>' +
+      (picks[i] ? esc(clips[picks[i]][0]) + ' ×' : i === picks.indexOf('') && ready ? '点选原句' : '待填') + '</button>').join('');
+    return '<h3>' + esc(q.title) + '<small>' + (index + 1) + ' / ' + file.questions.length + '</small></h3>' +
+      '<p class="folio-ask">' + esc(q.ask) + '</p><div class="folio-sources">' +
+      papers.map(p => renderPaper(state, file, p, picks)).join('') + '</div>' +
+      '<div class="folio-instructions">' + (ready ? '按下方顺序点选原句，再点一次可取下。' :
+        '在原文旁点「夹入信箱」收取摘录。离开后保留已填位置。') + '</div>' +
+      '<div class="folio-order">' + slots + '<button type="button" class="folio-submit" data-folio-check' +
+      (picks.includes('') ? ' disabled' : '') + '>核对</button></div>' +
+      '<details class="folio-hint"><summary>要一点提示</summary><p>' + esc(q.hint) + '</p></details>';
+  }
+
+  function receipt(state) {
+    if (state.evidence.includes('folio:closed')) return '<p class="folio-result">原件已归还。宁寄来了一封回信。' +
+      action('mail', '', '拆信 ›') + '</p>';
+    return '<section class="folio-receipt"><h3>最后一张移交单</h3><p>「倘若它自己醒了呢？」</p>' +
+      '<p>柜台第六条下的铅笔字。只登记有原件作证的姓名。</p>' +
+      '<div class="folio-sign">执笔人　<strong>' + esc(signer) + '</strong>' +
+      ['艾朵', '宁', '白兔'].map(name => '<button type="button" class="desk-action" data-folio-sign="' +
+        name + '" aria-pressed="' + (signer === name) + '">' + name + (signer === name ? ' ×' : '') + '</button>').join('') +
+      '<button type="button" class="folio-submit" data-folio-return>交还原件</button></div></section>';
+  }
+
+  function render() {
+    const files = archive.getFolios();
+    const state = archive.getState();
+    if (!files.length) { desk.replaceChildren(); return; }
+    const unfinished = files.find(f => progress(state, f) < f.questions.length);
+    const file = files.find(f => f.id === selected) ||
+      files.find(f => state.folioDrafts[questionKey(f, progress(state, f))]?.some(Boolean)) ||
+      unfinished || files[0];
+    const at = progress(state, file);
+    const done = at === file.questions.length;
+    const menu = files.map(f => '<option value="' + f.id + '"' + (f === file ? ' selected' : '') + '>' +
+      esc(f.title) + (progress(state, f) === f.questions.length ? ' ✓' : '') + '</option>').join('');
+    const notes = file.questions.slice(0, at).map((q, i) =>
+      '<details class="folio-note"' + (i === at - 1 && !done ? ' open' : '') + '><summary>已核对 · ' +
+      esc(q.title) + (q.evidence ? '　已核入证据墙' : '') + '</summary><p>' + esc(q.finding) + '</p><div class="desk-actions">' +
+      q.papers.map(code => action('visit', code, source(file, code).label + ' ›')).join('') + '</div></details>').join('');
+    const body = done ? '<article class="folio-leaf"><small>' + esc(file.leaf.credit) + '</small><h3>' +
+      esc(file.leaf.title) + '</h3><p>' + esc(file.leaf.body) + '</p></article>' +
+      (unfinished ? action('next', unfinished.id, '继续联查 · ' + unfinished.title + ' ›') :
+        files.some(f => f.level === 'L4') ? receipt(state) :
+        '<p>新的夹页会随调查等级开放。</p>') : renderQuestion(state, file, at);
+    desk.innerHTML = '<div class="folio-head"><small>联查 0' + (files.indexOf(file) + 1) +
+      ' / 04</small><select aria-label="选择联查案卷">' + menu + '</select></div>' +
+      notes + body + '<p class="folio-feedback" role="status">' + esc(feedback) + '</p>';
+  }
+
+  function choose(id) {
+    selected = id;
+    feedback = signer = locating = '';
+    render();
+    desk.parentElement.scrollTop = 0;
+  }
+
+  desk.addEventListener('change', event => {
+    if (event.target.matches('select')) {
+      choose(event.target.value);
+      desk.querySelector('select')?.focus({ preventScroll: true });
+    }
+  });
+
+  desk.addEventListener('click', event => {
+    const button = event.target.closest('button');
+    if (!button || button.hasAttribute('data-desk-search')) return;
+    const data = button.dataset;
+    const files = archive.getFolios();
+    const file = files.find(f => f.id === desk.querySelector('select')?.value);
+    if (!file) return;
+    selected = file.id;
+    feedback = '';
+    const state = archive.getState();
+    const index = progress(state, file);
+    if (data.folioVisit) {
+      const paper = source(file, data.folioVisit);
+      if (!paper || !canRead(paper)) return;
+      locating = paperKey(file, paper);
+      visit(file.id, paper);
+      return;
+    }
+    if (data.folioNext) { choose(data.folioNext); return; }
+    if ('folioMail' in data) { openMail('mail-folio'); return; }
+    if (data.folioSign) {
+      signer = signer === data.folioSign ? '' : data.folioSign;
+    } else if ('folioReturn' in data) {
+      if (!files.some(f => f.level === 'L4') || files.some(f => progress(state, f) < f.questions.length)) return;
+      if (!signer) archive.recordEvidence('folio:closed');
+      else feedback = {
+        '艾朵': '胶带是她贴的。她拿起钢笔时，问号已经在了。',
+        '宁': '宁进门时，那行字已经在胶带下面。',
+        '白兔': '这行字问的是白兔。纸上没有署名。'
+      }[signer] + ' 再点姓名可以取下。';
+    } else if (index < file.questions.length) {
+      const { q, clips, picks } = draft(state, file, index);
+      const key = questionKey(file, index);
+      if ('folioCheck' in data) {
+        if (q.answer.every((value, i) => picks[i] === value)) {
+          if (q.evidence) archive.recordEvidence(q.evidence);
+          archive.recordEvidence('solved:' + key);
+          choose(file.id);
+          return;
+        }
+        feedback = q.answer.every(value => picks.includes(value))
+          ? '找齐了。再核对一下它们分别该放在哪一栏。'
+          : '这组记录还对不上。可以回看原文，或展开提示。';
+      } else {
+        if (data.folioClip && Object.hasOwn(clips, data.folioClip)) {
+          const existing = picks.indexOf(data.folioClip);
+          const empty = picks.indexOf('');
+          if (existing >= 0) picks[existing] = '';
+          else if (empty >= 0) picks[empty] = data.folioClip;
+          else feedback = '每栏都有原句了。点一下想替换的那一栏，先把它取下。';
+        } else if ('folioRemove' in data) picks[Number(data.folioRemove)] = '';
+        if (!feedback) archive.saveFolioDraft(key, picks);
+      }
+    }
+    // Updating a selection should not move the paper under the pointer or lose keyboard focus.
+    const position = desk.parentElement.scrollTop;
+    const token = button.getAttributeNames().find(name => name.startsWith('data-folio-'));
+    render();
+    desk.parentElement.scrollTop = position;
+    if (token) desk.querySelector('[' + token + '="' + button.getAttribute(token) + '"]')?.focus({ preventScroll: true });
+    if (feedback) desk.querySelector('.folio-feedback').scrollIntoView({ block: 'nearest' });
+  });
+
+  return { render, mark, take, reset() { selected = feedback = signer = locating = ''; } };
+};

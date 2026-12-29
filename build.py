@@ -44,6 +44,9 @@ def data_uri(path, mime="image/webp"):
 cat = json.loads(read("src/catalog.json"))
 arg_config = json.loads(read("src/arg_config.json"))
 mail_data = json.loads(read("src/mail_data.json"))
+folios = json.loads(read("src/folios.json"))
+scripts = ("archive", "night", "folios", "reader")
+script_tags = "".join(f'<script src="src/{name}.js"></script>' for name in scripts)
 photo_data = json.loads(read("src/photos.json"))
 photo_works = {code for group in photo_data.values() for photo in group["photos"].values() for code in photo["works"]}
 arg_works = arg_config["works"]
@@ -277,7 +280,7 @@ def collect_corpus_chars():
     chars.update("注驳回铅封归档夜航结清")
     chars.update("留稿人铅笔压痕官方印窗栓已锁被划掉三遍底下重重写着未上锁一百零八次完美对照组都洗掉坏脾气唯独第没舍得删掉那句无聊事劳驾放在开头三百米红线不是怕她失控过路船太吵把刚睡着人吵醒翻遍六十二卷写给我自己档案凡人陪不了四万年退到画框外头刚刚好原图里走廊本来没有天空贴图也没有这扇窗是我嫌墙里头太闷私自凿开留透气缝轻点凑近辨认证物来源返回星海重读窗重听")
     chars.update("同笔早期改动见于这游戏没有窗同类低权重词项拦截残迹未抹除周四磁带尾音馆藏归档切片份公开挂载号原始底单未挂载公开索引断电缓存浮子常规重号队列水下失锁重锤反坠人工接泊双岸通航时窗生效高魔三公理定稿拉闸前内存快照缓存冻结双轨稳态例行年检基准失锁通报引力反号封港令白缝析出夜班卷双岸通航暂行册高魔公理总编去重断电末秒缓存副探头底带门廊盲区张力切换")
-    for js_p in (Path("src/archive.js"), Path("src/reader.js"), Path("src/night.js")):
+    for js_p in (Path(f"src/{name}.js") for name in scripts):
         if js_p.is_file():
             chars.update(ch for ch in read(js_p) if ord(ch) > 127 and not ch.isspace())
     return "".join(sorted(chars))
@@ -1700,7 +1703,7 @@ def render(offline=False, themes_css=None):
             "local('Noto Sans SC'), local('PingFang SC'), local('Microsoft YaHei UI')",
         )
         css = "<style>" + raw_css + "</style>"
-        js = "<script>" + "\n".join(read(f"src/{name}.js") for name in ("archive", "night", "reader")) + "</script>"
+        js = "<script>" + "\n".join(read(f"src/{name}.js") for name in scripts) + "</script>"
         imgs = {
             "IMG_AIDO": data_uri("assets/web/aido.webp"),
             "IMG_HUMAN": data_uri("assets/web/human.webp"),
@@ -1715,7 +1718,7 @@ def render(offline=False, themes_css=None):
         }
     else:
         css = '<link rel="stylesheet" href="src/style.css"><link rel="stylesheet" href="assets/themes.css">'
-        js = '<script src="src/archive.js"></script><script src="src/night.js"></script><script src="src/reader.js"></script>'
+        js = script_tags
         imgs = {
             "IMG_AIDO": "assets/web/aido.webp",
             "IMG_HUMAN": "assets/web/human.webp",
@@ -1765,6 +1768,7 @@ def render(offline=False, themes_css=None):
         VAULTDATA=json_payload({rec["id"]: encode_json_text(json_payload(rec)) for rec in records if not arg_works[rec["id"]]["initial"]}),
         ARGDATA=json_payload(arg_config),
         MAILDATA=json_payload(mail_data),
+        FOLIODATA=json_payload(folios),
         PHOTODATA=json_payload(photo_data),
         WORLDDATA=worlddata_payload().replace("</", "<\\/"),
         OFFLINEASSETS=offline_tag,
@@ -1869,7 +1873,36 @@ def exhibit_anchor(selector, attrs, ancestors):
     return not remaining
 
 
+def check_folios():
+    """Every clipping must exist in an accessible source at the time of the question."""
+    def plain(value):
+        return re.sub(r"[\s\x60*|]", "", value)
+
+    cases = {case["from"]: {item["id"] for item in case["items"]} for case in mail_data["cases"]}
+    assert len({f["id"] for f in folios}) == len(folios)
+    for folio in folios:
+        owners = {}
+        for paper in folio["papers"]:
+            code, idx = paper["work"], paper.get("offset", 0)
+            work = arg_works[code]
+            level = work.get("offset_levels", {}).get(str(idx), work["level"])
+            assert work["level"] != "L0" and max(work["level"], level) <= folio["level"], f"Sealed source: {code}/{idx}"
+            panes = parse_offsets(texts[code]) or [{"raw": texts[code]}]
+            source = plain(panes[idx]["raw"])
+            assert plain(paper["anchor"]) in source, f"Missing anchor: {code}/{idx}"
+            for key, (_, quote) in paper["clips"].items():
+                assert key not in owners and plain(quote) in source, f"Check clipping {code}/{idx}: {key}"
+                owners[key] = code
+        for question in folio["questions"]:
+            answer = question["answer"]
+            assert len(set(answer)) == len(answer) == len(question["slots"])
+            assert {owners[key] for key in answer} == set(question["papers"]), question["title"]
+            if "evidence" in question:
+                assert question["evidence"] in cases[folio["level"]], question["title"]
+
+
 def check_arg_state_space(index_html):
+    check_folios()
     initial = {code for code, work in arg_works.items() if work["initial"]}
     hidden = set(arg_works) - initial
     normal = hidden - {"unlisted-1081"}
@@ -2041,6 +2074,7 @@ def check_arg_state_space(index_html):
                 "offset": "doc-004" in visible,
                 "ready": ready,
                 "ending": ending,
+                "folio": False,  # The main story must remain solvable without the optional correspondence.
                 "loop": loop_sent,
             }
             for mail, found in mail_actions:
@@ -2160,6 +2194,7 @@ class Check(HTMLParser):
         assert all(json.loads(base64.b64decode(value))["id"] == code for code, value in vault.items())
         assert json.loads(page.split('id="argdata">', 1)[1].split("</script>", 1)[0]) == arg_config
         assert json.loads(page.split('id="maildata">', 1)[1].split("</script>", 1)[0]) == mail_data
+        assert json.loads(page.split('id="foliodata">', 1)[1].split("</script>", 1)[0]) == folios
         assert json.loads(page.split('id="photodata">', 1)[1].split("</script>", 1)[0]) == photo_data
         for secret_tok in ("KC-BY-SUB02", "FOR-009-RAW-0618", "AUTO_DEDUP_CONFLICT_PURGE", "31,402,819"):
             assert secret_tok not in sd_raw, f"Hidden offset leaked into #searchdata: {secret_tok}"
@@ -2228,7 +2263,7 @@ def build_toy(page_html, themes_css=None, dist_dir="dist", zip_path="toy/theworl
         .replace("url('assets/fonts/", "url('./fonts/")
     )
     write(dist / "assets" / "style.css", toy_css)
-    toy_js = "\n\n".join(read(f"src/{name}.js").strip() for name in ("archive", "night", "reader"))
+    toy_js = "\n\n".join(read(f"src/{name}.js").strip() for name in scripts)
     write(dist / "assets" / "app.js", toy_js)
 
     toy_html = page_html.replace(
@@ -2238,7 +2273,7 @@ def build_toy(page_html, themes_css=None, dist_dir="dist", zip_path="toy/theworl
         '<link rel="stylesheet" href="src/style.css">',
         '<link rel="stylesheet" href="./assets/style.css">',
     ).replace(
-        '<script src="src/archive.js"></script><script src="src/night.js"></script><script src="src/reader.js"></script>',
+        script_tags,
         '<script src="./assets/app.js"></script>',
     )
 
@@ -2275,7 +2310,7 @@ def build_toy(page_html, themes_css=None, dist_dir="dist", zip_path="toy/theworl
     for label, text in [("index.html", toy_html), ("assets/style.css", toy_css), ("assets/app.js", toy_js)]:
         assert not re.search(r'(?:src|href)=["\']/(?!/)', text), f"Root-slash path found in {label}"
         assert not re.search(r"url\(['\"]?/(?!/)", text), f"Root-slash CSS url found in {label}"
-        assert "src/style.css" not in text and "src/reader.js" not in text and "src/night.js" not in text and "src/archive.js" not in text
+        assert "src/style.css" not in text and all(f"src/{name}.js" not in text for name in scripts)
 
     all_files = sorted(p for p in dist.rglob("*") if p.is_file())
     assert (dist / "index.html").is_file(), "dist/index.html missing at root"

@@ -4,6 +4,7 @@
   const payload = id => JSON.parse(document.getElementById(id).textContent);
   const config = payload('argdata');
   const mailData = payload('maildata');
+  const folios = payload('foliodata');
   const works = config.works;
   const ids = Object.keys(works);
   const initial = ids.filter(id => works[id].initial);
@@ -48,7 +49,7 @@
   const fresh = () => ({
     version: 2, mode: 'arg', endingReached: false,
     discovered: initial.slice(), read: [], evidence: [], offsets: {},
-    pendingQueries: [], recentDiscovered: [], mailRead: [], hintLevels: {},
+    pendingQueries: [], recentDiscovered: [], mailRead: [], hintLevels: {}, folioDrafts: {},
     radioFreq: 1078, proxyTried: false, windowUnlatched: false, loopSent: false, welcomeSeen: false
   });
   let clearanceFloor = 'L1';
@@ -71,6 +72,20 @@
     return discover.exact.some(key => codeKey(query) === codeKey(key)) ||
       discover.aliases.some(key => normalize(key) === query) ||
       discover.concepts.some(group => group.every(key => query.includes(normalize(key))));
+  }
+  // A draft is a selection of clipping IDs, never a copy of the prose or a clearance grant.
+  function validDrafts(drafts) {
+    const result = {};
+    for (const file of folios) {
+      file.questions.forEach((question, i) => {
+        const key = file.id + ':' + i;
+        const rows = drafts && drafts[key];
+        if (Array.isArray(rows) && rows.length === question.slots.length &&
+            rows.every(row => row === '' || (typeof row === 'string' && file.papers.some(p =>
+              question.papers.includes(p.work) && Object.hasOwn(p.clips, row))))) result[key] = rows.slice();
+      });
+    }
+    return result;
   }
   function validate(value) {
     if (!value || value.version !== 2 || !['arg', 'read'].includes(value.mode) ||
@@ -107,7 +122,7 @@
       throw new TypeError('站内信观测记录格式无效');
     const discovered = unique([...initial, ...value.discovered, ...(value.endingReached ? ['unlisted-1081'] : [])]);
     return { version: 2, mode: value.mode, endingReached: value.endingReached,
-      discovered, read: unique(value.read),
+      discovered, read: unique(value.read), folioDrafts: validDrafts(value.folioDrafts),
       evidence: unique(value.evidence), offsets, pendingQueries: [...pending.values()].filter(item =>
         !discovered.some(id => works[id].discover && matches(normalize(item.query), works[id].discover))),
       recentDiscovered: unique(value.recentDiscovered).filter(id => discovered.includes(id)),
@@ -130,6 +145,7 @@
     return validate({ ...next,
       endingReached: next.endingReached || previous.endingReached, offsets,
       mailRead: [...previous.mailRead, ...next.mailRead], hintLevels,
+      folioDrafts: { ...previous.folioDrafts, ...next.folioDrafts },
       windowUnlatched: previous.windowUnlatched || next.windowUnlatched,
       loopSent: previous.loopSent || next.loopSent, welcomeSeen: previous.welcomeSeen || next.welcomeSeen,
       discovered: [...previous.discovered, ...next.discovered], read: [...previous.read, ...next.read],
@@ -313,6 +329,7 @@
       offset: discovered.has('doc-004'),
       ready: canOpenClimax(),
       ending: state.endingReached,
+      folio: level === 'L4' && state.evidence.includes('folio:closed'),
       loop: state.loopSent
     };
     return mailData.mails.filter(mail => mail.trigger === 'clearance' ? rank[level] >= rank[mail.level] : triggers[mail.trigger])
@@ -346,6 +363,18 @@
     getRecord, isVisible, canAccessOffset, discoverWork, recordEvidence, recordOffset, addPendingQuery, search,
     isTitleMatch, matchesWorkQuery,
     getMails, getCases, canOpenClimax, getClimaxMissing,
+    getFolios() {
+      if (mode !== 'arg') return [];
+      const level = computeClearance(state);
+      return folios.filter(file => rank[file.level] <= rank[level]);
+    },
+    saveFolioDraft(key, rows) {
+      if (!prepareArgWrite()) return;
+      const drafts = validDrafts({ [key]: rows });
+      if (!Object.hasOwn(drafts, key)) return;
+      state.folioDrafts[key] = drafts[key];
+      persist('draft', key);
+    },
     getUnreadCount: () => getMails().filter(mail => !mail.read).length,
     markMailRead(id) {
       if (!prepareArgWrite() || !getMails().some(mail => mail.id === id && !mail.read)) return;

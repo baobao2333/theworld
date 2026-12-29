@@ -48,6 +48,19 @@
   const rawWorldData = parseJsonEl('worlddata', null);
   const offlineAssets = parseJsonEl('offlineassets', null);
   const photoSets = JSON.parse(id('photodata').textContent);
+  const folioDesk = window.createFolioDesk({
+    archive: Archive, desk: id('folioDesk'), escapeHtml, showToast,
+    openDesk() { toggleSlips(true, 'slips'); },
+    openMail(mailId) { selectDeskTab('mail'); selectMail(mailId); },
+    visit(fileId, paper) {
+      navigateTo(workHash(paper.work, paper.offset), { noAnim: true, instant: true });
+      const tab = id(paper.work).querySelector('[data-collect-paper="' + fileId + '"]');
+      if (tab) {
+        tab.scrollIntoView({ block: 'center', behavior: 'instant' });
+        tab.focus({ preventScroll: true });
+      }
+    }
+  });
   const photoEntries = new Map(Object.values(photoSets).flatMap(group =>
     Object.entries(group.photos).map(([stem, photo]) => [stem, { group, photo }])));
 
@@ -72,6 +85,7 @@
   ];
 
   function syncSlipsUI() {
+    if (!id('folioDesk').parentElement.hidden || Archive.getMode() === 'read') folioDesk.render();
     const html = SLIP_DEFS
         .filter(s => discoveredFrags.has(s.id) && Archive.isVisible(s.href.slice(1)))
         .map(s =>
@@ -927,6 +941,7 @@
   let selectedMail = '';
   function deskAction(action, label = action.label) {
     const text = escapeHtml(label);
+    if (action.folio) return '<button type="button" class="desk-action" data-open-folio>' + text + '</button>';
     if (action.href) {
       const [work, offset = '0'] = action.href.slice(1).split('?offset=');
       if (Archive.canAccessOffset(work, Number(offset))) return '<a class="desk-action" href="' + action.href + '">' + text + '</a>';
@@ -976,13 +991,14 @@
         (c.available && c.hintLevel < 4 ? '<button type="button" class="desk-action" data-hint-case="' + c.id +
           '">' + hintLabel + (c.hintLevel ? ' · ' + (c.hintLevel + 1) + '/4' : '') + '</button>' : '') +
         (c.to === 'L0' && c.verified && !c.complete ? '<div class="desk-actions">' + deskAction({ href: '#doc-012' }, '前往 2038 收音机') + '</div>' : '') + '</section>';
-    }).join('') + pendingQueryActions();
+    }).join('') + pendingQueryActions() + deskAction({ folio: true, label: '夹页联查 · 对照不同卷里的原件 ›' });
     syncSlipsUI();
   }
   function selectDeskTab(tab) {
-    list('[data-desk-tab]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.deskTab === tab)));
+    list('#mailDesk [data-desk-tab]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.deskTab === tab)));
     list('[data-desk-pane]').forEach(p => { p.hidden = p.dataset.deskPane !== tab; });
     renderDesk();
+    if (tab === 'slips') id('folioDesk').parentElement.scrollTop = 0;
   }
   function selectMail(mailId) {
     selectedMail = mailId;
@@ -1367,6 +1383,7 @@
   }
 
   function syncQuestArticles() {
+    folioDesk.mark(id(current));
     const st = Archive.getState();
     for (const [code, evidence, label, indexes] of evidenceBars) {
       const page = id(code);
@@ -1434,6 +1451,8 @@
   }
 
   function onArchiveChange(event) {
+    if (event.type === 'draft') return;
+    if (['reset', 'import', 'mode'].includes(event.type)) folioDesk.reset();
     const levelChanged = Archive.getState().clearance !== lastArchiveState.clearance;
     const modeChanged = Archive.getMode() !== previousArchiveMode;
     notifyArchiveProgress(event);
@@ -2777,6 +2796,9 @@
     }
 
     // Drawer & correspondence desk
+    const paperTab = e.target.closest('[data-collect-paper]');
+    if (paperTab) { folioDesk.take(paperTab); return; }
+    if (e.target.closest('[data-open-folio]')) { selectDeskTab('slips'); return; }
     if (e.target.closest('#drawerBtn')) { toggleDrawer(drawer.hidden); return; }
     if (e.target.closest('[data-close-drawer]')) { toggleDrawer(false); return; }
     if (e.target.closest('#mailBtn')) { toggleSlips(paperDesk.hidden); return; }
