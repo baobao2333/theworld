@@ -941,7 +941,7 @@
   }
 
   let selectedMail = '';
-  let resumeKeyMail = false;
+  let resumeSheet = '';
   function deskAction(action, label = action.label) {
     const text = escapeHtml(label);
     if (action.folio) return '<button type="button" class="desk-action" data-open-folio>' + text + '</button>';
@@ -976,12 +976,16 @@
       (mail.assistActions ? '<details class="mail-assist"><summary>需要辅助检索？点击展开线索</summary><div class="desk-actions">' +
         mail.assistActions.map(action => deskAction(action)).join('') + '</div>' +
         (mail.pending ? pendingQueryActions() : '') + '</details>' : '') : '<p class="pd-empty">选择一封来信</p>';
-    if (mail?.id === 'mail-keys') {
-      window.renderKeyCard(id('mailDetail'), Archive, selectMail, () => {
-        resumeKeyMail = true;
+    if (mail?.id === 'mail-keys' || mail?.id === 'mail-breakfast') {
+      window.renderMailSheet(id('mailDetail'), mail.id, Archive, selectMail, () => {
+        resumeSheet = mail.id;
         wsInput.value = '';
         toggleWorldSearch(true);
       });
+    }
+    if (mail?.id === 'mail-sleeve') {
+      id('mailDetail').querySelector('.desk-actions').innerHTML =
+        '<button type="button" class="desk-action" data-enclosed-mail="mail-breakfast">附页 · 两张早点铺的单子 ›</button>';
     }
     id('evidenceWall').innerHTML = Archive.getCases().map(c => {
       if (!c.available && !c.complete) {
@@ -1058,9 +1062,9 @@
     mailBtn.setAttribute('aria-expanded', String(open));
     root.classList.toggle('slips-open', open);
     if (open) {
-      if (tab === 'mail' && resumeKeyMail && Archive.getMails().some(m => m.id === 'mail-keys')) {
-        resumeKeyMail = false;
-        selectMail('mail-keys');
+      if (tab === 'mail' && resumeSheet && Archive.getMails().some(m => m.id === resumeSheet)) {
+        selectMail(resumeSheet);
+        resumeSheet = '';
         id('mailDetail').querySelector('.keycard').scrollIntoView({ block: 'start' });
       } else if (tab === 'mail' && !matchMedia('(max-width: 640px)').matches) {
         const mails = Archive.getMails().slice().reverse();
@@ -1167,7 +1171,9 @@
         const c = evidenceCase;
         const progress = c.items.filter(item => item.checked).length + '/' + c.items.length;
         showToast(c.available ? (c.to === 'L0' ? '◇ 终局实证已核验' : '◇ 已核入证据墙') + '（' + progress + '）' : '◇ 已核入证据墙', 3, 'cases');
-      } else if (arrived.length && !event.id?.startsWith('sleeve:')) showToast('\u2709 收到' + (arrived.length === 1 ? '一封' : arrived.length + ' 封') + '站内信 · 点击查看', 2, 'mail');
+      } else if (arrived.length && !event.id?.startsWith('sleeve:') && event.id !== 'breakfast:checked') {
+        showToast('\u2709 收到' + (arrived.length === 1 ? '一封' : arrived.length + ' 封') + '站内信 · 点击查看', 2, 'mail');
+      }
       else if (event.type === 'discover') showToast('\u2726 新档案显影 · ' + Archive.getRecord(event.id).title, 1, 'cases');
     }
     deliveredIds = new Set(mails.map(mail => mail.id));
@@ -1487,7 +1493,7 @@
     const modeChanged = Archive.getMode() !== previousArchiveMode;
     if (modeChanged || ['reset', 'import'].includes(event.type)) {
       folioDesk.reset();
-      resumeKeyMail = false;
+      resumeSheet = '';
       returnPassage = null;
       id('passageBack').hidden = true;
     }
@@ -2910,6 +2916,8 @@
     }
     const mailEntry = e.target.closest('[data-mail-id]');
     if (mailEntry) { selectMail(mailEntry.dataset.mailId); return; }
+    const enclosed = e.target.closest('[data-enclosed-mail]');
+    if (enclosed) { selectMail(enclosed.dataset.enclosedMail); return; }
     if (e.target.closest('[data-mail-back]')) { selectMail(''); return; }
     const deskSearch = e.target.closest('[data-desk-search]');
     if (deskSearch) {

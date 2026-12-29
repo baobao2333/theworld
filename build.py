@@ -1912,11 +1912,19 @@ def check_folios():
             assert review["answer"] in review["lines"] and "0 / 108" in texts["will"]
     # Ning's optional loose sheet has no candidate excerpts. Its answers still need witnesses.
     assert arg_works["bai-notes"]["initial"] and arg_works["delay"]["level"] <= "L3"
-    for term in ("长信供电", "证物乙", "试走录音", "黄铜钥匙"):
-        assert matches(normalize(term), arg_works["delay"]["discover"]), term
+    for code, terms in {
+        "delay": ("长信供电", "证物乙", "试走录音", "黄铜钥匙"),
+        "nextstop": ("左满舵", "猜船", "2097", "船契"),
+        "chart": ("H-113", "乔岑", "2168", "海图")
+    }.items():
+        assert arg_works[code]["level"] <= "L3"
+        for term in terms:
+            assert matches(normalize(term), arg_works[code]["discover"]), term
     for code, parts in {
         "bai-notes": ("闻笙", "第三个铜钩", "后门备用钥匙"),
-        "delay": ("两把黄铜钥匙", "二楼阁楼", "第二段是【包包】", "我把缝纫机停下来。", "过扣子罐，停半秒。", "认不出来。")
+        "delay": ("两把黄铜钥匙", "二楼阁楼", "第二段是【包包】", "我把缝纫机停下来。", "过扣子罐，停半秒。", "认不出来。", "她把船契", "宁核了"),
+        "nextstop": ("沧连港引航员乔岑", "闺女跑完早操", "十二岁的女儿乔小满", "饼单包"),
+        "chart": ("H-113", "宁在靠窗的木桌前坐下", "小满接过保温桶", "饼单包")
     }.items():
         for part in parts:
             assert part in texts[code], f"Missing letter evidence in {code}: {part}"
@@ -2108,6 +2116,7 @@ def check_arg_state_space(index_html):
                 "folio": False,  # The main story must remain solvable without the optional correspondence.
                 "keys": False,
                 "sleeve": False,
+                "breakfast": False,
                 "loop": loop_sent,
             }
             for mail, found in mail_actions:

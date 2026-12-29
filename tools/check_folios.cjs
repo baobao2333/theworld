@@ -141,6 +141,10 @@ async function play(browser, width, height) {
     await card.locator('[type="submit"]').click();
     assert.match(await card.innerText(), /立秋那天/);
     await input(1).fill('后门');
+    await input(5).fill('公证书');
+    await card.locator('[type="submit"]').click();
+    assert.match(await card.innerText(), /公证员喊/);
+    await input(5).fill(mobile ? '船契' : '船舶买卖合同');
     await input(4).press('Enter');
     await card.locator('[data-sleeve]').first().waitFor();
     await shot('sleeve');
@@ -153,6 +157,26 @@ async function play(browser, width, height) {
     assert.equal(await card.locator('[data-sleeve]').count(), 0);
     await click('[data-read-sleeve]');
     assert.match(await page.innerText('#mailDetail'), reply);
+    await click('[data-enclosed-mail="mail-breakfast"]');
+    await lookup('左满舵', 'nextstop');
+    await input(0).fill('乔岑');
+    await input(1).fill('小满');
+    await lookup('H-113', 'chart');
+    assert.equal(await input(1).inputValue(), '小满');
+    await input(2).fill('乔岑');
+    await input(3).fill('乔小满');
+    await input(4).fill('「饼单包。」');
+    await card.locator('[type="submit"]').click();
+    assert.match(await card.innerText(), /十二号那份/);
+    await shot('breakfast');
+    await input(2).fill('宁');
+    await input(2).press('Enter');
+    assert.match(await page.innerText('#mailDetail'), /背了一路/);
+    await shot('note');
+    if (mobile) await click('[data-mail-back]');
+    await click('[data-mail-id="mail-breakfast"]');
+    await click('[data-enclosed-mail="mail-breakfast-back"]');
+    assert.match(await page.innerText('#mailDetail'), /今早有饼/);
     await click('#mailDesk [data-desk-tab="slips"]');
   }
 
@@ -269,6 +293,7 @@ async function play(browser, width, height) {
     await page.evaluate(data => EetoArchive.importSave(data), save);
     assert.match(await desk.innerText(), /原件已归还/);
     assert.equal(await page.locator('[data-mail-id="mail-sleeve"]').count(), 1);
+    assert.equal(await page.locator('[data-mail-id="mail-breakfast-back"]').count(), 1);
     await verifyArticle('EETO-012', 'doc-012', 'ev_radio_phase_3_2s', 1);
     await verifyArticle('EETO-011', 'doc-011', 'ev_phase_2056_backfill', 1);
     await click('#mailDesk [data-desk-tab="mail"]');
@@ -284,7 +309,7 @@ async function play(browser, width, height) {
     await click('[data-loop-action="send"]');
     assert.match(await page.innerText('.first-letter-loop'), /已寄回/);
     assert.deepEqual(errors, []);
-    console.log(width + 'x' + height + ' 14 sources, 8 deductions, 4 judgments, trial review, keycard, receipt, quiet mode, save and L0 loop passed');
+    console.log(width + 'x' + height + ' 14 sources, 8 deductions, 4 judgments, trial review, 2 letter inquiries, receipt, quiet mode, save and L0 loop passed');
   } catch (error) {
     if (process.env.SCREEN_DIR) await page.screenshot({ path: path.join(process.env.SCREEN_DIR, 'failure' + width + '.png') });
     console.error(errors, await desk.innerText().catch(() => ''));
