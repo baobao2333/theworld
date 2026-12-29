@@ -41,12 +41,12 @@ async function play(browser, width, height) {
     const visit = paper.locator('[data-folio-visit="' + code + '"]');
     const marker = '#' + code + '.current [data-collect-paper="' + file + '"]';
     const lookups = {
-      morning: ['2056.04', '验收'],
+      morning: ['2056.04', '验收', '代订权', '会议室'],
       fiftythird: ['站台', '底稿'],
       beacon: ['33418', '灯站', '近港', '短波'],
       pocket: ['我还想听'],
       counter: ['40353.03', '柜台', '铅笔', 'EVD-001R-NOTE'],
-      'doc-009': ['门廊', '未决调查', '盲区']
+      'doc-009': ['门廊', '未决调查', '盲区', '领结', '脚印', '足压', '赤足', '光脚']
     };
     if (!(await visit.count())) {
       if (code === 'scrap') {

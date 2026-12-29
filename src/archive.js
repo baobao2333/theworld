@@ -372,9 +372,13 @@
       .map(({ replies, ...mail }) => {
         // Evidence is recorded in play order. Solving the other case later must not rewrite a letter.
         const first = replies && state.evidence.find(id => Object.hasOwn(replies, id));
+        const paragraphs = [mail.body];
+        // Answer the reader before opening the next case. Tape transcriptions follow their cover note.
+        if (first && mail.trigger === 'clearance') paragraphs.unshift(replies[first]);
+        else if (first) paragraphs.push(replies[first]);
         return {
           ...mail,
-          body: first ? mail.body + '\n\n' + replies[first] : mail.body,
+          body: paragraphs.join('\n\n'),
           date: mail.id === 'mail-first-snow' && state.windowUnlatched ? '公元 40353.03.30' : mail.date,
           read: state.mailRead.includes(mail.id)
         };

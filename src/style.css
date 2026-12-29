@@ -897,6 +897,7 @@ body:not(.dark) .guide-sheet { background: #f8f4ec; box-shadow: 0 20px 54px rgba
 .mail-body { font: 16px/1.95 var(--serif); white-space: pre-line; margin: 0 0 18px; }
 .mail-assist { margin-top: 18px; border-top: 1px solid var(--hair); padding-top: 12px; }
 .mail-assist summary { cursor: pointer; color: var(--gold); font: 14px/1.6 var(--ui); padding: 8px 0; }
+.mail-assist > p { font: 14px/1.8 var(--serif); margin: 6px 0; }
 .mail-assist .desk-actions { margin-top: 8px; }
 .mail-back { display: none; }
 .keycard {
@@ -1845,6 +1846,7 @@ body:not(.dark) #argToast { background: #f6f1e6; color: #705633; }
 .search-landing [data-search-dismiss] { margin-left: auto; min-width: 32px; min-height: 32px; font-size: 18px; }
 .aido-withdraw-btn { display: inline-block; padding: 8px 0; color: var(--t-accent, var(--gold)); text-align: left; }
 .is-sealed { cursor: help; }
+.resonance-thread.is-sealed { cursor: pointer; }
 .resonance-thread.is-sealed span { opacity: .75; }
 .article .archive-clue, .article .archive-clue * { user-select: none; -webkit-user-select: none; }
 .archive-clue {

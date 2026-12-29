@@ -25,6 +25,19 @@ async function checkExploration(page) {
   assert.doesNotMatch(await page.innerText('#evidenceWall'), /停收后仍签发|仍未算完/);
   await page.click('#evidenceWall a[href="#leave"]');
   await page.waitForSelector('#leave.current');
+  const cargoLink = page.locator('#leave .resonance-thread[data-target="empty"]').first();
+  assert.match(await cargoLink.innerText(), /检索.*货运听证记录/);
+  await cargoLink.click();
+  await page.waitForSelector('#wsResults [data-ws-hit="empty"]');
+  assert.equal(await page.inputValue('#wsQuery'), '空船');
+  assert.ok(await page.isHidden('#archiveClue'));
+  await page.keyboard.press('Escape');
+  assert.match(await cargoLink.innerText(), /满舱的空船/);
+  assert.doesNotMatch(await cargoLink.innerText(), /检索/);
+  const inline = page.locator('#leave .crossref.is-sealed').first();
+  await inline.click();
+  await page.waitForSelector('#clueSearch');
+  await page.click('#clueClose');
   await page.click('#passageBack');
   const link = page.locator('#window a.crossref[href="#play"]').first();
   await link.evaluate(async el => { await document.fonts.ready; el.scrollIntoView({block:'center', behavior:'instant'}); });
@@ -77,6 +90,22 @@ async function checkLetters(page, openFromSearch, alternate) {
     await page.click('#mailBtn');
     await page.click('[data-mail-id="' + id + '"]');
     const body = await page.innerText('#mailDetail');
+    const paper = { 'mail-l2-clearance': 'name', 'mail-l3-clearance': 'lamp', 'mail-l4-clearance': 'knot' }[id];
+    if (paper) {
+      const help = page.locator('#mailDetail .mail-assist');
+      assert.equal(await help.evaluate(el => el.open), false);
+      if (id === 'mail-l2-clearance') {
+        const opening = await page.innerText('#mailDetail .mail-body');
+        assert.match(opening, alternate ? /^我照秦师傅/ : /^四号柜/);
+        assert.match(opening, /杯底的价签/);
+        assert.doesNotMatch(opening, /108|109/);
+        if (process.env.SCREEN_DIR) await page.screenshot({ path: path.join(process.env.SCREEN_DIR, 'mail-' + page.viewportSize().width + '.png') });
+        await help.locator('summary').click();
+        assert.match(await help.innerText(), /108 次复跑/);
+      }
+      await page.click('#mailDetail [data-start-folio="' + paper + '"]');
+      assert.equal(await page.inputValue('#folioDesk select'), paper);
+    }
     await page.click('#mailDesk [data-close-slips]');
     return body;
   }

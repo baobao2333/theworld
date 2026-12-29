@@ -2001,6 +2001,9 @@ def check_arg_state_space(index_html):
     for mail in mail_data["mails"]:
         for action in mail.get("actions", []) + mail.get("assistActions", []):
             check_source(action)
+            if isinstance(action.get("folio"), str):
+                assert any(f["id"] == action["folio"] and f["level"] <= mail["level"]
+                           for f in folios), f"Unavailable folio in {mail['id']}"
 
     for clearance in rank.values():
         for term in ("1081.4", "1081.4khz"):

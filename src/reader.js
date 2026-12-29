@@ -944,6 +944,8 @@
   let resumeSheet = '';
   function deskAction(action, label = action.label) {
     const text = escapeHtml(label);
+    if (typeof action.folio === 'string') return '<button type="button" class="desk-action" data-start-folio="' +
+      escapeHtml(action.folio) + '">' + text + '</button>';
     if (action.folio) return '<button type="button" class="desk-action" data-open-folio>' + text + '</button>';
     if (action.href) {
       const [work, offset = '0'] = action.href.slice(1).split('?offset=');
@@ -974,7 +976,8 @@
       '<h2>' + escapeHtml(mail.subject) + '</h2><p class="mail-meta">' + escapeHtml(mail.sender) + ' · ' +
       escapeHtml(mail.date) + '</p><p class="mail-body">' + escapeHtml(formatMailBody(mail.body)) + '</p><div class="desk-actions">' +
       (mail.actions || []).map(action => deskAction(action)).join('') + '</div>' +
-      (mail.assistActions ? '<details class="mail-assist"><summary>需要辅助检索？点击展开线索</summary><div class="desk-actions">' +
+      (mail.assistActions ? '<details class="mail-assist"><summary>需要辅助检索？点击展开线索</summary>' +
+        (mail.assistText ? '<p>' + escapeHtml(mail.assistText) + '</p>' : '') + '<div class="desk-actions">' +
         mail.assistActions.map(action => deskAction(action)).join('') + '</div>' +
         (mail.pending ? pendingQueryActions() : '') + '</details>' : '') : '<p class="pd-empty">选择一封来信</p>';
     if (mail?.id === 'mail-keys' || mail?.id === 'mail-breakfast') {
@@ -1217,7 +1220,7 @@
         link.removeAttribute('title');
       }
       if (link.classList.contains('resonance-thread')) {
-        link.querySelector('span').textContent = visible ? link.dataset.realTitle : meta.lockedLabel;
+        link.querySelector('span').textContent = visible ? link.dataset.realTitle : '检索 · ' + meta.lockedLabel;
         link.querySelector('small').hidden = !visible;
       } else if (link.classList.contains('letter-ref')) {
         link.textContent = '随信 · ' + (visible ? '《' + link.dataset.realTitle + '》' : meta.lockedLabel);
@@ -2857,7 +2860,15 @@
       return;
     }
     const sealed = e.target.closest('.is-sealed[data-target]');
-    if (sealed) { e.preventDefault(); openClue(sealed); return; }
+    if (sealed) {
+      e.preventDefault();
+      // Endnotes already show the full search label. Inline words still need the clue first.
+      if (sealed.classList.contains('resonance-thread')) {
+        wsInput.value = Archive.getMeta(sealed.dataset.target).clueHint;
+        toggleWorldSearch(true, true);
+      } else openClue(sealed);
+      return;
+    }
     if (e.target.closest('#clueSearch')) {
       wsInput.value = id('archiveClue').dataset.hint;
       id('archiveClue').remove();
