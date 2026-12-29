@@ -59,6 +59,12 @@ async function checkExploration(page) {
   await page.keyboard.press('Escape');
   const hud = page.locator('#topbar');
   assert.ok(await hud.evaluate(el => el.scrollWidth <= el.clientWidth), 'article navigation clips the screen');
+  const viewport = page.viewportSize();
+  if (viewport.width > 800) {
+    await page.setViewportSize({ width: 641, height: viewport.height });
+    assert.ok(await hud.evaluate(el => el.scrollWidth <= el.clientWidth), 'tablet menu clipped beside 回原处');
+    await page.setViewportSize(viewport);
+  }
   await page.click('#passageBack');
   await page.waitForFunction(y => location.hash === '#window' && Math.abs(scrollY - y) < 3, origin);
 
@@ -150,7 +156,10 @@ async function checkLetters(page, openFromSearch, alternate) {
   assert.match(await page.innerText('#mailDetail'), /四箱/);
   await page.click('#mailDesk [data-close-slips]');
   assert.doesNotMatch(await page.innerText('#mailBtn'), /调查/);
+  const search = page.locator('#searchTrigger');
+  const searchX = (await search.boundingBox()).x;
   assert.match(await readMail('mail-first-snow'), /未校准/);
+  assert.ok(Math.abs((await search.boundingBox()).x - searchX) < 1, 'clearing unread mail moved the search button');
 
   const cargo = ['空船', 'empty', 'ev_cargo_contradiction'];
   const power = ['KF-2040-118', 'electric', 'ev_power_contradiction'];
