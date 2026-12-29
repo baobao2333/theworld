@@ -895,6 +895,27 @@ body:not(.dark) .guide-sheet { background: #f8f4ec; box-shadow: 0 20px 54px rgba
 .mail-assist summary { cursor: pointer; color: var(--gold); font: 14px/1.6 var(--ui); padding: 8px 0; }
 .mail-assist .desk-actions { margin-top: 8px; }
 .mail-back { display: none; }
+.keycard {
+  border-top: 1px solid var(--hair); padding: 12px 0;
+  font: 15px/1.8 var(--serif); scroll-margin-top: 12px;
+}
+body:not(.dark) .keycard { --gold: #815518; }
+.keycard p { margin: 6px 0 12px; }
+.keycard small, .keycard details { font: 13px/1.7 var(--ui); color: var(--quiet); }
+.keycard summary, .keycard legend { color: var(--gold); }
+.keycard summary { cursor: pointer; padding-block: 7px; }
+.keycard fieldset { min-width: 0; margin: 16px 0; padding: 2px 0; border: 0; }
+.keycard legend { font: 13px/1.6 var(--ui); padding: 0; }
+.keycard label { display: flex; align-items: baseline; gap: 12px; margin-top: 4px; }
+.keycard input {
+  min-width: 0; flex: 1; padding: 6px; font: 16px/1.75 var(--serif); color: var(--ink);
+  border: 0; border-bottom: 1px solid var(--hair); background: transparent;
+  -webkit-user-select: text; user-select: text;
+}
+.keycard input:focus, .keycard input[aria-invalid="true"] { border-color: var(--gold); }
+.sleeve-lines { display: grid; }
+.sleeve-lines button { text-align: left; font: inherit; color: var(--gold); padding: 9px 0; border-top: 1px solid var(--hair); }
+.sleeve-lines button:hover, .sleeve-lines button:focus-visible { background: var(--hair); }
 .desk-actions { display: flex; gap: 8px 14px; flex-wrap: wrap; align-items: baseline; }
 .desk-action {
   color: var(--gold); border-bottom: 1px solid var(--hair); padding: 3px 0;

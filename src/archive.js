@@ -76,6 +76,10 @@
   // Older drafts contain just the clippings. A final cell now holds an optional judgment.
   function validDrafts(drafts) {
     const result = {};
+    const card = drafts?.keycard;
+    if (Array.isArray(card) && card.length === 5 && card.every(s => typeof s === 'string' && s.length <= 24)) {
+      result.keycard = card.slice();
+    }
     for (const file of folios) {
       file.questions.forEach((question, i) => {
         const key = file.id + ':' + i;
@@ -338,6 +342,7 @@
   function getMails() {
     if (mode === 'read') return [];
     const level = computeClearance(state);
+    const keys = rank[level] >= rank.L3 && state.evidence.includes('solved:name:1');
     const triggers = {
       welcome: true,
       firstSnow: state.evidence.includes('window:opened') || state.discovered.length > initial.length || rank[level] >= 4,
@@ -346,6 +351,8 @@
       ready: canOpenClimax(),
       ending: state.endingReached,
       folio: level === 'L4' && state.evidence.includes('folio:closed'),
+      keys,
+      sleeve: keys && state.evidence.includes('keys:checked') && state.evidence.some(s => s.startsWith('sleeve:')),
       loop: state.loopSent
     };
     return mailData.mails.filter(mail => mail.trigger === 'clearance' ? rank[level] >= rank[mail.level] : triggers[mail.trigger])

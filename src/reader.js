@@ -940,6 +940,7 @@
   }
 
   let selectedMail = '';
+  let resumeKeyMail = false;
   function deskAction(action, label = action.label) {
     const text = escapeHtml(label);
     if (action.folio) return '<button type="button" class="desk-action" data-open-folio>' + text + '</button>';
@@ -974,6 +975,13 @@
       (mail.assistActions ? '<details class="mail-assist"><summary>需要辅助检索？点击展开线索</summary><div class="desk-actions">' +
         mail.assistActions.map(action => deskAction(action)).join('') + '</div>' +
         (mail.pending ? pendingQueryActions() : '') + '</details>' : '') : '<p class="pd-empty">选择一封来信</p>';
+    if (mail?.id === 'mail-keys') {
+      window.renderKeyCard(id('mailDetail'), Archive, selectMail, () => {
+        resumeKeyMail = true;
+        wsInput.value = '';
+        toggleWorldSearch(true);
+      });
+    }
     id('evidenceWall').innerHTML = Archive.getCases().map(c => {
       if (!c.available && !c.complete) {
         return '<section class="ev-case"><header><h3>' + c.from + ' → ' + c.to +
@@ -1005,6 +1013,7 @@
     selectedMail = mailId;
     if (mailId) Archive.markMailRead(mailId);
     renderDesk();
+    id('mailDetail').scrollTop = 0;
   }
   function syncMailUI() {
     const st = Archive.getState(), quiet = st.mode === 'read';
@@ -1044,7 +1053,11 @@
     mailBtn.setAttribute('aria-expanded', String(open));
     root.classList.toggle('slips-open', open);
     if (open) {
-      if (tab === 'mail' && !matchMedia('(max-width: 640px)').matches) {
+      if (tab === 'mail' && resumeKeyMail && Archive.getMails().some(m => m.id === 'mail-keys')) {
+        resumeKeyMail = false;
+        selectMail('mail-keys');
+        id('mailDetail').querySelector('.keycard').scrollIntoView({ block: 'start' });
+      } else if (tab === 'mail' && !matchMedia('(max-width: 640px)').matches) {
         const mails = Archive.getMails().slice().reverse();
         selectMail((mails.find(m => !m.read) || mails[0]).id);
       }
@@ -1469,6 +1482,7 @@
     const modeChanged = Archive.getMode() !== previousArchiveMode;
     if (modeChanged || ['reset', 'import'].includes(event.type)) {
       folioDesk.reset();
+      resumeKeyMail = false;
       returnPassage = null;
       id('passageBack').hidden = true;
     }

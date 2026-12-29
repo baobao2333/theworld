@@ -20,7 +20,7 @@ async function play(browser, width, height) {
   const clip = id => click('[data-folio-clip="' + id + '"]');
   const vote = id => click('[data-folio-vote="' + id + '"]');
   const shot = async name => {
-    const overflow = await page.locator('#mailDesk, [data-desk-pane="slips"], .folio-paper, .folio-order')
+    const overflow = await page.locator('#mailDesk, #mailDetail, .keycard, [data-desk-pane="slips"], .folio-paper, .folio-order')
       .evaluateAll(nodes => nodes.filter(n => n.clientWidth && n.scrollWidth > n.clientWidth + 1).map(n => n.className));
     assert.deepEqual(overflow, [], name + ' must fit the mailbox');
     if (process.env.SCREEN_DIR) await page.screenshot({ path: path.join(process.env.SCREEN_DIR, name + width + '.png') });
@@ -89,6 +89,55 @@ async function play(browser, width, height) {
     if (await verify.isEnabled()) await verify.click();
     await openDesk();
   }
+  async function checkKeyCard() {
+    const card = page.locator('#mailDetail .keycard');
+    const input = i => card.locator('input').nth(i);
+    const lookup = async (term, code) => {
+      await click('[data-key-search]');
+      await page.fill('#wsQuery', term);
+      await click('#wsSubmit');
+      await click('[data-ws-hit="' + code + '"]');
+      await page.locator('#' + code + '.current').waitFor();
+      await click('#mailBtn');
+      await card.waitFor();
+    };
+    await select('name');
+    await click('[data-folio-mail="mail-keys"]');
+    await shot('keycard');
+    await lookup('第三个铜钩', 'bai-notes');
+    await input(0).fill('闻笙');
+    await input(1).fill('北榆夜航的后门');
+    await lookup('黄铜钥匙', 'delay');
+    assert.equal(await input(0).inputValue(), '闻笙');
+    await input(2).fill('二楼阁楼木门');
+    await input(3).fill('第一段');
+    await input(4).fill(mobile ? '扣子罐' : '装着扣子的罐子');
+    await card.locator('[type="submit"]').click();
+    assert.match(await card.innerText(), /段号/);
+    assert.equal(await card.locator('[data-sleeve]').count(), 0);
+    await page.reload();
+    await click('#mailBtn');
+    await click('[data-mail-id="mail-keys"]');
+    assert.equal(await input(3).inputValue(), '第一段');
+    await input(3).fill(mobile ? '第二段' : '２');
+    await input(1).fill('不是后门');
+    await card.locator('[type="submit"]').click();
+    assert.match(await card.innerText(), /立秋那天/);
+    await input(1).fill('后门');
+    await input(4).press('Enter');
+    await card.locator('[data-sleeve]').first().waitFor();
+    await shot('sleeve');
+    const [key, reply] = width <= 360 ? ['machine', /踏板/] : mobile ? ['jar', /指甲/] : ['answer', /松了口气/];
+    await click('[data-sleeve="' + key + '"]');
+    assert.match(await page.innerText('#mailDetail'), reply);
+    await shot('reply');
+    if (mobile) await click('[data-mail-back]');
+    await click('[data-mail-id="mail-keys"]');
+    assert.equal(await card.locator('[data-sleeve]').count(), 0);
+    await click('[data-read-sleeve]');
+    assert.match(await page.innerText('#mailDetail'), reply);
+    await click('#mailDesk [data-desk-tab="slips"]');
+  }
 
   try {
     await page.goto(index);
@@ -133,9 +182,12 @@ async function play(browser, width, height) {
     await clip('notary');
     await submit(['chronology'], /复印两次/);
     await clearance('L2');
+    assert.equal(await page.locator('[data-mail-id="mail-keys"]').count(), 0);
     await click('[data-folio-cases]');
     await page.locator('#evidenceWall').waitFor();
     await verifyArticle('TAP-HG-205604-K04', 'will', 'ev_109_outlier');
+    await clearance('L3');
+    await checkKeyCard();
     await clearance('L3');
 
     await select('lamp');
@@ -175,6 +227,7 @@ async function play(browser, width, height) {
     assert.equal(state.endingReached, false, 'the folio must not answer the radio for the player');
     assert.equal(state.evidence.filter(key => key.startsWith('paper:')).length, 14);
     assert.equal(state.evidence.filter(key => key.startsWith('solved:')).length, 8);
+    assert.equal(state.evidence.filter(key => key.startsWith('sleeve:')).length, 1);
     await page.goto(index + '?mode=read#leave');
     assert.equal(await page.locator('[data-collect-paper]').count(), 0);
     assert.equal(await desk.innerText(), '');
@@ -185,6 +238,7 @@ async function play(browser, width, height) {
     assert.doesNotMatch(await desk.innerText(), /已归还|已收录|复印两次/);
     await page.evaluate(data => EetoArchive.importSave(data), save);
     assert.match(await desk.innerText(), /原件已归还/);
+    assert.equal(await page.locator('[data-mail-id="mail-sleeve"]').count(), 1);
     await verifyArticle('EETO-012', 'doc-012', 'ev_radio_phase_3_2s', 1);
     await verifyArticle('EETO-011', 'doc-011', 'ev_phase_2056_backfill', 1);
     await click('#mailDesk [data-desk-tab="mail"]');
@@ -200,7 +254,7 @@ async function play(browser, width, height) {
     await click('[data-loop-action="send"]');
     assert.match(await page.innerText('.first-letter-loop'), /已寄回/);
     assert.deepEqual(errors, []);
-    console.log(width + 'x' + height + ' 14 sources, 8 deductions, 3 judgments, receipt, quiet mode, save and L0 loop passed');
+    console.log(width + 'x' + height + ' 14 sources, 8 deductions, 3 judgments, keycard, receipt, quiet mode, save and L0 loop passed');
   } catch (error) {
     if (process.env.SCREEN_DIR) await page.screenshot({ path: path.join(process.env.SCREEN_DIR, 'failure' + width + '.png') });
     console.error(errors, await desk.innerText().catch(() => ''));

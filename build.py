@@ -45,7 +45,7 @@ cat = json.loads(read("src/catalog.json"))
 arg_config = json.loads(read("src/arg_config.json"))
 mail_data = json.loads(read("src/mail_data.json"))
 folios = json.loads(read("src/folios.json"))
-scripts = ("archive", "night", "folios", "reader")
+scripts = ("archive", "night", "folios", "keycard", "reader")
 script_tags = "".join(f'<script src="src/{name}.js"></script>' for name in scripts)
 photo_data = json.loads(read("src/photos.json"))
 photo_works = {code for group in photo_data.values() for photo in group["photos"].values() for code in photo["works"]}
@@ -1907,6 +1907,16 @@ def check_folios():
                 assert set(ruling["retry"]) == set(ruling["choices"]) - {ruling["answer"]}
             if "evidence" in question:
                 assert question["evidence"] in cases[folio["level"]], question["title"]
+    # Ning's optional loose sheet has no candidate excerpts. Its answers still need witnesses.
+    assert arg_works["bai-notes"]["initial"] and arg_works["delay"]["level"] <= "L3"
+    for term in ("长信供电", "证物乙", "试走录音", "黄铜钥匙"):
+        assert matches(normalize(term), arg_works["delay"]["discover"]), term
+    for code, parts in {
+        "bai-notes": ("闻笙", "第三个铜钩", "后门备用钥匙"),
+        "delay": ("两把黄铜钥匙", "二楼阁楼", "第二段是【包包】", "我把缝纫机停下来。", "过扣子罐，停半秒。", "认不出来。")
+    }.items():
+        for part in parts:
+            assert part in texts[code], f"Missing letter evidence in {code}: {part}"
 
 
 def check_arg_state_space(index_html):
@@ -2091,6 +2101,8 @@ def check_arg_state_space(index_html):
                 "ready": ready,
                 "ending": ending,
                 "folio": False,  # The main story must remain solvable without the optional correspondence.
+                "keys": False,
+                "sleeve": False,
                 "loop": loop_sent,
             }
             for mail, found in mail_actions:

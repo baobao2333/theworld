@@ -181,6 +181,8 @@ window.createFolioDesk = function (options) {
       q.papers.map(code => action('visit', code, source(file, code).label + ' ›')).join('') + '</div></details>').join('');
     const body = done ? '<article class="folio-leaf"><small>' + esc(file.leaf.credit) + '</small><h3>' +
       esc(file.leaf.title) + '</h3><p>' + esc(file.leaf.body) + '</p></article>' +
+      (file.id === 'name' && archive.getMails().some(m => m.id === 'mail-keys') ?
+        '<p>' + action('mail', 'mail-keys', '宁的散页 · 三把钥匙，两盘带子 ›') + '</p>' : '') +
       (unfinished ? action('next', unfinished.id, '继续联查 · ' + unfinished.title + ' ›') :
         files.some(f => f.level === 'L4') ? receipt(state) :
         '<p>下一组夹页需要 ' + (state.clearance === 'L2' ? 'L3' : state.clearance === 'L3' ? 'L4' : 'L2') +
@@ -227,7 +229,7 @@ window.createFolioDesk = function (options) {
       return;
     }
     if (data.folioNext) { choose(data.folioNext); return; }
-    if ('folioMail' in data) { openMail('mail-folio'); return; }
+    if ('folioMail' in data) { openMail(data.folioMail || 'mail-folio'); return; }
     if (data.folioSign) {
       signer = signer === data.folioSign ? '' : data.folioSign;
     } else if ('folioReturn' in data) {
