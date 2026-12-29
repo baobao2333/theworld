@@ -73,16 +73,24 @@
       discover.aliases.some(key => normalize(key) === query) ||
       discover.concepts.some(group => group.every(key => query.includes(normalize(key))));
   }
-  // A draft is a selection of clipping IDs, never a copy of the prose or a clearance grant.
+  // Older drafts contain just the clippings. A final cell now holds an optional judgment.
   function validDrafts(drafts) {
     const result = {};
     for (const file of folios) {
       file.questions.forEach((question, i) => {
         const key = file.id + ':' + i;
         const rows = drafts && drafts[key];
-        if (Array.isArray(rows) && rows.length === question.slots.length &&
-            rows.every(row => row === '' || (typeof row === 'string' && file.papers.some(p =>
-              question.papers.includes(p.work) && Object.hasOwn(p.clips, row))))) result[key] = rows.slice();
+        if (!Array.isArray(rows)) return;
+        const count = question.slots.length;
+        // The original two-sided card gained a middle slot for the order of death and deposit.
+        const picks = key === 'name:1' && rows.length === 2 ? [rows[0], '', rows[1]] : rows.slice(0, count);
+        if (picks.length !== count || !picks.every(row => row === '' || (typeof row === 'string' && file.papers.some(p =>
+          question.papers.includes(p.work) && Object.hasOwn(p.clips, row))))) return;
+        if (question.ruling) {
+          const vote = rows[count];
+          picks.push(typeof vote === 'string' && Object.hasOwn(question.ruling.choices, vote) ? vote : '');
+        }
+        result[key] = picks;
       });
     }
     return result;

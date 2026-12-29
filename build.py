@@ -1902,6 +1902,9 @@ def check_folios():
             assert {owners[key] for key in answer} == set(question["papers"]), question["title"]
             distractors = {key for key, code in owners.items() if code in question["papers"]} - set(answer)
             assert set(question["objections"]) == distractors and all(question["objections"].values()), question["title"]
+            if ruling := question.get("ruling"):
+                assert ruling["answer"] in ruling["choices"]
+                assert set(ruling["retry"]) == set(ruling["choices"]) - {ruling["answer"]}
             if "evidence" in question:
                 assert question["evidence"] in cases[folio["level"]], question["title"]
 

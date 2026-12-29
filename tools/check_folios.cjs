@@ -18,6 +18,7 @@ async function play(browser, width, height) {
   const select = id => desk.locator('select').selectOption(id);
   const clearance = async expected => assert.equal(await page.textContent('#clearanceBadge'), expected);
   const clip = id => click('[data-folio-clip="' + id + '"]');
+  const vote = id => click('[data-folio-vote="' + id + '"]');
   const shot = async name => {
     const overflow = await page.locator('#mailDesk, [data-desk-pane="slips"], .folio-paper, .folio-order')
       .evaluateAll(nodes => nodes.filter(n => n.clientWidth && n.scrollWidth > n.clientWidth + 1).map(n => n.className));
@@ -98,14 +99,20 @@ async function play(browser, width, height) {
     assert.doesNotMatch(await desk.innerText(), /门廊|灯站|宁|验收表/);
     await collect('cargo', 'leave', 0);
     await collect('cargo', 'empty', 1);
+    await vote('five');
     await submit(['gate', 'ship', 'truck'], /八点船才离港/);
     await clearance('L1');
     await click('[data-folio-remove="1"]');
     await page.reload();
     await openDesk();
-    assert.equal(await desk.locator('[aria-pressed="true"]').count(), 2);
+    assert.equal(await desk.locator('[data-folio-clip][aria-pressed="true"]').count(), 2);
+    assert.equal(await desk.locator('[data-folio-vote="five"]').getAttribute('aria-pressed'), 'true');
     await shot('cargo');
-    await submit(['match'], /第三百零一件/);
+    await submit(['match'], /你算到的是哪一道关/);
+    await clearance('L1');
+    await shot('ruling');
+    await vote('none');
+    await submit([], /第三百零一件/);
     await clearance('L2');
     await collect('cargo', 'scrap', 1);
     await submit(['sample', 'lining'], /扉页上的四个洞/);
@@ -115,13 +122,19 @@ async function play(browser, width, height) {
     await select('name');
     await collect('name', 'will', 1);
     await collect('name', 'morning', 0);
-    await submit(['withdraw', 'invite', 'reply'], /要不要改回来/);
+    await submit(['withdraw', 'invite', 'reply'], /写下判断/);
+    await vote('booked');
+    await submit([], /私信发出时/);
+    await vote('willing');
+    await submit([], /要不要改回来/);
     await collect('name', 'clip', 1);
     await collect('name', 'fiftythird', 0);
     await submit(['front', 'notary', 'back'], /另一位也叫过这个名字/);
     await clip('notary');
     await submit(['chronology'], /复印两次/);
     await clearance('L2');
+    await click('[data-folio-cases]');
+    await page.locator('#evidenceWall').waitFor();
     await verifyArticle('TAP-HG-205604-K04', 'will', 'ev_109_outlier');
     await clearance('L3');
 
@@ -133,6 +146,7 @@ async function play(browser, width, height) {
     await submit(['spark'], /被一栏吃掉的时间/);
     await collect('lamp', 'beacon', 1);
     await shot('lamp');
+    await vote('child');
     await submit(['gap', 'off', 'call'], /话筒通了/);
     await clearance('L3');
     await clip('call');
@@ -145,7 +159,9 @@ async function play(browser, width, height) {
     await submit(['collar', 'inside'], /手写的一行/);
     await collect('knot', 'counter', 1);
     await collect('knot', 'doc-009', 0);
-    await submit(['change', 'delivery', 'tape'], /第三副筷子/);
+    await submit(['shift', 'delivery', 'tape'], /那时踏板有没有受力/);
+    await clip('shift');
+    await submit(['change'], /第三副筷子/);
     await shot('receipt');
     await click('[data-folio-sign="宁"]');
     await click('[data-folio-return]');
@@ -184,7 +200,7 @@ async function play(browser, width, height) {
     await click('[data-loop-action="send"]');
     assert.match(await page.innerText('.first-letter-loop'), /已寄回/);
     assert.deepEqual(errors, []);
-    console.log(width + 'x' + height + ' 14 sources, 8 deductions, receipt, quiet mode, save and L0 loop passed');
+    console.log(width + 'x' + height + ' 14 sources, 8 deductions, 3 judgments, receipt, quiet mode, save and L0 loop passed');
   } catch (error) {
     if (process.env.SCREEN_DIR) await page.screenshot({ path: path.join(process.env.SCREEN_DIR, 'failure' + width + '.png') });
     console.error(errors, await desk.innerText().catch(() => ''));

@@ -127,22 +127,28 @@ window.createFolioDesk = function (options) {
     for (const paper of papers) if (hasPaper(state, file, paper)) Object.assign(clips, paper.clips);
     const rows = state.folioDrafts[questionKey(file, index)] || [];
     const picks = q.slots.map((_, i) => Object.hasOwn(clips, rows[i]) ? rows[i] : '');
-    return { q, papers, clips, picks };
+    return { q, papers, clips, picks, vote: rows[picks.length] || '' };
   }
 
   function renderQuestion(state, file, index) {
-    const { q, papers, clips, picks } = draft(state, file, index);
+    const { q, papers, clips, picks, vote } = draft(state, file, index);
     const ready = papers.every(p => hasPaper(state, file, p));
+    const ruling = ready && q.ruling;
+    const ballot = ruling ? '<section class="folio-ruling" aria-label="我的判断"><p>' + esc(ruling.prompt) +
+      '</p><div>' + Object.entries(ruling.choices).map(([value, label]) =>
+        '<button type="button" data-folio-vote="' + value + '" aria-pressed="' + (vote === value) + '">' +
+        (value === vote ? '✓ ' : '') + esc(label) + '</button>').join('') + '</div></section>' : '';
     const slots = q.slots.map((slot, i) => '<button type="button" data-folio-remove="' + i +
       '" ' + (picks[i] ? '' : 'disabled') + '><small>' + (i + 1) + ' · ' + esc(slot) + '</small>' +
       (picks[i] ? esc(clips[picks[i]][0]) + ' ×' : i === picks.indexOf('') && ready ? '点选原句' : '待填') + '</button>').join('');
     return '<h3>' + esc(q.title) + '<small>' + (index + 1) + ' / ' + file.questions.length + '</small></h3>' +
       '<p class="folio-ask">' + esc(q.ask) + '</p><div class="folio-sources">' +
       papers.map(p => renderPaper(state, file, p, picks)).join('') + '</div>' +
-      '<div class="folio-instructions">' + (ready ? '按下方顺序点选原句，再点一次可取下。' :
+      ballot + '<div class="folio-instructions">' + (ready ? '点选原句填入下方各栏，再点一次可取下。' :
         '在原文旁点「夹入信箱」收取摘录。离开后保留已填位置。') + '</div>' +
       '<div class="folio-order">' + slots + '<button type="button" class="folio-submit" data-folio-check' +
-      (picks.includes('') ? ' disabled' : '') + '>核对</button></div>' +
+      (picks.includes('') ? ' disabled' : '') + '>' +
+      (ruling && !vote && !picks.includes('') ? '写下判断 ›' : '核对') + '</button></div>' +
       '<details class="folio-hint"><summary>要一点提示</summary><p>' + esc(q.hint) + '</p></details>';
   }
 
@@ -233,17 +239,25 @@ window.createFolioDesk = function (options) {
         '白兔': '这行字问的是白兔。纸上没有署名。'
       }[signer] + ' 再点姓名可以取下。';
     } else if (index < file.questions.length) {
-      const { q, clips, picks } = draft(state, file, index);
+      const { q, clips, picks, vote } = draft(state, file, index);
       const key = questionKey(file, index);
       if ('folioCheck' in data) {
-        if (q.answer.every((value, i) => picks[i] === value)) {
+        if (q.ruling && !vote) {
+          const ballot = desk.querySelector('.folio-ruling');
+          ballot.scrollIntoView({ block: 'center' });
+          ballot.querySelector('button').focus({ preventScroll: true });
+          return;
+        }
+        const supported = q.answer.every((value, i) => picks[i] === value);
+        if (supported && (!q.ruling || q.ruling.answer === vote)) {
           if (q.evidence) archive.recordEvidence(q.evidence);
           archive.recordEvidence('solved:' + key);
           choose(file.id);
           return;
         }
         const conflict = picks.find(key => Object.hasOwn(q.objections, key));
-        feedback = conflict ? '「' + clips[conflict][0] + '」还对不上。' + q.objections[conflict]
+        feedback = supported ? q.ruling.retry[vote]
+          : conflict ? '「' + clips[conflict][0] + '」还对不上。' + q.objections[conflict]
           : '原句都找齐了。再核对一下它们分别该放在哪一栏。';
       } else {
         if (data.folioClip && Object.hasOwn(clips, data.folioClip)) {
@@ -253,6 +267,7 @@ window.createFolioDesk = function (options) {
           else if (empty >= 0) picks[empty] = data.folioClip;
           else feedback = '每栏都有原句了。点一下想替换的那一栏，先把它取下。';
         } else if ('folioRemove' in data) picks[Number(data.folioRemove)] = '';
+        if (q.ruling) picks.push(data.folioVote || vote);
         if (!feedback) archive.saveFolioDraft(key, picks);
       }
     }

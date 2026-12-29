@@ -94,7 +94,7 @@
             '<span class="pd-slip-text">' + escapeHtml(s.text) + '</span>' +
           '</a>'
         ).join('');
-    slipsList.innerHTML = html || '<p class="pd-empty">页间尚无折痕。在档案背面、窗扣与收音机刻度旁留心看。</p>';
+    slipsList.innerHTML = html || '<p class="pd-empty">另有旧纸条散在卷外。翻翻照片背面，留心窗扣和收音机的刻度。</p>';
   }
 
   function recordFragment(fid) {
