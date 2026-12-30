@@ -118,6 +118,10 @@ async function play(browser, width, height) {
       return rect.top > 45 && rect.bottom < innerHeight;
     });
     assert.ok(located, 'missed source ' + code);
+    if (code === 'morning' || code === 'will') {
+      const context = await page.locator(marker).evaluate(el => el.previousElementSibling.textContent);
+      assert.match(context, code === 'morning' ? /手指离开屏幕才三秒/ : /距退订/);
+    }
     if (code === 'clip' && mobile) {
       const visits = page.locator('#clip .prose table').filter({ hasText: '到馆次序与时间' });
       const dates = visits.locator('tbody td:first-child');
@@ -304,11 +308,14 @@ async function play(browser, width, height) {
     await collect('name', 'will', 1);
     await collect('name', 'morning', 0);
     await submit(['withdraw', 'invite', 'reply'], /写下判断/);
-    await vote('booked');
+    await vote('shortBoth');
     await submit([], /独自去/);
     await clip('invite');
-    await submit(['wait'], /私信发出时/);
-    await vote('willing');
+    await submit(['wait'], /两声「哎」都在答艾朵/);
+    await vote('vacantOne');
+    await submit([], /五秒/);
+    await shot('two-replies');
+    await vote('shortOne');
     await submit([], /要不要改回来/);
     await collect('name', 'clip', 1);
     await collect('name', 'fiftythird', 0);
