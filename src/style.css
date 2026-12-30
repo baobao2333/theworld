@@ -902,7 +902,7 @@ body:not(.dark) #postcardsPane { --gold: #805218; }
   font: 500 23px/1.45 var(--serif); letter-spacing: .12em; margin: 0; color: var(--ink);
 }
 #bridgeTitle::before, #bridgeTitle::after { content: ""; height: 1px; background: var(--hair); flex: 1; }
-#bridgeTask { text-align: center; margin: 7px 0 22px; outline: none; }
+#bridgeTask { text-align: center; text-wrap: balance; margin: 7px 0 22px; outline: none; }
 .bridge-pair, .bridge-lines { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 20px; }
 .bridge-pair { margin: 0 auto 16px; padding: 0 5px; }
 .bridge-pair button {
@@ -926,7 +926,12 @@ body:not(.dark) #postcardsPane { --gold: #805218; }
   position: absolute; inset: 2px; padding: 6px 12px 0; background: #f5e9d3;
   font: 16px/1.8 var(--serif); display: none; place-content: center; border: 1px solid #885f314f;
 }
-#postcardsPane:not([data-step="date"]) [aria-pressed="true"] .bridge-inscription { display: grid; }
+#postcardsPane[data-step="sort"] [aria-pressed="true"] .bridge-inscription { display: grid; }
+/* The lamp stands at 30% of the river view, the bottom step at 21%. Show both. */
+#postcardsPane[data-step="reply"] [aria-pressed="true"] img {
+  transform: scale(2.85);
+  transform-origin: 11% bottom;
+}
 #postcardsPane[data-step="date"] [aria-pressed="true"] { outline: 2px solid var(--gold); outline-offset: 3px; }
 #postcardsPane[data-step="date"] [aria-pressed="true"] .bridge-caption::before { content: "✓ "; }
 .bridge-row {
@@ -962,7 +967,7 @@ body:not(.dark) #postcardsPane { --gold: #805218; }
   width: 5.3em; font: 16px/1.85 var(--mono); background: #b4955614; color: var(--gold); text-align: center;
   border: 0; border-bottom: 1px solid currentColor; user-select: text; -webkit-user-select: text; border-radius: 0;
 }
-.bridge-response .bridge-question, .bridge-response .bridge-sent { margin-top: 1em; color: var(--gold); }
+.bridge-response .bridge-question, .bridge-response .bridge-sent-note { margin-top: 1em; color: var(--gold); }
 .bridge-enclosures { flex-wrap: wrap; }
 .bridge-enclosures span, .bridge-hand span { border-color: var(--hair); color: inherit; }
 .bridge-dates p { margin: 0; }
@@ -984,6 +989,7 @@ body:not(.dark) #postcardsPane { --gold: #805218; }
   #bridgeTask { margin: 6px 0 20px; text-align: left; }
   .bridge-pair { padding: 0 3px; column-gap: 10px; margin-bottom: 12px; }
   .bridge-pair button { padding: 4px 4px 1px; border-radius: 3px; }
+  .bridge-sent .bridge-pair { grid-template-columns: 1fr; gap: 18px; }
   .bridge-pair button::after { height: 8px; width: 20px; }
   .bridge-pair button::before { height: 15px; top: -11px; width: 7px; }
   .bridge-caption { font-size: clamp(10px, 3vw, 13px); letter-spacing: 0; }
@@ -1027,6 +1033,8 @@ body:not(.dark) #postcardsPane { --gold: #805218; }
 .mail-assist summary { cursor: pointer; color: var(--gold); font: 14px/1.6 var(--ui); padding: 8px 0; }
 .mail-assist > p { font: 14px/1.8 var(--serif); margin: 6px 0; }
 .mail-assist .desk-actions { margin-top: 8px; }
+.mail-detail .bridge-fold { margin-bottom: 16px; }
+.mail-detail .bridge-fold .mail-body { font: 16px/1.95 var(--serif); }
 .mail-back { display: none; }
 .keycard {
   border-top: 1px solid var(--hair); padding: 12px 0;

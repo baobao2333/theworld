@@ -98,6 +98,11 @@ async function play(browser, width, height) {
     await reopen();
     assert.equal(await sheet.locator('[data-entry="2"]').inputValue(), '１５，００２');
     await verify(/三次门/);
+    await click('.bridge-top [data-bridge-search]');
+    await page.fill('#wsQuery', '粗布');
+    await click('#wsSubmit');
+    assert.ok(await page.isVisible('[data-ws-hit="pocket"]'));
+    await click('#wsBack');
     await click('.bridge-help summary');
     await click('[data-bridge-search="收信人的口袋"]');
     assert.ok(await page.isVisible('[data-ws-hit="pocket"]'));
@@ -140,6 +145,12 @@ async function play(browser, width, height) {
     await restore(finish);
     await reopen();
     await shot('bridge-complete');
+    assert.equal(await sheet.locator('[data-bridge-print][aria-pressed="true"]').count(), 2);
+    const fog = sheet.locator('[data-bridge-print="fog"] img');
+    const zoom = (await fog.boundingBox()).width;
+    await print('fog');
+    assert.ok(zoom > (await fog.boundingBox()).width * 2);
+    await print('fog');
     assert.match(await sheet.innerText(), /已经寄出/);
     await page.evaluate(s => EetoArchive.importSave(s, { merge: true }), plain);
     assert.match(await sheet.innerText(), /已经寄出 · 「礼拜一/);

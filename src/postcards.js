@@ -47,11 +47,11 @@ window.createPostcardDesk = function (options) {
   }
 
   function reply() {
-    task.textContent = '两张明信片，隔了二十四年。';
+    task.textContent = '两张明信片，隔了二十四年。点图切换近岸和全景。';
     return '<div class="bridge-response"><p>那天，一扇窗，两边都是艾朵的手。她把接信的右手收回来，试了试没人接的时候。</p>' +
       '<p>好多年前，她把这张卡翻给借伞人看，说「他这两天胃口倒好」。姑娘只应了声「嗯」。</p>' +
       '<p>「剩了大半碗」在另一张上。这回他吃了多少，谁也没写。</p>' +
-      (sent ? '<p class="bridge-sent">已经寄出 · ' + esc(enclosures[sent]) + '</p>' :
+      (sent ? '<p class="bridge-sent-note">已经寄出 · ' + esc(enclosures[sent]) + '</p>' :
         '<p class="bridge-question">给借伞人寄回两张复印件。要在信封里另外夹一句话吗？</p>' +
         '<div class="bridge-enclosures" role="group" aria-label="另附便条">' +
         Object.entries(enclosures).map(([key, label]) => radio('extra', key, label, false)).join('') + '</div>') +
@@ -76,8 +76,12 @@ window.createPostcardDesk = function (options) {
     const sentId = evidence.find(id => Object.keys(enclosures).some(key => id === 'postcards:' + key));
     sent = sentId?.slice('postcards:'.length);
     desk.dataset.step = stage;
+    desk.classList.toggle('bridge-sent', !!sent);
     for (const print of prints) {
-      print.setAttribute('aria-pressed', String(stage === 'date' && notes[slot] === print.dataset.bridgePrint));
+      const selected = stage === 'date' && notes[slot] === print.dataset.bridgePrint;
+      print.setAttribute('aria-pressed', String(selected || (stage === 'reply' && !!sent)));
+      print.setAttribute('aria-label', places[print.dataset.bridgePrint] +
+        (stage === 'reply' ? ' · 放大近岸' : stage === 'date' ? ' · 选为试袋口的原片' : ' · 翻看旧注'));
     }
     const main = stage === 'sort' ? fragments() : stage === 'date' ? dates() : reply();
     const label = stage === 'sort' ? '核对片背' : stage === 'date' ? '核对旧注' : sent ? '拆开回信 ›' : '封好寄出';

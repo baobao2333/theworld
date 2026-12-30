@@ -376,6 +376,8 @@
       breakfast: sleeve && state.evidence.includes('breakfast:checked'),
       loop: state.loopSent
     };
+    const pair = mailData.overlap;
+    const together = triggers.bridgeBack && triggers.folio && pair.letters.every(id => state.mailRead.includes(id));
     return mailData.mails.filter(mail => mail.trigger === 'clearance' ? rank[level] >= rank[mail.level] : triggers[mail.trigger])
       .map(({ replies, ...mail }) => {
         // Evidence is recorded in play order. Solving the other case later must not rewrite a letter.
@@ -386,6 +388,7 @@
         else if (first) paragraphs.push(replies[first]);
         return {
           ...mail,
+          afterword: together && pair.letters.includes(mail.id) ? pair : null,
           body: paragraphs.join('\n\n'),
           date: mail.id === 'mail-first-snow' && state.windowUnlatched ? '公元 40353.03.30' : mail.date,
           read: state.mailRead.includes(mail.id)

@@ -178,6 +178,25 @@ async function play(browser, width, height) {
     if (await verify.isEnabled()) await verify.click();
     await openDesk();
   }
+  // Read the bridge letter before the transfer on a phone and after it on desktop.
+  async function sendPrints() {
+    await select('cargo');
+    await click('#folioDesk [data-open-postcards]');
+    for (const [i, v] of ['aside', 'fog', 'night', 'aside', 'fog', 'night'].entries()) {
+      await click('#bridgeBody input[name="row' + i + '"][value="' + v + '"] + span');
+    }
+    const submit = '#bridgeBody [type="submit"]';
+    await click(submit);
+    await click('[data-bridge-print="fog"]');
+    await page.fill('[data-entry="1"]', '艾朵');
+    await click('#bridgeBody input[value="left"] + span');
+    await page.fill('[data-entry="2"]', '15002');
+    await page.fill('[data-entry="3"]', '20');
+    await click(submit);
+    await click('#bridgeBody input[value="plain"] + span');
+    await click(submit);
+    assert.match(await page.innerText('#mailDetail'), /最底下那块/);
+  }
   async function checkKeyCard() {
     const card = page.locator('#mailDetail .keycard');
     const input = i => card.locator('input').nth(i);
@@ -303,6 +322,11 @@ async function play(browser, width, height) {
     await submit([], /扉页上的四个洞/);
     assert.match(await desk.innerText(), /0316 和 0317 都有效/);
     await shot('cargo-done');
+    if (mobile) {
+      await sendPrints();
+      assert.equal(await page.locator('.bridge-fold').count(), 0);
+      await click('[data-desk-tab="slips"]');
+    }
 
     await select('name');
     await collect('name', 'will', 1);
@@ -390,6 +414,14 @@ async function play(browser, width, height) {
     await click('[data-folio-return]');
     await click('[data-folio-mail]');
     assert.match(await page.innerText('#mailDetail'), /原样收了/);
+    if (!mobile) {
+      assert.equal(await page.locator('.bridge-fold').count(), 0);
+      await click('[data-desk-tab="slips"]');
+      await sendPrints();
+    }
+    await click('.bridge-fold summary');
+    assert.match(await page.innerText('.bridge-fold'), /看不见檐下/);
+    await shot('overlap');
     const save = await page.evaluate(() => EetoArchive.exportSave());
     const state = JSON.parse(save);
     assert.equal(state.endingReached, false, 'the folio must not answer the radio for the player');

@@ -995,6 +995,12 @@
         (mail.assistText ? '<p>' + escapeHtml(mail.assistText) + '</p>' : '') + '<div class="desk-actions">' +
         mail.assistActions.map(action => deskAction(action)).join('') + '</div>' +
         (mail.pending ? pendingQueryActions() : '') + '</details>' : '') : '<p class="pd-empty">选择一封来信</p>';
+    if (mail?.afterword) {
+      const { label, date, body } = mail.afterword;
+      id('mailDetail').querySelector('.mail-body').insertAdjacentHTML('afterend',
+        '<details class="mail-assist bridge-fold"><summary>' + escapeHtml(label) + '</summary>' +
+        '<p class="mail-meta">' + escapeHtml(date) + '</p><p class="mail-body">' + escapeHtml(body) + '</p></details>');
+    }
     if (mail?.id === 'mail-keys' || mail?.id === 'mail-breakfast') {
       window.renderMailSheet(id('mailDetail'), mail.id, Archive, selectMail, () => {
         resumeSheet = mail.id;
