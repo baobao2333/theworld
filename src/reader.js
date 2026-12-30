@@ -1000,6 +1000,10 @@
       id('mailDetail').querySelector('.mail-body').insertAdjacentHTML('afterend',
         '<details class="mail-assist bridge-fold"><summary>' + escapeHtml(label) + '</summary>' +
         '<p class="mail-meta">' + escapeHtml(date) + '</p><p class="mail-body">' + escapeHtml(body) + '</p></details>');
+      const fold = id('mailDetail').querySelector('.bridge-fold');
+      fold.addEventListener('toggle', () => {
+        if (fold.open) fold.scrollIntoView({ block: 'start', behavior: 'instant' });
+      });
     }
     if (mail?.id === 'mail-keys' || mail?.id === 'mail-breakfast') {
       window.renderMailSheet(id('mailDetail'), mail.id, Archive, selectMail, () => {
@@ -1056,7 +1060,10 @@
   }
   function selectMail(mailId) {
     selectedMail = mailId;
-    if (mailId) Archive.markMailRead(mailId);
+    if (mailId) {
+      Archive.markMailRead(mailId);
+      if (toast.dataset.deskTab === 'mail') { toast.hidden = true; toastPriority = 0; }
+    }
     renderDesk();
     id('mailDetail').scrollTop = 0;
   }

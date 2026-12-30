@@ -420,7 +420,13 @@ async function play(browser, width, height) {
       await sendPrints();
     }
     await click('.bridge-fold summary');
+    await page.waitForFunction(() => {
+      const fold = document.querySelector('.bridge-fold[open]');
+      return fold && fold.querySelector('.mail-body').getBoundingClientRect().top <
+        document.getElementById('mailDetail').getBoundingClientRect().bottom - 60;
+    });
     assert.match(await page.innerText('.bridge-fold'), /看不见檐下/);
+    assert.equal(await page.isVisible('#argToast'), false);
     await shot('overlap');
     const save = await page.evaluate(() => EetoArchive.exportSave());
     const state = JSON.parse(save);
