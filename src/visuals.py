@@ -1800,6 +1800,35 @@ def render_story_plate(code, resolve, extra_cls=""):
     )
 
 
+def render_postcard(text):
+    """Read the message from the letter itself, including the words under the ink."""
+    heading, body = text.split("# 雾崖邮政", 1)[1].split("正文：", 1)
+    _, postmark, address = [esc(line.strip("! ")) for line in heading.splitlines() if line.strip()]
+    lines = [line.strip() for line in body.split("^^", 1)[0].splitlines() if line.strip()]
+    *deleted, message, name, corner = lines
+    assert len(deleted) == 3 and all(s.startswith("~~") and s.endswith("~~") for s in deleted)
+    strike = "".join(f"<del>{esc(line.strip('~'))}</del>" for line in deleted)
+    visible, hidden = corner.split("：", 1)[1].rstrip("）").split("。", 1)
+    return f"""
+<div class="artifact-panel artifact-postcard-wrap pc-card-shell" data-flip-card="postcard">
+  <button type="button" class="pc-flip-btn" data-flip="postcard" aria-pressed="false"
+          data-label-a="翻到背面" data-label-b="翻回正面">
+    <span class="pc-face-front bridge-view"><img src="%%IMG_WUYA%%" alt="夜里，雾崖江大桥亮着两排灯" loading="lazy"></span>
+    雾崖江大桥 · 夜景　<span data-flip-label>翻到背面</span> ›
+  </button>
+  <div class="pc-face-back">
+    <div class="pc-addr">{postmark}<br>{address}</div>
+    {strike}
+    <div>{esc(message)}</div>
+    <div class="pc-sender">{esc(name)}</div>
+    <details class="pc-corner">
+      <summary>{esc(visible)}。 <span>挪开拇指</span></summary>
+      {esc(hidden)}
+    </details>
+  </div>
+</div>"""
+
+
 def render_bespoke_artifact(code, idx=0):
     """Unique non-CSS HTML + pure-vector SVG physical artifacts breaking template sameness (zero blur/feTurbulence)."""
     if code == "doc-008":
@@ -2051,38 +2080,6 @@ def render_bespoke_artifact(code, idx=0):
     <text x="16" y="6" fill="#a83228" font-size="7.5" font-family="monospace">94.0 cm · 未长一分</text>
     <text x="236" y="6" fill="#6b563a" font-size="7.5" font-family="monospace">2019.09</text>
   </svg>
-</div>"""
-
-    if code == "postcard":
-        return """
-<div class="artifact-panel artifact-postcard-wrap pc-card-shell" data-flip-card="postcard">
-  <div class="pc-face-front">
-    <div class="artifact-postmark" aria-hidden="true">
-      <svg viewBox="0 0 180 64" fill="none">
-        <circle cx="42" cy="32" r="22" stroke="#8b3f2f" stroke-opacity=".7" stroke-width="1.2"/>
-        <circle cx="42" cy="32" r="18" stroke="#8b3f2f" stroke-opacity=".44" stroke-width="0.8"/>
-        <text x="27" y="30" fill="#8b3f2f" font-size="8" font-family="serif">雾崖</text>
-        <text x="23" y="42" fill="#8b3f2f" font-size="7" font-family="monospace">2039.11</text>
-        <path d="M72 22 Q94 14 116 22 T160 22 M72 32 Q94 24 116 32 T160 32 M72 42 Q94 34 116 42 T160 42" stroke="#8b3f2f" stroke-opacity=".44" stroke-width="1"/>
-      </svg>
-    </div>
-    <p class="pc-caption">正面 · 雾崖夜雨老李面庄 · 晚八点十七分</p>
-  </div>
-  <div class="pc-face-back">
-    <div class="pc-back-grid">
-      <div>
-        <p><del>以后别这么快挂电话</del></p>
-        <p><del>葱油拌面放凉了不好吃</del></p>
-        <p>今天风很大。到站了发我一条就行。</p>
-      </div>
-      <div class="pc-addr">
-        <div>收：北榆 · 夜航改衣铺</div>
-        <div>寄：雾崖车站邮筒 · 2039.11</div>
-        <div>邮戳：平信（未挂号）</div>
-      </div>
-    </div>
-  </div>
-  <button type="button" class="pc-flip-btn" data-flip="postcard">翻看背面邮戳 / 划改栏</button>
 </div>"""
 
     if code == "lexicon":

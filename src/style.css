@@ -876,6 +876,132 @@ body:not(.dark) .guide-sheet { background: #f8f4ec; box-shadow: 0 20px 54px rgba
 .desk-tabs button[aria-pressed="true"] { color: var(--gold); border-bottom-color: var(--gold); }
 [data-desk-pane] { min-height: 0; overflow-y: auto; overflow-wrap: anywhere; }
 [data-desk-pane], .mail-list, .mail-detail { scrollbar-width: thin; scrollbar-color: var(--quiet) transparent; }
+/* Two halves of one print. Keep the cut outside the visible area at fractional widths. */
+.bridge-view { display: block; aspect-ratio: 2.02; overflow: hidden; }
+.bridge-view img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center top; }
+.bridge-fog img { object-position: center bottom; }
+#mailDesk:has(#postcardsPane:not([hidden])) {
+  width: min(980px, 100%);
+  max-height: min(90dvh, 880px);
+  border: 1px solid var(--hair);
+}
+#postcardsPane {
+  padding: 0 8px 2px;
+  overscroll-behavior: contain;
+  font: 15px/1.65 var(--serif);
+  scrollbar-gutter: stable both-edges;
+}
+body:not(.dark) #postcardsPane { --gold: #805218; }
+.bridge-top, .bridge-foot { display: flex; justify-content: space-between; align-items: center; gap: 14px; }
+.bridge-top button, .bridge-help summary, .bridge-recap summary {
+  color: var(--gold); font: 14px/1.6 var(--ui); padding: 6px 0; cursor: pointer;
+}
+.bridge-top button:hover, .bridge-help summary:hover, .bridge-recap summary:hover { text-decoration: underline; }
+#bridgeTitle {
+  display: flex; align-items: center; gap: 18px; flex: 1;
+  font: 500 23px/1.45 var(--serif); letter-spacing: .12em; margin: 0; color: var(--ink);
+}
+#bridgeTitle::before, #bridgeTitle::after { content: ""; height: 1px; background: var(--hair); flex: 1; }
+#bridgeTask { text-align: center; margin: 7px 0 22px; outline: none; }
+.bridge-pair, .bridge-lines { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 20px; }
+.bridge-pair { margin: 0 auto 16px; padding: 0 5px; }
+.bridge-pair button {
+  position: relative; color: #392919; background: linear-gradient(130deg, #e3cfaf, #f8edda 36%, #ede0cb 86%, #dcc6a5);
+  border-radius: 5px; box-shadow: 0 4px 10px #0004, inset 0 0 5px #b87b392e;
+  padding: 8px 8px 2px; cursor: pointer; transition: transform .18s ease;
+}
+.bridge-pair button::before, .bridge-pair button::after {
+  content: ""; position: absolute; left: 50%; transform: translateX(-50%); z-index: 1;
+}
+.bridge-pair button::before {
+  top: -14px; width: 10px; height: 21px; border: 1.5px solid #bc9a64; border-radius: 8px 8px 0 0; box-shadow: 1px 1px 1px #100a04ad;
+}
+.bridge-pair button::after {
+  top: -2px; width: 27px; height: 12px; border: 1px solid #785932; border-radius: 1px;
+  background: linear-gradient(#c9aa76, #48321e 32%, #705435 87%, #e2ba79); box-shadow: 0 2px 2px #160f079c;
+}
+.bridge-pair button:hover { transform: translateY(-2px); }
+.bridge-caption { display: block; font: 600 14px/1.85 var(--serif); letter-spacing: .1em; }
+.bridge-inscription {
+  position: absolute; inset: 2px; padding: 6px 12px 0; background: #f5e9d3;
+  font: 16px/1.8 var(--serif); display: none; place-content: center; border: 1px solid #885f314f;
+}
+#postcardsPane:not([data-step="date"]) [aria-pressed="true"] .bridge-inscription { display: grid; }
+#postcardsPane[data-step="date"] [aria-pressed="true"] { outline: 2px solid var(--gold); outline-offset: 3px; }
+#postcardsPane[data-step="date"] [aria-pressed="true"] .bridge-caption::before { content: "✓ "; }
+.bridge-row {
+  display: flex; align-items: center; gap: 6px; justify-content: space-between;
+  padding-block: 6px; min-height: 54px; border-top: 1px solid var(--hair);
+}
+.bridge-row p { margin: 0; }
+.bridge-row div, .bridge-enclosures { display: flex; gap: 3px; }
+.bridge-row label, .bridge-enclosures label, .bridge-hand label:has(span) { position: relative; cursor: pointer; }
+.bridge-row input, .bridge-enclosures input, .bridge-hand input[type="radio"] { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.bridge-row span, .bridge-enclosures span, .bridge-hand span {
+  display: block; white-space: nowrap; padding: 6px 9px; font: 14px/1.55 var(--ui);
+  color: var(--quiet); border: 1px solid transparent; border-radius: 3px;
+}
+.bridge-row label:hover span, .bridge-enclosures label:hover span, .bridge-hand label:hover span { color: var(--gold); }
+#bridgeBody input:checked + span { color: var(--gold); background: #b4955617; border-color: currentColor; }
+#bridgeBody input:focus-visible + span { outline: 2px solid var(--gold); outline-offset: 1px; }
+.bridge-foot { border-top: 1px solid var(--hair); margin-top: 4px; padding-top: 10px; align-items: start; }
+.bridge-foot .is-primary { min-width: 7.5em; flex-shrink: 0; }
+.bridge-foot small { color: var(--quiet); padding-top: .55em; }
+.bridge-help p, .bridge-response p, .bridge-recap p { margin: .35em 0; }
+.bridge-help button { margin: 3px 6px 4px 0; }
+.bridge-feedback:not(:empty) { padding: .55em .8em; border-left: 2px solid; color: var(--gold); background: #b4955612; }
+.bridge-feedback:empty { margin: 0; }
+.bridge-recap { color: var(--quiet); font-size: 14px; }
+.bridge-dates, .bridge-response { max-width: 39em; margin: 0 auto 1em; font-size: 16px; }
+.bridge-dates label { display: block; margin-block: 6px; }
+.bridge-dates blockquote {
+  margin: .8em 0; padding: .55em 1em; border-left: 1px solid var(--gold); background: #b4955612;
+}
+.bridge-dates small { display: block; text-align: right; color: var(--quiet); }
+#mailDesk input.bridge-number {
+  width: 5.3em; font: 16px/1.85 var(--mono); background: #b4955614; color: var(--gold); text-align: center;
+  border: 0; border-bottom: 1px solid currentColor; user-select: text; -webkit-user-select: text; border-radius: 0;
+}
+.bridge-response .bridge-question, .bridge-response .bridge-sent { margin-top: 1em; color: var(--gold); }
+.bridge-enclosures { flex-wrap: wrap; }
+.bridge-enclosures span, .bridge-hand span { border-color: var(--hair); color: inherit; }
+.bridge-dates p { margin: 0; }
+.bridge-hand { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.bridge-hand label:first-child { margin-right: .4em; }
+.bridge-number::placeholder { color: var(--quiet); }
+@media (max-width: 920px) {
+  .bridge-lines { grid-template-columns: 1fr; }
+  .bridge-row { min-height: 46px; }
+  .bridge-caption { font-size: 13px; }
+}
+@media (max-width: 640px) {
+  #mailDesk:has(#postcardsPane:not([hidden])) { padding-inline: 12px; }
+  #postcardsPane { padding-inline: 1px; scrollbar-gutter: auto; font-size: 14px; }
+  .bridge-top { display: grid; grid-template-columns: auto 1fr auto; gap: 4px; }
+  #bridgeTitle { justify-content: center; gap: 0; font-size: 17px; letter-spacing: .04em; }
+  #bridgeTitle::before, #bridgeTitle::after { display: none; }
+  .bridge-top button { font-size: 13px; }
+  #bridgeTask { margin: 6px 0 20px; text-align: left; }
+  .bridge-pair { padding: 0 3px; column-gap: 10px; margin-bottom: 12px; }
+  .bridge-pair button { padding: 4px 4px 1px; border-radius: 3px; }
+  .bridge-pair button::after { height: 8px; width: 20px; }
+  .bridge-pair button::before { height: 15px; top: -11px; width: 7px; }
+  .bridge-caption { font-size: clamp(10px, 3vw, 13px); letter-spacing: 0; }
+  .bridge-inscription { font-size: 12px; line-height: 1.45; padding: 4px 3px 0; }
+  .bridge-row { min-height: 50px; padding-block: 5px; gap: 4px; }
+  .bridge-row div { gap: 0; }
+  .bridge-row span { padding: 9px 6px; font-size: 13px; color: inherit; }
+  .bridge-dates, .bridge-response { font-size: 15px; }
+  .bridge-dates blockquote { padding: .5em; }
+  .bridge-enclosures { display: grid; }
+}
+@media (max-width: 360px) {
+  .bridge-row { display: grid; }
+  .bridge-row div { justify-content: space-around; }
+  .bridge-row span { padding-inline: 16px; }
+  .bridge-top { grid-template-columns: auto auto; }
+  #bridgeTitle { grid-column: 1/-1; grid-row: 1; }
+}
 #evidenceWall { scrollbar-gutter: stable; padding-right: 5px; }
 .inbox-pane {
   display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);

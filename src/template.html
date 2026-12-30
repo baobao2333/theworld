@@ -44,7 +44,7 @@
     </button>
     <button type="button" id="set" aria-controls="prefs" aria-expanded="false" title="阅读设置" aria-label="阅读设置">设置</button>
     <button type="button" id="drawerBtn" aria-controls="drawer" aria-expanded="false" title="全书星目" aria-label="打开全书星目">目录</button>
-    <button type="button" id="mailBtn" aria-controls="mailDesk" aria-expanded="false"><span id="mailPurpose" hidden>调查</span>信箱 <span id="mailBadge" hidden></span></button>
+    <button type="button" id="mailBtn" aria-controls="mailDesk" aria-expanded="false"><span id="mailPurpose" hidden>调查</span><span id="mailDestination">信箱</span> <span id="mailBadge" hidden></span></button>
     <div class="operator-cluster" id="operatorCluster" aria-label="调查终端身份与等级">
       <button type="button" id="operatorBadge" class="operator-name" title="当前观测终端账号">观测终端</button>
       <button type="button" id="clearanceBadge" aria-controls="guideModal" aria-expanded="false" title="点击查看当前调查等级与阶段引导">L1 公开</button>
@@ -147,6 +147,27 @@
         <a class="pd-zero-link" href="#unlisted-1081">翻至第 00 页 ·《零号底稿》→</a>
       </div>
     </div>
+    <section id="postcardsPane" data-desk-pane="postcards" hidden aria-labelledby="bridgeTitle">
+      <div class="bridge-top">
+        <button type="button" data-bridge-letter>‹ 回信箱</button>
+        <h2 id="bridgeTitle">两勺油泼辣子</h2>
+        <button type="button" data-bridge-search="">检索原卷 ›</button>
+      </div>
+      <p id="bridgeTask" tabindex="-1"></p>
+      <div class="bridge-pair">
+        <button type="button" data-bridge-print="night" aria-pressed="false">
+          <span class="bridge-view"><img src="%%IMG_WUYA%%" alt="江上亮着两排灯"></span>
+          <span class="bridge-caption">雾崖江大桥 · 夜景</span>
+          <span class="bridge-inscription">雾崖南岸<br>十一月十五日<br>三道黑线，迎光可辨。</span>
+        </button>
+        <button type="button" data-bridge-print="fog" aria-pressed="false">
+          <span class="bridge-view bridge-fog"><img src="%%IMG_WUYA%%" alt="白雾里只照出半座桥"></span>
+          <span class="bridge-caption">雾崖江大桥 · 雾中</span>
+          <span class="bridge-inscription">北榆 · 夏<br>借伞的姑娘把毛巾叠好，搁在膝头。</span>
+        </button>
+      </div>
+      <div id="bridgeBody"></div>
+    </section>
     <div id="terminalPane" data-desk-pane="terminal" hidden>
       <p class="term-intro">研究员，输入终端指令即可查询档案、权限和短波信号。</p>
       <div class="desk-actions term-chips" aria-label="常用指令">

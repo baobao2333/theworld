@@ -45,7 +45,7 @@ cat = json.loads(read("src/catalog.json"))
 arg_config = json.loads(read("src/arg_config.json"))
 mail_data = json.loads(read("src/mail_data.json"))
 folios = json.loads(read("src/folios.json"))
-scripts = ("archive", "night", "folios", "keycard", "reader")
+scripts = ("archive", "night", "folios", "keycard", "postcards", "reader")
 script_tags = "".join(f'<script src="src/{name}.js"></script>' for name in scripts)
 photo_data = json.loads(read("src/photos.json"))
 photo_works = {code for group in photo_data.values() for photo in group["photos"].values() for code in photo["works"]}
@@ -1253,7 +1253,7 @@ def article(code, resolve, offline=False):
     if code == "empty":
         plate_html = visuals.render_story_plate("play", resolve) + plate_html
     widget_html = visuals.render_story_widget(code, resolve)
-    story_bespoke = visuals.render_bespoke_artifact(code, 0)
+    story_bespoke = visuals.render_postcard(texts[code]) if code == "postcard" else visuals.render_bespoke_artifact(code, 0)
     ctx_html = (
         f'<div class="context"><b>{"直接关联" if code in direct_shelves else "间接关联"}</b>'
         f'<span>{esc(cat["connection"][code])}</span></div>'
@@ -1749,6 +1749,7 @@ def render(offline=False, themes_css=None):
         if not offline
         else ""
     )
+    imgs["IMG_WUYA"] = resolve("assets/web/art/wuya_bridge.webp")
     tl_nav, tl_body = timeline_html()
     articles_html = "\n".join(article(c, resolve, offline=offline) for c in all_order if c in meta)
 
@@ -1879,6 +1880,14 @@ def check_folios():
         return re.sub(r"[\s\x60*|]", "", value)
 
     cases = {case["from"]: {item["id"] for item in case["items"]} for case in mail_data["cases"]}
+    for line in mail_data["postcards"]:
+        assert line["place"] in {"night", "fog", "aside"}
+        assert plain(line["text"]) in plain(texts[line["work"]]), line["text"]
+    for code, term in (("rain", "雾崖江大桥"), ("rain", "借伞人"), ("pocket", "收信人的口袋")):
+        assert arg_works[code]["level"] <= "L2" and matches(normalize(term), arg_works[code]["discover"])
+    assert "背面当中写着“一万五千日”" in texts["pocket"] and "往后又划掉了两格" in texts["rain"]
+    assert "左手指头在袋口停了一会儿，摸着的都是粗布" in texts["pocket"]
+    assert "借，2186 年。还，2196 年。取包，2206 年" in texts["rain"]
     assert len({f["id"] for f in folios}) == len(folios)
     for folio in folios:
         owners = {}
@@ -2117,6 +2126,8 @@ def check_arg_state_space(index_html):
                 "ready": ready,
                 "ending": ending,
                 "folio": False,  # The main story must remain solvable without the optional correspondence.
+                "bridge": False,
+                "bridgeBack": False,
                 "keys": False,
                 "sleeve": False,
                 "breakfast": False,

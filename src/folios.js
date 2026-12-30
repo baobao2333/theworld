@@ -230,9 +230,16 @@ window.createFolioDesk = function (options) {
         files.some(f => f.level === 'L4') ? receipt(state) : extra && state.clearance === 'L2' ? '' :
         '<p>下一组夹页需要 ' + (state.clearance === 'L2' ? 'L3' : state.clearance === 'L3' ? 'L4' : 'L2') +
         '。' + action('cases', '', '去证据墙看未核实的记录 ›') + '</p>') : renderQuestion(state, file, at);
-    desk.innerHTML = '<div class="folio-head"><small>联查 0' + (files.indexOf(file) + 1) +
+    const mail = archive.getMails();
+    const bridge = mail.some(m => m.id === 'mail-bridge');
+    const resume = bridge && !mail.some(m => m.id === 'mail-bridge-back') &&
+      (state.folioDrafts.postcards || state.evidence.includes('postcards:sorted'));
+    desk.innerHTML = (resume ? '<button type="button" class="desk-action" data-open-postcards>接着核对 · 两勺油泼辣子 ›</button>' : '') +
+      '<div class="folio-head"><small>联查 0' + (files.indexOf(file) + 1) +
       ' / 04</small><select aria-label="选择联查案卷">' + menu + '</select></div>' +
-      notes + body + '<p class="folio-feedback" role="status">' + esc(feedback) + '</p>';
+      notes + body + '<p class="folio-feedback" role="status">' + esc(feedback) + '</p>' +
+      (file.id === 'cargo' && done && bridge && !resume ?
+        '<button type="button" class="desk-action" data-open-postcards>另有来片 · 两勺油泼辣子 ›</button>' : '');
   }
 
   function choose(id) {

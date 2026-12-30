@@ -19,59 +19,39 @@
     linear-gradient(90deg, transparent 0, #efe6d6 22px, #efe6d6 calc(100% - 22px), transparent 100%);
 }
 .article.work[data-theme="postcard"] .pc-card-shell {
-  margin: 0.6em 0 1.6em;
-  position: relative;
-}
-.article.work[data-theme="postcard"] .pc-face-back {
-  display: none;
-  padding: 1.2em 1.5em;
-  background: #f5efe2;
-  border-left: 2px dashed rgba(139, 63, 47, 0.42);
-  font-family: var(--t-serif);
+  margin: 1em auto 1.6em;
+  max-width: 33em;
   color: #3a2d24;
+  font: 1rem/1.85 var(--t-serif);
+  background: #f5efe2;
+  padding: 10px;
+  box-shadow: 0 5px 15px #5c341321;
+  border: 1px solid #6b4b3826;
 }
-.article.work[data-theme="postcard"] .pc-card-shell.is-flipped .pc-face-front,
-.article.work[data-theme="postcard"].is-flipped .pc-face-front {
-  display: none;
-}
-.article.work[data-theme="postcard"] .pc-card-shell.is-flipped .pc-face-back,
-.article.work[data-theme="postcard"].is-flipped .pc-face-back {
-  display: block;
-}
-.article.work[data-theme="postcard"] .artifact-postcard-wrap {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.8em 1.6em;
-  margin-bottom: 1em;
-}
-.article.work[data-theme="postcard"] .artifact-postmark svg {
-  width: 196px;
-  display: block;
-}
-.article.work[data-theme="postcard"] .pc-flip-btn {
-  font-family: var(--t-mono);
-  font-size: 0.74rem;
-  letter-spacing: 0.08em;
-  color: #8b3f2f;
-  border-bottom: 1px dashed rgba(139, 63, 47, 0.6);
-  padding: 0.2em 0;
-  cursor: pointer;
-}
-.article.work[data-theme="postcard"] .pc-back-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(180px, 0.8fr);
-  gap: 1.2em 2em;
-  align-items: start;
-}
-.article.work[data-theme="postcard"] .pc-addr {
-  border-left: 1px solid rgba(139, 63, 47, 0.28);
-  padding-left: 1.2em;
-  font-size: 0.84rem;
-  line-height: 2;
+.pc-card-shell .pc-flip-btn {
+  width: 100%;
+  font: .88rem/1.9 var(--t-serif);
+  letter-spacing: .08em;
   color: #6b4b38;
 }
+.pc-card-shell [data-flip-label], .pc-corner span {
+  border-bottom: 1px dashed;
+  color: #8b3f2f;
+}
+.pc-card-shell .pc-face-front { margin-bottom: 8px; }
+.pc-card-shell .pc-face-back, .pc-card-shell.is-flipped .pc-face-front { display: none; }
+.pc-card-shell.is-flipped .pc-face-back { display: grid; gap: .4em; padding: .5em; }
+.pc-card-shell .pc-addr {
+  padding: .6em 0;
+  margin-bottom: .6em;
+  border-block: 1px dashed #8b3f2f55;
+  font: .86rem/1.8 var(--ui);
+  color: #81452b;
+}
+.pc-face-back del { text-decoration-thickness: 2px; }
+.pc-sender, .pc-corner { text-align: right; font-size: .91rem; }
+.pc-corner summary { cursor: pointer; }
+.pc-corner[open] span { display: none; }
 .article.work[data-theme="postcard"] .prose {
   color: #2b231d;
   font-family: var(--t-serif);
@@ -93,14 +73,7 @@
 .article.work[data-theme="postcard"] .resonance-thread {
   color: rgba(43, 35, 29, 0.8);
 }
-@media (max-width: 680px) {
-  .article.work[data-theme="postcard"] .pc-back-grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .article.work[data-theme="postcard"] .pc-addr {
-    border-left: 0;
-    padding-left: 0;
-    border-top: 1px dashed rgba(139, 63, 47, 0.28);
-    padding-top: 0.8em;
-  }
+@media (max-width: 540px) {
+  .article.work[data-theme="postcard"] .mirror-shell { padding-inline: 16px; }
+  .pc-card-shell .pc-flip-btn { letter-spacing: 0; }
 }

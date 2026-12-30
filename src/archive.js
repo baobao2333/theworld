@@ -76,6 +76,9 @@
   // Older drafts contain just the clippings. A final cell now holds an optional judgment.
   function validDrafts(drafts) {
     const result = {};
+    const notes = drafts?.postcards;
+    if (Array.isArray(notes) && notes.length === mailData.postcards.length + 5 &&
+        notes.every(s => typeof s === 'string' && s.length <= 24)) result.postcards = notes.slice();
     for (const key of ['keycard', 'breakfast']) {
       const card = drafts?.[key];
       if (!Array.isArray(card) || !card.every(s => typeof s === 'string' && s.length <= 24)) continue;
@@ -356,7 +359,12 @@
     const keys = rank[level] >= rank.L3 && state.evidence.includes('solved:name:1');
     const sleeve = keys && state.evidence.includes('keys:checked') &&
       ['machine', 'jar', 'answer'].some(line => state.evidence.includes('sleeve:' + line));
+    const bridge = rank[level] >= rank.L2 &&
+      (state.evidence.includes('solved:cargo:1') || state.evidence.includes('postcard:turned'));
     const triggers = {
+      bridge,
+      bridgeBack: bridge && state.evidence.includes('postcards:filed') &&
+        ['bowl', 'call', 'plain'].some(key => state.evidence.includes('postcards:' + key)),
       welcome: true,
       firstSnow: state.evidence.includes('window:opened') || state.discovered.length > initial.length || rank[level] >= 4,
       outlier: state.evidence.includes('ev_109_outlier'),
@@ -403,6 +411,7 @@
     getRecord, isVisible, canAccessOffset, discoverWork, recordEvidence, recordOffset, addPendingQuery, search,
     isTitleMatch, matchesWorkQuery,
     getMails, getCases, canOpenClimax, getClimaxMissing,
+    getPostcardLines: () => mailData.postcards,
     getFolios() {
       if (mode !== 'arg') return [];
       const level = computeClearance(state);

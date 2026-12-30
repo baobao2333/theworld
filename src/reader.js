@@ -62,6 +62,15 @@
       }
     }
   });
+  const postcards = window.createPostcardDesk({
+    archive: Archive, desk: id('postcardsPane'), escapeHtml,
+    search(term) {
+      resumeSheet = 'mail-bridge';
+      wsInput.value = term;
+      toggleWorldSearch(true, !!term);
+    },
+    openMail(mailId) { selectDeskTab('mail'); selectMail(mailId); }
+  });
   const photoEntries = new Map(Object.values(photoSets).flatMap(group =>
     Object.entries(group.photos).map(([stem, photo]) => [stem, { group, photo }])));
 
@@ -944,6 +953,7 @@
   let resumeSheet = '';
   function deskAction(action, label = action.label) {
     const text = escapeHtml(label);
+    if (action.postcards) return '<button type="button" class="desk-action" data-open-postcards>' + text + '</button>';
     if (typeof action.folio === 'string') return '<button type="button" class="desk-action" data-start-folio="' +
       escapeHtml(action.folio) + '">' + text + '</button>';
     if (action.folio) return '<button type="button" class="desk-action" data-open-folio>' + text + '</button>';
@@ -1020,15 +1030,23 @@
         (c.to === 'L0' && c.verified && !c.complete ? '<div class="desk-actions">' + deskAction({ href: '#doc-012' }, '前往 2038 收音机') + '</div>' : '') + '</section>';
     }).join('') + pendingQueryActions() + deskAction({ folio: true, label: '夹页联查 · 对照不同卷里的原件 ›' });
     syncSlipsUI();
+    if (!id('postcardsPane').hidden) {
+      if (!mails.some(m => m.id === 'mail-bridge')) return selectDeskTab('mail');
+      hydrateImages(id('postcardsPane'));
+      postcards.render();
+    }
   }
   function selectDeskTab(tab) {
     // Returning to the desk ends this lookup. The next ordinary search is independent.
     folioDesk.endSearch();
-    if (tab !== 'mail') resumeSheet = '';
-    list('#mailDesk [data-desk-tab]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.deskTab === tab)));
+    if (tab !== 'mail' || resumeSheet === 'mail-bridge') resumeSheet = '';
+    id('mailDestination').textContent = '信箱';
+    const active = tab === 'postcards' ? 'slips' : tab;
+    list('#mailDesk [data-desk-tab]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.deskTab === active)));
     list('[data-desk-pane]').forEach(p => { p.hidden = p.dataset.deskPane !== tab; });
     renderDesk();
     if (tab === 'slips') id('folioDesk').parentElement.scrollTop = 0;
+    if (tab === 'postcards') id('postcardsPane').scrollTop = 0;
   }
   function selectMail(mailId) {
     selectedMail = mailId;
@@ -1059,6 +1077,11 @@
   }
   function toggleSlips(open, tab = 'mail') {
     if (open && Archive.getMode() === 'read') return;
+    if (!open && !paperDesk.hidden && !id('postcardsPane').hidden && Archive.getMode() === 'arg' &&
+        (resumeSheet === 'mail-bridge' || !Archive.getMails().some(m => m.id === 'mail-bridge-back'))) {
+      resumeSheet = 'mail-bridge';
+      id('mailDestination').textContent = '回明信片';
+    }
     if (!open && !paperDesk.hidden && !id('inboxPane').hidden && Archive.getMode() === 'arg' &&
         list('#mailDetail .keycard form input').some(input => input.value)) {
       // Readers can also leave by closing the letter and following a link in the margin.
@@ -1073,6 +1096,11 @@
       toggleWorldSearch(false);
       settings(false);
       selectedMail = '';
+      if (tab === 'mail' && resumeSheet === 'mail-bridge') tab = 'postcards';
+      if (tab === 'postcards') {
+        if (Archive.getMails().some(m => m.id === 'mail-bridge')) Archive.markMailRead('mail-bridge');
+        else tab = 'mail';
+      }
       selectDeskTab(tab);
     }
     paperDesk.hidden = !open;
@@ -1088,7 +1116,7 @@
         const mails = inboxMails(Archive.getState().clearance);
         selectMail((mails.find(m => !m.read) || mails[0]).id);
       }
-      mailDesk.querySelector('[data-desk-tab="' + tab + '"]').focus({ preventScroll: true });
+      mailDesk.querySelector('[data-desk-tab][aria-pressed="true"]').focus({ preventScroll: true });
     }
   }
 
@@ -1199,7 +1227,8 @@
         const c = evidenceCase;
         const progress = c.items.filter(item => item.checked).length + '/' + c.items.length;
         showToast(c.available ? (c.to === 'L0' ? '◇ 终局实证已核验' : '◇ 已核入证据墙') + '（' + progress + '）' : '◇ 已核入证据墙', 3, 'cases');
-      } else if (arrived.length && !event.id?.startsWith('sleeve:') && event.id !== 'breakfast:checked') {
+      } else if (arrived.length && !event.id?.startsWith('sleeve:') &&
+          !event.id?.startsWith('postcards:') && event.id !== 'breakfast:checked') {
         showToast('\u2709 收到' + (arrived.length === 1 ? '一封' : arrived.length + ' 封') + '站内信 · 点击查看', 2, 'mail');
       } else if (event.type === 'discover' && ws.hidden && current !== 'catalog') {
         showToast('\u2726 新档案显影 · ' + Archive.getRecord(event.id).title, 1, 'cases');
@@ -1388,7 +1417,7 @@
   const exhibitNotes = {
     "window": { "selector": ".window-observation", "evidence": "window:opened", "label": "木窗留缝", "note": "木窗留缝已记录，可以继续检索七月七的北窗。", "terms": ["七月七"] },
     "play": { "selector": ".bar-lanterns", "note": "照片背面还夹着次年的货签。船名叫「海石榴」。停服传真后来去了哪里，得听那份短波接力。", "terms": ["空船", "短波接力"] },
-    "postcard": { "selector": ".artifact-postcard-wrap", "note": "收件栏的划改可以和茶桌旧件对照。请查未寄出的体检表。", "terms": ["TAP-HG-205604-K04", "验收表第30题"] },
+    "postcard": { "selector": ".artifact-postcard-wrap", "evidence": "postcard:turned", "label": "雾崖来片", "note": "邮戳在，划掉的是正文。照片夹里另有两条河皋的索引。", "terms": ["TAP-HG-205604-K04", "验收表第30题"] },
     "doc-002": { "selector": ".artifact-diffmatrix", "always": true, "note": "第 109 号格的保留锁与低权重词项复核记录有关。", "terms": ["DH-19842-0031", "TAP-HG-205604-K04"] },
     "doc-006": { "selector": ".aido-widget", "evidence": "ev_self_consent", "label": "核对「拒绝代办、保留本人确认」立场", "note": "本人确认的立场已核对，可以继续核查验收表第30题。", "terms": ["验收表第30题"] },
     "lexicon": { "selector": ".artifact-formchecks", "evidence": "ev_lexicon_pencil", "label": "词项铅笔划痕", "note": "划掉的铅笔痕指向拼写核定案 #0412 与典籍锁协议。", "terms": ["#0412", "典籍锁"] },
@@ -1426,10 +1455,14 @@
           strip = document.createElement('aside');
           strip.className = 'exhibit-arg-note';
           strip.innerHTML = '<p>研究员，' + escapeHtml(note.note) + '</p><div class="desk-actions">' +
+            (code === 'postcard' ? deskAction({ postcards: true, label: '对照另一张桥景 ›' }) : '') +
             searchActions(note.terms) + '</div>';
           anchor.after(strip);
         }
         strip.hidden = !allowed;
+        if (code === 'postcard') {
+          strip.querySelector('[data-open-postcards]').hidden = !Archive.getMails().some(m => m.id === 'mail-bridge');
+        }
       }
     }
   }
@@ -1524,6 +1557,7 @@
     if (modeChanged || ['reset', 'import'].includes(event.type)) {
       folioDesk.reset();
       resumeSheet = '';
+      id('mailDestination').textContent = '信箱';
       returnPassage = null;
       id('passageBack').hidden = true;
     }
@@ -1694,11 +1728,12 @@
     const lead = !resumeSheet && folioDesk.pendingPaper();
     const back = id('wsBack');
     back.hidden = !(resumeSheet || lead);
-    back.textContent = resumeSheet ? '← 回散页' : '← 回联查';
+    back.textContent = resumeSheet === 'mail-bridge' ? '← 回明信片' : resumeSheet ? '← 回散页' : '← 回联查';
     id('wsRandom').hidden = !back.hidden;
     if (scene && scene.setSearchFilter) scene.setSearchFilter(raw ? hits.map(rec => rec.id) : null);
     if (!raw) {
-      wsCount.textContent = lead ? '追查 · ' + lead.label : '已显影 ' + Archive.visibleIds().length + ' 卷 · 输入关键词点亮星群';
+      wsCount.textContent = resumeSheet === 'mail-bridge' ? '查两张来片 · 可输入地名、物件或人名' :
+        lead ? '追查 · ' + lead.label : '已显影 ' + Archive.visibleIds().length + ' 卷 · 输入关键词点亮星群';
       wsResults.replaceChildren();
       return;
     }
@@ -2951,6 +2986,7 @@
     // Drawer & correspondence desk
     const paperTab = e.target.closest('[data-collect-paper]');
     if (paperTab) { folioDesk.take(paperTab); return; }
+    if (e.target.closest('[data-open-postcards]')) { toggleSlips(true, 'postcards'); return; }
     const challenge = e.target.closest('[data-start-folio]');
     if (challenge) {
       toggleSlips(true, 'slips');
@@ -3133,9 +3169,9 @@
       target.dataset.flipped = String(on);
       if (flipBtn.tagName === 'BUTTON') {
         flipBtn.setAttribute('aria-pressed', String(on));
-        const lblA = flipBtn.dataset.labelA || '翻看背面邮戳 / 划改栏';
-        const lblB = flipBtn.dataset.labelB || '翻回正面 · 雾崖夜雨';
-        flipBtn.textContent = on ? lblB : lblA;
+        const lblA = flipBtn.dataset.labelA || '翻到背面';
+        const lblB = flipBtn.dataset.labelB || '翻回正面';
+        (flipBtn.querySelector('[data-flip-label]') || flipBtn).textContent = on ? lblB : lblA;
       }
       if (on && flipBtn.closest('#postcard')) revealExhibitNote('postcard');
       return;
